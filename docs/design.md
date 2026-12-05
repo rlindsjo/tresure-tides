@@ -277,7 +277,7 @@ flowchart LR
 | M4 Full voyage | Events, catch-up, the three timed modes, end screen, sound | Replays cover every event; balance targets still met | Playtest 2: fun and readability |
 | M5 Harbour | Buildings, production, upgrades, chart choice, save and load | Save round-trip passes; a 20-session economy simulation reaches full upgrade in 5 to 8 hours | None |
 | M6 Platforms | Web, iOS, Android and desktop builds | `export_all.sh` builds every preset | Playtest 3: on a real phone |
-| M7 Stretch | Fleet of up to 3 ships, lasting renown, more events and captains | Decided after M6 | Decided after M6 |
+| M7 Stretch | Fleet of up to 3 ships, lasting renown, crew morale, more events and captains | Decided after M6 | Decided after M6 |
 
 ## Agent workflow
 
