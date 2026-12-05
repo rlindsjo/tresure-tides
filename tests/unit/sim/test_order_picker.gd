@@ -169,12 +169,45 @@ func test_dug_treasure_sails_to_nearest_sea_instead_of_the_access_cell() -> void
 	_assert_sail(OrderPicker.pick(s, 1, PLAIN_TILE), Vector2i(14, 5))
 
 
-func test_treasure_on_a_harbour_island_still_follows_the_claim_rule() -> void:
+func test_known_treasure_on_a_harbour_island_sails_to_its_access_cell() -> void:
 	var s: VoyageState = _state()
+	s.map.set_kind(Vector2i(9, 4), TileKind.Kind.GRASS)
+	s.map.get_island(7).tiles.append(Vector2i(9, 4))
 	s.treasure = [TreasureSpot.from_site(SimHelpers.treasure_site(6, HARBOUR_TILE, HARBOUR_DOCK))] \
 		as Array[TreasureSpot]
 	s.get_captain(1).known_treasure = [6] as Array[int]
+	_assert_sail(OrderPicker.pick(s, 1, HARBOUR_TILE), HARBOUR_DOCK)
+	# Another tile of the same island still claims it.
+	var other: Command = OrderPicker.pick(s, 1, Vector2i(9, 4))
+	assert_true(other is ClaimCommand)
+	# Unknown spot: claim.
+	s.get_captain(1).known_treasure = [] as Array[int]
 	assert_true(OrderPicker.pick(s, 1, HARBOUR_TILE) is ClaimCommand)
+	# Known but dug: claim.
+	s.get_captain(1).known_treasure = [6] as Array[int]
+	s.get_treasure(6).dug = true
+	assert_true(OrderPicker.pick(s, 1, HARBOUR_TILE) is ClaimCommand)
+
+
+func test_island_tile_near_own_home_dock_is_not_a_home_islet() -> void:
+	var s: VoyageState = _state()
+	var plain := IslandSite.new()
+	plain.id = 20
+	plain.tiles = [Vector2i(3, 3)] as Array[Vector2i]
+	s.map.islands.append(plain)
+	_land(s, Vector2i(3, 3))
+	# Chebyshev 2 from DOCK_A, but it is an island: nearest sea, not the dock.
+	_assert_sail(OrderPicker.pick(s, 1, Vector2i(3, 3)), Vector2i(3, 2))
+
+
+func test_home_dock_tie_goes_to_the_lower_slot() -> void:
+	var s: VoyageState = _state()
+	# Land at (3,2) is Chebyshev 2 from DOCK_A (1,2) and from a rival dock at (5,2).
+	s.map.home_docks[1] = Vector2i(5, 2)
+	s.get_captain(2).home_dock = Vector2i(5, 2)
+	_land(s, Vector2i(3, 2))
+	_assert_sail(OrderPicker.pick(s, 1, Vector2i(3, 2)), DOCK_A)
+	_assert_sail(OrderPicker.pick(s, 2, Vector2i(3, 2)), Vector2i(3, 1))
 
 
 func test_own_home_islet_sails_to_the_home_dock() -> void:

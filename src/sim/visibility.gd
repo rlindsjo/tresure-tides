@@ -5,8 +5,9 @@ extends RefCounted
 
 
 ## True if `position` (tile units) is within FogSystem.REVEAL_RADIUS of the
-## viewer's ship, boundary included (same measure as the fog). False for an
-## unknown viewer.
+## viewer's ship, boundary included (same measure as the fog). The fog measures
+## to tile centres, so callers checking a cell pass Vector2(cell) + Vector2(0.5, 0.5).
+## False for an unknown viewer.
 static func can_see(state: VoyageState, viewer_id: int, position: Vector2) -> bool:
 	var ship: Ship = state.get_ship(viewer_id)
 	if ship == null:

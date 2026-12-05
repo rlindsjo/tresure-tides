@@ -21,6 +21,9 @@ static func pick(state: VoyageState, captain_id: int, cell: Vector2i) -> Command
 		return _sail(state, captain_id, cell)
 	if not Visibility.is_revealed(state, captain_id, cell):
 		return _sail_near(state, captain_id, cell)
+	var access: Variant = _known_treasure_access(state, captain, cell)
+	if access != null:
+		return _sail(state, captain_id, access)
 	var island: IslandSite = _island_at(map, cell)
 	if island != null and island.harbour:
 		var claim: IslandClaim = state.get_claim(island.id)
@@ -30,9 +33,6 @@ static func pick(state: VoyageState, captain_id: int, cell: Vector2i) -> Command
 		_tag(c, state, captain_id)
 		c.island_id = island.id
 		return c
-	var access: Variant = _known_treasure_access(state, captain, cell)
-	if access != null:
-		return _sail(state, captain_id, access)
 	if island == null and _is_own_home_islet(map, captain, cell):
 		return _sail(state, captain_id, captain.home_dock)
 	return _sail_near(state, captain_id, cell)
