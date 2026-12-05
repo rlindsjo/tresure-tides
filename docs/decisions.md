@@ -7,6 +7,7 @@ Newest first. One entry per decision: date, decision, reason, who decided.
 
 ## 2026-12-05 M2 scope (owner's answers)
 - A treasure spot known to the player shows through fog (map and minimap) and tapping it sails to its access tile, even unexplored. Reason: that is what a map piece is for. Decided by: owner.
+- The fog outline is rounded by a shader (threshold over the filtered mask); the reveal rule stays as it is. Reason: the owner noticed spikes at the four tips of the revealed circle. Decided by: orchestrator, prompted by the owner.
 - A claim flag (or white unclaimed pennant) stands on the island tile nearest its dock and shows exactly when that tile is explored. Reason: simplest rule that never draws a flag hidden under fog. Decided by: orchestrator (reviewer's finding).
 - Unexplored fog is fully opaque; only its edge is soft. Reason: the spec's 85% let island shapes show through, leaking the map. Decided by: orchestrator.
 - Terrain is drawn with 32 px quarter tiles chosen from each corner's neighbours. Reason: whole Kenney tiles drew strip ends and thin strips (about 17% of land) as flat squares; the pack has corner and edge pieces but no concave sea corner, which stays plain sand. Decided by: orchestrator (reviewer's finding).
