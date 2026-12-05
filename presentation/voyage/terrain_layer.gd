@@ -2,11 +2,12 @@ class_name TerrainLayer
 extends TileMapLayer
 ## Draws a SeaMap with the Kenney tilesheet. This node is the land layer; a
 ## child TileMapLayer under it holds the sea, and another holds rock decorations.
-## All three share one TileSet built in code from tiles_sheet.png (16 x 6 tiles).
+## All three share one TileSet built in code from tiles_sheet.png cut into 32 px quarters (32 x 12 cells).
 
 const SHEET_PATH: String = "res://assets/kenney_pirate-pack/Tilesheet/tiles_sheet.png"
-const SHEET_COLUMNS: int = 16
-const SHEET_ROWS: int = 6
+const QUARTER_PX: int = ViewConstants.TILE_PX / 2
+const ATLAS_COLUMNS: int = 32
+const ATLAS_ROWS: int = 12
 const SOURCE_ID: int = 0
 
 var _sea: TileMapLayer
@@ -32,6 +33,7 @@ func _init() -> void:
 
 
 ## Fills all three layers from the map. Safe to call again for another map.
+## Each map cell is four 32 px layer cells (its quarters).
 func build(map: SeaMap) -> void:
 	clear()
 	_sea.clear()
@@ -39,30 +41,36 @@ func build(map: SeaMap) -> void:
 	for y in map.height:
 		for x in map.width:
 			var cell := Vector2i(x, y)
-			var tile: int = TerrainTiles.tile_for(map, cell)
-			if tile == TerrainTiles.SEA:
-				_sea.set_cell(cell, SOURCE_ID, _atlas_coords(tile))
+			var is_sea: bool = map.get_kind(cell) == TileKind.Kind.SEA
+			_put_quarters(_sea, cell, _quarters_of(TerrainTiles.SEA))
+			if is_sea:
 				continue
-			_sea.set_cell(cell, SOURCE_ID, _atlas_coords(TerrainTiles.SEA))
-			set_cell(cell, SOURCE_ID, _atlas_coords(tile))
+			_put_quarters(self, cell, TerrainTiles.quarters_for(map, cell))
 			var deco: int = TerrainTiles.decoration_for(map, cell)
 			if deco > 0:
-				_decor.set_cell(cell, SOURCE_ID, _atlas_coords(deco))
+				_put_quarters(_decor, cell, _quarters_of(deco))
 
 
-## Atlas coordinates of Kenney tile number N (1-based, row-major).
-static func _atlas_coords(tile: int) -> Vector2i:
-	return Vector2i((tile - 1) % SHEET_COLUMNS, (tile - 1) / SHEET_COLUMNS)
+func _put_quarters(layer: TileMapLayer, cell: Vector2i, quarters: Array[Vector3i]) -> void:
+	for i in quarters.size():
+		var q: Vector3i = quarters[i]
+		var layer_cell := Vector2i(cell.x * 2 + i % 2, cell.y * 2 + i / 2)
+		layer.set_cell(layer_cell, SOURCE_ID, TerrainTiles.atlas_coords(q.x, q.y, q.z))
+
+
+## All four quadrants of one whole tile, in NW, NE, SW, SE order.
+static func _quarters_of(tile: int) -> Array[Vector3i]:
+	return [Vector3i(tile, 0, 0), Vector3i(tile, 1, 0), Vector3i(tile, 0, 1), Vector3i(tile, 1, 1)]
 
 
 static func _build_tile_set() -> TileSet:
 	var ts := TileSet.new()
-	ts.tile_size = Vector2i(ViewConstants.TILE_PX, ViewConstants.TILE_PX)
+	ts.tile_size = Vector2i(QUARTER_PX, QUARTER_PX)
 	var atlas := TileSetAtlasSource.new()
 	atlas.texture = load(SHEET_PATH)
-	atlas.texture_region_size = Vector2i(ViewConstants.TILE_PX, ViewConstants.TILE_PX)
-	for ty in SHEET_ROWS:
-		for tx in SHEET_COLUMNS:
+	atlas.texture_region_size = Vector2i(QUARTER_PX, QUARTER_PX)
+	for ty in ATLAS_ROWS:
+		for tx in ATLAS_COLUMNS:
 			atlas.create_tile(Vector2i(tx, ty))
 	ts.add_source(atlas, SOURCE_ID)
 	return ts

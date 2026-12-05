@@ -27,6 +27,14 @@ func test_other_textures_load() -> void:
 	assert_not_null(_art.cannonball_texture())
 
 
+func test_crate_kinds_look_different_and_are_about_half_a_tile() -> void:
+	var wood: Texture2D = _art.crate_texture("wood")
+	var fish: Texture2D = _art.crate_texture("fish")
+	assert_ne(wood, fish)
+	assert_ne(wood.get_image().get_pixel(16, 20), fish.get_image().get_pixel(16, 20))
+	assert_eq(wood.get_width(), ViewConstants.TILE_PX / 2)
+
+
 func test_textures_are_loaded_once() -> void:
 	assert_same(_art.ship_texture(0), _art.ship_texture(0))
 	assert_same(_art.treasure_texture(), _art.treasure_texture())

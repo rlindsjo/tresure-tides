@@ -10,7 +10,6 @@ const SHIP_NUMBERS: Array[int] = [3, 5, 4, 6]
 const FLAG_NUMBERS: Array[int] = [3, 5, 4, 6]
 ## Grey/black hull used for wrecks.
 const WRECK_SHIP_NUMBER: int = 19
-const CRATE_PART: String = "wood (3)"
 const CANNONBALL_PART: String = "cannonBall"
 const SLOT_COUNT: int = 4
 
@@ -25,11 +24,17 @@ func wreck_texture() -> Texture2D:
 	return _load(PACK + "Ships/ship (%d).png" % WRECK_SHIP_NUMBER)
 
 
-## Wood and fish crates share one picture (the pack has a single crate).
-func crate_texture(_kind: String) -> Texture2D:
-	return _load(PACK + "Ship parts/%s.png" % CRATE_PART)
+## A 32 px crate drawn in code (the pack has none; its wood parts are planks):
+## brown with a cross for "wood", blue-grey with a white fish for "fish".
+## Any other kind is drawn as wood.
+func crate_texture(kind: String) -> Texture2D:
+	var key: String = "crate_fish" if kind == "fish" else "crate_wood"
+	if not _cache.has(key):
+		_cache[key] = _make_crate_texture(kind == "fish")
+	return _cache[key]
 
 
+## The pack's flags are tiny 6x22 pennants; callers scale them up (T4 claim flags).
 func flag_texture(slot: int) -> Texture2D:
 	return _load(PACK + "Ship parts/flag (%d).png" % FLAG_NUMBERS[_slot(slot)])
 
@@ -62,11 +67,26 @@ func _make_x_texture() -> Texture2D:
 	var edge: Color = Color("5a1410")
 	for i in range(4, size - 4):
 		for t in range(-3, 4):
-			var w: int = 3 - absi(t)
 			var c: Color = edge if absi(t) == 3 else ink
-			if w >= 0:
-				_put(img, i + t, i, c)
-				_put(img, size - 1 - i + t, i, c)
+			_put(img, i + t, i, c)
+			_put(img, size - 1 - i + t, i, c)
+	return ImageTexture.create_from_image(img)
+
+
+func _make_crate_texture(fish: bool) -> Texture2D:
+	var size: int = 32
+	var img: Image = Image.create(size, size, false, Image.FORMAT_RGBA8)
+	var body: Color = Color("6f8fa8") if fish else Color("b27a3e")
+	var edge: Color = Color("2f4558") if fish else Color("5e3a17")
+	img.fill_rect(Rect2i(2, 2, size - 4, size - 4), edge)
+	img.fill_rect(Rect2i(4, 4, size - 8, size - 8), body)
+	if fish:
+		img.fill_rect(Rect2i(9, 13, 11, 6), Color.WHITE)
+		img.fill_rect(Rect2i(20, 11, 3, 10), Color.WHITE)
+	else:
+		for i in range(4, size - 4):
+			_put(img, i, i, edge)
+			_put(img, size - 1 - i, i, edge)
 	return ImageTexture.create_from_image(img)
 
 
