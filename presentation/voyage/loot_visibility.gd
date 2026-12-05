@@ -5,7 +5,7 @@ extends RefCounted
 ## Items are dictionaries {kind, id, cell, owner_slot}, sorted by kind order
 ## (crate, wreck, claim, home_dock, treasure) then id. `owner_slot` is the slot
 ## of the owning captain (claims and home docks) or -1.
-## Everything needs a revealed cell (a claim: its dock or any island tile), except the viewer's known undug treasure,
+## Everything needs a revealed cell (a claim: its flag cell), except the viewer's known undug treasure,
 ## which shows through fog (a map piece is for that).
 
 const CRATE: String = "crate"
@@ -34,8 +34,11 @@ static func items_for(state: VoyageState, viewer_id: int) -> Array[Dictionary]:
 			out.append(_item(WRECK, wreck.id, wreck.tile))
 	for claim: IslandClaim in state.claims:
 		var island: IslandSite = state.map.get_island(claim.island_id)
-		if island != null and _island_revealed(state, viewer_id, island):
-			out.append(_item(CLAIM, claim.island_id, _flag_cell(island), _slot_of(state, claim.owner)))
+		if island == null:
+			continue
+		var flag_cell: Vector2i = _flag_cell(island)
+		if Visibility.is_revealed(state, viewer_id, flag_cell):
+			out.append(_item(CLAIM, claim.island_id, flag_cell, _slot_of(state, claim.owner)))
 	for captain: Captain in state.captains:
 		if Visibility.is_revealed(state, viewer_id, captain.home_dock):
 			out.append(_item(HOME_DOCK, captain.id, captain.home_dock, captain.slot))
@@ -44,16 +47,6 @@ static func items_for(state: VoyageState, viewer_id: int) -> Array[Dictionary]:
 			out.append(_item(TREASURE, spot.id, spot.tile))
 	out.sort_custom(_before)
 	return out
-
-
-## Revealed if the dock or any island tile is.
-static func _island_revealed(state: VoyageState, viewer_id: int, island: IslandSite) -> bool:
-	if Visibility.is_revealed(state, viewer_id, island.dock):
-		return true
-	for tile: Vector2i in island.tiles:
-		if Visibility.is_revealed(state, viewer_id, tile):
-			return true
-	return false
 
 
 ## The flag stands on the island tile nearest the dock (ties: lower y, then x).

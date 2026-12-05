@@ -92,7 +92,7 @@ func test_unrevealed_wreck_is_hidden() -> void:
 
 
 func test_claim_on_revealed_island_shows_current_owner_slot() -> void:
-	_reveal(Vector2i(8, 1))
+	_reveal(Vector2i(8, 2))
 	_island(7, Vector2i(8, 1))
 	assert_eq(_items().filter(func(i: Dictionary) -> bool: return i["kind"] == "claim")[0]["owner_slot"], -1)
 	_state.claims[0].owner = _state.captain_for_slot(1).id
@@ -152,9 +152,40 @@ func test_unknown_viewer_sees_nothing() -> void:
 	assert_eq(LootVisibility.items_for(_state, -5).size(), 0)
 
 
-func test_claim_shows_when_only_an_island_tile_is_revealed() -> void:
-	_island(7, Vector2i(20, 1))  # island tile is (20, 2), dock (20, 1)
+func _claims() -> Array:
+	return _items().filter(func(i: Dictionary) -> bool: return i["kind"] == "claim")
+
+
+func test_claim_shows_when_only_its_flag_cell_is_revealed() -> void:
+	_island(7, Vector2i(20, 1))  # island tile (and flag cell) is (20, 2)
 	_reveal(Vector2i(20, 2))
-	var claims: Array = _items().filter(func(i: Dictionary) -> bool: return i["kind"] == "claim")
-	assert_eq(claims.size(), 1)
-	assert_eq(claims[0]["cell"], Vector2i(20, 2), "flag stands on the island tile")
+	assert_eq(_claims().size(), 1)
+	assert_eq(_claims()[0]["cell"], Vector2i(20, 2))
+
+
+func test_claim_hidden_when_only_the_dock_or_another_island_tile_is_revealed() -> void:
+	_island(7, Vector2i(20, 1))
+	_state.map.islands[0].tiles.append(Vector2i(22, 2))
+	_reveal(Vector2i(20, 1))
+	_reveal(Vector2i(22, 2))
+	assert_eq(_claims().size(), 0)
+
+
+func test_flag_cell_tie_goes_to_lower_y_then_lower_x() -> void:
+	# Dock (10, 1); (9, 2) and (11, 2) tie: lower x wins. Adding (11, 0), also
+	# at the same distance, the lower y wins.
+	var site := IslandSite.new()
+	site.id = 7
+	site.harbour = true
+	site.dock = Vector2i(10, 1)
+	site.tiles = [Vector2i(11, 2), Vector2i(9, 2)] as Array[Vector2i]
+	_state.map.islands.append(site)
+	var claim := IslandClaim.new()
+	claim.island_id = 7
+	_state.claims.append(claim)
+	_reveal(Vector2i(9, 2))
+	_reveal(Vector2i(11, 2))
+	assert_eq(_claims()[0]["cell"], Vector2i(9, 2))
+	site.tiles.append(Vector2i(11, 0))
+	_reveal(Vector2i(11, 0))
+	assert_eq(_claims()[0]["cell"], Vector2i(11, 0))
