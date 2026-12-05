@@ -25,7 +25,7 @@ func wreck_texture() -> Texture2D:
 
 
 ## A 32 px crate drawn in code (the pack has none; its wood parts are planks):
-## brown with a cross for "wood", blue-grey with a white fish for "fish".
+## light brown with a cross for "wood", dark brown with a white fish for "fish".
 ## Any other kind is drawn as wood.
 func crate_texture(kind: String) -> Texture2D:
 	var key: String = "crate_fish" if kind == "fish" else "crate_wood"
@@ -76,18 +76,33 @@ func _make_x_texture() -> Texture2D:
 func _make_crate_texture(fish: bool) -> Texture2D:
 	var size: int = 32
 	var img: Image = Image.create(size, size, false, Image.FORMAT_RGBA8)
-	var body: Color = Color("6f8fa8") if fish else Color("b27a3e")
-	var edge: Color = Color("2f4558") if fish else Color("5e3a17")
+	var body: Color = Color("8a5a2b") if fish else Color("b27a3e")
+	var edge: Color = Color("3a220c") if fish else Color("5e3a17")
 	img.fill_rect(Rect2i(2, 2, size - 4, size - 4), edge)
 	img.fill_rect(Rect2i(4, 4, size - 8, size - 8), body)
 	if fish:
-		img.fill_rect(Rect2i(9, 13, 11, 6), Color.WHITE)
-		img.fill_rect(Rect2i(20, 11, 3, 10), Color.WHITE)
+		_draw_fish(img)
 	else:
 		for i in range(4, size - 4):
 			_put(img, i, i, edge)
 			_put(img, size - 1 - i, i, edge)
 	return ImageTexture.create_from_image(img)
+
+
+## White fish pointing left: an ellipse body, a triangle tail and a dark eye.
+func _draw_fish(img: Image) -> void:
+	for y in range(10, 23):
+		for x in range(7, 22):
+			var dx: float = (float(x) - 14.0) / 7.5
+			var dy: float = (float(y) - 16.0) / 5.5
+			if dx * dx + dy * dy <= 1.0:
+				_put(img, x, y, Color.WHITE)
+	for x in range(21, 27):
+		var half: int = x - 20
+		for y in range(16 - half, 17 + half):
+			_put(img, x, y, Color.WHITE)
+	_put(img, 10, 14, Color("3a220c"))
+	_put(img, 11, 14, Color("3a220c"))
 
 
 func _put(img: Image, x: int, y: int, c: Color) -> void:
