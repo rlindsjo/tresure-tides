@@ -37,6 +37,7 @@ func run(state: VoyageState, events: Array[GameEvent]) -> void:
 func _apply(state: VoyageState, cmd: Command, events: Array[GameEvent]) -> void:
 	var ship: Ship = state.get_ship(cmd.captain_id)
 	if ship == null:
+		# Defensive: Voyage.submit already refuses unknown captains.
 		_reject(state, cmd, "no_ship", events)
 	elif cmd is SailToCommand:
 		_sail_to(state, ship, (cmd as SailToCommand).target, events, cmd)
@@ -44,6 +45,8 @@ func _apply(state: VoyageState, cmd: Command, events: Array[GameEvent]) -> void:
 		_claim(state, ship, cmd as ClaimCommand, events)
 	elif cmd is CancelCommand:
 		ship.clear_order()
+	else:
+		_reject(state, cmd, "unsupported_command", events)
 
 
 func _sail_to(state: VoyageState, ship: Ship, target: Vector2i, events: Array[GameEvent],
@@ -52,7 +55,7 @@ func _sail_to(state: VoyageState, ship: Ship, target: Vector2i, events: Array[Ga
 	if route.is_empty():
 		_reject(state, cmd, "unreachable", events)
 		return
-	ship.path = route
+	ship.path = _without_own_cell(route)
 	ship.order_kind = Ship.OrderKind.SAIL
 	ship.order_island_id = -1
 
@@ -69,9 +72,19 @@ func _claim(state: VoyageState, ship: Ship, cmd: ClaimCommand, events: Array[Gam
 	if route.is_empty():
 		_reject(state, cmd, "unreachable", events)
 		return
-	ship.path = route
+	ship.path = _without_own_cell(route)
 	ship.order_kind = Ship.OrderKind.CLAIM
 	ship.order_island_id = island.id
+
+
+## The route starts at the ship's own cell. Drop that first cell when there is
+## somewhere further to go: route[1] is a neighbour (diagonals need both
+## orthogonal cells to be sea), so the straight line from anywhere in the
+## current cell to route[1]'s centre stays on sea. A one-cell route is kept.
+static func _without_own_cell(route: Array[Vector2i]) -> Array[Vector2i]:
+	if route.size() >= 2:
+		return route.slice(1)
+	return route
 
 
 func _reject(state: VoyageState, cmd: Command, reason: String, events: Array[GameEvent]) -> void:

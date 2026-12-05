@@ -5,7 +5,7 @@ extends RefCounted
 ## Per tick the ship turns toward the next waypoint centre at its turn rate,
 ## then moves straight at that point at speed * max(0.3, cos(angle diff)).
 ## Time left in the tick after reaching a waypoint carries on to the next one
-## (turning for the remaining fraction of the tick), so straight paths do not
+## (the turn budget of the tick is shared across waypoints), so straight paths do not
 ## lose time at each cell. The path always starts at the ship's own cell centre,
 ## and every segment joins sea cell centres (diagonals only past sea corners),
 ## so the ship never leaves the sea.
@@ -32,6 +32,7 @@ static func _move(ship: Ship) -> bool:
 	var speed: float = ShipClass.speed(ship.ship_class)
 	var turn_rate: float = ShipClass.turn_rate(ship.ship_class)
 	var time_left: float = TICK_SECONDS
+	var turn_left: float = turn_rate * TICK_SECONDS  # one tick never turns more
 	while time_left > 0.0 and not ship.path.is_empty():
 		var target := Vector2(ship.path[0]) + Vector2(0.5, 0.5)
 		var to_target: Vector2 = target - ship.position
@@ -42,8 +43,9 @@ static func _move(ship: Ship) -> bool:
 			continue
 		var desired: float = to_target.angle()
 		var diff: float = angle_difference(ship.heading, desired)
-		var max_turn: float = turn_rate * time_left
-		ship.heading = wrapf(ship.heading + clampf(diff, -max_turn, max_turn), -PI, PI)
+		var turn: float = clampf(diff, -turn_left, turn_left)
+		turn_left -= absf(turn)
+		ship.heading = wrapf(ship.heading + turn, -PI, PI)
 		var left: float = angle_difference(ship.heading, desired)
 		var v: float = speed * maxf(MIN_SPEED_FACTOR, cos(left))
 		var reach_time: float = dist / v

@@ -25,6 +25,14 @@ func get_captain(captain_id: int) -> Captain:
 	return null
 
 
+## Captain ids are allocated from the id allocator and are NOT slots.
+func captain_for_slot(slot: int) -> Captain:
+	for c: Captain in captains:
+		if c.slot == slot:
+			return c
+	return null
+
+
 func get_ship(captain_id: int) -> Ship:
 	for s: Ship in ships:
 		if s.captain_id == captain_id:
@@ -81,6 +89,13 @@ static func from_dict(d: Dictionary) -> VoyageState:
 		if ship == null:
 			return null
 		s.ships.append(ship)
+	if s.ships.size() != s.captains.size():
+		return null
+	for i: int in s.captains.size():
+		if s.ships[i].captain_id != s.captains[i].id:
+			return null
+		if i > 0 and s.captains[i].id <= s.captains[i - 1].id:
+			return null
 	for cmd_d: Variant in d["pending"]:
 		var cmd: Command = Command.from_dict(cmd_d) if cmd_d is Dictionary else null
 		if cmd == null:

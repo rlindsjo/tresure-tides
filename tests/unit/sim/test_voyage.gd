@@ -281,6 +281,7 @@ func test_voyage_ends_at_exactly_the_duration() -> void:
 	var ended: Array[GameEvent] = v.drain_events()
 	assert_eq(ended.size(), 1)
 	assert_eq(ended[0].type, TimerSystem.EVENT_VOYAGE_ENDED)
+	assert_eq(ended[0].tick, 19)
 
 
 func test_steps_after_the_end_change_nothing() -> void:
@@ -327,6 +328,8 @@ func test_snapshot_continued_matches_the_uninterrupted_run() -> void:
 	var resumed: Voyage = Voyage.from_state(VoyageState.from_dict(parsed))
 	resumed.run_until_end()
 	assert_eq(StateHash.of(resumed.get_state().to_dict()), StateHash.of(whole.get_state().to_dict()))
+	assert_eq(whole.get_state().ships[0].cell(), Vector2i(3, 9))
+	assert_eq(resumed.get_state().ships[0].cell(), Vector2i(3, 9))
 
 
 func test_from_dict_rejects_malformed_state() -> void:
@@ -341,3 +344,151 @@ func test_from_dict_rejects_malformed_state() -> void:
 	bad["ended"] = 1
 	assert_null(VoyageState.from_dict(bad))
 	assert_null(VoyageState.from_dict({}))
+
+
+func test_reordering_mid_cell_never_reverses_progress() -> void:
+	var v: Voyage = _line()
+	v.get_state().ships[0].heading = 0.0
+	v.submit(SimHelpers.sail(1, 0, Vector2i(5, 1)))
+	SimHelpers.step_n(v, 4)  # 0.7 tiles: inside cell 1, past its start
+	var ship: Ship = v.get_state().ships[0]
+	assert_gt(ship.position.x, 1.0)
+	assert_lt(ship.position.x, 1.5)
+	v.submit(SimHelpers.sail(1, 4, Vector2i(9, 1)))
+	var nav := NavGrid.new(v.get_state().map)
+	var last: float = ship.position.x
+	for i: int in 30:
+		v.step()
+		assert_gte(ship.position.x, last, "reversed at step %d" % i)
+		assert_true(nav.is_sailable(ship.cell()))
+		last = ship.position.x
+
+
+func test_reordering_to_a_diagonal_neighbour_stays_on_sea() -> void:
+	var rows: Array[String] = ["....", "....", "...."]
+	var v: Voyage = SimHelpers.voyage(rows, [Vector2i(0, 0)] as Array[Vector2i], [0] as Array[int])
+	v.get_state().ships[0].position = Vector2(0.9, 0.9)
+	v.submit(SimHelpers.sail(1, 0, Vector2i(1, 1)))
+	var ship: Ship = v.get_state().ships[0]
+	v.step()
+	assert_gt(ship.position.x, 0.9)
+	assert_gt(ship.position.y, 0.9)
+	SimHelpers.step_n(v, 10)
+	assert_eq(ship.position, Vector2(1.5, 1.5))
+
+
+func test_claim_order_persists_after_arrival() -> void:
+	var v: Voyage = _claim_voyage()
+	v.run_until_end()
+	var s: Ship = v.get_state().ships[0]
+	assert_true(s.is_stopped())
+	assert_eq(s.order_kind, Ship.OrderKind.CLAIM)
+	assert_eq(s.order_island_id, 3)
+
+
+func test_cancel_clears_a_claim_order() -> void:
+	var v: Voyage = _claim_voyage()
+	v.step()
+	var cancel := CancelCommand.new()
+	cancel.captain_id = 1
+	cancel.tick = 1
+	v.submit(cancel)
+	v.step()
+	var s: Ship = v.get_state().ships[0]
+	assert_eq(s.order_kind, Ship.OrderKind.NONE)
+	assert_eq(s.order_island_id, -1)
+	assert_true(s.is_stopped())
+
+
+func _claim_voyage() -> Voyage:
+	var m: SeaMap = MapFixtures.from_rows(["......", ".##...", "......"] as Array[String])
+	m.home_docks = [Vector2i(0, 0)] as Array[Vector2i]
+	var harbour := IslandSite.new()
+	harbour.id = 3
+	harbour.harbour = true
+	harbour.dock = Vector2i(3, 1)
+	m.islands = [harbour] as Array[IslandSite]
+	var v: Voyage = Voyage.create(m, 1, 20.0, [0] as Array[int])
+	var claim := ClaimCommand.new()
+	claim.captain_id = 1
+	claim.island_id = 3
+	v.submit(claim)
+	return v
+
+
+func test_one_tick_never_turns_more_than_the_turn_budget() -> void:
+	# Waypoints at right angles inside one tick: the galleon (1.5 rad/s) may
+	# turn at most 0.075 rad in a tick, even though it passes several waypoints.
+	var v: Voyage = SimHelpers.voyage(SimHelpers.empty_sea(6, 6),
+		[Vector2i(0, 0)] as Array[Vector2i], [2] as Array[int])
+	var ship: Ship = v.get_state().ships[0]
+	ship.heading = 0.0
+	ship.path = [Vector2i(0, 0), Vector2i(0, 1), Vector2i(1, 1)] as Array[Vector2i]
+	ship.position = Vector2(0.5, 0.5)
+	var before: float = ship.heading
+	v.step()
+	assert_lte(absf(angle_difference(before, ship.heading)), 1.5 / 20.0 + 0.00001)
+
+
+func test_create_rejects_zero_duration() -> void:
+	var m: SeaMap = MapFixtures.from_rows(SimHelpers.empty_sea(10, 5))
+	m.home_docks = [Vector2i(0, 0)] as Array[Vector2i]
+	assert_null(Voyage.create(m, 1, 0.0, [0] as Array[int]))
+	assert_null(Voyage.create(m, 1, -3.0, [0] as Array[int]))
+
+
+func test_submit_rejects_commands_at_or_after_the_duration() -> void:
+	var v: Voyage = _line([SLOOP], 1.0)
+	assert_true(v.submit(SimHelpers.sail(1, 19, Vector2i(5, 1))))
+	assert_false(v.submit(SimHelpers.sail(1, 20, Vector2i(5, 1))))
+
+
+func test_every_event_carries_the_tick_being_run() -> void:
+	var v: Voyage = _line([SLOOP], 1.0)
+	v.get_state().ships[0].heading = 0.0
+	v.submit(SimHelpers.sail(1, 2, Vector2i(2, 1)))
+	v.submit(SimHelpers.sail(1, 2, Vector2i(50, 50)))
+	v.run_until_end()
+	for e: GameEvent in v.drain_events():
+		match e.type:
+			CommandSystem.EVENT_ORDER_REJECTED:
+				assert_eq(e.tick, 2)
+			TimerSystem.EVENT_VOYAGE_ENDED:
+				assert_eq(e.tick, 19)
+			MovementSystem.EVENT_SHIP_ARRIVED:
+				assert_between(e.tick, 3, 19)
+
+
+func test_unsupported_command_type_is_rejected() -> void:
+	var v: Voyage = _line()
+	var base := Command.new()
+	base.captain_id = 1
+	var sys := CommandSystem.new(NavGrid.new(v.get_state().map))
+	var events: Array[GameEvent] = []
+	v.get_state().pending.append(base)
+	sys.run(v.get_state(), events)
+	assert_eq(events.size(), 1)
+	assert_eq(events[0].data["reason"], "unsupported_command")
+
+
+func test_captain_for_slot_finds_by_slot_not_id() -> void:
+	var m: SeaMap = MapFixtures.from_rows(SimHelpers.empty_sea(10, 5))
+	m.home_docks = [Vector2i(0, 0), Vector2i(9, 4)] as Array[Vector2i]
+	var s: VoyageState = Voyage.create(m, 1, 5.0, [0, 0] as Array[int]).get_state()
+	s.captains[1].id = 7
+	assert_eq(s.captain_for_slot(1).id, 7)
+	assert_null(s.captain_for_slot(5))
+
+
+func test_state_from_dict_rejects_mismatched_ships_and_captains() -> void:
+	var d: Dictionary = _busy_voyage().get_state().to_dict()
+	var bad: Dictionary = d.duplicate(true)
+	bad["ships"].remove_at(1)
+	assert_null(VoyageState.from_dict(bad))
+	bad = d.duplicate(true)
+	bad["ships"][0]["captain_id"] = 2
+	assert_null(VoyageState.from_dict(bad))
+	bad = d.duplicate(true)
+	bad["captains"].reverse()
+	bad["ships"].reverse()
+	assert_null(VoyageState.from_dict(bad))

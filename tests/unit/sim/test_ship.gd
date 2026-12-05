@@ -67,4 +67,10 @@ func test_from_dict_rejects_malformed_input() -> void:
 	bad = d.duplicate(true)
 	bad["order"] = {"kind": 9, "island_id": 0}
 	assert_null(Ship.from_dict(bad))
+	bad = d.duplicate(true)
+	bad["cargo"] = ["gold"]
+	assert_null(Ship.from_dict(bad))
+	bad = d.duplicate(true)
+	bad["action"]["kind"] = 9
+	assert_null(Ship.from_dict(bad))
 	assert_null(Ship.from_dict({}))
