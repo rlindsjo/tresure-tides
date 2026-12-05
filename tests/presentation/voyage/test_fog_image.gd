@@ -77,3 +77,34 @@ func test_layer_uploads_only_when_the_player_fog_changes() -> void:
 	player.fog[20] = 1
 	runner.step_once()
 	assert_eq(layer.fog_image.upload_count, 2)
+
+
+func _bound_layer() -> FogLayer:
+	var v: Voyage = SimHelpers.voyage(SimHelpers.empty_sea(30, 3),
+		[Vector2i(1, 1)] as Array[Vector2i], [ShipClass.Kind.SLOOP] as Array[int])
+	var runner := VoyageRunner.new()
+	add_child_autofree(runner)
+	runner.setup(v)
+	var layer := FogLayer.new()
+	add_child_autofree(layer)
+	layer.bind(runner)
+	return layer
+
+
+func test_fog_sprite_uses_the_rounding_shader() -> void:
+	var mat: ShaderMaterial = _bound_layer().sprite().material as ShaderMaterial
+	assert_not_null(mat)
+	assert_not_null(mat.shader)
+	assert_true(mat.shader.code.contains("smoothstep"))
+
+
+func test_fog_shader_defaults_are_a_narrow_edge() -> void:
+	var shader: Shader = (_bound_layer().sprite().material as ShaderMaterial).shader
+	var names: Array[String] = []
+	for u: Dictionary in shader.get_shader_uniform_list():
+		names.append(str(u["name"]))
+	assert_eq(names, ["blur_radius", "edge_low", "edge_high"] as Array[String])
+	var code: String = shader.code
+	assert_true(code.contains("blur_radius : hint_range(0.0, 2.0) = 0.9"))
+	assert_true(code.contains("edge_low : hint_range(0.0, 1.0) = 0.40"))
+	assert_true(code.contains("edge_high : hint_range(0.0, 1.0) = 0.60"))
