@@ -42,7 +42,9 @@ func _add_terrain_layer() -> void:
 
 
 func _add_loot_layer() -> void:
-	pass  # T4
+	var layer := LootLayer.new()
+	_add_layer(layer)
+	layer.bind(runner, art as VoyageArt)
 
 
 func _add_ships_layer() -> void:
@@ -54,7 +56,9 @@ func _add_route_layer() -> void:
 
 
 func _add_fog_layer() -> void:
-	pass  # T4
+	var layer := FogLayer.new()
+	_add_layer(layer)
+	layer.bind(runner)
 
 
 func _add_camera() -> void:
