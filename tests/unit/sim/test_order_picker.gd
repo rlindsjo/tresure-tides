@@ -102,9 +102,15 @@ func test_tap_on_unrevealed_harbour_island_sails_to_nearest_sea_instead_of_claim
 	_assert_sail(cmd, Vector2i(8, 3))
 
 
-func test_tap_on_unrevealed_treasure_land_does_not_reveal_the_spot() -> void:
+func test_known_treasure_under_fog_sails_to_its_access_cell() -> void:
 	var s: VoyageState = _state()
 	s.get_captain(1).known_treasure = [5] as Array[int]
+	s.get_captain(1).fog.fill(0)
+	_assert_sail(OrderPicker.pick(s, 1, PLAIN_TILE), TREASURE_ACCESS)
+
+
+func test_unknown_treasure_under_fog_still_sails_to_nearest_sea() -> void:
+	var s: VoyageState = _state()
 	s.get_captain(1).fog.fill(0)
 	_assert_sail(OrderPicker.pick(s, 1, PLAIN_TILE), Vector2i(14, 5))
 

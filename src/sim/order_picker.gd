@@ -10,20 +10,21 @@ const HOME_ISLET_RANGE: int = 4
 const NEAREST_SEA_RANGE: int = 3
 
 
-## The command for tapping `cell`, or null for no order. Never reveals what is
-## on a cell the captain has not seen.
+## The command for tapping `cell`, or null for no order. Except for treasure
+## spots the captain already knows, never reveals what is on an unseen cell.
 static func pick(state: VoyageState, captain_id: int, cell: Vector2i) -> Command:
 	var captain: Captain = state.get_captain(captain_id)
 	var map: SeaMap = state.map
 	if captain == null or not map.in_bounds(cell):
 		return null
+	# A known spot counts even under fog: the captain already knows it is there.
+	var access: Variant = _known_treasure_access(state, captain, cell)
+	if access != null:
+		return _sail(state, captain_id, access)
 	if map.is_sailable(cell):
 		return _sail(state, captain_id, cell)
 	if not Visibility.is_revealed(state, captain_id, cell):
 		return _sail_near(state, captain_id, cell)
-	var access: Variant = _known_treasure_access(state, captain, cell)
-	if access != null:
-		return _sail(state, captain_id, access)
 	var island: IslandSite = _island_at(map, cell)
 	if island != null and island.harbour:
 		var claim: IslandClaim = state.get_claim(island.id)
