@@ -21,6 +21,7 @@ Newest first. One entry per decision: date, decision, reason, who decided.
 - Captains who tie on banked value share the better placement and its bonus. Decided by: owner (proposed by orchestrator).
 - Cargo still on board when the timer runs out is lost. Decided by: owner (proposed by orchestrator).
 - Banking takes time: a ship stopped at its home dock unloads one item every 0.5 s (each cargo slot is one item, the gold purse is one item); leaving early keeps the rest on board. Reason: lets the home dock become congested later. Decided by: owner.
+- Fairness fallback: if the generator needs too many retries or makes samey maps under the strict rule, fairness may instead ignore each dock's 1 to 2 worst sites among its nearest loot sites (so one far-off site does not fail a map), accepting that some maps are slightly less fair. The orchestrator may switch without asking again and reports it. Decided by: owner.
 - Map fairness: for each home dock, the mean sea-path distance to its nearest 6 loot sites (wrecks, treasure, claimable island docks); the largest mean is at most 1.15 x the smallest. Decided by: owner.
 
 ## 2026-12-05 M1 technical choices (within the design)
