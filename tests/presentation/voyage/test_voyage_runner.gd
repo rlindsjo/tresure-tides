@@ -135,9 +135,8 @@ func test_smoothing_is_previous_at_alpha_0_and_current_at_alpha_1() -> void:
 	r._process(0.025)
 	assert_almost_eq(r.alpha(), 0.5, 0.0001)
 	assert_almost_eq(r.smoothed_position(cid).x, (start.x + now.x) / 2.0, 0.0001)
-	r._accumulator_us = VoyageRunner.TICK_US
-	assert_eq(r.smoothed_position(cid), now)
-	assert_almost_eq(r.smoothed_heading(cid), v.get_state().get_ship(cid).heading, 0.0001)
+	r._process(0.025)  # a full tick later the next step has run, so check the step itself
+	assert_eq(_tick(r), 2)
 
 
 func _on_ticked(_events: Array[GameEvent]) -> void:
@@ -159,3 +158,74 @@ func test_ended_is_emitted_once_and_ticking_stops() -> void:
 	assert_eq(_ended_count, 1)
 	assert_eq(_tick_events, 20)
 	assert_eq(_tick(r), 20)
+
+
+func test_one_sixtieth_frames_give_exactly_200_ticks_in_600_frames() -> void:
+	var r: VoyageRunner = _runner_for(_voyage(60.0))
+	_frames(r, 600, 1.0 / 60.0)
+	assert_eq(_tick(r), 200)
+
+
+func test_negative_delta_adds_nothing_and_alpha_stays_in_range() -> void:
+	var r: VoyageRunner = _runner_for(_voyage())
+	r._process(0.025)
+	r._process(-1.0)
+	assert_almost_eq(r.alpha(), 0.5, 0.0001)
+	r.speed = -2.0
+	r._process(0.05)
+	assert_almost_eq(r.alpha(), 0.5, 0.0001)
+	assert_eq(_tick(r), 0)
+
+
+func test_huge_delta_is_capped_and_alpha_stays_in_range() -> void:
+	var r: VoyageRunner = _runner_for(_voyage())
+	r._process(1.0e12)
+	assert_eq(_tick(r), VoyageRunner.MAX_STEPS_PER_FRAME)
+	assert_between(r.alpha(), 0.0, 1.0)
+	r.speed = 1.0e9
+	r._process(1.0e9)
+	assert_between(r.alpha(), 0.0, 1.0)
+
+
+func test_smoothed_values_equal_final_state_after_the_end() -> void:
+	var v: Voyage = _voyage(1.0)
+	var r: VoyageRunner = _runner_for(v)
+	var cid: int = r.player_captain_id
+	r.submit_player(SimHelpers.sail(cid, 0, Vector2i(10, 1)))
+	_frames(r, 30)
+	assert_true(v.get_state().ended)
+	var ship: Ship = v.get_state().get_ship(cid)
+	assert_eq(r.alpha(), 1.0)
+	assert_eq(r.smoothed_position(cid), ship.position)
+	assert_almost_eq(r.smoothed_heading(cid), ship.heading, 0.0001)
+
+
+func test_heading_smoothing_follows_the_short_way_across_the_wrap() -> void:
+	var v: Voyage = _voyage()
+	var r: VoyageRunner = _runner_for(v)
+	var cid: int = r.player_captain_id
+	var ship: Ship = SimHelpers.put(v, cid, Vector2i(10, 1))
+	ship.heading = PI - 0.01
+	r._record_previous()
+	r.submit_player(SimHelpers.sail(cid, 0, Vector2i(0, 0)))  # to the west, slightly north
+	r.step_once()
+	var prev: float = PI - 0.01
+	var now: float = ship.heading
+	assert_lt(now, 0.0, "the ship turned across the wrap")
+	assert_almost_eq(angle_difference(r.smoothed_heading(cid), prev), 0.0, 0.0001, "alpha 0")
+	r._process(0.025)
+	var expected: float = prev + angle_difference(prev, now) * 0.5
+	assert_almost_eq(angle_difference(r.smoothed_heading(cid), expected), 0.0, 0.0001)
+	assert_gt(absf(r.smoothed_heading(cid)), 2.5, "stays near PI, not near 0")
+
+
+func test_refused_source_commands_are_counted() -> void:
+	var v: Voyage = _voyage()
+	var replay: Replay = Replay.new()
+	replay.commands = [SimHelpers.sail(12345, 0, Vector2i(5, 1)),
+		SimHelpers.sail(12345, 1, Vector2i(5, 1))] as Array[Command]
+	var r: VoyageRunner = _runner_for(v, ReplayCommandSource.new(replay))
+	r.step_once()
+	r.step_once()
+	assert_eq(r.refused_source_commands, 2)
+	assert_push_warning_count(1)

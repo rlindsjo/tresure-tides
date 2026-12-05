@@ -21,6 +21,9 @@ var paused: bool = false
 
 var _accumulator_us: int = 0
 var _ended_emitted: bool = false
+## Commands from the source that voyage.submit refused (a bug in the source).
+var refused_source_commands: int = 0
+var _warned_refused: bool = false
 ## captain_id -> {"position": Vector2, "heading": float} before the last step.
 var _previous: Dictionary = {}
 
@@ -31,6 +34,9 @@ func setup(new_voyage: Voyage, new_source: CommandSource = null) -> void:
 	source = new_source
 	_accumulator_us = 0
 	_ended_emitted = false
+	refused_source_commands = 0
+	_warned_refused = false
+	_previous.clear()
 	var state: VoyageState = voyage.get_state()
 	var player: Captain = state.captain_for_slot(0)
 	player_captain_id = player.id if player != null else -1
@@ -40,12 +46,14 @@ func setup(new_voyage: Voyage, new_source: CommandSource = null) -> void:
 func _process(delta: float) -> void:
 	if voyage == null or paused or voyage.get_state().ended:
 		return
-	_accumulator_us += int(round(delta * speed * 1_000_000.0))
+	# Clamp first: a negative or huge delta must not lose ticks or overflow.
+	var max_us: float = float((MAX_STEPS_PER_FRAME + 1) * TICK_US)
+	_accumulator_us += int(clampf(round(delta * speed * 1_000_000.0), 0.0, max_us))
 	var steps: int = 0
 	while _accumulator_us >= TICK_US and steps < MAX_STEPS_PER_FRAME \
 			and not voyage.get_state().ended:
 		_accumulator_us -= TICK_US
-		step()
+		_step()
 		steps += 1
 	if _accumulator_us >= TICK_US:
 		_accumulator_us %= TICK_US  # over the cap: drop the excess, never spiral
@@ -53,16 +61,20 @@ func _process(delta: float) -> void:
 
 ## Runs exactly one tick now (ignores pause and the accumulator).
 func step_once() -> void:
-	step()
+	_step()
 
 
-func step() -> void:
+func _step() -> void:
 	var state: VoyageState = voyage.get_state()
 	if state.ended:
 		return
 	if source != null:
 		for cmd: Command in source.commands_for_tick(state.tick):
-			voyage.submit(cmd)
+			if not voyage.submit(cmd):
+				refused_source_commands += 1
+				if not _warned_refused:
+					_warned_refused = true
+					push_warning("VoyageRunner: command source gave a command the voyage refused (tick %d)." % state.tick)
 	_record_previous()
 	voyage.step()
 	var events: Array[GameEvent] = voyage.drain_events()
@@ -84,8 +96,11 @@ func submit_player(cmd: Command) -> bool:
 	return voyage.submit(cmd)
 
 
-## How far we are into the next tick, in [0, 1).
+## How far we are into the next tick, in [0, 1]; 1.0 once the voyage has ended
+## so smoothed values equal the final state.
 func alpha() -> float:
+	if voyage != null and voyage.get_state().ended:
+		return 1.0
 	return float(_accumulator_us) / float(TICK_US)
 
 
