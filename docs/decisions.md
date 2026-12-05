@@ -4,6 +4,9 @@ Newest first. One entry per decision: date, decision, reason, who decided.
 
 ## 2026-12-05 M2 scope (owner's answers)
 - A treasure spot known to the player shows through fog (map and minimap) and tapping it sails to its access tile, even unexplored. Reason: that is what a map piece is for. Decided by: owner.
+- A claim flag (or white unclaimed pennant) stands on the island tile nearest its dock and shows exactly when that tile is explored. Reason: simplest rule that never draws a flag hidden under fog. Decided by: orchestrator (reviewer's finding).
+- Unexplored fog is fully opaque; only its edge is soft. Reason: the spec's 85% let island shapes show through, leaking the map. Decided by: orchestrator.
+- Terrain is drawn with 32 px quarter tiles chosen from each corner's neighbours. Reason: whole Kenney tiles drew strip ends and thin strips (about 17% of land) as flat squares; the pack has corner and edge pieces but no concave sea corner, which stays plain sand. Decided by: orchestrator (reviewer's finding).
 - Accepted: a tap on fogged land gives "nearest sea" while fogged sea gives SailTo(cell), so a tap hints land from sea. Reason: SailTo onto land would be rejected anyway, and the player cannot see the difference before tapping. Decided by: orchestrator (reviewer's nit).
 - Rivals sit at their home docks in M2; AI comes in M3. Reason: Playtest 1 is about sailing feel and map size. Decided by: owner.
 - Explored tiles show terrain, crates, wrecks, claims and known treasure live; rival ships show only within the player's 5-tile vision (same measure as the fog). Decided by: owner.
