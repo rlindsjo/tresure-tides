@@ -2,6 +2,13 @@
 
 Newest first. One entry per decision: date, decision, reason, who decided.
 
+## 2026-12-05 M1 T6 choices
+- Crate ids are crate point indexes; ships passing over a crate collect it; the lower captain id wins a contested crate, wreck or spot. Decided by: orchestrator.
+- Actions complete on the 60th qualifying tick; a different action never interrupts one in progress, except that dock work (banking, ordered claim) pre-empts salvage. Decided by: orchestrator, within the owner's rule.
+- A wreck with only cargo the ship cannot fit is not a salvage target (no endless loop). A map piece is used up even when no hidden spot is left. Decided by: orchestrator.
+- Claiming an island you already own just clears the order. Island income first pays 20 s after the claim. Decided by: orchestrator.
+- Banking: the first item lands after 10 stopped ticks; moving resets the count. Decided by: orchestrator, within the owner's rule.
+
 ## 2026-12-05 M1 T4/T5 choices
 - `Voyage.create` takes a ready `SeaMap` rather than a captain count; a generating factory comes with `MapGenerator`. Reason: tests can use small hand-made maps. Decided by: orchestrator (reviewer's suggestion).
 - Fog is measured from the ship's exact position, not its cell centre. Reason: smoother reveal as ships move. Decided by: orchestrator.
