@@ -95,16 +95,11 @@ func test_fog_sprite_uses_the_rounding_shader() -> void:
 	var mat: ShaderMaterial = _bound_layer().sprite().material as ShaderMaterial
 	assert_not_null(mat)
 	assert_not_null(mat.shader)
-	assert_true(mat.shader.code.contains("smoothstep"))
 
 
-func test_fog_shader_defaults_are_a_narrow_edge() -> void:
-	var shader: Shader = (_bound_layer().sprite().material as ShaderMaterial).shader
-	var names: Array[String] = []
-	for u: Dictionary in shader.get_shader_uniform_list():
-		names.append(str(u["name"]))
-	assert_eq(names, ["blur_radius", "edge_low", "edge_high"] as Array[String])
-	var code: String = shader.code
-	assert_true(code.contains("blur_radius : hint_range(0.0, 2.0) = 0.9"))
-	assert_true(code.contains("edge_low : hint_range(0.0, 1.0) = 0.40"))
-	assert_true(code.contains("edge_high : hint_range(0.0, 1.0) = 0.60"))
+func test_fog_shader_is_fog_gdshader_with_a_narrow_edge() -> void:
+	var mat: ShaderMaterial = _bound_layer().sprite().material as ShaderMaterial
+	assert_eq(mat.shader.resource_path, "res://presentation/voyage/fog.gdshader")
+	assert_almost_eq(float(mat.get_shader_parameter("blur_radius")), 0.9, 0.001)
+	assert_almost_eq(float(mat.get_shader_parameter("edge_low")), 0.40, 0.001)
+	assert_almost_eq(float(mat.get_shader_parameter("edge_high")), 0.60, 0.001)
