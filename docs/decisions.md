@@ -2,6 +2,15 @@
 
 Newest first. One entry per decision: date, decision, reason, who decided.
 
+## 2026-12-05 M0 setup choices
+- Godot pinned to 4.7.2 stable, in /Applications, run as `godot` (or `$GODOT`). Reason: latest stable on the owner's machine at project start. Decided by: owner.
+- Test framework: GUT, vendored in `addons/gut`. Reason: pure GDScript, simple headless CLI runner. Decided by: orchestrator, approved by owner.
+- Renderer: Compatibility (OpenGL). Reason: required for web export and safest on mid-range phones. Decided by: orchestrator, approved by owner.
+- Layering: `persistence` may use `harbour` (as well as `core` and `sim`), so it can save harbour state; `harbour` may use `core` and `sim`. Enforced by `tools/check_layers.sh`. Decided by: owner.
+- Enum members are UPPER_CASE (Godot style guide). Reason: the layer check flags Godot node class names used as words in `src/`, so PascalCase members like `Tree` or `Label` would be rejected. Decided by: orchestrator.
+- The layer check starts about 45 processes per file (about 14 s for 200 files). Make it a single pass only if `test.sh` gets slow. Reason: fast enough for M1 to M3. Decided by: orchestrator.
+- `tools/simulate.sh` and `tools/export_all.sh` start as placeholders until M3 and M6. Reason: M0 only needs test and capture to work. Decided by: orchestrator, approved by owner.
+
 ## 2026-12-05 Crew morale deferred to M7
 - Crew morale (rises with banking, raids and trade; falls while scrubbing paint or being hit; affects reload, salvage and claim speed; possibly tied to the tavern and fish) is a stretch goal for M7, not version 1. Reason: paint already slows a painted ship, so morale would double the penalty and add balancing and screen clutter before the core voyage is playtested. Decided by: owner.
 

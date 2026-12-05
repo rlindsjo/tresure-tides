@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# Render frames of a scene to PNG with Godot's Movie Maker mode.
+# Usage: tools/capture.sh [SCENE] [FRAMES] [OUT_DIR]
+# FRAMES is a positive integer (default 20). OUT_DIR may only hold earlier
+# capture output (frameNNN.png, frame.wav, .gdignore); anything else makes it refuse.
+# Env: GODOT=/path/to/godot overrides the Godot binary.
+set -euo pipefail
+
+usage() {
+    echo "Usage: tools/capture.sh [SCENE] [FRAMES] [OUT_DIR]" >&2
+}
+
+SCENE="${1:-res://presentation/capture/empty_capture.tscn}"
+FRAMES="${2:-20}"
+FPS=20 # matches the simulation tick
+GODOT="${GODOT:-godot}"
+
+case "$FRAMES" in
+    ''|*[!0-9]*)
+        echo "ERROR: FRAMES must be a positive integer, got '$FRAMES'" >&2
+        usage
+        exit 2
+        ;;
+esac
+if [ "$((10#$FRAMES))" -lt 1 ]; then
+    echo "ERROR: FRAMES must be a positive integer, got '$FRAMES'" >&2
+    usage
+    exit 2
+fi
+FRAMES=$((10#$FRAMES))
+
+NAME="$(basename "$SCENE")"
+NAME="${NAME%.*}"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+OUT_DIR="${3:-$ROOT/captures/$NAME}"
+# Resolve to an absolute path relative to the caller's cwd (we cd to ROOT later).
+OUT_PARENT="$(dirname "$OUT_DIR")"
+mkdir -p "$OUT_PARENT"
+OUT_DIR="$(cd "$OUT_PARENT" && pwd)/$(basename "$OUT_DIR")"
+
+if ! command -v "$GODOT" >/dev/null 2>&1; then
+    echo "ERROR: Godot binary '$GODOT' not found. Install Godot 4 or set GODOT=/path/to/godot." >&2
+    exit 1
+fi
+
+# Refuse a folder holding anything other than earlier capture output.
+if [ -d "$OUT_DIR" ]; then
+    OTHER="$(find "$OUT_DIR" -mindepth 1 -maxdepth 1 ! -name 'frame[0-9]*.png' ! -name 'frame.wav' ! -name '.gdignore' | head -n 1)"
+    if [ -n "$OTHER" ]; then
+        echo "ERROR: $OUT_DIR contains files that are not capture output (e.g. $OTHER); use an empty or dedicated folder." >&2
+        exit 2
+    fi
+fi
+
+mkdir -p "$OUT_DIR"
+find "$OUT_DIR" -mindepth 1 -maxdepth 1 \( -name 'frame[0-9]*.png' -o -name 'frame.wav' \) -delete
+
+# Keep Godot from importing captured frames: never let it see them.
+touch "$OUT_DIR/.gdignore"
+mkdir -p "$ROOT/captures"
+touch "$ROOT/captures/.gdignore"
+
+cd "$ROOT"
+LIMIT=$((FRAMES / FPS + 60))
+# Movie Maker needs a real renderer, so no --headless; a window may open briefly.
+# perl alarm gives a hard time limit without needing coreutils' timeout.
+status=0
+perl -e 'alarm shift; exec @ARGV' "$LIMIT" "$GODOT" --path "$ROOT" \
+    --write-movie "$OUT_DIR/frame.png" --fixed-fps "$FPS" --disable-vsync \
+    --quit-after "$FRAMES" "$SCENE" || status=$?
+if [ "$status" -eq 142 ] || [ "$status" -eq 14 ]; then
+    echo "capture failed: Godot exceeded the ${LIMIT}s time limit and was killed" >&2
+    exit 1
+elif [ "$status" -ne 0 ]; then
+    echo "capture failed: Godot exited with status $status" >&2
+    exit 1
+fi
+
+COUNT="$(find "$OUT_DIR" -maxdepth 1 -name 'frame[0-9]*.png' | wc -l | tr -d ' ')"
+MIN=$((FRAMES - 1))
+if [ "$COUNT" -lt "$MIN" ]; then
+    echo "capture failed: expected about $FRAMES frames in $OUT_DIR, found $COUNT" >&2
+    exit 1
+fi
+echo "Wrote $COUNT frames to $OUT_DIR"

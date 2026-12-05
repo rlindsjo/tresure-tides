@@ -1,0 +1,2 @@
+src/sim/ui.gd:2: presentation-ref: const UI = preload("res://presentation/ui/hud.gd")
+Layer check FAILED: 1 violation(s)

@@ -1,0 +1,46 @@
+src/core/apis.gd:2: forbidden-api: Input.is_action_pressed("x")
+src/core/apis.gd:3: forbidden-api: var e: InputEventKey
+src/core/apis.gd:3: node-class: var e: InputEventKey
+src/core/apis.gd:4: forbidden-api: Time.get_ticks_msec()
+src/core/apis.gd:5: forbidden-api: OS.get_ticks_msec()
+src/core/apis.gd:6: forbidden-api: OS.get_unix_time()
+src/core/apis.gd:7: forbidden-api: OS.get_system_time_secs()
+src/core/apis.gd:8: forbidden-api: get_tree().quit()
+src/core/apis.gd:9: forbidden-api: get_node("a")
+src/core/apis.gd:10: forbidden-api: var n = $Sprite
+src/core/apis.gd:11: forbidden-api: var p: PackedScene
+src/core/apis.gd:12: forbidden-api: p.instantiate()
+src/core/apis.gd:13: forbidden-api: var s = load("res://x.tscn")
+src/core/apis.gd:14: forbidden-api: var t = preload("res://y.scn")
+src/core/apis.gd:15: forbidden-api: Engine.get_frames_drawn()
+src/core/apis.gd:16: forbidden-api: await foo.bar
+src/core/apis.gd:17: global-random: randomize()
+src/core/apis.gd:18: forbidden-api: var th = Thread.new()
+src/core/apis.gd:19: forbidden-api: var mu: Mutex
+src/core/apis.gd:20: forbidden-api: var se: Semaphore
+src/core/apis.gd:21: forbidden-api: WorkerThreadPool.add_task(f)
+src/core/apis.gd:22: forbidden-api: Performance.get_monitor(0)
+src/core/apis.gd:23: forbidden-api: DisplayServer.window_set_title("x")
+src/core/nodes.gd:2: node-class: var a = Node2D.new()
+src/core/nodes.gd:3: node-class: var t = Timer.new()
+src/core/nodes.gd:4: forbidden-api: add_child(t)
+src/core/nodes.gd:5: forbidden-api: var v = get_viewport()
+src/core/nodes.gd:6: node-class: var w: Viewport
+src/core/nodes.gd:7: node-class: var st: SceneTree
+src/core/nodes.gd:8: node-class: var win: Window
+src/core/nodes.gd:9: node-class: var ml: MainLoop
+src/core/nodes.gd:10: forbidden-api: var f = Engine.get_main_loop()
+src/core/nodes.gd:11: forbidden-api: var p = Engine.get_physics_frames()
+src/core/nodes.gd:12: forbidden-api: Engine.time_scale = 2.0
+src/core/nodes.gd:13: forbidden-api: var par = get_parent()
+src/core/nodes.gd:14: forbidden-api: queue_free()
+src/core/nodes.gd:15: forbidden-api: var c = Callable(Time)
+src/core/nodes.gd:16: forbidden-api: var name = OS.get_name()
+src/core/nodes.gd:17: forbidden-api: var x = Input
+src/core/nodes.gd:18: forbidden-api: var m = InputMap.get_actions()
+src/core/nodes.gd:19: forbidden-api: var ev: InputEventMouseButton
+src/core/nodes.gd:19: node-class: var ev: InputEventMouseButton
+src/core/scene_strings.gd:1: forbidden-api: const A = "res://assets/a.tscn"
+src/core/scene_strings.gd:2: forbidden-api: const B = 'res://b.scn'
+src/core/scene_strings.gd:3: forbidden-api: var list = ["res://c.tscn", "ok"]
+Layer check FAILED: 45 violation(s)

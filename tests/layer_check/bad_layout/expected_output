@@ -1,0 +1,5 @@
+src/core/art.png:1: foreign-file: art.png
+src/core/notes.txt:1: foreign-file: notes.txt
+src/loose.gd:1: unknown-area: file directly in src/ (must be inside one of: core map sim ai harbour persistence)
+src/stuff/thing.gd:1: unknown-area: unknown area folder "stuff" (known: core map sim ai harbour persistence)
+Layer check FAILED: 4 violation(s)

@@ -59,7 +59,8 @@ docs/                design.md, decisions.md, questions.md, interventions.md, ki
    `randf()`/`randi()`, or load scenes. Use `RefCounted` or `Resource` classes.
 2. **Dependencies point one way.** `presentation/` may use `src/`; `src/` never
    uses `presentation/`. Inside `src/`: `core` ← `map` ← `sim` ← `ai`;
-   `harbour` and `persistence` may use `core` and read `sim` results.
+   `harbour` and `persistence` may use `core` and read `sim` results;
+   `persistence` may also use `harbour` to save it.
    `tools/check_layers.sh` enforces this and is part of `tools/test.sh`.
 3. **Swappable presentation.** Presentation only reads state and events and
    sends commands. It must be possible to replace it (3D, text, test harness)
@@ -104,7 +105,7 @@ Findings are fixed (and re-reviewed if significant) before merging.
 
 ## Commands
 
-The tools are created in milestone M0. Until then they don't exist.
+`simulate.sh` and `export_all.sh` are placeholders until M3 and M6.
 
 | Command | What it does |
 |---------|--------------|
@@ -115,11 +116,10 @@ The tools are created in milestone M0. Until then they don't exist.
 
 ## Environment
 
-- Godot 4: **not yet installed** on this Mac. At M0, check `godot --version`.
-  If it's missing, ask the owner to install it (for example
-  `brew install --cask godot`). Then pin the exact version here.
-- Pinned Godot version: _to be set in M0_.
-- Test framework (GUT or gdUnit4): _to be chosen in M0, recorded in decisions.md_.
+- Godot is installed at `/Applications/Godot.app`, linked as `godot` in
+  `~/.local/bin`. Tool scripts use `${GODOT:-godot}`.
+- Pinned Godot version: **4.7.2.stable**.
+- Test framework: **GUT 9.7.1**, vendored in `addons/gut` (see decisions.md).
 
 ## Logs to keep
 

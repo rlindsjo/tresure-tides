@@ -4,11 +4,15 @@
 export_presets.cfg.bak
 /android/
 /build/
+/export/
 /exports/
 
 # Captures and simulation output
 /captures/
 /sim_results/
+
+# Temporary files
+*.tmp
 
 # OS
 .DS_Store

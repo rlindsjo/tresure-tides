@@ -1,0 +1,3 @@
+src/harbour/uses_ai.gd:2: layer-dependency: const C = preload("res://src/ai/captain.gd")
+src/map/uses_ai.gd:2: layer-dependency: const C = preload("res://src/ai/captain.gd")
+Layer check FAILED: 2 violation(s)

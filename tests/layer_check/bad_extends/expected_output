@@ -1,0 +1,17 @@
+src/core/commented.gd:1: extends: extends Node2D # comment
+src/core/commented.gd:1: node-class: extends Node2D # comment
+src/core/ctrl.gd:1: extends: class_name LcFixtureCtrl extends Control
+src/core/ctrl.gd:1: node-class: class_name LcFixtureCtrl extends Control
+src/core/inner_node.gd:2: extends: class InnerNode extends Node:
+src/core/inner_node.gd:2: node-class: class InnerNode extends Node:
+src/core/node_thing.gd:1: extends: extends Node
+src/core/node_thing.gd:1: node-class: extends Node
+src/core/path.gd:1: extends: extends "res://presentation/ship.gd"
+src/core/path.gd:1: presentation-ref: extends "res://presentation/ship.gd"
+src/core/semi.gd:1: extends: extends Node;
+src/core/semi.gd:1: node-class: extends Node;
+src/core/spaced.gd:1: extends: extends   Node
+src/core/spaced.gd:1: node-class: extends   Node
+src/core/sprite_thing.gd:1: extends: extends Sprite2D
+src/core/sprite_thing.gd:1: node-class: extends Sprite2D
+Layer check FAILED: 16 violation(s)

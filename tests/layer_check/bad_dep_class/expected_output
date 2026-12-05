@@ -1,0 +1,5 @@
+src/core/uses_icon.gd:2: layer-dependency: var i: LcFixtureIcon
+src/core/uses_sim.gd:2: layer-dependency: var s: LcFixtureShip
+src/sim/uses_abs.gd:2: layer-dependency: var a: LcFixtureAbsAi
+src/sim/uses_ai.gd:2: layer-dependency: func f(c: LcFixtureCaptain):
+Layer check FAILED: 4 violation(s)

@@ -1,0 +1,5 @@
+src/core/paths.gd:1: relative-path: const A = "../other/thing.gd"
+src/core/paths.gd:2: relative-path: const B = './local.gd'
+src/core/paths.gd:3: relative-path: var c = load("../x.gd")
+src/core/paths.gd:4: relative-path: var d = "res://src/../core/x.gd"
+Layer check FAILED: 4 violation(s)
