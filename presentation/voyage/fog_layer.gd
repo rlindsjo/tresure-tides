@@ -1,14 +1,22 @@
 class_name FogLayer
 extends Node2D
 ## Soft dark fog over the unexplored map, from the player's captain.fog.
-## One pixel per tile, scaled up with linear filtering for soft edges; it
-## extends MARGIN tiles past the map edge.
+## One pixel per tile, scaled up with linear filtering; fog.gdshader blurs and
+## thresholds the mask so the edge is round and narrow. It extends MARGIN tiles
+## past the map edge.
+
+const SHADER: Shader = preload("res://presentation/voyage/fog.gdshader")
 
 const MARGIN: int = 6
 
 var fog_image: FogImage
 var _runner: VoyageRunner
 var _sprite: Sprite2D
+
+
+## The fog sprite (tests inspect its material).
+func sprite() -> Sprite2D:
+	return _sprite
 
 
 func bind(runner: VoyageRunner) -> void:
@@ -19,6 +27,8 @@ func bind(runner: VoyageRunner) -> void:
 	_sprite = Sprite2D.new()
 	_sprite.centered = false
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_sprite.material = ShaderMaterial.new()
+	(_sprite.material as ShaderMaterial).shader = SHADER
 	_sprite.scale = Vector2.ONE * float(ViewConstants.TILE_PX)
 	_sprite.position = Vector2.ONE * float(-MARGIN * ViewConstants.TILE_PX)
 	add_child(_sprite)
