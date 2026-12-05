@@ -79,6 +79,17 @@ static func _add_loot(state: VoyageState) -> void:
 		return a.island_id < b.island_id)
 
 
+## Generates the map from map_seed (3 or 4 captains) and creates the voyage on
+## it; sim_seed drives everything random during the voyage. Null if no map can
+## be generated or `create` refuses the rest.
+static func create_from_seed(map_seed: int, sim_seed: int, captain_count: int,
+		duration_seconds: float, ship_classes: Array[int]) -> Voyage:
+	var map: SeaMap = MapGenerator.generate(map_seed, captain_count)
+	if map == null:
+		return null
+	return create(map, sim_seed, duration_seconds, ship_classes)
+
+
 static func from_state(state: VoyageState) -> Voyage:
 	var v := Voyage.new()
 	v._state = state
