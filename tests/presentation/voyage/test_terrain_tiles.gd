@@ -1,0 +1,229 @@
+extends GutTest
+## TerrainTiles picks a Kenney tile from a cell's kind and 8 neighbours.
+
+const SEA: int = 73
+
+
+## Rows of chars: '.' sea, 's' sand, 'g' grass, 'r' rock.
+func _map(rows: Array[String]) -> SeaMap:
+	var m: SeaMap = SeaMap.create(rows[0].length(), rows.size())
+	for y in rows.size():
+		for x in rows[y].length():
+			var kind: int = TileKind.Kind.SEA
+			match rows[y][x]:
+				"s":
+					kind = TileKind.Kind.SAND
+				"g":
+					kind = TileKind.Kind.GRASS
+				"r":
+					kind = TileKind.Kind.ROCK
+			m.set_kind(Vector2i(x, y), kind)
+	return m
+
+
+func _big_sand_block() -> SeaMap:
+	return _map([
+		".....",
+		".sss.",
+		".sss.",
+		".sss.",
+		".....",
+	])
+
+
+func _quarter_tiles(m: SeaMap, c: Vector2i) -> Array[int]:
+	var out: Array[int] = []
+	for q: Vector3i in TerrainTiles.quarters_for(m, c):
+		out.append(q.x)
+	return out
+
+
+func test_atlas_coords_cut_the_sheet_into_32px_quarters() -> void:
+	assert_eq(TerrainTiles.atlas_coords(1, 0, 0), Vector2i(0, 0))
+	assert_eq(TerrainTiles.atlas_coords(1, 1, 1), Vector2i(1, 1))
+	assert_eq(TerrainTiles.atlas_coords(16, 1, 0), Vector2i(31, 0))
+	assert_eq(TerrainTiles.atlas_coords(17, 0, 1), Vector2i(0, 3))
+	assert_eq(TerrainTiles.atlas_coords(73, 0, 0), Vector2i(16, 8))
+	assert_eq(TerrainTiles.atlas_coords(96, 1, 1), Vector2i(31, 11))
+
+
+func test_quarters_come_in_nw_ne_sw_se_order_with_matching_quadrants() -> void:
+	var m: SeaMap = _big_sand_block()
+	var q: Array[Vector3i] = TerrainTiles.quarters_for(m, Vector2i(2, 2))
+	assert_eq(q.size(), 4)
+	assert_eq(Vector2i(q[0].y, q[0].z), Vector2i(0, 0))
+	assert_eq(Vector2i(q[1].y, q[1].z), Vector2i(1, 0))
+	assert_eq(Vector2i(q[2].y, q[2].z), Vector2i(0, 1))
+	assert_eq(Vector2i(q[3].y, q[3].z), Vector2i(1, 1))
+
+
+func test_sea_cell_quarters_are_all_sea() -> void:
+	var m: SeaMap = _big_sand_block()
+	assert_eq(_quarter_tiles(m, Vector2i(0, 0)), [73, 73, 73, 73] as Array[int])
+
+
+func test_single_tile_island_has_four_outer_corner_quarters() -> void:
+	var m: SeaMap = _map(["...", ".s.", "..."])
+	assert_eq(_quarter_tiles(m, Vector2i(1, 1)), [1, 3, 33, 35] as Array[int])
+
+
+func test_vertical_strip_quarters_use_west_and_east_edges() -> void:
+	var m: SeaMap = _map(["...", ".s.", ".s.", ".s.", "..."])
+	assert_eq(_quarter_tiles(m, Vector2i(1, 2)), [17, 19, 17, 19] as Array[int])
+
+
+func test_horizontal_strip_quarters_use_north_and_south_edges() -> void:
+	var m: SeaMap = _map([".....", ".sss.", "....."])
+	assert_eq(_quarter_tiles(m, Vector2i(2, 1)), [2, 2, 34, 34] as Array[int])
+
+
+func test_concave_sea_corner_quarter_uses_the_rounded_corner_tile() -> void:
+	# Cell (2,2) has land on all four sides; its SE diagonal (3,3) is sea.
+	var se: SeaMap = _map([".....", ".sss.", ".sss.", ".ss..", "....."])
+	var q: Array[int] = _quarter_tiles(se, Vector2i(2, 2))
+	assert_eq(q[3], 4)
+	assert_has(TerrainTiles.SAND_CENTERS, q[0])
+	# One notch at each diagonal: cell (1,1) with sea at NW, NE, SW, SE in turn.
+	var nw: SeaMap = _map([".....", "..ss.", ".sss.", ".sss.", "....."])
+	assert_eq(_quarter_tiles(nw, Vector2i(2, 2))[0], 21)
+	var ne: SeaMap = _map([".....", ".ss..", ".sss.", ".sss.", "....."])
+	assert_eq(_quarter_tiles(ne, Vector2i(2, 2))[1], 20)
+	var sw: SeaMap = _map([".....", ".sss.", ".sss.", "..ss.", "....."])
+	assert_eq(_quarter_tiles(sw, Vector2i(2, 2))[2], 5)
+
+
+func test_sand_west_and_east_of_grass_use_the_matching_grassy_sides() -> void:
+	var m: SeaMap = _map([
+		"......",
+		".sssss",
+		".sgggs",
+		".sssss",
+		"......",
+	])
+	# Sand cell (1,2) (odd parity) has sea west, grass east: right quarters 38 (22 on even cells).
+	var west: Array[int] = _quarter_tiles(m, Vector2i(1, 2))
+	assert_eq([west[0], west[2]] as Array[int], [17, 17] as Array[int])
+	assert_eq(west[1], 38)
+	assert_eq(west[3], 38)
+	# Sand cell (5,2) is east of grass: left quarters 41 (25 on even cells).
+	var east: Array[int] = _quarter_tiles(m, Vector2i(5, 2))
+	assert_eq(east[0], 41)
+	assert_eq(east[2], 41)
+	assert_eq([east[1], east[3]] as Array[int], [19, 19] as Array[int])
+
+
+func test_grassy_edges_alternate_between_neighbouring_cells() -> void:
+	var m: SeaMap = _map([
+		".......",
+		".sssss.",
+		".sggggs",
+		".sssss.",
+		".......",
+	])
+	# North rim cells (2,1) and (3,1): grass to the south alternates 7 and 8.
+	var a: Array[int] = _quarter_tiles(m, Vector2i(2, 1))
+	var b: Array[int] = _quarter_tiles(m, Vector2i(3, 1))
+	assert_eq(a[2], 8)
+	assert_eq(b[2], 7)
+	# South rim cells (2,3) and (3,3): grass to the north alternates 55 and 56.
+	var c: Array[int] = _quarter_tiles(m, Vector2i(2, 3))
+	var d: Array[int] = _quarter_tiles(m, Vector2i(3, 3))
+	assert_eq(c[0], 56)
+	assert_eq(d[0], 55)
+
+
+func test_sand_rim_round_a_rock_cell_is_grassy() -> void:
+	var m: SeaMap = _map([
+		".....",
+		".sss.",
+		".srs.",
+		".sss.",
+		".....",
+	])
+	assert_has([7, 8], _quarter_tiles(m, Vector2i(2, 1))[2], "sand north of rock")
+	assert_has([55, 56], _quarter_tiles(m, Vector2i(2, 3))[0], "sand south of rock")
+	assert_has([22, 38], _quarter_tiles(m, Vector2i(1, 2))[1], "sand west of rock")
+	assert_has([25, 41], _quarter_tiles(m, Vector2i(3, 2))[0], "sand east of rock")
+	assert_eq(_quarter_tiles(m, Vector2i(1, 1))[3], 6, "corner nub diagonal to rock")
+
+
+func test_sand_next_to_grass_uses_grassy_quarters() -> void:
+	var m: SeaMap = _map([
+		".....",
+		".sss.",
+		".sgs.",
+		".sss.",
+		".....",
+	])
+	# North rim cell: top quarters are the north edge, bottom quarters show grass below.
+	var north: Array[int] = _quarter_tiles(m, Vector2i(2, 1))
+	assert_eq([north[0], north[1]] as Array[int], [2, 2] as Array[int])
+	assert_has([7, 8], north[2])
+	assert_has([7, 8], north[3])
+	# North-west corner cell: its SE quarter carries the grass nub of tile 6's corner.
+	assert_eq(_quarter_tiles(m, Vector2i(1, 1))[3], 6)
+
+
+func test_sand_quarter_with_grass_on_both_sides_uses_the_grass_corner_tiles() -> void:
+	# A lone sand cell inside grass: every quarter has grass on H and V.
+	var g: SeaMap = _map(["ggg", "gsg", "ggg"])
+	assert_eq(_quarter_tiles(g, Vector2i(1, 1)), [36, 37, 52, 53] as Array[int])
+
+
+func test_grass_cells_draw_all_quarters_from_one_grass_tile() -> void:
+	var m: SeaMap = _map([
+		".....",
+		".sss.",
+		".sgs.",
+		".sss.",
+		".....",
+	])
+	var q: Array[int] = _quarter_tiles(m, Vector2i(2, 2))
+	assert_has(TerrainTiles.GRASS_TILES, q[0])
+	assert_eq(q, [q[0], q[0], q[0], q[0]] as Array[int])
+
+
+func test_sparkle_grass_is_rare() -> void:
+	var count: int = 0
+	for t: int in TerrainTiles.GRASS_TILES:
+		if t == 24:
+			count += 1
+	assert_eq(count, 1)
+	assert_eq(TerrainTiles.GRASS_TILES.size(), 15)
+
+
+func test_hash_based_picks_are_pinned() -> void:
+	# Pinned so a change to the variant hash is noticed (it changes every map's look).
+	var m: SeaMap = _map(["ggggg", "ggggg", "ggggg", "ggggg", "ggggg"])
+	var grass: Array[int] = []
+	for c: Vector2i in [Vector2i(1, 1), Vector2i(2, 1), Vector2i(1, 2), Vector2i(3, 3)]:
+		grass.append(_quarter_tiles(m, c)[0])
+	assert_eq(grass, PINNED_GRASS)
+	var r: SeaMap = _map(["rrrrr", "rrrrr", "rrrrr", "rrrrr", "rrrrr"])
+	var rocks: Array[int] = []
+	for c: Vector2i in [Vector2i(1, 1), Vector2i(2, 1), Vector2i(1, 2), Vector2i(3, 3)]:
+		rocks.append(TerrainTiles.decoration_for(r, c))
+	assert_eq(rocks, PINNED_ROCKS)
+
+
+const PINNED_GRASS: Array[int] = [39, 23, 23, 40]
+const PINNED_ROCKS: Array[int] = [67, 65, 65, 66]
+
+
+func test_generated_maps_use_only_documented_quarter_tiles() -> void:
+	for captains: int in [3, 4]:
+		for seed_value: int in [1, 3, 14, 99]:
+			var m: SeaMap = MapGenerator.generate(seed_value, captains)
+			for y in m.height:
+				for x in m.width:
+					var c := Vector2i(x, y)
+					var kind: int = m.get_kind(c)
+					for q: Vector3i in TerrainTiles.quarters_for(m, c):
+						assert_has(TerrainTiles.QUARTER_TILES, q.x)
+						assert_true(q.y in [0, 1] and q.z in [0, 1])
+						if kind == TileKind.Kind.SEA:
+							assert_eq(q.x, 73)
+						else:
+							assert_ne(q.x, 73, "land never draws a sea quarter")
+					var deco: int = TerrainTiles.decoration_for(m, c)
+					assert_eq(deco > 0, kind == TileKind.Kind.ROCK, "rock decoration only on rock")
