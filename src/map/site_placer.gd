@@ -18,6 +18,7 @@ const WRECK_MAX_DISTANCE: float = 26.0
 const CRATE_SPACING: int = 3
 const SAMPLE_TRIES: int = 30
 const MOVE_SAMPLES: int = 6
+const LAYOUT_TRIES: int = 20
 const MIN_OPEN_TILES: int = 200
 const NO_CELL: Vector2i = Vector2i(-1, -1)
 const _AROUND: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
@@ -29,7 +30,7 @@ var _balancer: LootBalancer
 var _open: Array[Vector2i] = []  # reachable sea outside home waters, row-major
 var _open_set: Dictionary = {}
 ## Loot cells: wrecks, then treasure accesses, then harbour docks. Every move
-## keeps them distinct.
+## keeps them distinct and clear of harbour docks.
 var _loot: Array[Vector2i] = []
 var _wreck_count: int = 0
 var _treasure_count: int = 0
@@ -63,7 +64,12 @@ func _run() -> bool:
 	if _harbour_eligible.size() < harbours or _treasure_tiles.size() < _treasure_count \
 			or _open.size() < MIN_OPEN_TILES:
 		return false
-	if not _start_layout(harbours) or not _balance():
+	var started: bool = false
+	for _try: int in LAYOUT_TRIES:
+		started = _start_layout(harbours)
+		if started:
+			break
+	if not started or not _balance():
 		return false
 	var harbour_docks: Array[Vector2i] = []
 	for island: int in _harbour_pick:
@@ -134,6 +140,9 @@ func _collect_treasure_options() -> void:
 
 ## Returns false if the random layout puts two loot sites on one tile.
 func _start_layout(harbours: int) -> bool:
+	_harbour_pick.clear()
+	_treasure_pick.clear()
+	_loot.clear()
 	var order: Array[int] = _harbour_eligible.duplicate()
 	_rng.shuffle(order)
 	for k: int in harbours:
@@ -150,7 +159,7 @@ func _start_layout(harbours: int) -> bool:
 		_loot.append(_treasure_access[i])
 	for island: int in _harbour_pick:
 		_loot.append(_harbour_docks[island][0])
-	return _distinct()
+	return _layout_ok()
 
 
 ## A wreck tile nearer to `dock` than to any other dock, at a middling distance.
@@ -168,11 +177,22 @@ func _starting_wreck_tile(dock: int) -> Vector2i:
 	return fallback
 
 
-func _distinct() -> bool:
+## Loot cells are all different, and no wreck or treasure access is within
+## MapRules.LOOT_DOCK_MIN_CHEBYSHEV of a harbour dock (home docks are covered by
+## the home waters).
+func _layout_ok() -> bool:
 	var seen: Dictionary = {}
 	for c: Vector2i in _loot:
 		seen[c] = true
-	return seen.size() == _loot.size()
+	if seen.size() != _loot.size():
+		return false
+	var first_dock: int = _wreck_count + _treasure_count
+	for h: int in range(first_dock, _loot.size()):
+		for i: int in first_dock:
+			var d: Vector2i = _loot[h] - _loot[i]
+			if maxi(absi(d.x), absi(d.y)) < MapRules.LOOT_DOCK_MIN_CHEBYSHEV:
+				return false
+	return true
 
 
 # --- balancing ------------------------------------------------------------
@@ -186,7 +206,7 @@ func _balance() -> bool:
 		var undo: Callable = _propose(LootBalancer.index_of_extreme(m, true))
 		var trial_means: Array[float] = _balancer.means(_loot)
 		var trial: float = LootBalancer.ratio_of(trial_means)
-		if trial <= current and _distinct():
+		if trial <= current and _layout_ok():
 			current = trial
 			m = trial_means
 		else:
