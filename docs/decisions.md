@@ -7,6 +7,7 @@ Newest first. One entry per decision: date, decision, reason, who decided.
 - Explored tiles show terrain, crates, wrecks, claims and known treasure live; rival ships show only within the player's 5-tile vision (same measure as the fog). Decided by: owner.
 - Playtests start from a plain debug start panel (3 or 4 captains, 5/10/15 min, seed or random, restart); the end of a voyage shows a minimal results overlay. The real mode picker and end screen stay in M4. Decided by: owner.
 - Within the design (orchestrator): landscape only; the player is slot 0; captain colours by slot red, blue, green, yellow; default zoom about 20 x 11 tiles; fog drawn as a soft dark tint, no art; full M2 spec in `docs/specs/m2.md`. Decided by: orchestrator.
+- Tapping a known treasure X goes to dig before the harbour-island claim rule. Reason: the more specific target wins; the first spec order made the X on a harbour island claim the island. Decided by: orchestrator.
 
 ## 2026-12-05 M1 T7 choices
 - Places use standard competition ranking (10, 10, 5 gives 1, 1, 3); tied captains each get their place's bonus. Implements the owner's "ties share the better place". Decided by: orchestrator.
