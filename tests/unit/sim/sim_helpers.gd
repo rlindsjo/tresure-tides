@@ -29,3 +29,70 @@ static func empty_sea(w: int, h: int) -> Array[String]:
 static func step_n(v: Voyage, n: int) -> void:
 	for i: int in n:
 		v.step()
+
+
+## Map from rows with the given home docks; add sites before Voyage.create.
+static func map(rows: Array[String], docks: Array[Vector2i]) -> SeaMap:
+	var m: SeaMap = MapFixtures.from_rows(rows)
+	m.home_docks = docks
+	return m
+
+
+static func wreck_site(id: int, tile: Vector2i, cargo: Array[String], gold: int = 0,
+		piece: bool = false) -> WreckSite:
+	var w := WreckSite.new()
+	w.id = id
+	w.tile = tile
+	w.cargo = cargo
+	w.gold = gold
+	w.map_piece = piece
+	return w
+
+
+static func treasure_site(id: int, tile: Vector2i, access: Vector2i) -> TreasureSite:
+	var t := TreasureSite.new()
+	t.id = id
+	t.tile = tile
+	t.access = access
+	return t
+
+
+static func harbour(id: int, tile: Vector2i, dock: Vector2i) -> IslandSite:
+	var i := IslandSite.new()
+	i.id = id
+	i.tiles = [tile] as Array[Vector2i]
+	i.harbour = true
+	i.dock = dock
+	return i
+
+
+static func claim(captain_id: int, tick: int, island_id: int) -> ClaimCommand:
+	var c := ClaimCommand.new()
+	c.captain_id = captain_id
+	c.tick = tick
+	c.island_id = island_id
+	return c
+
+
+## Moves a captain's ship to the centre of a cell.
+static func put(v: Voyage, captain_id: int, cell: Vector2i) -> Ship:
+	var ship: Ship = v.get_state().get_ship(captain_id)
+	ship.position = Vector2(cell) + Vector2(0.5, 0.5)
+	return ship
+
+
+## Runs n steps and returns every event they produced.
+static func run_events(v: Voyage, n: int) -> Array[GameEvent]:
+	var out: Array[GameEvent] = []
+	for i: int in n:
+		v.step()
+		out.append_array(v.drain_events())
+	return out
+
+
+static func of_type(events: Array[GameEvent], type: String) -> Array[GameEvent]:
+	var out: Array[GameEvent] = []
+	for e: GameEvent in events:
+		if e.type == type:
+			out.append(e)
+	return out

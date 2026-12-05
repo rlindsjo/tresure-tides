@@ -377,10 +377,14 @@ func test_reordering_to_a_diagonal_neighbour_stays_on_sea() -> void:
 	assert_eq(ship.position, Vector2(1.5, 1.5))
 
 
-func test_claim_order_persists_after_arrival() -> void:
+func test_claim_order_persists_after_arrival_until_the_flag_is_raised() -> void:
 	var v: Voyage = _claim_voyage()
-	v.run_until_end()
 	var s: Ship = v.get_state().ships[0]
+	var guard: int = 0
+	while not s.is_stopped() or guard == 0:
+		v.step()
+		guard += 1
+		assert_lt(guard, 200)
 	assert_true(s.is_stopped())
 	assert_eq(s.order_kind, Ship.OrderKind.CLAIM)
 	assert_eq(s.order_island_id, 3)

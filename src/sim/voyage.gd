@@ -2,9 +2,9 @@ class_name Voyage
 extends RefCounted
 ## Owns a VoyageState and runs the fixed-order tick loop.
 ##
-## step() runs tick number state.tick: apply commands due, movement, fog
-## (T6/T7 add crates, salvage, claims, income, banking, respawn in between),
-## then the timer, then advances state.tick. After duration_ticks steps the
+## step() runs tick number state.tick: apply commands due, movement, fog,
+## crates, salvage/dig, claim, island income, banking, crate respawn, then the
+## timer, then advances state.tick. After duration_ticks steps the
 ## voyage has ended and further steps change nothing.
 ## Event tick convention: every event emitted during a step carries the tick
 ## being run (state.tick before the increment), including voyage_ended, which
@@ -50,7 +50,33 @@ static func create(map: SeaMap, seed_value: int, duration_seconds: float,
 		FogSystem.reveal(captain, map, ship.position)
 		state.captains.append(captain)
 		state.ships.append(ship)
+	_add_loot(state)
 	return Voyage.from_state(state)
+
+
+## Crates (kind from the rng, in point order), wrecks, treasure and harbour
+## island claims, each sorted by id.
+static func _add_loot(state: VoyageState) -> void:
+	var map: SeaMap = state.map
+	for i: int in map.crate_points.size():
+		var crate := Crate.new()
+		crate.id = i
+		crate.tile = map.crate_points[i]
+		crate.kind = Crate.KINDS[state.rng.randi_range(0, Crate.KINDS.size() - 1)]
+		state.crates.append(crate)
+	for site: WreckSite in map.wrecks:
+		state.wrecks.append(Wreck.from_site(site))
+	state.wrecks.sort_custom(func(a: Wreck, b: Wreck) -> bool: return a.id < b.id)
+	for site: TreasureSite in map.treasure_spots:
+		state.treasure.append(TreasureSpot.from_site(site))
+	state.treasure.sort_custom(func(a: TreasureSpot, b: TreasureSpot) -> bool: return a.id < b.id)
+	for island: IslandSite in map.islands:
+		if island.harbour:
+			var claim := IslandClaim.new()
+			claim.island_id = island.id
+			state.claims.append(claim)
+	state.claims.sort_custom(func(a: IslandClaim, b: IslandClaim) -> bool:
+		return a.island_id < b.island_id)
 
 
 static func from_state(state: VoyageState) -> Voyage:
@@ -85,6 +111,12 @@ func step() -> void:
 	_command_system.run(_state, _events)
 	MovementSystem.run(_state, _events)
 	FogSystem.run(_state, _events)
+	CrateSystem.collect(_state, _events)
+	SalvageSystem.run(_state, _events)
+	ClaimSystem.run(_state, _events)
+	IncomeSystem.run(_state, _events)
+	BankingSystem.run(_state, _events)
+	CrateSystem.respawn(_state, _events)
 	TimerSystem.run(_state, _events)
 	_state.tick += 1
 
