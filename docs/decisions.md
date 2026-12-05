@@ -2,6 +2,13 @@
 
 Newest first. One entry per decision: date, decision, reason, who decided.
 
+## 2026-12-05 M1 T4/T5 choices
+- `Voyage.create` takes a ready `SeaMap` rather than a captain count; a generating factory comes with `MapGenerator`. Reason: tests can use small hand-made maps. Decided by: orchestrator (reviewer's suggestion).
+- Fog is measured from the ship's exact position, not its cell centre. Reason: smoother reveal as ships move. Decided by: orchestrator.
+- A new route skips the ship's own cell centre when it has 2+ cells. Reason: re-ordering mid-move made ships slide backwards; the straight line to a neighbour cell provably stays on sea. Decided by: orchestrator (reviewer's finding).
+- Events carry the tick being run; `voyage_ended` carries duration_ticks - 1. Reason: all events from one step share one tick. Decided by: orchestrator.
+- Home islets are separate from the 10 to 16 islands and are not validated as islands. Reason: the spec lists them apart from `islands`; they are scenery, not loot. Decided by: orchestrator.
+
 ## 2026-12-05 Agents work in their own git worktrees
 - From M1 T3 on, each implementer works in its own git worktree (in the session scratchpad) on its task branch; the repo folder stays on `main` and changes only when reviewed work is merged. Reason: agents checking out task branches in the shared folder moved the owner's other windows off `main`, and parallel tasks would collide. Decided by: owner (proposed by orchestrator).
 
