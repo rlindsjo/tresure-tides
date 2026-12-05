@@ -1,18 +1,24 @@
 #!/usr/bin/env bash
 # Render frames of a scene to PNG with Godot's Movie Maker mode.
-# Usage: tools/capture.sh [SCENE] [FRAMES] [OUT_DIR]
+# Usage: tools/capture.sh [SCENE] [FRAMES] [OUT_DIR] [SCENE_ARG...]
+# Arguments after OUT_DIR (use "" for the default OUT_DIR) are passed to the scene
+# as user args (after `--`), e.g. start_tick=600 speed=5 for replay_capture.tscn.
 # FRAMES is a positive integer (default 20). OUT_DIR may only hold earlier
 # capture output (frameNNN.png, frame.wav, .gdignore); anything else makes it refuse.
 # Env: GODOT=/path/to/godot overrides the Godot binary.
 set -euo pipefail
 
 usage() {
-    echo "Usage: tools/capture.sh [SCENE] [FRAMES] [OUT_DIR]" >&2
+    echo "Usage: tools/capture.sh [SCENE] [FRAMES] [OUT_DIR] [SCENE_ARG...]" >&2
 }
 
 SCENE="${1:-res://presentation/capture/empty_capture.tscn}"
 FRAMES="${2:-20}"
 FPS=20 # matches the simulation tick
+SCENE_ARGS=()
+if [ "$#" -gt 3 ]; then
+    SCENE_ARGS=("${@:4}")
+fi
 GODOT="${GODOT:-godot}"
 
 case "$FRAMES" in
@@ -67,7 +73,7 @@ LIMIT=$((FRAMES / FPS + 60))
 status=0
 perl -e 'alarm shift; exec @ARGV' "$LIMIT" "$GODOT" --path "$ROOT" \
     --write-movie "$OUT_DIR/frame.png" --fixed-fps "$FPS" --disable-vsync \
-    --quit-after "$FRAMES" "$SCENE" || status=$?
+    --quit-after "$FRAMES" "$SCENE" ${SCENE_ARGS[@]+-- "${SCENE_ARGS[@]}"} || status=$?
 if [ "$status" -eq 142 ] || [ "$status" -eq 14 ]; then
     echo "capture failed: Godot exceeded the ${LIMIT}s time limit and was killed" >&2
     exit 1

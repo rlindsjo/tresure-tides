@@ -36,7 +36,9 @@ func _add_layer(layer: Node) -> void:
 
 
 func _add_terrain_layer() -> void:
-	pass  # TODO(T1): _add_layer(TerrainLayer.new()) built from the voyage map.
+	var terrain := TerrainLayer.new()
+	terrain.build(runner.voyage.get_state().map)
+	_add_layer(terrain)
 
 
 func _add_loot_layer() -> void:
