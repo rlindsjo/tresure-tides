@@ -3,6 +3,10 @@
 Open questions first. When answered, move the question to "Answered" with the answer, and record the outcome in `decisions.md`.
 
 ## Open
+- Fog ideas, to decide after Playtest 1 (owner wants to see the plain fog first, 2026-12-05):
+  - A wider see-through fog edge (1 to 2 tiles of partly transparent fog beyond vision); presentation only.
+  - A spyglass pickup that widens vision for a while or reveals one area (simulation rule, like bottles; M4?).
+  - Parrot scouts: a command that sends a parrot ahead to reveal fog; rivals could scout too (new sim unit; M4 or M7; balance against the Explorer captain).
 - Harbour buildings art (needed by M5): render the pirate kit's 3D models to sprites, assemble from tiles, or use another Kenney 2D pack?
 - Sound and music (needed by M4): which source?
 - Landscape only, or portrait on phones as well?
