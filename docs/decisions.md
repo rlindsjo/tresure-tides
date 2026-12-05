@@ -2,6 +2,12 @@
 
 Newest first. One entry per decision: date, decision, reason, who decided.
 
+## 2026-12-05 M2 scope (owner's answers)
+- Rivals sit at their home docks in M2; AI comes in M3. Reason: Playtest 1 is about sailing feel and map size. Decided by: owner.
+- Explored tiles show terrain, crates, wrecks, claims and known treasure live; rival ships show only within the player's 5-tile vision (same measure as the fog). Decided by: owner.
+- Playtests start from a plain debug start panel (3 or 4 captains, 5/10/15 min, seed or random, restart); the end of a voyage shows a minimal results overlay. The real mode picker and end screen stay in M4. Decided by: owner.
+- Within the design (orchestrator): landscape only; the player is slot 0; captain colours by slot red, blue, green, yellow; default zoom about 20 x 11 tiles; fog drawn as a soft dark tint, no art; full M2 spec in `docs/specs/m2.md`. Decided by: orchestrator.
+
 ## 2026-12-05 M1 T7 choices
 - Places use standard competition ranking (10, 10, 5 gives 1, 1, 3); tied captains each get their place's bonus. Implements the owner's "ties share the better place". Decided by: orchestrator.
 - Replay files store both the expected final hash and per-captain results; `verify()` reports results first. Re-recording requires `--reason`, stored in the file, plus a decisions or review-log entry. Reason: a re-record must never quietly hide a regression. Decided by: orchestrator (reviewer's finding).

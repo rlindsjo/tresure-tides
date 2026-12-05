@@ -10,6 +10,10 @@ Open questions first. When answered, move the question to "Answered" with the an
 - Final captain names and personalities.
 
 ## Answered
+- What do rivals do in M2 (before AI)? **They sit at their home docks** (owner, 2026-12-05).
+- What does the player see in explored areas out of sight? **Terrain, crates, wrecks and claims live on every explored tile; rival ships only within the 5-tile vision** (owner, 2026-12-05).
+- How is a playtest voyage set up? **A plain debug start panel: 3 or 4 captains, 5/10/15 min, seed with a random button, restart** (owner, 2026-12-05).
+- How does a voyage end in M2? **A minimal overlay with banked values and places; the real end screen is M4** (owner, 2026-12-05).
 - When a ship could bank or claim and also salvage, which wins? **Dock work (banking, ordered claim) first** (owner, 2026-12-05).
 - Keep wrecks and treasure away from docks? **Yes, at least 2 tiles from home and island docks** (owner, 2026-12-05).
 - Widen the 15% fairness? **Only if needed: then ignore each dock's 1 to 2 worst nearby sites** (owner, 2026-12-05). Not needed: the generator averages 1.26 attempts per map.
