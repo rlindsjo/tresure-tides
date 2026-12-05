@@ -60,6 +60,14 @@ func is_sailable(cell: Vector2i) -> bool:
 	return in_bounds(cell) and TileKind.is_sailable(tiles[cell.y * width + cell.x])
 
 
+## The island with this id, or null.
+func get_island(island_id: int) -> IslandSite:
+	for i: IslandSite in islands:
+		if i.id == island_id:
+			return i
+	return null
+
+
 func to_dict() -> Dictionary:
 	var rows: Array = []
 	for y: int in height:

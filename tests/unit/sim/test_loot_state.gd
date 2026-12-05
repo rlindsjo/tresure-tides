@@ -110,6 +110,21 @@ func test_from_dict_rejects_malformed_loot() -> void:
 	bad2["wrecks"][1]["id"] = bad2["wrecks"][0]["id"]
 	assert_null(VoyageState.from_dict(bad2), "duplicate wreck id")
 	bad2 = good.duplicate(true)
+	bad2["wrecks"][0]["tile"] = [99, 0]
+	assert_null(VoyageState.from_dict(bad2), "wreck off the map")
+	bad2 = good.duplicate(true)
+	bad2["treasure"][0]["access"] = [0, 99]
+	assert_null(VoyageState.from_dict(bad2), "treasure off the map")
+	bad2 = good.duplicate(true)
+	bad2["claims"][0]["island_id"] = 42
+	assert_null(VoyageState.from_dict(bad2), "claim of an unknown island")
+	bad2 = good.duplicate(true)
+	bad2["claims"][0]["owner"] = 9
+	assert_null(VoyageState.from_dict(bad2), "claim owned by an unknown captain")
+	bad2 = good.duplicate(true)
+	bad2["map"]["islands"][0]["harbour"] = false
+	assert_null(VoyageState.from_dict(bad2), "claim on a plain island")
+	bad2 = good.duplicate(true)
 	bad2["treasure"][0]["dug"] = 1
 	assert_null(VoyageState.from_dict(bad2))
 	bad2 = good.duplicate(true)

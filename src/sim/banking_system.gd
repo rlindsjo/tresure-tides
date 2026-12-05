@@ -7,7 +7,8 @@ extends RefCounted
 ## (if above 0). Progress counts stopped ticks on the dock, so the first item
 ## lands on the 10th tick (0.5 s) and a full sloop plus purse takes 40 ticks.
 ## Leaving (or sailing off) resets the count; what is still on board stays
-## there. A ship busy salvaging or claiming is left alone until that ends.
+## there. A ship busy claiming is left alone until that ends. Salvage
+## never holds banking up: SalvageSystem yields to dock work (see DockWork).
 
 const EVENT_ITEM_BANKED: String = "item_banked"
 const EVENT_BANKING_DONE: String = "banking_done"
@@ -20,8 +21,7 @@ static func run(state: VoyageState, events: Array[GameEvent]) -> void:
 		if not ship.can_act(OWN_ACTIONS):
 			continue
 		var captain: Captain = state.get_captain(ship.captain_id)
-		var loaded: bool = not ship.cargo.is_empty() or ship.purse > 0
-		if not (loaded and ship.is_stopped() and ship.cell() == captain.home_dock):
+		if not DockWork.can_bank(state, ship):
 			ship.clear_action()
 			continue
 		if ship.advance_action(Ship.ActionKind.BANK, captain.id) < ITEM_TICKS:

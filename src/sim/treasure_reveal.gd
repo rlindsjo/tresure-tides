@@ -1,7 +1,9 @@
 class_name TreasureReveal
 extends RefCounted
 ## Reveals treasure spots to a captain (map pieces now; bottles and the map
-## maker later use the same rule).
+## maker later use the same rule). The treasure_revealed event goes into the
+## shared event stream: presentation and AI must filter it by captain_id so a
+## captain never learns another captain's spot.
 
 const EVENT_TREASURE_REVEALED: String = "treasure_revealed"
 

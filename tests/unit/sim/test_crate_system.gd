@@ -21,7 +21,7 @@ func test_every_crate_point_starts_with_a_crate_of_a_valid_kind() -> void:
 		assert_eq(s.crates[i].id, i)
 		assert_eq(s.crates[i].tile, pts[i])
 		assert_true(s.crates[i].is_present())
-		assert_true(Crate.KINDS.has(s.crates[i].kind))
+		assert_true(Cargo.KINDS.has(s.crates[i].kind))
 		kinds[s.crates[i].kind] = true
 	assert_eq(kinds.size(), 2, "both kinds appear among 10 crates for this seed")
 

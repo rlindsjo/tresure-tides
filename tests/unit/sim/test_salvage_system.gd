@@ -163,7 +163,6 @@ func test_map_piece_is_consumed_even_when_no_spot_is_left() -> void:
 	SimHelpers.put(v, 1, WRECK_CELL)
 	var events: Array[GameEvent] = SimHelpers.run_events(v, 60)
 	assert_eq(SimHelpers.of_type(events, TreasureReveal.EVENT_TREASURE_REVEALED).size(), 0)
-	assert_false(v.get_state().wrecks.size() > 0 and v.get_state().wrecks[0].map_piece)
 	assert_eq(v.get_state().wrecks.size(), 0)
 
 
@@ -261,3 +260,38 @@ func test_lowest_id_wreck_is_chosen_when_two_are_in_reach() -> void:
 	assert_eq(ship.purse, 1)
 	assert_eq(v.get_state().wrecks.size(), 1)
 	assert_eq(v.get_state().wrecks[0].id, 2)
+
+
+func test_two_captains_digging_the_same_spot_on_the_same_tick_lower_id_gets_it() -> void:
+	var docks: Array[Vector2i] = [Vector2i(0, 0), Vector2i(0, 2)]
+	var v: Voyage = _voyage([] as Array[WreckSite],
+		[SimHelpers.treasure_site(1, Vector2i(8, 0), Vector2i(8, 1))] as Array[TreasureSite],
+		docks, [SLOOP, SLOOP] as Array[int])
+	v.get_state().get_captain(1).known_treasure = [1] as Array[int]
+	v.get_state().get_captain(2).known_treasure = [1] as Array[int]
+	var s1: Ship = SimHelpers.put(v, 1, Vector2i(7, 1))
+	var s2: Ship = SimHelpers.put(v, 2, Vector2i(9, 1))
+	var events: Array[GameEvent] = SimHelpers.run_events(v, 60)
+	assert_eq(SimHelpers.of_type(events, SalvageSystem.EVENT_TREASURE_DUG).size(), 1)
+	assert_eq(s1.purse, 5)
+	assert_eq(s2.purse, 0)
+	assert_eq(s2.action_kind, Ship.ActionKind.NONE)
+	assert_eq(s2.action_progress_ticks, 0)
+
+
+func test_crate_respawning_under_a_ship_mid_salvage_can_fill_its_hold() -> void:
+	var m: SeaMap = SimHelpers.map(SimHelpers.empty_sea(12, 3), [Vector2i(0, 1)] as Array[Vector2i])
+	m.wrecks = [SimHelpers.wreck_site(1, Vector2i(6, 1), ["fish"] as Array[String])] as Array[WreckSite]
+	m.crate_points = [Vector2i(5, 1)] as Array[Vector2i]
+	var v: Voyage = Voyage.create(m, 1, 60.0, [SLOOP] as Array[int])
+	v.get_state().crates[0].respawn_at = 30
+	var ship: Ship = SimHelpers.put(v, 1, Vector2i(5, 1))
+	ship.cargo = ["wood", "wood"] as Array[String]
+	SimHelpers.step_n(v, 30)
+	assert_eq(ship.action_kind, Ship.ActionKind.SALVAGE)
+	SimHelpers.step_n(v, 2)  # crate appears at tick 30 and is taken at tick 31
+	assert_eq(ship.cargo.size(), 3)
+	assert_eq(ship.action_kind, Ship.ActionKind.NONE, "nothing left that fits: salvage stops")
+	var events: Array[GameEvent] = SimHelpers.run_events(v, 100)
+	assert_eq(events.size(), 0)
+	assert_eq(v.get_state().wrecks[0].cargo.size(), 1)

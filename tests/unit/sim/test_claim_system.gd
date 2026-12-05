@@ -117,29 +117,55 @@ func test_rival_takes_the_island_in_sixty_ticks_and_restarts_the_income_clock() 
 	assert_eq(v.get_state().get_captain(2).banked_gold, 1)
 
 
-func test_two_rivals_finishing_on_the_same_tick_resolve_by_captain_id() -> void:
+func test_rivals_finishing_on_the_same_tick_lower_id_keeps_it_and_the_rival_starts_over() -> void:
 	var v: Voyage = _voyage()
 	SimHelpers.put(v, 1, DOCK)
-	SimHelpers.put(v, 2, DOCK)
+	var s2: Ship = SimHelpers.put(v, 2, DOCK)
 	v.submit(SimHelpers.claim(1, 0, 1))
 	v.submit(SimHelpers.claim(2, 0, 1))
 	var events: Array[GameEvent] = SimHelpers.run_events(v, 60)
 	var claimed: Array[GameEvent] = SimHelpers.of_type(events, ClaimSystem.EVENT_ISLAND_CLAIMED)
-	assert_eq(claimed.size(), 2)
+	assert_eq(claimed.size(), 1)
 	assert_eq(claimed[0].data["captain_id"], 1)
-	assert_eq(claimed[1].data["previous_owner"], 1, "the higher id finishes second and wins")
+	assert_eq(v.get_state().claims[0].owner, 1)
+	assert_eq(s2.action_progress_ticks, 1, "ship 2's progress was reset, then counted this tick")
+	# Ship 2 needs a fresh 60 ticks from tick 59: it completes on tick 118.
+	events = SimHelpers.run_events(v, 58)  # ticks 60..117
+	assert_eq(v.get_state().claims[0].owner, 1)
+	events = SimHelpers.run_events(v, 1)  # tick 118
 	assert_eq(v.get_state().claims[0].owner, 2)
+	assert_eq(SimHelpers.of_type(events, ClaimSystem.EVENT_ISLAND_CLAIMED)[0].data["previous_owner"], 1)
 
 
-func test_claim_waits_while_the_ship_is_busy_salvaging() -> void:
+func test_cancel_while_claiming_on_the_dock_stops_the_claim() -> void:
+	var v: Voyage = _voyage()
+	var ship: Ship = SimHelpers.put(v, 1, DOCK)
+	v.submit(SimHelpers.claim(1, 0, 1))
+	SimHelpers.step_n(v, 30)
+	assert_eq(ship.action_progress_ticks, 30)
+	var cancel := CancelCommand.new()
+	cancel.captain_id = 1
+	cancel.tick = 30
+	v.submit(cancel)
+	v.step()
+	assert_eq(ship.order_kind, Ship.OrderKind.NONE)
+	assert_eq(ship.action_kind, Ship.ActionKind.NONE)
+	SimHelpers.step_n(v, 100)
+	assert_eq(v.get_state().claims[0].owner, -1)
+
+
+func test_ordered_claim_beside_a_wreck_claims_first_in_sixty_ticks() -> void:
 	var m: SeaMap = SimHelpers.map(SimHelpers.empty_sea(12, 3), [Vector2i(0, 0)] as Array[Vector2i])
 	m.islands = [SimHelpers.harbour(1, Vector2i(5, 0), DOCK)] as Array[IslandSite]
 	m.wrecks = [SimHelpers.wreck_site(1, Vector2i(6, 1), [] as Array[String], 1)] as Array[WreckSite]
 	var v: Voyage = Voyage.create(m, 1, 100.0, [SLOOP] as Array[int])
-	SimHelpers.put(v, 1, DOCK)
+	var ship: Ship = SimHelpers.put(v, 1, DOCK)
 	v.submit(SimHelpers.claim(1, 0, 1))
-	SimHelpers.step_n(v, 60)  # salvage first (action in progress is not interrupted)
-	assert_eq(v.get_state().ships[0].purse, 1)
-	assert_eq(v.get_state().claims[0].owner, -1)
+	var events: Array[GameEvent] = SimHelpers.run_events(v, 60)
+	var claimed: Array[GameEvent] = SimHelpers.of_type(events, ClaimSystem.EVENT_ISLAND_CLAIMED)
+	assert_eq(claimed.size(), 1)
+	assert_eq(claimed[0].tick, 59)
+	assert_eq(ship.purse, 0, "the wreck was not worked while the claim was pending")
+	# The claim is done, so salvage may start (and takes its own 60 ticks).
 	SimHelpers.step_n(v, 60)
-	assert_eq(v.get_state().claims[0].owner, 1)
+	assert_eq(ship.purse, 1)

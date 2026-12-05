@@ -380,12 +380,13 @@ func test_reordering_to_a_diagonal_neighbour_stays_on_sea() -> void:
 func test_claim_order_persists_after_arrival_until_the_flag_is_raised() -> void:
 	var v: Voyage = _claim_voyage()
 	var s: Ship = v.get_state().ships[0]
+	# Step until the ship has arrived (the path emptied); the claim needs 60 more ticks.
 	var guard: int = 0
-	while not s.is_stopped() or guard == 0:
+	v.step()
+	while not s.is_stopped():
 		v.step()
 		guard += 1
 		assert_lt(guard, 200)
-	assert_true(s.is_stopped())
 	assert_eq(s.order_kind, Ship.OrderKind.CLAIM)
 	assert_eq(s.order_island_id, 3)
 

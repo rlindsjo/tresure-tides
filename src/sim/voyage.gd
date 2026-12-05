@@ -62,7 +62,7 @@ static func _add_loot(state: VoyageState) -> void:
 		var crate := Crate.new()
 		crate.id = i
 		crate.tile = map.crate_points[i]
-		crate.kind = Crate.KINDS[state.rng.randi_range(0, Crate.KINDS.size() - 1)]
+		crate.kind = Cargo.KINDS[state.rng.randi_range(0, Cargo.KINDS.size() - 1)]
 		state.crates.append(crate)
 	for site: WreckSite in map.wrecks:
 		state.wrecks.append(Wreck.from_site(site))

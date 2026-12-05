@@ -31,7 +31,7 @@ static func collect(state: VoyageState, events: Array[GameEvent]) -> void:
 static func respawn(state: VoyageState, events: Array[GameEvent]) -> void:
 	for crate: Crate in state.crates:
 		if not crate.is_present() and crate.respawn_at <= state.tick:
-			crate.kind = Crate.KINDS[state.rng.randi_range(0, Crate.KINDS.size() - 1)]
+			crate.kind = Cargo.KINDS[state.rng.randi_range(0, Cargo.KINDS.size() - 1)]
 			crate.respawn_at = -1
 			events.append(GameEvent.make(EVENT_CRATE_SPAWNED, state.tick,
 				{"crate_id": crate.id, "kind": crate.kind}))

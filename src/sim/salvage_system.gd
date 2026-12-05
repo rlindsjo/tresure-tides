@@ -10,7 +10,9 @@ extends RefCounted
 ## target going away, resets progress. Ships are processed in captain id
 ## order, so on a shared wreck the lower id completes first on a tie and takes
 ## what fits; the other ship then sees what is left. A ship busy with another
-## kind of action (claim, banking) is left alone.
+## kind of action (claim, banking) is left alone, and dock work (DockWork:
+## banking at home with something aboard, a claim order on the island's dock)
+## goes before any salvage or digging: salvage in progress yields to it.
 
 const EVENT_WRECK_SALVAGED: String = "wreck_salvaged"
 const EVENT_WRECK_EMPTIED: String = "wreck_emptied"
@@ -23,6 +25,9 @@ const OWN_ACTIONS: Array[int] = [Ship.ActionKind.SALVAGE, Ship.ActionKind.DIG]
 static func run(state: VoyageState, events: Array[GameEvent]) -> void:
 	for ship: Ship in state.ships:
 		if not ship.can_act(OWN_ACTIONS):
+			continue
+		if DockWork.pending(state, ship):
+			ship.clear_action()  # dock work goes first; salvage in progress is dropped
 			continue
 		var captain: Captain = state.get_captain(ship.captain_id)
 		var wreck: Wreck = _find_wreck(state, ship) if ship.is_stopped() else null

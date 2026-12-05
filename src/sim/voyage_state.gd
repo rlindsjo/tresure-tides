@@ -160,14 +160,15 @@ static func _load_loot(s: VoyageState, d: Dictionary) -> bool:
 	last = -1
 	for v: Variant in d["wrecks"]:
 		var w: Wreck = Wreck.from_dict(v) if v is Dictionary else null
-		if w == null or w.id <= last:
+		if w == null or w.id <= last or not s.map.in_bounds(w.tile):
 			return false
 		last = w.id
 		s.wrecks.append(w)
 	last = -1
 	for v: Variant in d["treasure"]:
 		var t: TreasureSpot = TreasureSpot.from_dict(v) if v is Dictionary else null
-		if t == null or t.id <= last:
+		if t == null or t.id <= last or not s.map.in_bounds(t.tile) \
+				or not s.map.in_bounds(t.access):
 			return false
 		last = t.id
 		s.treasure.append(t)
@@ -175,6 +176,11 @@ static func _load_loot(s: VoyageState, d: Dictionary) -> bool:
 	for v: Variant in d["claims"]:
 		var c: IslandClaim = IslandClaim.from_dict(v) if v is Dictionary else null
 		if c == null or c.island_id <= last:
+			return false
+		var island: IslandSite = s.map.get_island(c.island_id)
+		if island == null or not island.harbour:
+			return false
+		if c.owner != -1 and s.get_captain(c.owner) == null:
 			return false
 		last = c.island_id
 		s.claims.append(c)

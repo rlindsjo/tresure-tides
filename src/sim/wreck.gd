@@ -49,7 +49,7 @@ static func from_dict(d: Dictionary) -> Wreck:
 	w.gold = int(d["gold"])
 	w.map_piece = d["map_piece"]
 	for item: Variant in d["cargo"]:
-		if not item is String or not Crate.KINDS.has(item):
+		if not item is String or not Cargo.KINDS.has(item):
 			return null
 		w.cargo.append(item)
 	return w

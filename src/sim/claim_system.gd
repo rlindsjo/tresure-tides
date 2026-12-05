@@ -7,7 +7,9 @@ extends RefCounted
 ## the owner becomes that captain, the order is cleared and the island's
 ## income clock starts. Rivals take claimed islands the same way. A ship that
 ## already owns the island just has its order cleared on arrival (no wait).
-## A ship busy salvaging or banking is left alone until that action ends.
+## A ship busy banking is left alone until that action ends. Claiming goes
+## before salvage and digging (DockWork). When the owner changes, other ships'
+## progress on that island is reset.
 
 const EVENT_ISLAND_CLAIMED: String = "island_claimed"
 const CLAIM_TICKS: int = 3 * SimConstants.TICKS_PER_SECOND
@@ -18,12 +20,10 @@ static func run(state: VoyageState, events: Array[GameEvent]) -> void:
 	for ship: Ship in state.ships:
 		if not ship.can_act(OWN_ACTIONS):
 			continue
-		var claim: IslandClaim = null
-		if ship.order_kind == Ship.OrderKind.CLAIM and ship.is_stopped():
-			claim = state.get_claim(ship.order_island_id)
-		if claim == null or ship.cell() != _dock(state, claim.island_id):
+		if not DockWork.can_claim(state, ship):
 			ship.clear_action()
 			continue
+		var claim: IslandClaim = state.get_claim(ship.order_island_id)
 		if claim.owner == ship.captain_id:
 			ship.clear_order()
 			ship.clear_action()
@@ -33,13 +33,16 @@ static func run(state: VoyageState, events: Array[GameEvent]) -> void:
 			claim.next_income_tick = state.tick + IncomeSystem.PERIOD_TICKS
 			ship.clear_order()
 			ship.clear_action()
+			_reset_rivals(state, ship, claim.island_id)
 			events.append(GameEvent.make(EVENT_ISLAND_CLAIMED, state.tick,
 				{"captain_id": ship.captain_id, "island_id": claim.island_id,
 					"previous_owner": previous}))
 
 
-static func _dock(state: VoyageState, island_id: int) -> Vector2i:
-	for island: IslandSite in state.map.islands:
-		if island.id == island_id:
-			return island.dock
-	return Vector2i(-1, -1)
+## The owner just changed: other ships working on this island start over, so a
+## rival finishing on the same tick does not instantly take it back.
+static func _reset_rivals(state: VoyageState, winner: Ship, island_id: int) -> void:
+	for other: Ship in state.ships:
+		if other != winner and other.action_kind == Ship.ActionKind.CLAIM \
+				and other.action_target_id == island_id:
+			other.clear_action()

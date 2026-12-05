@@ -107,7 +107,7 @@ static func from_dict(d: Dictionary) -> Ship:
 	if s.order_kind < OrderKind.NONE or s.order_kind > OrderKind.CLAIM:
 		return null
 	for item: Variant in cargo_in:
-		if not item is String or (item != "wood" and item != "fish"):
+		if not item is String or not Cargo.KINDS.has(item):
 			return null
 		s.cargo.append(item)
 	s.purse = int(d["purse"])
