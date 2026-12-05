@@ -12,15 +12,17 @@ const MAX_ATTEMPTS: int = 200
 const RETRY_SEED_MAX: int = 0x3FFFFFFFFFFFFFFF
 
 
-## The map only. Null for an unsupported captain count.
+## The map only. Null for an unsupported captain count (or if no candidate
+## could be built at all, which is not expected).
 static func generate(seed: int, captain_count: int) -> SeaMap:
 	return generate_with_report(seed, captain_count).map
 
 
 ## The map and the number of candidates tried. For an unsupported captain count
-## the map is null and attempts 0. Otherwise the map is never null: if all
-## MAX_ATTEMPTS candidates fail validation (not expected) it reports an error and
-## returns the last candidate that could be built, which is invalid.
+## the map is null and attempts 0. Otherwise the map is null only if no
+## candidate could even be built in MAX_ATTEMPTS tries (not expected); if some
+## were built but none validated, it reports an error and returns the last
+## built candidate, which is invalid.
 ## Attempt 1 uses the seed itself; later attempts draw their seeds from a
 ## SeededRandom started on the seed, so no integer overflow is involved.
 static func generate_with_report(seed: int, captain_count: int) -> GeneratedMap:

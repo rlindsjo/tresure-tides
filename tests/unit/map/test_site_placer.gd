@@ -133,3 +133,29 @@ func test_climb_balances_a_deliberately_skewed_start() -> void:
 		assert_true(p._balance(), "seed %d balanced" % s)
 		assert_lte(LootBalancer.ratio_of(p._balancer.means(p._loot)), MapRules.FAIRNESS_MAX_RATIO)
 		assert_true(p._layout_ok())
+
+
+func test_revert_restores_every_proposed_move_exactly() -> void:
+	var counts: Dictionary = {SitePlacer.Move.WRECK: 0, SitePlacer.Move.TREASURE: 0, SitePlacer.Move.HARBOUR: 0}
+	var no_moves: int = 0
+	for s: int in range(1, 11):
+		var p: SitePlacer = _skewed_placer(s)
+		if p == null:
+			continue
+		var rng := SeededRandom.new(s)
+		for _i: int in 300:
+			var loot: Array[Vector2i] = p._loot.duplicate()
+			var treasure: Array[int] = p._treasure_pick.duplicate()
+			var harbour: Array[int] = p._harbour_pick.duplicate()
+			var moved: bool = p._propose(rng.randi_range(0, 3))
+			if moved:
+				counts[p._undo_move] += 1
+				p._revert()
+			else:
+				no_moves += 1
+			assert_eq(p._loot, loot, "seed %d loot" % s)
+			assert_eq(p._treasure_pick, treasure, "seed %d treasure picks" % s)
+			assert_eq(p._harbour_pick, harbour, "seed %d harbour picks" % s)
+	for kind: int in counts:
+		assert_gt(counts[kind], 0, "move kind %d occurred" % kind)
+	assert_gt(no_moves, 0, "collisions are reported as no move")
