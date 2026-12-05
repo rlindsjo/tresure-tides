@@ -24,3 +24,7 @@ func test_wreck_json_round_trip_keeps_hash() -> void:
 	var d: Dictionary = _make().to_dict()
 	var parsed: Dictionary = JSON.parse_string(JSON.stringify(d, "", true, true))
 	assert_eq(StateHash.of(WreckSite.from_dict(parsed).to_dict()), StateHash.of(d))
+
+
+func test_malformed_cell_gives_null() -> void:
+	assert_null(WreckSite.from_dict({"tile": [1, 2, 3]}))

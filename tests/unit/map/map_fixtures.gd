@@ -2,17 +2,28 @@ class_name MapFixtures
 extends RefCounted
 ## Builds small SeaMaps from text rows for tests.
 ## '.' sea, '#' sand, 'g' grass, 'r' rock.
+## Returns null (no error output) for an unknown character or uneven rows.
 
 
 static func from_rows(rows: Array[String]) -> SeaMap:
+	if rows.is_empty():
+		return null
 	var m := SeaMap.create(rows[0].length(), rows.size())
 	for y: int in rows.size():
-		for x: int in rows[y].length():
+		if rows[y].length() != m.width:
+			return null
+		for x: int in m.width:
+			var kind: int
 			match rows[y][x]:
+				".":
+					kind = TileKind.Kind.SEA
 				"#":
-					m.set_kind(Vector2i(x, y), TileKind.Kind.SAND)
+					kind = TileKind.Kind.SAND
 				"g":
-					m.set_kind(Vector2i(x, y), TileKind.Kind.GRASS)
+					kind = TileKind.Kind.GRASS
 				"r":
-					m.set_kind(Vector2i(x, y), TileKind.Kind.ROCK)
+					kind = TileKind.Kind.ROCK
+				_:
+					return null
+			m.set_kind(Vector2i(x, y), kind)
 	return m

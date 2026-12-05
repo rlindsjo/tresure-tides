@@ -11,11 +11,14 @@ func to_dict() -> Dictionary:
 	return {"id": id, "tile": [tile.x, tile.y], "access": [access.x, access.y]}
 
 
+## Returns null if tile or access is not a 2-element array.
 static func from_dict(d: Dictionary) -> TreasureSite:
 	var s := TreasureSite.new()
 	s.id = int(d.get("id", 0))
-	var t: Array = d.get("tile", [0, 0])
-	s.tile = Vector2i(int(t[0]), int(t[1]))
-	var a: Array = d.get("access", [0, 0])
-	s.access = Vector2i(int(a[0]), int(a[1]))
+	var t: Variant = d.get("tile", [0, 0])
+	var a: Variant = d.get("access", [0, 0])
+	if not CellCodec.is_cell(t) or not CellCodec.is_cell(a):
+		return null
+	s.tile = CellCodec.to_cell(t)
+	s.access = CellCodec.to_cell(a)
 	return s

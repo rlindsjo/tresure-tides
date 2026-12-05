@@ -16,11 +16,14 @@ func to_dict() -> Dictionary:
 	return {"id": id, "tile": [tile.x, tile.y], "cargo": items, "gold": gold, "map_piece": map_piece}
 
 
+## Returns null if the tile is not a 2-element array.
 static func from_dict(d: Dictionary) -> WreckSite:
 	var w := WreckSite.new()
 	w.id = int(d.get("id", 0))
-	var t: Array = d.get("tile", [0, 0])
-	w.tile = Vector2i(int(t[0]), int(t[1]))
+	var t: Variant = d.get("tile", [0, 0])
+	if not CellCodec.is_cell(t):
+		return null
+	w.tile = CellCodec.to_cell(t)
 	for c: Variant in d.get("cargo", []):
 		w.cargo.append(str(c))
 	w.gold = int(d.get("gold", 0))

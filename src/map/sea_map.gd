@@ -89,23 +89,47 @@ func to_dict() -> Dictionary:
 	}
 
 
+## Returns null on malformed input: width or height <= 0, row count != height,
+## row length != width, a tile character outside '0'-'3', or a bad cell/site.
 static func from_dict(d: Dictionary) -> SeaMap:
-	var m := SeaMap.create(int(d.get("width", 0)), int(d.get("height", 0)))
+	var w: int = int(d.get("width", 0))
+	var h: int = int(d.get("height", 0))
+	var rows: Variant = d.get("tiles", [])
+	if w <= 0 or h <= 0 or typeof(rows) != TYPE_ARRAY or rows.size() != h:
+		return null
+	var m := SeaMap.create(w, h)
 	m.seed = str(d.get("seed", "0")).to_int()
 	m.captain_count = int(d.get("captain_count", 0))
-	var rows: Array = d.get("tiles", [])
-	for y: int in mini(rows.size(), m.height):
+	for y: int in h:
 		var row: String = str(rows[y])
-		for x: int in mini(row.length(), m.width):
-			m.tiles[y * m.width + x] = row.unicode_at(x) - 48
+		if row.length() != w:
+			return null
+		for x: int in w:
+			var kind: int = row.unicode_at(x) - 48
+			if kind < 0 or kind > 3:
+				return null
+			m.tiles[y * w + x] = kind
 	for c: Variant in d.get("home_docks", []):
-		m.home_docks.append(Vector2i(int(c[0]), int(c[1])))
+		if not CellCodec.is_cell(c):
+			return null
+		m.home_docks.append(CellCodec.to_cell(c))
 	for i: Variant in d.get("islands", []):
-		m.islands.append(IslandSite.from_dict(i))
-	for w: Variant in d.get("wrecks", []):
-		m.wrecks.append(WreckSite.from_dict(w))
+		var isl: IslandSite = IslandSite.from_dict(i)
+		if isl == null:
+			return null
+		m.islands.append(isl)
+	for wr: Variant in d.get("wrecks", []):
+		var wreck: WreckSite = WreckSite.from_dict(wr)
+		if wreck == null:
+			return null
+		m.wrecks.append(wreck)
 	for t: Variant in d.get("treasure_spots", []):
-		m.treasure_spots.append(TreasureSite.from_dict(t))
+		var spot: TreasureSite = TreasureSite.from_dict(t)
+		if spot == null:
+			return null
+		m.treasure_spots.append(spot)
 	for c: Variant in d.get("crate_points", []):
-		m.crate_points.append(Vector2i(int(c[0]), int(c[1])))
+		if not CellCodec.is_cell(c):
+			return null
+		m.crate_points.append(CellCodec.to_cell(c))
 	return m

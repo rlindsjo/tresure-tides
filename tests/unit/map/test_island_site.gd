@@ -22,3 +22,11 @@ func test_island_json_round_trip_keeps_hash() -> void:
 	var d: Dictionary = _make().to_dict()
 	var parsed: Dictionary = JSON.parse_string(JSON.stringify(d, "", true, true))
 	assert_eq(StateHash.of(IslandSite.from_dict(parsed).to_dict()), StateHash.of(d))
+
+
+func test_malformed_cell_gives_null() -> void:
+	assert_null(IslandSite.from_dict({"tiles": [[1]]}))
+
+
+func test_malformed_dock_gives_null() -> void:
+	assert_null(IslandSite.from_dict({"dock": [1]}))

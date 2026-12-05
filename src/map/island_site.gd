@@ -15,12 +15,17 @@ func to_dict() -> Dictionary:
 	return {"id": id, "tiles": cells, "harbour": harbour, "dock": [dock.x, dock.y]}
 
 
+## Returns null if a cell entry is not a 2-element array.
 static func from_dict(d: Dictionary) -> IslandSite:
 	var s := IslandSite.new()
 	s.id = int(d.get("id", 0))
 	for c: Variant in d.get("tiles", []):
-		s.tiles.append(Vector2i(int(c[0]), int(c[1])))
+		if not CellCodec.is_cell(c):
+			return null
+		s.tiles.append(CellCodec.to_cell(c))
 	s.harbour = bool(d.get("harbour", false))
-	var dk: Array = d.get("dock", [0, 0])
-	s.dock = Vector2i(int(dk[0]), int(dk[1]))
+	var dk: Variant = d.get("dock", [0, 0])
+	if not CellCodec.is_cell(dk):
+		return null
+	s.dock = CellCodec.to_cell(dk)
 	return s

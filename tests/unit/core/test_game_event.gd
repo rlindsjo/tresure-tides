@@ -29,7 +29,7 @@ func test_json_round_trip_keeps_type_and_tick() -> void:
 	var back: GameEvent = GameEvent.from_dict(parsed)
 	assert_eq(back.type, "voyage_ended")
 	assert_eq(back.tick, 777)
-	assert_eq(back.data["gold"], 5)  # may be float 5.0; GUT compares numerically
+	assert_eq(int(back.data["gold"]), 5)  # JSON turns numbers into floats
 
 
 func test_make_copies_its_data() -> void:

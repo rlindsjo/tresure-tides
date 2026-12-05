@@ -2,7 +2,9 @@ extends GutTest
 
 
 func _nav(rows: Array[String]) -> NavGrid:
-	return NavGrid.new(MapFixtures.from_rows(rows))
+	var m: SeaMap = MapFixtures.from_rows(rows)
+	assert_not_null(m)
+	return NavGrid.new(m)
 
 
 func test_straight_path_includes_both_ends() -> void:

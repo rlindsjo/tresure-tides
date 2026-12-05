@@ -7,6 +7,7 @@ func _rich_map() -> SeaMap:
 		".#g.",
 		".r..",
 	])
+	assert_not_null(m)
 	m.seed = 9007199254740993  # beyond double precision
 	m.captain_count = 3
 	m.home_docks = [Vector2i(0, 0), Vector2i(3, 0), Vector2i(3, 2)]
@@ -114,3 +115,52 @@ func test_json_round_trip_keeps_hash() -> void:
 	var parsed: Dictionary = JSON.parse_string(JSON.stringify(d, "", true, true))
 	assert_eq(StateHash.of(SeaMap.from_dict(parsed).to_dict()), StateHash.of(d))
 	assert_false(StateHash.has_unsupported(d))
+
+
+func _good() -> Dictionary:
+	return {"width": 2, "height": 2, "tiles": ["00", "03"]}
+
+
+func test_from_dict_accepts_minimal_valid_input() -> void:
+	assert_not_null(SeaMap.from_dict(_good()))
+
+
+func test_from_dict_rejects_non_positive_size() -> void:
+	var d: Dictionary = _good()
+	d["width"] = 0
+	assert_null(SeaMap.from_dict(d))
+	d = _good()
+	d["height"] = -2
+	assert_null(SeaMap.from_dict(d))
+
+
+func test_from_dict_rejects_wrong_row_count() -> void:
+	var d: Dictionary = _good()
+	d["tiles"] = ["00"]
+	assert_null(SeaMap.from_dict(d))
+
+
+func test_from_dict_rejects_wrong_row_length() -> void:
+	var d: Dictionary = _good()
+	d["tiles"] = ["000", "03"]
+	assert_null(SeaMap.from_dict(d))
+
+
+func test_from_dict_rejects_bad_tile_character() -> void:
+	var d: Dictionary = _good()
+	d["tiles"] = ["00", "04"]
+	assert_null(SeaMap.from_dict(d))
+	d["tiles"] = ["0x", "00"]
+	assert_null(SeaMap.from_dict(d))
+
+
+func test_from_dict_rejects_malformed_sites_and_cells() -> void:
+	var d: Dictionary = _good()
+	d["crate_points"] = [[1]]
+	assert_null(SeaMap.from_dict(d))
+	d = _good()
+	d["home_docks"] = ["a"]
+	assert_null(SeaMap.from_dict(d))
+	d = _good()
+	d["wrecks"] = [{"tile": [1]}]
+	assert_null(SeaMap.from_dict(d))
