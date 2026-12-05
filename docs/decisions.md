@@ -2,6 +2,13 @@
 
 Newest first. One entry per decision: date, decision, reason, who decided.
 
+## 2026-12-05 M1 T3 choices
+- Map generator: wrecks dealt to the nearest docks, then a hill-climb moves loot toward the worst-off dock until fairness is 1.08 or better; no mirrored maps. Mean 1.00 attempts per map over 1,000 seeds; final ratios 1.00 to 1.08. The owner's fairness fallback is not needed. Decided by: orchestrator.
+- After 200 failed attempts the generator calls `push_error` and returns the last candidate (invalid), departing from the spec's "always returns a valid map". Reason: never seen in practice (max 2 attempts in 1,000 seeds) and returning beats looping forever; tests assert validity, so it would fail loudly. Decided by: orchestrator (reviewer's finding).
+- Home waters radius 4; islands kept 1 tile apart, 2 from the edge and 1 from home islets; islands 3 to 36 tiles; harbour docks prefer orthogonal neighbours. Decided by: orchestrator.
+- Island shapes kept as generated (some small and thin). Reason: the owner judged the layout fine from a logical-tile preview; revisit at Playtest 1 with real sprites. Decided by: owner.
+- `tools/test.sh` fails on "resources still in use at exit" or "ObjectDB instances leaked". Reason: a reference-cycle leak (a stored lambda capturing its owner) slipped past every test; it leaked once per generated map. Decided by: orchestrator.
+
 ## 2026-12-05 M1 T6 choices
 - Crate ids are crate point indexes; ships passing over a crate collect it; the lower captain id wins a contested crate, wreck or spot. Decided by: orchestrator.
 - Actions complete on the 60th qualifying tick; a different action never interrupts one in progress, except that dock work (banking, ordered claim) pre-empts salvage. Decided by: orchestrator, within the owner's rule.
