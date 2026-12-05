@@ -130,7 +130,7 @@ func test_walled_off_crate_point_is_unreachable() -> void:
 		for dx: int in range(-1, 2):
 			if dx != 0 or dy != 0:
 				m.set_kind(c + Vector2i(dx, dy), TileKind.Kind.ROCK)
-	assert_true(_has(_problems(m), "crate point %s is not reachable" % c))
+	assert_true(_has(_problems(m), "crate point 5 %s is not reachable" % c))
 
 
 func test_plain_island_enclosed_by_land_has_no_reachable_sea() -> void:
@@ -420,3 +420,9 @@ func test_mismatched_tile_data_returns_early_without_error() -> void:
 	var p: Array[String] = _problems(m)
 	assert_eq(p.size(), 1)
 	assert_true(_has(p, "tile data has 10 entries"))
+
+
+func test_two_treasure_spots_on_one_tile_are_reported() -> void:
+	var m: SeaMap = ValidMapBuilder.build()
+	m.treasure_spots[1].tile = m.treasure_spots[0].tile
+	assert_true(_has(_problems(m), "treasure spot 0 tile and treasure spot 1 tile share tile"))

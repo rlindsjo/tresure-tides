@@ -4,13 +4,17 @@ extends RefCounted
 ## instead of stopping at the first. Runs one DistanceField per home dock.
 
 
-class Target extends RefCounted:
+## A named tile of the map. `must_reach` marks sea tiles that need a route
+## from home dock 0 (everything except a treasure spot's own sand tile).
+class SiteCell extends RefCounted:
 	var label: String
 	var cell: Vector2i
+	var must_reach: bool
 
-	func _init(l: String, c: Vector2i) -> void:
+	func _init(l: String, c: Vector2i, reach: bool = true) -> void:
 		label = l
 		cell = c
+		must_reach = reach
 
 
 static func validate(map: SeaMap) -> MapValidation:
@@ -19,12 +23,13 @@ static func validate(map: SeaMap) -> MapValidation:
 	if map.tiles.size() != map.width * map.height:
 		problems.append("tile data has %d entries for a %dx%d map" % [map.tiles.size(), map.width, map.height])
 		return result
-	_check_structure(map, problems)
+	var sites: Array[SiteCell] = _all_site_cells(map)
+	_check_structure(map, sites, problems)
 	_check_counts(map, problems)
 	if map.home_docks.is_empty():
 		return result
 	var dock0: DistanceField = DistanceField.from(map, map.home_docks[0])
-	_check_reachability(map, dock0, _targets(map), problems)
+	_check_reachability(map, dock0, sites, problems)
 	var loot: Array[Vector2i] = MapFairness.loot_sites(map)
 	if not loot.is_empty():  # the count checks report missing loot
 		result.fairness_means = MapFairness.loot_means(map, loot, dock0)
@@ -32,30 +37,7 @@ static func validate(map: SeaMap) -> MapValidation:
 	return result
 
 
-## Every cell that must be reachable. Cells that are not sailable are left out
-## (_check_structure already reports them).
-static func _targets(map: SeaMap) -> Array[Target]:
-	var out: Array[Target] = []
-	for i: int in map.home_docks.size():
-		_add_target(map, out, "home dock %d" % i, map.home_docks[i])
-	for c: Vector2i in map.crate_points:
-		_add_target(map, out, "crate point", c)
-	for w: WreckSite in map.wrecks:
-		_add_target(map, out, "wreck %d" % w.id, w.tile)
-	for t: TreasureSite in map.treasure_spots:
-		_add_target(map, out, "treasure spot %d access" % t.id, t.access)
-	for isl: IslandSite in map.islands:
-		if isl.harbour:
-			_add_target(map, out, "harbour island %d dock" % isl.id, isl.dock)
-	return out
-
-
-static func _add_target(map: SeaMap, out: Array[Target], label: String, cell: Vector2i) -> void:
-	if map.is_sailable(cell):
-		out.append(Target.new(label, cell))
-
-
-static func _check_structure(map: SeaMap, problems: Array[String]) -> void:
+static func _check_structure(map: SeaMap, sites: Array[SiteCell], problems: Array[String]) -> void:
 	var want: Vector2i = SeaMap.size_for(map.captain_count)
 	if want == Vector2i.ZERO:
 		problems.append("unsupported captain count %d" % map.captain_count)
@@ -83,7 +65,7 @@ static func _check_structure(map: SeaMap, problems: Array[String]) -> void:
 	_check_unique_ids(map, problems)
 	_check_adjacency(map, problems)
 	_check_home_corners(map, problems)
-	_check_distinct_tiles(map, problems)
+	_check_distinct_tiles(map, sites, problems)
 
 
 static func _require_sailable(map: SeaMap, label: String, cell: Vector2i, problems: Array[String]) -> void:
@@ -141,11 +123,11 @@ static func _check_range(what: String, count: int, lo: int, hi: int, problems: A
 		problems.append("%d %s, expected %d to %d" % [count, what, lo, hi])
 
 
-static func _check_reachability(map: SeaMap, from0: DistanceField, targets: Array[Target], problems: Array[String]) -> void:
+static func _check_reachability(map: SeaMap, from0: DistanceField, sites: Array[SiteCell], problems: Array[String]) -> void:
 	if not map.is_sailable(map.home_docks[0]):
 		return  # already reported; everything would look unreachable
-	for t: Target in targets:
-		if not from0.is_reachable(t.cell):
+	for t: SiteCell in sites:
+		if t.must_reach and map.is_sailable(t.cell) and not from0.is_reachable(t.cell):
 			problems.append("%s %s is not reachable from home dock 0" % [t.label, t.cell])
 	for isl: IslandSite in map.islands:
 		if not isl.harbour and not _touches_reachable_sea(isl, from0):
@@ -198,9 +180,9 @@ static func _check_home_corners(map: SeaMap, problems: Array[String]) -> void:
 
 ## Docks, wrecks, treasure access tiles, harbour docks and crate points must
 ## all be different tiles; island tiles belong to one island only.
-static func _check_distinct_tiles(map: SeaMap, problems: Array[String]) -> void:
+static func _check_distinct_tiles(map: SeaMap, sites: Array[SiteCell], problems: Array[String]) -> void:
 	var owners: Dictionary = {}
-	for t: Target in _all_site_cells(map):
+	for t: SiteCell in sites:
 		_claim(owners, t.cell, t.label, problems)
 	var land: Dictionary = {}
 	for isl: IslandSite in map.islands:
@@ -218,18 +200,19 @@ static func _claim(owners: Dictionary, cell: Vector2i, label: String, problems: 
 		owners[cell] = label
 
 
-## Like _targets but includes cells that are not sailable.
-static func _all_site_cells(map: SeaMap) -> Array[Target]:
-	var out: Array[Target] = []
+## Every site tile, sailable or not, in a stable order.
+static func _all_site_cells(map: SeaMap) -> Array[SiteCell]:
+	var out: Array[SiteCell] = []
 	for i: int in map.home_docks.size():
-		out.append(Target.new("home dock %d" % i, map.home_docks[i]))
+		out.append(SiteCell.new("home dock %d" % i, map.home_docks[i]))
 	for i: int in map.crate_points.size():
-		out.append(Target.new("crate point %d" % i, map.crate_points[i]))
+		out.append(SiteCell.new("crate point %d" % i, map.crate_points[i]))
 	for w: WreckSite in map.wrecks:
-		out.append(Target.new("wreck %d" % w.id, w.tile))
+		out.append(SiteCell.new("wreck %d" % w.id, w.tile))
 	for t: TreasureSite in map.treasure_spots:
-		out.append(Target.new("treasure spot %d access" % t.id, t.access))
+		out.append(SiteCell.new("treasure spot %d access" % t.id, t.access))
+		out.append(SiteCell.new("treasure spot %d tile" % t.id, t.tile, false))
 	for isl: IslandSite in map.islands:
 		if isl.harbour:
-			out.append(Target.new("harbour island %d dock" % isl.id, isl.dock))
+			out.append(SiteCell.new("harbour island %d dock" % isl.id, isl.dock))
 	return out
