@@ -61,9 +61,12 @@ func press(id: int, pos: Vector2, msec: int) -> Array[Gesture]:
 	if _pointers.has(id):
 		return out
 	_pointers[id] = Pointer.new(pos, msec)
-	if _pinch_ids.is_empty() and _pointers.size() == 2:
+	if id == MOUSE_POINTER:
+		return out  # the mouse never takes part in a pinch; it is handled on its own
+	var touches: int = _pointers.size() - (1 if _pointers.has(MOUSE_POINTER) else 0)
+	if _pinch_ids.is_empty() and touches == 2:
 		_start_pinch()
-	elif _pointers.size() > 2:
+	elif touches > 2:
 		(_pointers[id] as Pointer).dead = true  # a third finger does nothing
 	return out
 
@@ -196,6 +199,8 @@ func _add_drag(out: Array[Gesture], p: Pointer, delta: Vector2) -> void:
 func _start_pinch() -> void:
 	_pinch_ids.clear()
 	for id: int in _pointers:
+		if id == MOUSE_POINTER:
+			continue
 		_pinch_ids.append(id)
 		(_pointers[id] as Pointer).dead = true
 	_pinch_distance = _pinch_span()

@@ -133,3 +133,28 @@ func test_ease_heading_takes_the_short_way_round() -> void:
 func test_one_time_constant_covers_about_63_percent() -> void:
 	var a: float = ShipView.ease_heading(0.0, 1.0, ShipView.HEADING_TIME_CONSTANT)
 	assert_almost_eq(a, 1.0 - exp(-1.0), 0.0001)
+
+
+func test_a_ninety_degree_jump_turns_part_way_in_one_frame() -> void:
+	var r := _setup(28)
+	var ship: Ship = r.voyage.get_state().get_ship(r.player_captain_id)
+	var sv := _view(r, r.player_captain_id)
+	ship.heading = PI / 2.0
+	r._record_previous()
+	sv.refresh(0.05)
+	var turned: float = sv.sprite_rotation() - ViewConstants.SHIP_ROTATION_OFFSET
+	assert_gt(turned, 0.0)
+	assert_lt(turned, PI / 2.0)
+
+
+func test_a_rival_that_reappears_snaps_to_its_heading() -> void:
+	var r := _setup(10)
+	var rival: Ship = r.voyage.get_state().get_ship(_rival(r))
+	var sv := _view(r, _rival(r))
+	assert_false(sv.visible)
+	rival.position = Vector2(3.5, 1.5)
+	rival.heading = 2.0
+	r._record_previous()
+	sv.refresh(0.05)
+	assert_true(sv.visible)
+	assert_almost_eq(sv.sprite_rotation(), 2.0 + ViewConstants.SHIP_ROTATION_OFFSET, 0.0001)

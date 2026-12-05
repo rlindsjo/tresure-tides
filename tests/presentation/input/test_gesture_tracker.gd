@@ -179,11 +179,26 @@ func test_cancelling_one_finger_of_a_pinch_ends_the_pinch() -> void:
 	assert_eq(_t.release(1, Vector2.ZERO, 10).size(), 0)
 
 
-func test_mouse_and_touch_index_zero_are_separate_pointers() -> void:
+func test_a_click_while_a_finger_is_down_is_its_own_tap_not_a_pinch() -> void:
 	_t.press(0, Vector2(10, 10), 0)
 	_t.mouse_button(MOUSE_BUTTON_LEFT, true, Vector2(300, 300), 0)
-	assert_true(_t.is_pinching(), "a finger and the mouse button are two pointers")
+	assert_false(_t.is_pinching())
+	assert_eq(_kinds(_t.mouse_button(MOUSE_BUTTON_LEFT, false, Vector2(300, 300), 50)),
+		[GestureTracker.Kind.TAP])
+	assert_eq(_kinds(_t.release(0, Vector2(10, 10), 60)), [GestureTracker.Kind.TAP])
+
+
+func test_two_fingers_still_pinch_while_the_mouse_button_is_down() -> void:
+	_t.mouse_button(MOUSE_BUTTON_LEFT, true, Vector2(300, 300), 0)
+	_t.press(0, Vector2(10, 10), 0)
+	_t.press(1, Vector2(110, 10), 0)
+	assert_true(_t.is_pinching())
 	assert_ne(GestureTracker.MOUSE_POINTER, 0)
+
+
+func test_release_at_exactly_500_ms_is_a_long_press() -> void:
+	_t.press(1, Vector2.ZERO, 0)
+	assert_eq(_kinds(_t.release(1, Vector2.ZERO, 500)), [GestureTracker.Kind.LONG_PRESS])
 
 
 func test_trackpad_magnify_zooms_about_its_position() -> void:
