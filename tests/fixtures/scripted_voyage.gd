@@ -99,6 +99,8 @@ const GENERATED_DURATION_SECONDS: float = 260.0
 const GENERATED_MAP_SEED: int = 14
 const GENERATED_SIM_SEED: int = 5
 const GENERATED_CAPTAINS: int = 4
+const GENERATED_SHIP_CLASSES: Array[int] = [ShipClass.Kind.SLOOP, ShipClass.Kind.BRIGANTINE,
+	ShipClass.Kind.GALLEON, ShipClass.Kind.SLOOP]
 
 
 static func generated_commands(map: SeaMap) -> Array[Command]:

@@ -18,9 +18,22 @@ func _load(path: String) -> Replay:
 	return Replay.from_dict(parsed) if parsed is Dictionary else null
 
 
-func _scripted() -> Replay:
-	return Replay.record(ValidMapBuilder.build().to_dict(), ScriptedVoyage.SIM_SEED,
+var _recorded: Replay = null
+
+
+## The scripted voyage is run once for the whole file.
+func before_all() -> void:
+	_recorded = Replay.record(ValidMapBuilder.build().to_dict(), ScriptedVoyage.SIM_SEED,
 		ScriptedVoyage.DURATION_SECONDS, ScriptedVoyage.SHIP_CLASSES, ScriptedVoyage.commands())
+
+
+## A fresh, independently editable copy of the recorded replay, with the
+## outcome of its run already filled in (it is not run again).
+func _scripted() -> Replay:
+	var copy: Replay = Replay.from_dict(_recorded.to_dict())
+	copy.result = _recorded.result
+	copy.final_hash = _recorded.final_hash
+	return copy
 
 
 func test_there_is_at_least_one_replay() -> void:
@@ -34,7 +47,7 @@ func test_every_replay_file_reproduces_its_expected_hash_and_results() -> void:
 		if replay == null:
 			continue
 		var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-		assert_true(replay.run(), "%s runs (generator maps need MapGenerator)" % path)
+		assert_true(replay.run(), "%s runs" % path)
 		assert_eq(replay.verify(), "", path)
 		assert_eq(StateHash.of(replay.to_dict()), StateHash.of(Replay.from_dict(raw).to_dict()))
 
@@ -95,11 +108,24 @@ func test_provenance_survives_a_file_round_trip() -> void:
 	assert_eq(loaded.recorded_because, "test")
 
 
+## Commands of the script that start in the first 2 s, for cheap recordings.
+func _early_commands() -> Array[Command]:
+	var out: Array[Command] = []
+	for cmd: Command in ScriptedVoyage.commands():
+		if cmd.tick < 40:
+			out.append(cmd)
+	return out
+
+
+func _record_short(cmds: Array[Command], classes: Array[int]) -> Replay:
+	return Replay.record(ValidMapBuilder.build().to_dict(), ScriptedVoyage.SIM_SEED, 2.0,
+		classes, cmds)
+
+
 func test_record_copies_its_inputs() -> void:
-	var cmds: Array[Command] = ScriptedVoyage.commands()
+	var cmds: Array[Command] = _early_commands()
 	var classes: Array[int] = ScriptedVoyage.SHIP_CLASSES.duplicate()
-	var replay: Replay = Replay.record(ValidMapBuilder.build().to_dict(), ScriptedVoyage.SIM_SEED,
-		ScriptedVoyage.DURATION_SECONDS, classes, cmds)
+	var replay: Replay = _record_short(cmds, classes)
 	cmds[0].tick = 5
 	classes[0] = 2
 	assert_eq(replay.commands[0].tick, 0)
@@ -108,11 +134,11 @@ func test_record_copies_its_inputs() -> void:
 
 
 func test_changed_command_changes_the_hash() -> void:
-	var cmds: Array[Command] = ScriptedVoyage.commands()
+	var cmds: Array[Command] = _early_commands()
+	var base: Replay = _record_short(cmds, ScriptedVoyage.SHIP_CLASSES)
 	cmds.pop_back()
-	var other: Replay = Replay.record(ValidMapBuilder.build().to_dict(), ScriptedVoyage.SIM_SEED,
-		ScriptedVoyage.DURATION_SECONDS, ScriptedVoyage.SHIP_CLASSES, cmds)
-	assert_ne(other.expected_hash, _scripted().expected_hash)
+	var other: Replay = _record_short(cmds, ScriptedVoyage.SHIP_CLASSES)
+	assert_ne(other.expected_hash, base.expected_hash)
 
 
 func test_generator_replay_loads_builds_the_generated_map_and_runs() -> void:

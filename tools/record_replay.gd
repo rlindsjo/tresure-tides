@@ -26,21 +26,32 @@ func _init() -> void:
 	var rerecord: String = ""
 	var out_path: String = DEFAULT_OUT
 	var generated: bool = false
+	var positional: bool = false
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	var i: int = 0
 	while i < args.size():
-		if args[i] == "--reason" and i + 1 < args.size():
+		if (args[i] == "--reason" or args[i] == "--rerecord") and i + 1 >= args.size():
+			_fail(args[i] + " needs a value")
+			return
+		if args[i] == "--reason":
 			reason = args[i + 1]
 			i += 2
-		elif args[i] == "--rerecord" and i + 1 < args.size():
+		elif args[i] == "--rerecord":
 			rerecord = args[i + 1]
 			i += 2
 		elif args[i] == "--generated":
 			generated = true
 			out_path = GENERATED_OUT
 			i += 1
+		elif args[i].begins_with("--"):
+			_fail("unknown flag " + args[i])
+			return
+		elif positional:
+			_fail("more than one output path given")
+			return
 		else:
 			out_path = args[i]
+			positional = true
 			i += 1
 	if reason.strip_edges().is_empty():
 		_fail("--reason \"<why the expectation changes>\" is required")
@@ -63,8 +74,7 @@ func _init() -> void:
 		var map: SeaMap = Replay.build_map_from(source.map_source)
 		source.sim_seed = ScriptedVoyage.GENERATED_SIM_SEED
 		source.duration_seconds = ScriptedVoyage.GENERATED_DURATION_SECONDS
-		source.ship_classes = [ShipClass.Kind.SLOOP, ShipClass.Kind.BRIGANTINE,
-			ShipClass.Kind.GALLEON, ShipClass.Kind.SLOOP]
+		source.ship_classes = ScriptedVoyage.GENERATED_SHIP_CLASSES
 		source.commands = ScriptedVoyage.generated_commands(map)
 	else:
 		old = _read(out_path) if FileAccess.file_exists(out_path) else null

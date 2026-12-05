@@ -14,12 +14,32 @@ func _voyage(seed_value: int = ScriptedVoyage.SIM_SEED) -> Voyage:
 	return v
 
 
+## Baseline run of the script, done once for the whole file.
+var _base_hashes: Array[String] = []
+var _base_seen: Dictionary = {}
+var _base_found: Dictionary = {"crate": 0, "claim": 0}
+var _base_rows: Array[Dictionary] = []
+var _base_unsupported: bool = true
+
+
+func before_all() -> void:
+	var v: Voyage = _voyage()
+	_base_hashes = _run(v, _base_seen, _base_found)
+	_base_rows = VoyageResult.from_state(v.get_state()).rows
+	_base_unsupported = StateHash.has_unsupported(v.get_state().to_dict())
+
+
 ## Runs to the end; returns hashes every 100 ticks plus the final one, and
-## counts events by type into `seen`.
-func _run(v: Voyage, seen: Dictionary) -> Array[String]:
+## counts events by type into `seen`. If `found` is given, also counts ticks
+## where two ships both qualify for one present crate (same tile, free slot)
+## and ticks where two ships finish a claim on the same island, judged from
+## the state just before each step.
+func _run(v: Voyage, seen: Dictionary, found: Dictionary = {}) -> Array[String]:
 	var hashes: Array[String] = []
 	var state: VoyageState = v.get_state()
 	while not state.ended:
+		if not found.is_empty():
+			_note_contention(state, found)
 		v.step()
 		for e: GameEvent in v.drain_events():
 			seen[e.type] = int(seen.get(e.type, 0)) + 1
@@ -29,47 +49,36 @@ func _run(v: Voyage, seen: Dictionary) -> Array[String]:
 	return hashes
 
 
-## Counts, over a whole run, ticks where two ships both qualify for one present
-## crate (same tile, free slot) and ticks where two ships finish a claim on the
-## same island. Looks at the state just before each step.
-func _contention() -> Dictionary:
-	var v: Voyage = _voyage()
-	var s: VoyageState = v.get_state()
-	var found: Dictionary = {"crate": 0, "claim": 0}
-	while not s.ended:
-		for crate: Crate in s.crates:
-			if not crate.is_present():
-				continue
-			var rivals: int = 0
-			for ship: Ship in s.ships:
-				if ship.cell() == crate.tile \
-						and ship.cargo.size() < ShipClass.cargo_slots(ship.ship_class):
-					rivals += 1
-			if rivals >= 2:
-				found["crate"] += 1
-		for island: IslandClaim in s.claims:
-			var finishing: int = 0
-			for ship: Ship in s.ships:
-				if ship.action_kind == Ship.ActionKind.CLAIM \
-						and ship.action_target_id == island.island_id \
-						and ship.action_progress_ticks == ClaimSystem.CLAIM_TICKS - 1 \
-						and island.owner != ship.captain_id:
-					finishing += 1
-			if finishing >= 2:
-				found["claim"] += 1
-		v.step()
-	return found
+func _note_contention(s: VoyageState, found: Dictionary) -> void:
+	for crate: Crate in s.crates:
+		if not crate.is_present():
+			continue
+		var rivals: int = 0
+		for ship: Ship in s.ships:
+			if ship.cell() == crate.tile \
+					and ship.cargo.size() < ShipClass.cargo_slots(ship.ship_class):
+				rivals += 1
+		if rivals >= 2:
+			found["crate"] += 1
+	for island: IslandClaim in s.claims:
+		var finishing: int = 0
+		for ship: Ship in s.ships:
+			if ship.action_kind == Ship.ActionKind.CLAIM \
+					and ship.action_target_id == island.island_id \
+					and ship.action_progress_ticks == ClaimSystem.CLAIM_TICKS - 1 \
+					and island.owner != ship.captain_id:
+				finishing += 1
+		if finishing >= 2:
+			found["claim"] += 1
 
 
 func test_script_has_a_contested_pickup_and_a_contested_claim() -> void:
-	var found: Dictionary = _contention()
-	assert_gt(found["crate"], 0, "two ships took the same crate on the same tick")
-	assert_gt(found["claim"], 0, "two ships finished the same claim on the same tick")
+	assert_gt(_base_found["crate"], 0, "two ships took the same crate on the same tick")
+	assert_gt(_base_found["claim"], 0, "two ships finished the same claim on the same tick")
 
 
 func test_script_exercises_every_system() -> void:
-	var seen: Dictionary = {}
-	_run(_voyage(), seen)
+	var seen: Dictionary = _base_seen
 	for type: String in [MovementSystem.EVENT_SHIP_ARRIVED, CrateSystem.EVENT_CRATE_COLLECTED,
 			CrateSystem.EVENT_CRATE_SPAWNED, SalvageSystem.EVENT_WRECK_SALVAGED,
 			SalvageSystem.EVENT_TREASURE_DUG, TreasureReveal.EVENT_TREASURE_REVEALED,
@@ -82,31 +91,23 @@ func test_script_exercises_every_system() -> void:
 
 
 func test_script_gives_every_captain_banked_value() -> void:
-	var v: Voyage = _voyage()
-	v.run_until_end()
-	for row: Dictionary in VoyageResult.from_state(v.get_state()).rows:
+	for row: Dictionary in _base_rows:
 		assert_gt(row["value"], 0, "captain %d banked something" % row["captain_id"])
 
 
 func test_two_runs_hash_the_same_every_hundred_ticks_and_at_the_end() -> void:
-	var a: Array[String] = _run(_voyage(), {})
-	var b: Array[String] = _run(_voyage(), {})
-	assert_eq(a.size(), 41)  # 40 checkpoints plus the final hash
-	assert_eq(a, b)
+	var again: Array[String] = _run(_voyage(), {})
+	assert_eq(again.size(), 41)  # 40 checkpoints plus the final hash
+	assert_eq(again, _base_hashes)
 
 
 func test_state_dict_is_fully_hashable() -> void:
-	var v: Voyage = _voyage()
-	assert_false(StateHash.has_unsupported(v.get_state().to_dict()))
-	v.run_until_end()
-	assert_false(StateHash.has_unsupported(v.get_state().to_dict()))
+	assert_false(StateHash.has_unsupported(_voyage().get_state().to_dict()))
+	assert_false(_base_unsupported)
 
 
 func test_snapshot_mid_dig_through_json_resumes_to_the_same_final_hash() -> void:
-	var full: Voyage = _voyage()
-	full.run_until_end()
-	var expected: String = StateHash.of(full.get_state().to_dict())
-
+	var expected: String = _base_hashes[-1]
 	var first: Voyage = _voyage()
 	SimHelpers.step_n(first, SNAPSHOT_TICK)
 	var live: VoyageState = first.get_state()
@@ -142,7 +143,7 @@ const CUTS: Dictionary = {
 
 
 func test_snapshots_cut_mid_action_resume_to_the_same_final_hash() -> void:
-	var expected: Array[String] = _run(_voyage(), {})
+	var expected: Array[String] = _base_hashes
 	for cut: int in CUTS:
 		var w: Voyage = _voyage()
 		SimHelpers.step_n(w, cut)
@@ -158,18 +159,15 @@ func test_snapshots_cut_mid_action_resume_to_the_same_final_hash() -> void:
 
 
 func test_a_different_sim_seed_gives_a_different_hash() -> void:
-	var a: Voyage = _voyage()
-	var b: Voyage = _voyage(ScriptedVoyage.SIM_SEED + 1)
-	a.run_until_end()
-	b.run_until_end()
-	assert_ne(StateHash.of(a.get_state().to_dict()), StateHash.of(b.get_state().to_dict()))
+	var other: Voyage = _voyage(ScriptedVoyage.SIM_SEED + 1)
+	other.run_until_end()
+	assert_ne(StateHash.of(other.get_state().to_dict()), _base_hashes[-1])
 
 
 func _generated(captains: int) -> Voyage:
-	var classes: Array[int] = [ShipClass.Kind.SLOOP, ShipClass.Kind.BRIGANTINE,
-		ShipClass.Kind.GALLEON, ShipClass.Kind.SLOOP]
 	var v: Voyage = Voyage.create_from_seed(31, 9, captains,
-		ScriptedVoyage.GENERATED_DURATION_SECONDS, classes.slice(0, captains))
+		ScriptedVoyage.GENERATED_DURATION_SECONDS,
+		ScriptedVoyage.GENERATED_SHIP_CLASSES.slice(0, captains))
 	assert_not_null(v)
 	for cmd: Command in ScriptedVoyage.generated_commands(v.get_state().map):
 		assert_true(v.submit(cmd))

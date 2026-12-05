@@ -317,7 +317,7 @@
 		"generator": "v1",
 		"seed": 14
 	},
-	"recorded_because": "first recording on a generated 4-captain map (seed 14)",
+	"recorded_because": "T7 review: generated-map replay uses GENERATED_SHIP_CLASSES (map seed 14, sim seed 5)",
 	"recorded_with": {
 		"godot": "4.7.2"
 	},

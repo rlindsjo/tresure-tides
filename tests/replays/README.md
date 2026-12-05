@@ -6,8 +6,10 @@ and place, plus `recorded_with` (Godot version) and `recorded_because`.
 `tests/unit/sim/test_replays.gd` runs every file here.
 
 The `map` field is either the full SeaMap dict, or
-`{"generator": "v1", "seed": N, "captain_count": C}` (loads, but cannot run
-through `MapGenerator`; `m1_generated_map.json` uses it, so a change to the generator also changes its expected hash).
+`{"generator": "v1", "seed": N, "captain_count": C}`, which is built with
+`MapGenerator`. `m1_generated_map.json` uses the generator form, so a change to
+the generator changes that file's expected hash; re-record it with
+`--generated` and a reason (below).
 
 The expected hash depends on the exact rules and float formatting of the
 build. Whenever a rule change alters a voyage on purpose, the hash and results

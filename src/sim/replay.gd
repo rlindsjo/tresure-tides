@@ -3,7 +3,8 @@ extends RefCounted
 ## A recorded voyage: map source, sim seed, duration, ship classes and every
 ## command. Running it must reproduce the expected result and final state hash.
 ##
-## File format (JSON, written with JSON.stringify(d, "", true, true)):
+## File format (JSON, written with JSON.stringify(d, "\t", true, true): tab
+## indent, sorted keys, full float precision, so diffs can be reviewed):
 ##   format_version: 1
 ##   map: either the full SeaMap dict ("tiles" key present), or
 ##        {"generator": "v1", "seed": N, "captain_count": C}
