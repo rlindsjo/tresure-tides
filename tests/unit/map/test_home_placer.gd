@@ -70,3 +70,32 @@ func test_placement_is_deterministic() -> void:
 	var a: SeaMap = _place(4, 9)[0]
 	var b: SeaMap = _place(4, 9)[0]
 	assert_eq(StateHash.of(a.to_dict()), StateHash.of(b.to_dict()))
+
+
+func test_islands_never_touch_a_home_islet() -> void:
+	for s: int in range(1, 61):
+		var size: Vector2i = SeaMap.size_for(4)
+		var m: SeaMap = SeaMap.create(size.x, size.y)
+		m.captain_count = 4
+		var rng := SeededRandom.new(s)
+		var blocked: PackedByteArray = HomePlacer.place(m, rng)
+		var islet_tiles: Array[Vector2i] = []
+		for y: int in m.height:
+			for x: int in m.width:
+				if not m.is_sailable(Vector2i(x, y)):
+					islet_tiles.append(Vector2i(x, y))
+		assert_true(IslandPlacer.place(m, rng, blocked))
+		for isl: IslandSite in m.islands:
+			for t: Vector2i in isl.tiles:
+				for e: Vector2i in islet_tiles:
+					assert_gt(maxi(absi(t.x - e.x), absi(t.y - e.y)), 1, "seed %d: island %d touches islet" % [s, isl.id])
+
+
+func test_islet_cells_and_their_surround_are_blocked() -> void:
+	var r: Array = _place(4, 12)
+	var m: SeaMap = r[0]
+	var blocked: PackedByteArray = r[1]
+	for y: int in m.height:
+		for x: int in m.width:
+			if not m.is_sailable(Vector2i(x, y)):
+				assert_eq(blocked[y * m.width + x], 1)

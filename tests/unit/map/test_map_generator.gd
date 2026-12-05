@@ -1,6 +1,9 @@
 extends GutTest
 
 const SEEDS: Array[int] = [1, 2, 3, 42, 777, 2024]
+## A seed whose first candidate is rejected (found by scanning seeds).
+const RETRY_SEED: int = 463
+const RETRY_CAPTAINS: int = 3
 
 
 func _gen(seed: int, captains: int) -> SeaMap:
@@ -161,16 +164,42 @@ func test_islands_are_varied_in_size() -> void:
 
 
 func test_harbour_docks_touch_their_island_and_prefer_orthogonal_neighbours() -> void:
+	var orthogonal: int = 0
+	var diagonal: int = 0
 	for s: int in SEEDS:
 		var m: SeaMap = _gen(s, 4)
 		for isl: IslandSite in m.islands:
 			if not isl.harbour:
 				continue
+			var ortho_touch: bool = false
 			var touches: bool = false
 			for t: Vector2i in isl.tiles:
-				if maxi(absi(t.x - isl.dock.x), absi(t.y - isl.dock.y)) == 1:
-					touches = true
+				var d: Vector2i = (t - isl.dock).abs()
+				touches = touches or maxi(d.x, d.y) == 1
+				ortho_touch = ortho_touch or d.x + d.y == 1
 			assert_true(touches, "seed %d island %d dock %s" % [s, isl.id, isl.dock])
+			if ortho_touch:
+				orthogonal += 1
+			else:
+				diagonal += 1
+				assert_false(_has_free_orthogonal_sea(m, isl), "seed %d island %d took a diagonal dock" % [s, isl.id])
+	assert_gt(orthogonal, diagonal * 4, "diagonal docks are the exception")
+
+
+## True if an orthogonal sea neighbour of the island lies outside home waters
+## and off the map edge margin (so it could have been the dock).
+func _has_free_orthogonal_sea(m: SeaMap, isl: IslandSite) -> bool:
+	for t: Vector2i in isl.tiles:
+		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var n: Vector2i = t + d
+			if not m.is_sailable(n) or n.x < 1 or n.y < 1 or n.x > m.width - 2 or n.y > m.height - 2:
+				continue
+			var home: bool = false
+			for dock: Vector2i in m.home_docks:
+				home = home or (n - dock).length_squared() <= HomePlacer.HOME_RADIUS * HomePlacer.HOME_RADIUS
+			if not home:
+				return true
+	return false
 
 
 func test_treasure_sits_on_sand_with_sea_access_beside_it() -> void:
@@ -195,7 +224,23 @@ func test_home_docks_are_in_their_slot_corners() -> void:
 	assert_gte(m.home_docks[3].y, 20)
 
 
-func test_attempt_seeds_differ_per_attempt_and_first_is_the_seed() -> void:
-	assert_eq(MapGenerator._attempt_seed(77, 1), 77)
-	assert_ne(MapGenerator._attempt_seed(77, 2), MapGenerator._attempt_seed(77, 3))
-	assert_eq(MapGenerator._attempt_seed(77, 2), MapGenerator._attempt_seed(77, 2))
+func test_extreme_seeds_give_valid_maps_that_store_their_seed() -> void:
+	for s: int in [-1, 0, 9223372036854775807, -9223372036854775808]:
+		for captains: int in [3, 4]:
+			var m: SeaMap = _gen(s, captains)
+			assert_not_null(m, "seed %d" % s)
+			assert_eq(m.seed, s)
+			assert_true(MapValidator.validate(m).valid, "seed %d, %d captains" % [s, captains])
+
+
+func test_retry_path_gives_a_valid_map_with_the_original_seed() -> void:
+	var r: GeneratedMap = MapGenerator.generate_with_report(RETRY_SEED, RETRY_CAPTAINS)
+	assert_gt(r.attempts, 1, "pinned seed still needs a retry (re-pin if generation changed)")
+	assert_true(MapValidator.validate(r.map).valid)
+	assert_eq(r.map.seed, RETRY_SEED)
+
+
+func test_retry_result_is_deterministic() -> void:
+	var a: Dictionary = _gen(RETRY_SEED, RETRY_CAPTAINS).to_dict()
+	var b: Dictionary = _gen(RETRY_SEED, RETRY_CAPTAINS).to_dict()
+	assert_eq(StateHash.of(a), StateHash.of(b))

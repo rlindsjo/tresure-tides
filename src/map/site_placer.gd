@@ -15,7 +15,6 @@ const CLIMB_STEPS: int = 400
 const GOOD_RATIO: float = 1.08
 const WRECK_MIN_DISTANCE: float = 6.0
 const WRECK_MAX_DISTANCE: float = 26.0
-const CRATE_SPACING: int = 3
 const SAMPLE_TRIES: int = 30
 const MOVE_SAMPLES: int = 6
 const LAYOUT_TRIES: int = 20
@@ -37,9 +36,10 @@ var _treasure_count: int = 0
 var _treasure_tiles: Array[Vector2i] = []  # candidate sand tiles
 var _treasure_access: Array[Vector2i] = []  # parallel: a sea tile beside each
 var _treasure_pick: Array[int] = []  # candidate index per treasure spot
-var _harbour_docks: Array[Array] = []  # per island index: dock options (may be empty)
+var _harbour_docks: Array[Array] = []  # per island index: Array[Vector2i] of dock options (may be empty)
 var _harbour_eligible: Array[int] = []  # island indices with at least one option
 var _harbour_pick: Array[int] = []  # island index per harbour
+var _undo: Callable = Callable()  # reverts the last applied move
 
 
 ## Fills wrecks, treasure_spots, crate_points and island harbour flags/docks.
@@ -81,7 +81,7 @@ func _run() -> bool:
 		treasure_access.append(_treasure_access[i])
 	var wrecks: Array[Vector2i] = _loot.slice(0, _wreck_count)
 	SiteWriter.write(_map, _rng, wrecks, pieces, treasure_tiles, treasure_access, _harbour_pick, harbour_docks)
-	_place_crates()
+	CratePlacer.place(_map, _rng, _loot, _balancer.field(0))
 	return true
 
 
@@ -181,15 +181,21 @@ func _starting_wreck_tile(dock: int) -> Vector2i:
 ## MapRules.LOOT_DOCK_MIN_CHEBYSHEV of a harbour dock (home docks are covered by
 ## the home waters).
 func _layout_ok() -> bool:
+	return loot_layout_ok(_loot, _wreck_count + _treasure_count)
+
+
+## `loot` holds wrecks and treasure accesses first, then harbour docks from index
+## `first_dock`. True if all cells differ and no wreck or treasure access is
+## within MapRules.LOOT_DOCK_MIN_CHEBYSHEV of a harbour dock.
+static func loot_layout_ok(loot: Array[Vector2i], first_dock: int) -> bool:
 	var seen: Dictionary = {}
-	for c: Vector2i in _loot:
+	for c: Vector2i in loot:
 		seen[c] = true
-	if seen.size() != _loot.size():
+	if seen.size() != loot.size():
 		return false
-	var first_dock: int = _wreck_count + _treasure_count
-	for h: int in range(first_dock, _loot.size()):
+	for h: int in range(first_dock, loot.size()):
 		for i: int in first_dock:
-			var d: Vector2i = _loot[h] - _loot[i]
+			var d: Vector2i = loot[h] - loot[i]
 			if maxi(absi(d.x), absi(d.y)) < MapRules.LOOT_DOCK_MIN_CHEBYSHEV:
 				return false
 	return true
@@ -203,19 +209,21 @@ func _balance() -> bool:
 	for _step: int in CLIMB_STEPS:
 		if current <= GOOD_RATIO:
 			break
-		var undo: Callable = _propose(LootBalancer.index_of_extreme(m, true))
+		if not _propose(LootBalancer.index_of_extreme(m, true)):
+			continue
 		var trial_means: Array[float] = _balancer.means(_loot)
 		var trial: float = LootBalancer.ratio_of(trial_means)
 		if trial <= current and _layout_ok():
 			current = trial
 			m = trial_means
 		else:
-			undo.call()
+			_undo.call()
 	return current <= MapRules.FAIRNESS_MAX_RATIO - 1e-6
 
 
-## Applies one random move and returns a Callable that reverts it.
-func _propose(worst: int) -> Callable:
+## Applies one random move and stores how to revert it in `_undo`. Returns
+## false (nothing changed) if the move would collide with an existing pick.
+func _propose(worst: int) -> bool:
 	var roll: float = _rng.randf()
 	if roll < 0.7:
 		return _move_wreck(worst)
@@ -226,7 +234,7 @@ func _propose(worst: int) -> Callable:
 
 ## Moves a wreck to the best of a few random tiles: usually the one nearest
 ## the worst-off dock, otherwise the one farthest from it.
-func _move_wreck(worst: int) -> Callable:
+func _move_wreck(worst: int) -> bool:
 	var i: int = _rng.randi_range(0, _wreck_count - 1)
 	var old: Vector2i = _loot[i]
 	var toward: bool = _rng.chance(0.6)
@@ -240,65 +248,34 @@ func _move_wreck(worst: int) -> Callable:
 			best_score = score
 			best = c
 	_loot[i] = best
-	return func() -> void: _loot[i] = old
+	_undo = func() -> void: _loot[i] = old
+	return true
 
 
-func _move_treasure() -> Callable:
+func _move_treasure() -> bool:
 	var j: int = _rng.randi_range(0, _treasure_count - 1)
 	var old: int = _treasure_pick[j]
 	var new: int = _rng.randi_range(0, _treasure_tiles.size() - 1)
 	if _treasure_pick.has(new):
-		return Callable()
+		return false
 	_treasure_pick[j] = new
 	_loot[_wreck_count + j] = _treasure_access[new]
-	return func() -> void:
+	_undo = func() -> void:
 		_treasure_pick[j] = old
 		_loot[_wreck_count + j] = _treasure_access[old]
+	return true
 
 
-func _swap_harbour() -> Callable:
+func _swap_harbour() -> bool:
 	var k: int = _rng.randi_range(0, _harbour_pick.size() - 1)
 	var old: int = _harbour_pick[k]
 	var new: int = _harbour_eligible[_rng.randi_range(0, _harbour_eligible.size() - 1)]
 	if _harbour_pick.has(new):
-		return Callable()
+		return false
 	_harbour_pick[k] = new
 	var slot: int = _wreck_count + _treasure_count + k
 	_loot[slot] = _harbour_docks[new][0]
-	return func() -> void:
+	_undo = func() -> void:
 		_harbour_pick[k] = old
 		_loot[slot] = _harbour_docks[old][0]
-
-
-# --- crates ---------------------------------------------------------------
-
-## 12 to 20 crate points on reachable sea, off every other site tile, spread
-## at least CRATE_SPACING apart where possible (home waters are allowed).
-func _place_crates() -> void:
-	var used: Dictionary = {}
-	for c: Vector2i in _loot:
-		used[c] = true
-	for c: Vector2i in _map.home_docks:
-		used[c] = true
-	var pool: Array[Vector2i] = []
-	for y: int in range(1, _map.height - 1):
-		for x: int in range(1, _map.width - 1):
-			var c := Vector2i(x, y)
-			if _map.is_sailable(c) and _balancer.distance(0, c) != INF and not used.has(c):
-				pool.append(c)
-	_rng.shuffle(pool)
-	var want: int = _rng.randi_range(MapRules.CRATE_POINTS_MIN, MapRules.CRATE_POINTS_MAX)
-	for spacing: int in [CRATE_SPACING, 1, 0]:
-		for c: Vector2i in pool:
-			if _map.crate_points.size() >= want:
-				return
-			if _map.crate_points.has(c) or _too_close(c, spacing):
-				continue
-			_map.crate_points.append(c)
-
-
-func _too_close(c: Vector2i, spacing: int) -> bool:
-	for other: Vector2i in _map.crate_points:
-		if maxi(absi(other.x - c.x), absi(other.y - c.y)) < spacing:
-			return true
-	return false
+	return true

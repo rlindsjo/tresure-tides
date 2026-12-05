@@ -39,8 +39,10 @@ static func place(map: SeaMap, rng: SeededRandom) -> PackedByteArray:
 				if near and x >= 0 and y >= 0 and x < w and y < h:
 					blocked[y * w + x] = 1
 	for slot: int in map.captain_count:
-		if not _place_islet(map, rng, map.home_docks[slot], slot):
+		var islet: Array[Vector2i] = _place_islet(map, rng, map.home_docks[slot], slot)
+		if islet.is_empty():
 			return PackedByteArray()
+		IslandPlacer.block_around(blocked, w, h, islet, 1)
 	return blocked
 
 
@@ -53,9 +55,9 @@ static func _dock_for_slot(slot: int, w: int, h: int, rng: SeededRandom) -> Vect
 
 
 ## Grows a few sand tiles in the dock's corner direction, starting on an
-## orthogonal neighbour of the dock. The islet stays on the corner side of the
+## orthogonal neighbour of the dock; returns the cells (empty on failure). The islet stays on the corner side of the
 ## dock and off the map edge margin, so the dock keeps open sea on its far side.
-static func _place_islet(map: SeaMap, rng: SeededRandom, dock: Vector2i, slot: int) -> bool:
+static func _place_islet(map: SeaMap, rng: SeededRandom, dock: Vector2i, slot: int) -> Array[Vector2i]:
 	var w: int = map.width
 	var h: int = map.height
 	var dx: int = 1 if (slot == 1 or slot == 2) else -1
@@ -70,8 +72,6 @@ static func _place_islet(map: SeaMap, rng: SeededRandom, dock: Vector2i, slot: i
 			allowed[y * w + x] = 1 if (corner_side and edge_ok and cell != dock) else 0
 	var start: Vector2i = dock + (Vector2i(dx, 0) if rng.chance(0.5) else Vector2i(0, dy))
 	var cells: Array[Vector2i] = IslandShaper.grow(rng, w, h, start, rng.randi_range(ISLET_SIZE_MIN, ISLET_SIZE_MAX), allowed)
-	if cells.is_empty():
-		return false
 	for c: Vector2i in cells:
 		map.set_kind(c, TileKind.Kind.SAND)
-	return true
+	return cells

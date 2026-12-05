@@ -31,7 +31,7 @@ static func loot_means(map: SeaMap, loot: Array[Vector2i], first_field: Distance
 			field = first_field
 		else:
 			field = DistanceField.from_until(map, map.home_docks[i], loot, MapRules.FAIRNESS_NEAREST_SITES)
-		means.append(_mean_nearest(field, loot))
+		means.append(mean_nearest(field, loot))
 	return means
 
 
@@ -53,7 +53,9 @@ static func problems(means: Array[float]) -> Array[String]:
 	return out
 
 
-static func _mean_nearest(field: DistanceField, loot: Array[Vector2i]) -> float:
+## Mean distance from `field`'s origin to the nearest FAIRNESS_NEAREST_SITES
+## cells of `loot` (all of them if fewer); INF if none is reachable.
+static func mean_nearest(field: DistanceField, loot: Array[Vector2i]) -> float:
 	var dists: Array[float] = []
 	for c: Vector2i in loot:
 		var d: float = field.distance_to(c)
