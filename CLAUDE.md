@@ -101,7 +101,9 @@ from the one that wrote it. The review checks:
    determinism or layering violations.
 3. **Gaps in testing:** untested behaviour, missing edge cases, weak assertions.
 
-Findings are fixed (and re-reviewed if significant) before merging.
+Findings are fixed (and re-reviewed if significant) before merging. Record every
+round's findings, with severity and outcome, in `docs/reviews/<milestone>.md`
+(for example `docs/reviews/m1.md`), as a record of how the workflow went.
 
 ## Commands
 
@@ -128,6 +130,8 @@ Findings are fixed (and re-reviewed if significant) before merging.
 - `docs/interventions.md`: every time the owner had to step in, with what went
   wrong and what would have prevented it. This log is the point of the project:
   keep it honest.
+- `docs/reviews/<milestone>.md`: review findings per round and what was done
+  about each.
 
 ## Git
 
