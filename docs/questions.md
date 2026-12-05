@@ -10,6 +10,10 @@ Open questions first. When answered, move the question to "Answered" with the an
 - Final captain names and personalities.
 
 ## Answered
+- Can rivals take a claimed island? **Yes, by docking for 3 s** (owner, 2026-12-05).
+- Is island income banked directly or carried? **Banked directly** (owner, 2026-12-05).
+- How are ties placed? **Tied captains share the better place** (owner, 2026-12-05).
+- Is unbanked cargo at the end lost? **Yes** (owner, 2026-12-05).
 - Should banking take time? **Yes: one item every 0.5 s while stopped at the home dock; the purse counts as one item; leaving early keeps the rest** (owner, 2026-12-05).
 - What does a cargo slot hold, and does gold use slots? **1 wood or fish per slot; gold in an unlimited purse** (owner, 2026-12-05).
 - How much are wood and fish worth against gold for ranking? **All worth 1** (owner, 2026-12-05).
