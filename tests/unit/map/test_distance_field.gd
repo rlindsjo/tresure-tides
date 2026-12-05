@@ -140,3 +140,43 @@ func test_full_size_all_sea_field_covers_every_cell() -> void:
 	gut.p("DistanceField 64x40 all-sea: %d usec" % elapsed)
 	assert_almost_eq(f.distance_to(Vector2i(63, 39)), 39.0 * DIAG + 24.0, 0.01)
 	assert_true(f.is_reachable(Vector2i(63, 0)))
+
+
+func _open_map() -> SeaMap:
+	var rows: Array[String] = []
+	for y: int in 12:
+		rows.append("....#.........#...")
+	return MapFixtures.from_rows(rows)
+
+
+func test_from_until_settled_targets_match_full_field() -> void:
+	var m: SeaMap = _open_map()
+	var origin := Vector2i(0, 0)
+	var targets: Array[Vector2i] = [Vector2i(17, 11), Vector2i(2, 3), Vector2i(7, 7), Vector2i(1, 0), Vector2i(10, 2)]
+	var full: DistanceField = DistanceField.from(m, origin)
+	var part: DistanceField = DistanceField.from_until(m, origin, targets, 3)
+	var by_dist: Array[Vector2i] = targets.duplicate()
+	by_dist.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return full.distance_to(a) < full.distance_to(b))
+	for i: int in 3:
+		assert_eq(part.distance_to(by_dist[i]), full.distance_to(by_dist[i]))
+
+
+func test_from_until_counts_duplicate_targets_once() -> void:
+	var m: SeaMap = _open_map()
+	var targets: Array[Vector2i] = [Vector2i(2, 0), Vector2i(2, 0), Vector2i(9, 9)]
+	var part: DistanceField = DistanceField.from_until(m, Vector2i(0, 0), targets, 2)
+	assert_eq(part.distance_to(Vector2i(9, 9)), DistanceField.from(m, Vector2i(0, 0)).distance_to(Vector2i(9, 9)))
+
+
+func test_from_until_with_fewer_reachable_targets_than_count_settles_those() -> void:
+	var m: SeaMap = MapFixtures.from_rows(["..#.."])
+	var targets: Array[Vector2i] = [Vector2i(1, 0), Vector2i(4, 0)]
+	var part: DistanceField = DistanceField.from_until(m, Vector2i(0, 0), targets, 2)
+	assert_eq(part.distance_to(Vector2i(1, 0)), 1.0)
+	assert_false(part.is_reachable(Vector2i(4, 0)))
+
+
+func test_from_until_from_land_origin_reaches_nothing() -> void:
+	var m: SeaMap = MapFixtures.from_rows(["#.."])
+	var targets: Array[Vector2i] = [Vector2i(1, 0)]
+	assert_false(DistanceField.from_until(m, Vector2i(0, 0), targets, 1).is_reachable(Vector2i(1, 0)))
