@@ -16,6 +16,12 @@ extends RefCounted
 const UNSUPPORTED_PREFIX: String = "!unsupported("
 
 
+## True if d contains a type that cannot be hashed (see UNSUPPORTED_PREFIX).
+## Determinism, snapshot and replay tests assert this is false for the state.
+static func has_unsupported(d: Variant) -> bool:
+	return canonical(d).contains(UNSUPPORTED_PREFIX)
+
+
 ## SHA-256 hex digest of the canonical text of d.
 static func of(d: Dictionary) -> String:
 	var ctx := HashingContext.new()

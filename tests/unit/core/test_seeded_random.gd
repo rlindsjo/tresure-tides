@@ -121,6 +121,7 @@ func test_json_round_trip_continues_exact_sequence() -> void:
 	_sequence(r, 7)
 	var parsed: Dictionary = JSON.parse_string(JSON.stringify(r.to_dict(), "", true, true))
 	var restored: SeededRandom = SeededRandom.from_dict(parsed)
+	assert_eq(StateHash.of(restored.to_dict()), StateHash.of(r.to_dict()))
 	assert_eq(_sequence(restored, 10), _sequence(r, 10))
 
 
@@ -132,3 +133,19 @@ func test_chance_draws_one_number_regardless_of_p() -> void:
 	b.chance(0.3)
 	b.chance(0.7)
 	assert_eq(a.get_state(), b.get_state())
+
+
+func test_from_dict_without_state_starts_fresh_from_seed() -> void:
+	assert_eq(_sequence(SeededRandom.from_dict({"seed": "42"}), 10), _sequence(SeededRandom.new(42), 10))
+
+
+func test_from_dict_accepts_number_values_without_crashing() -> void:
+	var r: SeededRandom = SeededRandom.from_dict({"seed": 42})
+	assert_eq(_sequence(r, 5), _sequence(SeededRandom.new(42), 5))
+
+
+func test_from_dict_invalid_input_returns_null() -> void:
+	assert_null(SeededRandom.from_dict({"seed": "abc"}))
+	assert_null(SeededRandom.from_dict({"seed": "1", "state": "x"}))
+	assert_null(SeededRandom.from_dict({"seed": [1]}))
+	assert_null(SeededRandom.from_dict({"seed": 1.5}))

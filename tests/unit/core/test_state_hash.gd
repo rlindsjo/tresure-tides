@@ -76,3 +76,8 @@ func test_unsupported_types_are_marked_not_crashed() -> void:
 	assert_true(StateHash.canonical(Vector3(1, 2, 3)).begins_with(StateHash.UNSUPPORTED_PREFIX))
 	assert_true(StateHash.canonical(Color.RED).begins_with(StateHash.UNSUPPORTED_PREFIX))
 	assert_true(StateHash.canonical({"a": Vector3.ONE}).contains(StateHash.UNSUPPORTED_PREFIX))
+
+
+func test_has_unsupported_detects_nested_unsupported_values() -> void:
+	assert_true(StateHash.has_unsupported({"a": [Color.RED]}))
+	assert_false(StateHash.has_unsupported({"a": [1, 2.5, "x", Vector2i(1, 1), null, true]}))

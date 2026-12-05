@@ -33,9 +33,18 @@ func to_dict() -> Dictionary:
 	return {"seed": str(_seed), "state": str(_rng.state)}
 
 
+## Returns null if "seed" or "state" is present but not an integer (or integer String).
+## Without "state" the sequence starts fresh from the seed.
 static func from_dict(d: Dictionary) -> SeededRandom:
-	var r := SeededRandom.new(String(d.get("seed", "0")).to_int())
-	r.set_state(String(d.get("state", "0")).to_int())
+	var seed_text: String = str(d.get("seed", "0"))
+	if not seed_text.is_valid_int():
+		return null
+	var r := SeededRandom.new(seed_text.to_int())
+	if d.has("state"):
+		var state_text: String = str(d["state"])
+		if not state_text.is_valid_int():
+			return null
+		r.set_state(state_text.to_int())
 	return r
 
 
