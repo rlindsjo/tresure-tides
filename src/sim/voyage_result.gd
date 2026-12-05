@@ -64,8 +64,11 @@ const _FIELDS: Array[String] = ["captain_id", "gold", "wood", "fish", "value", "
 	"bonus", "total"]
 
 
-## Returns null on any malformed row (missing or non-number field, or fields
-## that disagree with the rules).
+## Returns null on any malformed row: a missing or non-number field, a negative
+## amount, captain ids not strictly increasing, value != gold + wood + fish,
+## total != value + bonus, bonus outside 0..value, or places that do not match
+## the values (standard competition ranking). The bonus percentages are not
+## re-derived, so changing them does not invalidate old files.
 static func from_dict(d: Dictionary) -> VoyageResult:
 	if not d.get("rows", null) is Array:
 		return null
@@ -75,14 +78,20 @@ static func from_dict(d: Dictionary) -> VoyageResult:
 			return null
 		var row: Dictionary = {}
 		for key: String in _FIELDS:
-			if not SimDict.has_num(v, key):
+			if not SimDict.has_num(v, key) or int(v[key]) < 0:
 				return null
 			row[key] = int(v[key])
+		if not r.rows.is_empty() and row["captain_id"] <= r.rows[-1]["captain_id"]:
+			return null
+		if row["value"] != row["gold"] + row["wood"] + row["fish"] \
+				or row["total"] != row["value"] + row["bonus"] or row["bonus"] > row["value"]:
+			return null
 		r.rows.append(row)
-	var check := VoyageResult.new()
 	for row: Dictionary in r.rows:
-		check.rows.append(_make_row(row["captain_id"], row["gold"], row["wood"], row["fish"]))
-	check._assign_places()
-	if check.rows != r.rows:
-		return null
+		var place: int = 1
+		for other: Dictionary in r.rows:
+			if other["value"] > row["value"]:
+				place += 1
+		if row["place"] != place:
+			return null
 	return r

@@ -138,3 +138,26 @@ func test_from_dict_rejects_malformed_input() -> void:
 	var inconsistent: Dictionary = good.duplicate(true)
 	inconsistent["rows"][0]["place"] = 2
 	assert_null(VoyageResult.from_dict(inconsistent))
+	var dup_ids: Dictionary = good.duplicate(true)
+	dup_ids["rows"][1]["captain_id"] = 1
+	assert_null(VoyageResult.from_dict(dup_ids))
+	var unsorted: Dictionary = good.duplicate(true)
+	unsorted["rows"].reverse()
+	assert_null(VoyageResult.from_dict(unsorted))
+	var bad_value: Dictionary = good.duplicate(true)
+	bad_value["rows"][0]["value"] = 4
+	assert_null(VoyageResult.from_dict(bad_value))
+	var bad_total: Dictionary = good.duplicate(true)
+	bad_total["rows"][0]["total"] += 1
+	assert_null(VoyageResult.from_dict(bad_total))
+	var negative: Dictionary = good.duplicate(true)
+	negative["rows"][0]["bonus"] = -1
+	negative["rows"][0]["total"] = 2
+	assert_null(VoyageResult.from_dict(negative))
+
+
+func test_from_dict_does_not_rederive_the_bonus_percentage() -> void:
+	var d: Dictionary = VoyageResult.from_state(_state([[10, 0, 0], [4, 0, 0]])).to_dict()
+	d["rows"][0]["bonus"] = 7  # an older rule set paid 70%
+	d["rows"][0]["total"] = 17
+	assert_not_null(VoyageResult.from_dict(d))

@@ -5,12 +5,21 @@ extends RefCounted
 ## plan mirrored into its own quadrant (slot order = ValidMapBuilder's): crates,
 ## a wreck, banking at home, harbour island claims, a re-order, a cancel, and a
 ## late rival claim. Captains 1 and 2 hold map pieces, so captain 1 digs
-## treasure.
+## treasure. At the end captains 1 and 4 (both sloops) fight over the same crate
+## point and the same island, so the lower-id-first tie rules are exercised:
+## both wait on the crate tile and take it on the tick it respawns, then both
+## start a claim on the same tick and finish it on the same tick.
 
 const SIM_SEED: int = 4242
-const DURATION_SECONDS: float = 120.0
+const DURATION_SECONDS: float = 200.0
 const SHIP_CLASSES: Array[int] = [ShipClass.Kind.SLOOP, ShipClass.Kind.BRIGANTINE,
 	ShipClass.Kind.GALLEON, ShipClass.Kind.SLOOP]
+
+
+const CONTESTED_CRATE: Vector2i = Vector2i(12, 18)
+## Island 3 is captain 2's harbour island (its dock is mirrored into quadrant 1).
+const CONTESTED_ISLAND: int = 3
+const CONTESTED_ISLAND_DOCK: Vector2i = Vector2i(54, 5)
 
 
 static func commands() -> Array[Command]:
@@ -34,6 +43,13 @@ static func commands() -> Array[Command]:
 		if q == 0:
 			out.append(_sail(id, 1500, _mirror(Vector2i(29, 3), q)))  # treasure, then dig
 		out.append(_sail(id, 1800, home))                         # bank again
+	# Contention: both sloops park on one crate point (collected, then contested
+	# when it respawns), then both claim captain 2's island together.
+	for id: int in [1, 4]:
+		out.append(_sail(id, 2200, CONTESTED_CRATE))
+		out.append(_sail(id, 2950, CONTESTED_ISLAND_DOCK))
+		out.append(_claim(id, 3350, CONTESTED_ISLAND))
+		out.append(_sail(id, 3600, _mirror(Vector2i(1, 1), 0 if id == 1 else 3)))
 	# Rival raids: captain 2 takes captain 1's island late, captain 1 retakes it.
 	out.append(_claim(2, 1500, 0))
 	out.append(_claim(1, 2100, 0))

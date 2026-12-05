@@ -1,32 +1,95 @@
 extends SceneTree
-# Records the scripted voyage (tests/unit/sim/scripted_voyage.gd) on the
-# ValidMapBuilder map into a replay file, with its expected hash and results.
-# Run from the project root:
-#   godot --headless --path . --script tools/record_replay.gd [-- out_path]
-# Default output: tests/replays/m1_basic_loop.json. Re-run it whenever rules
-# change on purpose, review the diff of the result, and commit the new file.
+# Records or refreshes a replay file with its expected hash and results.
+#
+# Run from the project root (arguments after "--"):
+#   godot --headless --path . --script tools/record_replay.gd -- --reason "why" [out_path]
+#   godot --headless --path . --script tools/record_replay.gd -- --reason "why" --rerecord <file>
+#
+# Without --rerecord it records the scripted voyage (tests/fixtures/scripted_voyage.gd)
+# on the ValidMapBuilder map; default output tests/replays/m1_basic_loop.json.
+# With --rerecord it re-runs the file's own map and commands and rewrites it.
+# --reason is required and stored as "recorded_because". Before writing, the
+# old and new results are printed per captain. A regeneration must also be
+# explained in docs/decisions.md or the review log. Files are written with a tab
+# indent, sorted keys and full float precision so diffs can be reviewed.
+
+const DEFAULT_OUT: String = "res://tests/replays/m1_basic_loop.json"
 
 
 func _init() -> void:
-	var out_path: String = "res://tests/replays/m1_basic_loop.json"
+	var reason: String = ""
+	var rerecord: String = ""
+	var out_path: String = DEFAULT_OUT
 	var args: PackedStringArray = OS.get_cmdline_user_args()
-	if args.size() > 0:
-		out_path = args[0]
-	var map: SeaMap = ValidMapBuilder.build()
-	var replay: Replay = Replay.record(map.to_dict(), ScriptedVoyage.SIM_SEED,
-		ScriptedVoyage.DURATION_SECONDS, ScriptedVoyage.SHIP_CLASSES, ScriptedVoyage.commands())
-	if replay == null:
-		printerr("record_replay: the scripted voyage could not run")
-		quit(1)
+	var i: int = 0
+	while i < args.size():
+		if args[i] == "--reason" and i + 1 < args.size():
+			reason = args[i + 1]
+			i += 2
+		elif args[i] == "--rerecord" and i + 1 < args.size():
+			rerecord = args[i + 1]
+			i += 2
+		else:
+			out_path = args[i]
+			i += 1
+	if reason.strip_edges().is_empty():
+		_fail("--reason \"<why the expectation changes>\" is required")
 		return
+	var old: Replay = null
+	var source: Replay = null
+	if rerecord != "":
+		source = _read(rerecord)
+		if source == null:
+			_fail("cannot read replay " + rerecord)
+			return
+		out_path = rerecord
+		old = source
+	else:
+		old = _read(out_path) if FileAccess.file_exists(out_path) else null
+		source = Replay.new()
+		source.map_source = ValidMapBuilder.build().to_dict()
+		source.sim_seed = ScriptedVoyage.SIM_SEED
+		source.duration_seconds = ScriptedVoyage.DURATION_SECONDS
+		source.ship_classes = ScriptedVoyage.SHIP_CLASSES
+		source.commands = ScriptedVoyage.commands()
+	var fresh: Replay = Replay.record(source.map_source, source.sim_seed,
+		source.duration_seconds, source.ship_classes, source.commands)
+	if fresh == null:
+		_fail("the voyage could not run (generator maps are not supported yet)")
+		return
+	var version: Dictionary = Engine.get_version_info()
+	fresh.recorded_with = {"godot": "%d.%d.%d" % [version["major"], version["minor"],
+		version["patch"]]}
+	fresh.recorded_because = reason
+	_print_comparison(old, fresh)
 	var file: FileAccess = FileAccess.open(out_path, FileAccess.WRITE)
 	if file == null:
-		printerr("record_replay: cannot write ", out_path)
-		quit(1)
+		_fail("cannot write " + out_path)
 		return
-	file.store_string(JSON.stringify(replay.to_dict(), "", true, true) + "\n")
+	file.store_string(JSON.stringify(fresh.to_dict(), "\t", true, true) + "\n")
 	file.close()
-	print("Wrote ", out_path, " hash ", replay.expected_hash)
-	for row: Dictionary in replay.result.rows:
-		print(row)
+	print("Wrote ", out_path)
 	quit(0)
+
+
+func _read(path: String) -> Replay:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return Replay.from_dict(parsed) if parsed is Dictionary else null
+
+
+func _print_comparison(old: Replay, fresh: Replay) -> void:
+	print("hash old ", old.expected_hash if old != null else "(none)")
+	print("hash new ", fresh.expected_hash)
+	for i: int in fresh.expected_results.size():
+		var row: Dictionary = fresh.expected_results[i]
+		var line: String = "captain %d: value %d place %d" % [row["captain_id"], row["value"],
+			row["place"]]
+		if old != null and i < old.expected_results.size():
+			var was: Dictionary = old.expected_results[i]
+			line += "   (was value %d place %d)" % [was["value"], was["place"]]
+		print(line)
+
+
+func _fail(message: String) -> void:
+	printerr("record_replay: ", message)
+	quit(1)

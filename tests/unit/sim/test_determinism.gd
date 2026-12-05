@@ -29,6 +29,44 @@ func _run(v: Voyage, seen: Dictionary) -> Array[String]:
 	return hashes
 
 
+## Counts, over a whole run, ticks where two ships both qualify for one present
+## crate (same tile, free slot) and ticks where two ships finish a claim on the
+## same island. Looks at the state just before each step.
+func _contention() -> Dictionary:
+	var v: Voyage = _voyage()
+	var s: VoyageState = v.get_state()
+	var found: Dictionary = {"crate": 0, "claim": 0}
+	while not s.ended:
+		for crate: Crate in s.crates:
+			if not crate.is_present():
+				continue
+			var rivals: int = 0
+			for ship: Ship in s.ships:
+				if ship.cell() == crate.tile \
+						and ship.cargo.size() < ShipClass.cargo_slots(ship.ship_class):
+					rivals += 1
+			if rivals >= 2:
+				found["crate"] += 1
+		for island: IslandClaim in s.claims:
+			var finishing: int = 0
+			for ship: Ship in s.ships:
+				if ship.action_kind == Ship.ActionKind.CLAIM \
+						and ship.action_target_id == island.island_id \
+						and ship.action_progress_ticks == ClaimSystem.CLAIM_TICKS - 1 \
+						and island.owner != ship.captain_id:
+					finishing += 1
+			if finishing >= 2:
+				found["claim"] += 1
+		v.step()
+	return found
+
+
+func test_script_has_a_contested_pickup_and_a_contested_claim() -> void:
+	var found: Dictionary = _contention()
+	assert_gt(found["crate"], 0, "two ships took the same crate on the same tick")
+	assert_gt(found["claim"], 0, "two ships finished the same claim on the same tick")
+
+
 func test_script_exercises_every_system() -> void:
 	var seen: Dictionary = {}
 	_run(_voyage(), seen)
@@ -53,7 +91,7 @@ func test_script_gives_every_captain_banked_value() -> void:
 func test_two_runs_hash_the_same_every_hundred_ticks_and_at_the_end() -> void:
 	var a: Array[String] = _run(_voyage(), {})
 	var b: Array[String] = _run(_voyage(), {})
-	assert_eq(a.size(), 25)  # 24 checkpoints plus the final hash
+	assert_eq(a.size(), 41)  # 40 checkpoints plus the final hash
 	assert_eq(a, b)
 
 
@@ -64,7 +102,7 @@ func test_state_dict_is_fully_hashable() -> void:
 	assert_false(StateHash.has_unsupported(v.get_state().to_dict()))
 
 
-func test_snapshot_through_json_resumes_to_the_same_final_hash() -> void:
+func test_snapshot_mid_dig_through_json_resumes_to_the_same_final_hash() -> void:
 	var full: Voyage = _voyage()
 	full.run_until_end()
 	var expected: String = StateHash.of(full.get_state().to_dict())
@@ -91,12 +129,28 @@ func test_snapshot_through_json_resumes_to_the_same_final_hash() -> void:
 	assert_eq(StateHash.of(first.get_state().to_dict()), expected)
 
 
-func test_snapshot_at_every_checkpoint_resumes_identically() -> void:
+## Cut tick -> [ship index, the action it is in at that tick].
+const CUTS: Dictionary = {
+	1: [0, Ship.ActionKind.NONE],
+	150: [0, Ship.ActionKind.SALVAGE],
+	375: [0, Ship.ActionKind.BANK],
+	750: [0, Ship.ActionKind.CLAIM],
+	1600: [0, Ship.ActionKind.DIG],
+	3380: [0, Ship.ActionKind.CLAIM],
+	3999: [0, Ship.ActionKind.NONE],
+}
+
+
+func test_snapshots_cut_mid_action_resume_to_the_same_final_hash() -> void:
 	var expected: Array[String] = _run(_voyage(), {})
-	for cut: int in [1, 150, 375, 750, 1225, 2399]:  # salvage, banking, claims in progress
+	for cut: int in CUTS:
 		var w: Voyage = _voyage()
 		SimHelpers.step_n(w, cut)
-		var parsed: Variant = JSON.parse_string(JSON.stringify(w.get_state().to_dict(), "", true, true))
+		var live: Dictionary = w.get_state().to_dict()
+		assert_false(StateHash.has_unsupported(live), "hashable at %d" % cut)
+		var ship: Ship = w.get_state().ships[CUTS[cut][0]]
+		assert_eq(ship.action_kind, CUTS[cut][1], "ship action at cut %d" % cut)
+		var parsed: Variant = JSON.parse_string(JSON.stringify(live, "", true, true))
 		var restored: VoyageState = VoyageState.from_dict(parsed)
 		assert_not_null(restored, "restore at %d" % cut)
 		Voyage.from_state(restored).run_until_end()

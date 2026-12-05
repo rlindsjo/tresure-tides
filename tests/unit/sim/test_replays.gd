@@ -64,13 +64,47 @@ func test_replay_result_matches_a_live_voyage() -> void:
 	assert_false(StateHash.has_unsupported(v.get_state().to_dict()))
 
 
-func test_verify_reports_a_wrong_hash_or_result() -> void:
+func test_verify_names_the_captain_whose_result_changed() -> void:
+	var replay: Replay = _scripted()
+	var row: Dictionary = replay.expected_results[2]
+	row["value"] += 1
+	row["place"] -= 1
+	assert_eq(replay.verify(), "captain 3: value %d→%d, place %d→%d" % [
+		row["value"], row["value"] - 1, row["place"], row["place"] + 1])
+
+
+func test_verify_says_so_when_only_the_hash_differs() -> void:
 	var replay: Replay = _scripted()
 	replay.expected_hash = "0000"
-	assert_string_contains(replay.verify(), "final hash")
-	replay.expected_hash = replay.final_hash
-	replay.expected_results[0]["value"] += 1
-	assert_string_contains(replay.verify(), "results")
+	assert_string_contains(replay.verify(), "results unchanged; final state differs")
+
+
+func test_verify_reports_a_captain_count_mismatch() -> void:
+	var replay: Replay = _scripted()
+	replay.expected_results.pop_back()
+	assert_string_contains(replay.verify(), "captain count 4, expected 3")
+
+
+func test_provenance_survives_a_file_round_trip() -> void:
+	var replay: Replay = _scripted()
+	replay.recorded_with = {"godot": "4.7.2"}
+	replay.recorded_because = "test"
+	var parsed: Variant = JSON.parse_string(JSON.stringify(replay.to_dict(), "\t", true, true))
+	var loaded: Replay = Replay.from_dict(parsed)
+	assert_eq(loaded.recorded_with, {"godot": "4.7.2"})
+	assert_eq(loaded.recorded_because, "test")
+
+
+func test_record_copies_its_inputs() -> void:
+	var cmds: Array[Command] = ScriptedVoyage.commands()
+	var classes: Array[int] = ScriptedVoyage.SHIP_CLASSES.duplicate()
+	var replay: Replay = Replay.record(ValidMapBuilder.build().to_dict(), ScriptedVoyage.SIM_SEED,
+		ScriptedVoyage.DURATION_SECONDS, classes, cmds)
+	cmds[0].tick = 5
+	classes[0] = 2
+	assert_eq(replay.commands[0].tick, 0)
+	assert_eq(replay.ship_classes[0], ShipClass.Kind.SLOOP)
+	assert_ne(replay.commands[0], cmds[0])
 
 
 func test_changed_command_changes_the_hash() -> void:
@@ -114,6 +148,10 @@ func test_from_dict_rejects_malformed_replays() -> void:
 	var bad_expected: Dictionary = good.duplicate(true)
 	bad_expected["expected"]["results"][0].erase("place")
 	assert_null(Replay.from_dict(bad_expected))
+	for key: String in ["recorded_with", "recorded_because"]:
+		var no_provenance: Dictionary = good.duplicate()
+		no_provenance.erase(key)
+		assert_null(Replay.from_dict(no_provenance), "missing %s" % key)
 	var bad_hash: Dictionary = good.duplicate(true)
 	bad_hash["expected"]["final_hash"] = 5
 	assert_null(Replay.from_dict(bad_hash))

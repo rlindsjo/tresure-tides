@@ -9,6 +9,8 @@ extends RefCounted
 ##        {"generator": "v1", "seed": N, "captain_count": C}
 ##   sim_seed, duration_seconds, ship_classes: [int], commands: [Command dicts]
 ##   expected: {final_hash: String, results: [{captain_id, value, place}]}
+##   recorded_with: {godot: "4.7.2"}, recorded_because: String (why the
+##   expectation was last regenerated; both set by tools/record_replay.gd)
 ## The hash depends on exact float formatting, so it holds for the same build
 ## and rules only; regenerate it when rules change (tests/replays/README.md).
 
@@ -24,6 +26,10 @@ var expected_hash: String = ""
 ## Per captain in id order: {captain_id, value, place}.
 var expected_results: Array[Dictionary] = []
 
+## Provenance, written by the recording tool (src/ cannot read the engine).
+var recorded_with: Dictionary = {}
+var recorded_because: String = ""
+
 ## Filled by run().
 var result: VoyageResult = null
 var final_hash: String = ""
@@ -37,8 +43,12 @@ static func record(map_source: Dictionary, sim_seed: int, duration_seconds: floa
 	r.map_source = map_source
 	r.sim_seed = sim_seed
 	r.duration_seconds = duration_seconds
-	r.ship_classes = ship_classes
-	r.commands = commands
+	r.ship_classes = ship_classes.duplicate()
+	for cmd: Command in commands:
+		var copy: Command = Command.from_dict(cmd.to_dict())
+		if copy == null:
+			return null
+		r.commands.append(copy)
 	if not r.run():
 		return null
 	r.expected_hash = r.final_hash
@@ -81,17 +91,36 @@ static func _generate_map(_source: Dictionary) -> SeaMap:
 	return null
 
 
-## Empty string if run() reproduced the expectation, else what differed.
+## Empty string if run() reproduced the expectation, else what differed:
+## results per captain first, and if only the hash differs, a note saying so.
 ## Call after run().
 func verify() -> String:
 	if result == null:
 		return "not run"
-	var problems: Array[String] = []
+	var changes: Array[String] = describe_changes(expected_results, _summary())
+	if not changes.is_empty():
+		return "; ".join(changes)
 	if final_hash != expected_hash:
-		problems.append("final hash %s, expected %s" % [final_hash, expected_hash])
-	if _summary() != expected_results:
-		problems.append("results %s, expected %s" % [_summary(), expected_results])
-	return "; ".join(problems)
+		return "results unchanged; final state differs (hash %s, expected %s)" \
+			% [final_hash, expected_hash]
+	return ""
+
+
+## One line per captain whose value or place differs, such as
+## "captain 3: value 7→8, place 4→3". Both arrays hold {captain_id, value, place}.
+static func describe_changes(old: Array[Dictionary], now: Array[Dictionary]) -> Array[String]:
+	var out: Array[String] = []
+	if old.size() != now.size():
+		out.append("captain count %d, expected %d" % [now.size(), old.size()])
+		return out
+	for i: int in old.size():
+		var parts: Array[String] = []
+		for key: String in ["value", "place"]:
+			if old[i][key] != now[i][key]:
+				parts.append("%s %d→%d" % [key, old[i][key], now[i][key]])
+		if not parts.is_empty():
+			out.append("captain %d: %s" % [old[i]["captain_id"], ", ".join(parts)])
+	return out
 
 
 func _summary() -> Array[Dictionary]:
@@ -116,6 +145,7 @@ func to_dict() -> Dictionary:
 		"format_version": FORMAT_VERSION, "map": map_source, "sim_seed": sim_seed,
 		"duration_seconds": duration_seconds, "ship_classes": classes, "commands": cmds,
 		"expected": {"final_hash": expected_hash, "results": results},
+		"recorded_with": recorded_with.duplicate(), "recorded_because": recorded_because,
 	}
 
 
@@ -133,7 +163,11 @@ static func from_dict(d: Dictionary) -> Replay:
 	for key: String in ["ship_classes", "commands"]:
 		if not d.get(key, null) is Array:
 			return null
+	if not d.get("recorded_with", null) is Dictionary or not d.get("recorded_because", null) is String:
+		return null
 	var r := Replay.new()
+	r.recorded_with = d["recorded_with"].duplicate()
+	r.recorded_because = d["recorded_because"]
 	if not _read_map_source(r, d["map"]):
 		return null
 	r.sim_seed = int(d["sim_seed"])
