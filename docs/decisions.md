@@ -2,6 +2,9 @@
 
 Newest first. One entry per decision: date, decision, reason, who decided.
 
+## 2026-12-05 Agents work in their own git worktrees
+- From M1 T3 on, each implementer works in its own git worktree (in the session scratchpad) on its task branch; the repo folder stays on `main` and changes only when reviewed work is merged. Reason: agents checking out task branches in the shared folder moved the owner's other windows off `main`, and parallel tasks would collide. Decided by: owner (proposed by orchestrator).
+
 ## 2026-12-05 M1 rules (owner's answers)
 - A cargo slot holds 1 wood or 1 fish. Gold is carried in an unlimited purse that does not use slots (it can still be lost later, like cargo). Reason: keeps the sloop's go-home choice sharp. Decided by: owner.
 - For ranking, wood, fish and gold are each worth 1. Reason: simple; tune at M3 balancing. Decided by: owner.
