@@ -1,0 +1,304 @@
+extends GutTest
+
+const SLOOP: int = ShipClass.Kind.SLOOP
+const DOCK_A: Vector2i = Vector2i(1, 2)
+const DOCK_B: Vector2i = Vector2i(18, 10)
+const DOCK_C: Vector2i = Vector2i(18, 0)
+const HARBOUR_TILE: Vector2i = Vector2i(8, 4)
+const HARBOUR_DOCK: Vector2i = Vector2i(8, 5)
+const PLAIN_TILE: Vector2i = Vector2i(14, 6)
+const TREASURE_ACCESS: Vector2i = Vector2i(14, 7)
+
+
+## 20x12 sea. Captain ids are 1, 2, 3 (slots 0, 1, 2). Everything revealed.
+## Land: home islet of captain 1 at (1,1); harbour island 7 at (8,4);
+## plain island 9 at (14,6) with treasure spot 5 buried on it.
+func _state() -> VoyageState:
+	var m: SeaMap = SimHelpers.map(SimHelpers.empty_sea(20, 12),
+		[DOCK_A, DOCK_B, DOCK_C] as Array[Vector2i])
+	m.set_kind(Vector2i(1, 1), TileKind.Kind.SAND)
+	m.set_kind(HARBOUR_TILE, TileKind.Kind.GRASS)
+	m.set_kind(PLAIN_TILE, TileKind.Kind.GRASS)
+	m.islands = [SimHelpers.harbour(7, HARBOUR_TILE, HARBOUR_DOCK)] as Array[IslandSite]
+	var plain := IslandSite.new()
+	plain.id = 9
+	plain.tiles = [PLAIN_TILE] as Array[Vector2i]
+	m.islands.append(plain)
+	m.treasure_spots = [SimHelpers.treasure_site(5, PLAIN_TILE, TREASURE_ACCESS)] \
+		as Array[TreasureSite]
+	var v: Voyage = Voyage.create(m, 1, 60.0, [SLOOP, SLOOP, SLOOP] as Array[int])
+	var s: VoyageState = v.get_state()
+	for c: Captain in s.captains:
+		c.fog.fill(1)
+	return s
+
+
+func _land(s: VoyageState, cell: Vector2i) -> void:
+	s.map.set_kind(cell, TileKind.Kind.ROCK)
+
+
+func _assert_sail(cmd: Command, target: Vector2i) -> void:
+	assert_true(cmd is SailToCommand, "expected a SailToCommand")
+	if cmd is SailToCommand:
+		assert_eq((cmd as SailToCommand).target, target)
+
+
+func test_out_of_bounds_cells_give_no_order() -> void:
+	var s: VoyageState = _state()
+	for c: Vector2i in [Vector2i(-1, 0), Vector2i(0, -1), Vector2i(20, 0), Vector2i(0, 12),
+			Vector2i(-5, -5), Vector2i(20, 12)]:
+		assert_null(OrderPicker.pick(s, 1, c), str(c))
+
+
+func test_unknown_captain_gives_no_order() -> void:
+	assert_null(OrderPicker.pick(_state(), 99, Vector2i(5, 5)))
+
+
+func test_tap_on_revealed_sea_sails_there() -> void:
+	_assert_sail(OrderPicker.pick(_state(), 1, Vector2i(5, 7)), Vector2i(5, 7))
+
+
+func test_tap_on_sea_in_every_map_corner_sails_there() -> void:
+	var s: VoyageState = _state()
+	for c: Vector2i in [Vector2i(0, 0), Vector2i(19, 0), Vector2i(0, 11), Vector2i(19, 11)]:
+		_assert_sail(OrderPicker.pick(s, 1, c), c)
+
+
+func test_command_carries_captain_id_and_current_tick() -> void:
+	var s: VoyageState = _state()
+	s.tick = 42
+	var cmd: Command = OrderPicker.pick(s, 2, Vector2i(5, 7))
+	assert_eq(cmd.captain_id, 2)
+	assert_eq(cmd.tick, 42)
+	var claim: Command = OrderPicker.pick(s, 3, HARBOUR_TILE)
+	assert_eq(claim.captain_id, 3)
+	assert_eq(claim.tick, 42)
+
+
+func test_tap_on_sea_with_crate_or_wreck_sails_there() -> void:
+	var m: SeaMap = SimHelpers.map(SimHelpers.empty_sea(10, 6),
+		[Vector2i(0, 0), Vector2i(9, 5)] as Array[Vector2i])
+	m.crate_points = [Vector2i(4, 3)] as Array[Vector2i]
+	m.wrecks = [SimHelpers.wreck_site(1, Vector2i(6, 2), [] as Array[String])] \
+		as Array[WreckSite]
+	var s: VoyageState = Voyage.create(m, 1, 60.0, [SLOOP, SLOOP] as Array[int]).get_state()
+	s.get_captain(1).fog.fill(1)
+	_assert_sail(OrderPicker.pick(s, 1, Vector2i(4, 3)), Vector2i(4, 3))
+	_assert_sail(OrderPicker.pick(s, 1, Vector2i(6, 2)), Vector2i(6, 2))
+
+
+func test_tap_on_unrevealed_sea_sails_there() -> void:
+	var s: VoyageState = _state()
+	s.get_captain(1).fog.fill(0)
+	_assert_sail(OrderPicker.pick(s, 1, Vector2i(10, 10)), Vector2i(10, 10))
+
+
+func test_tap_on_unrevealed_harbour_island_sails_to_nearest_sea_instead_of_claiming() -> void:
+	var s: VoyageState = _state()
+	s.get_captain(1).fog.fill(0)
+	var cmd: Command = OrderPicker.pick(s, 1, HARBOUR_TILE)
+	assert_false(cmd is ClaimCommand)
+	# Nearest sea is a neighbour at distance 1; ties go to lower y, then lower x.
+	_assert_sail(cmd, Vector2i(8, 3))
+
+
+func test_tap_on_unrevealed_treasure_land_does_not_reveal_the_spot() -> void:
+	var s: VoyageState = _state()
+	s.get_captain(1).known_treasure = [5] as Array[int]
+	s.get_captain(1).fog.fill(0)
+	_assert_sail(OrderPicker.pick(s, 1, PLAIN_TILE), Vector2i(14, 5))
+
+
+func test_tap_on_unrevealed_own_home_islet_does_not_use_the_dock_rule() -> void:
+	var s: VoyageState = _state()
+	s.get_captain(1).fog.fill(0)
+	# Nearest sea to (1,1) is (1,0), (0,1), (2,1), (1,2): lowest y then x wins.
+	_assert_sail(OrderPicker.pick(s, 1, Vector2i(1, 1)), Vector2i(1, 0))
+
+
+func test_revealed_unclaimed_harbour_island_gives_a_claim() -> void:
+	var cmd: Command = OrderPicker.pick(_state(), 1, HARBOUR_TILE)
+	assert_true(cmd is ClaimCommand)
+	assert_eq((cmd as ClaimCommand).island_id, 7)
+
+
+func test_harbour_island_owned_by_the_captain_sails_to_its_dock() -> void:
+	var s: VoyageState = _state()
+	s.get_claim(7).owner = 1
+	_assert_sail(OrderPicker.pick(s, 1, HARBOUR_TILE), HARBOUR_DOCK)
+
+
+func test_harbour_island_claimed_by_a_rival_gives_a_claim_to_take_it() -> void:
+	var s: VoyageState = _state()
+	s.get_claim(7).owner = 2
+	var cmd: Command = OrderPicker.pick(s, 1, HARBOUR_TILE)
+	assert_true(cmd is ClaimCommand)
+	assert_eq((cmd as ClaimCommand).island_id, 7)
+
+
+func test_every_tile_of_a_multi_tile_harbour_island_claims_it() -> void:
+	var s: VoyageState = _state()
+	s.map.set_kind(Vector2i(9, 4), TileKind.Kind.GRASS)
+	s.map.get_island(7).tiles.append(Vector2i(9, 4))
+	var cmd: Command = OrderPicker.pick(s, 1, Vector2i(9, 4))
+	assert_true(cmd is ClaimCommand)
+	assert_eq((cmd as ClaimCommand).island_id, 7)
+
+
+func test_known_undug_treasure_sails_to_its_access_cell() -> void:
+	var s: VoyageState = _state()
+	s.get_captain(1).known_treasure = [5] as Array[int]
+	_assert_sail(OrderPicker.pick(s, 1, PLAIN_TILE), TREASURE_ACCESS)
+
+
+func test_unknown_treasure_land_sails_to_nearest_sea_not_the_access_cell() -> void:
+	var s: VoyageState = _state()
+	_assert_sail(OrderPicker.pick(s, 1, PLAIN_TILE), Vector2i(14, 5))
+
+
+func test_treasure_known_only_to_a_rival_is_not_used() -> void:
+	var s: VoyageState = _state()
+	s.get_captain(2).known_treasure = [5] as Array[int]
+	_assert_sail(OrderPicker.pick(s, 1, PLAIN_TILE), Vector2i(14, 5))
+
+
+func test_dug_treasure_sails_to_nearest_sea_instead_of_the_access_cell() -> void:
+	var s: VoyageState = _state()
+	s.get_captain(1).known_treasure = [5] as Array[int]
+	s.get_treasure(5).dug = true
+	_assert_sail(OrderPicker.pick(s, 1, PLAIN_TILE), Vector2i(14, 5))
+
+
+func test_treasure_on_a_harbour_island_still_follows_the_claim_rule() -> void:
+	var s: VoyageState = _state()
+	s.treasure = [TreasureSpot.from_site(SimHelpers.treasure_site(6, HARBOUR_TILE, HARBOUR_DOCK))] \
+		as Array[TreasureSpot]
+	s.get_captain(1).known_treasure = [6] as Array[int]
+	assert_true(OrderPicker.pick(s, 1, HARBOUR_TILE) is ClaimCommand)
+
+
+func test_own_home_islet_sails_to_the_home_dock() -> void:
+	_assert_sail(OrderPicker.pick(_state(), 1, Vector2i(1, 1)), DOCK_A)
+
+
+func test_rival_home_islet_sails_to_nearest_sea_not_the_rival_dock() -> void:
+	var s: VoyageState = _state()
+	_assert_sail(OrderPicker.pick(s, 2, Vector2i(1, 1)), Vector2i(1, 0))
+
+
+func test_home_islet_beyond_four_tiles_from_every_dock_uses_nearest_sea() -> void:
+	var s: VoyageState = _state()
+	_land(s, Vector2i(1, 7))
+	# Dock A is at Chebyshev distance 5 from (1,7).
+	_assert_sail(OrderPicker.pick(s, 1, Vector2i(1, 7)), Vector2i(1, 6))
+
+
+func test_home_islet_exactly_four_tiles_from_the_dock_counts() -> void:
+	var s: VoyageState = _state()
+	_land(s, Vector2i(1, 6))
+	_assert_sail(OrderPicker.pick(s, 1, Vector2i(1, 6)), DOCK_A)
+
+
+func test_land_nearer_to_a_rival_dock_is_not_my_home_islet() -> void:
+	var s: VoyageState = _state()
+	# Within 4 of both DOCK_A (1,2) and a rival dock at (5,2): nearer to the rival.
+	s.map.home_docks[1] = Vector2i(5, 2)
+	s.get_captain(2).home_dock = Vector2i(5, 2)
+	_land(s, Vector2i(4, 2))
+	_assert_sail(OrderPicker.pick(s, 1, Vector2i(4, 2)), Vector2i(4, 1))
+	_assert_sail(OrderPicker.pick(s, 2, Vector2i(4, 2)), Vector2i(5, 2))
+
+
+func test_other_land_sails_to_the_nearest_sea_cell() -> void:
+	var s: VoyageState = _state()
+	for x: int in range(6, 11):
+		for y: int in range(7, 10):
+			_land(s, Vector2i(x, y))
+	# Centre of a 5x3 block: sea is 2 away both above (y=6) and below (y=10); upper wins.
+	_assert_sail(OrderPicker.pick(s, 1, Vector2i(8, 8)), Vector2i(8, 6))
+
+
+func test_nearest_sea_prefers_orthogonal_over_diagonal_neighbours() -> void:
+	var s: VoyageState = _state()
+	# A land cell with sea only at the corners and one orthogonal neighbour.
+	for dy: int in range(-1, 2):
+		for dx: int in range(-1, 2):
+			_land(s, Vector2i(10 + dx, 8 + dy))
+	s.map.set_kind(Vector2i(11, 8), TileKind.Kind.SEA)
+	s.map.set_kind(Vector2i(9, 7), TileKind.Kind.SEA)
+	_assert_sail(OrderPicker.pick(s, 1, Vector2i(10, 8)), Vector2i(11, 8))
+
+
+func test_nearest_sea_ties_go_to_lower_y_then_lower_x() -> void:
+	var s: VoyageState = _state()
+	# All four orthogonal neighbours are sea at distance 1: the northern one wins.
+	_land(s, Vector2i(10, 8))
+	_assert_sail(OrderPicker.pick(s, 1, Vector2i(10, 8)), Vector2i(10, 7))
+	# Without the north neighbour, the west one (same y as east, lower x) wins.
+	_land(s, Vector2i(10, 7))
+	_assert_sail(OrderPicker.pick(s, 1, Vector2i(10, 8)), Vector2i(9, 8))
+
+
+func test_nearest_sea_diagonal_tie_goes_to_lower_y_then_lower_x() -> void:
+	var s: VoyageState = _state()
+	# Only the four diagonal neighbours are sea.
+	for dy: int in range(-1, 2):
+		for dx: int in range(-1, 2):
+			_land(s, Vector2i(10 + dx, 8 + dy))
+	for dy: int in range(-2, 3):
+		for dx: int in range(-2, 3):
+			if absi(dx) == 2 or absi(dy) == 2:
+				_land(s, Vector2i(10 + dx, 8 + dy))
+	for c: Vector2i in [Vector2i(9, 7), Vector2i(11, 7), Vector2i(9, 9), Vector2i(11, 9)]:
+		s.map.set_kind(c, TileKind.Kind.SEA)
+	_assert_sail(OrderPicker.pick(s, 1, Vector2i(10, 8)), Vector2i(9, 7))
+
+
+func test_nearest_sea_off_the_straight_line_is_found_within_the_square() -> void:
+	var s: VoyageState = _state()
+	for y: int in range(2, 11):
+		_land(s, Vector2i(14, y))
+	for x: int in range(11, 18):
+		for y: int in range(7, 10):
+			_land(s, Vector2i(x, y))
+	# From (14,8) the nearest sea is (13,6) (dx -1, dy -2).
+	_assert_sail(OrderPicker.pick(s, 1, Vector2i(14, 8)), Vector2i(13, 6))
+
+
+func test_nearest_sea_beyond_three_tiles_gives_no_order() -> void:
+	var s: VoyageState = _state()
+	for x: int in range(5, 16):
+		for y: int in range(0, 12):
+			_land(s, Vector2i(x, y))
+	assert_null(OrderPicker.pick(s, 1, Vector2i(10, 5)))
+	assert_null(OrderPicker.pick(s, 1, Vector2i(8, 5)))
+
+
+func test_nearest_sea_exactly_three_tiles_away_is_accepted() -> void:
+	var s: VoyageState = _state()
+	for x: int in range(5, 16):
+		for y: int in range(0, 12):
+			_land(s, Vector2i(x, y))
+	# (7,5): sea column x=4 is dx=-3. Boundary accepted.
+	_assert_sail(OrderPicker.pick(s, 1, Vector2i(7, 5)), Vector2i(4, 5))
+	assert_null(OrderPicker.pick(s, 1, Vector2i(8, 5)))
+
+
+func test_land_at_map_corner_looks_only_at_cells_on_the_map() -> void:
+	var s: VoyageState = _state()
+	# Captain 2 views, so the corner land is not its home islet.
+	_land(s, Vector2i(0, 0))
+	_assert_sail(OrderPicker.pick(s, 2, Vector2i(0, 0)), Vector2i(1, 0))
+	_land(s, Vector2i(19, 11))
+	_assert_sail(OrderPicker.pick(s, 1, Vector2i(19, 11)), Vector2i(19, 10))
+	_land(s, Vector2i(19, 0))
+	_assert_sail(OrderPicker.pick(s, 1, Vector2i(19, 0)), Vector2i(18, 0))
+
+
+func test_land_on_map_edge_does_not_pick_off_map_cells() -> void:
+	var s: VoyageState = _state()
+	for y: int in range(8, 12):
+		_land(s, Vector2i(0, y))
+	_land(s, Vector2i(1, 10))
+	# Nearest sea to (0,10): (1,9) and (1,11) tie at distance 1.41; lower y wins.
+	_assert_sail(OrderPicker.pick(s, 1, Vector2i(0, 10)), Vector2i(1, 9))
