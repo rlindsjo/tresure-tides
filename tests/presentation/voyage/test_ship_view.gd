@@ -94,3 +94,42 @@ func test_progress_fraction_reads_the_ships_action() -> void:
 	ship.action_progress_ticks = SalvageSystem.WORK_TICKS / 3
 	var sv := _view(r, r.player_captain_id)
 	assert_almost_eq(sv.progress_fraction(), 1.0 / 3.0, 0.02)
+
+
+func test_heading_zero_points_the_bow_along_plus_x() -> void:
+	var r := _setup(28)
+	r.voyage.get_state().get_ship(r.player_captain_id).heading = 0.0
+	r._record_previous()
+	var sv := _view(r, r.player_captain_id)
+	assert_almost_eq(sv.sprite_rotation(), ViewConstants.SHIP_ROTATION_OFFSET, 0.0001)
+
+
+func test_the_first_frame_snaps_to_the_heading() -> void:
+	var r := _setup(28)
+	var ship: Ship = r.voyage.get_state().get_ship(r.player_captain_id)
+	ship.heading = 1.0
+	r._record_previous()
+	var sv := _view(r, r.player_captain_id)
+	assert_almost_eq(sv.sprite_rotation(), 1.0 + ViewConstants.SHIP_ROTATION_OFFSET, 0.0001)
+
+
+func test_ease_heading_approaches_the_target_without_overshoot() -> void:
+	var a: float = ShipView.ease_heading(0.0, 1.0, 0.05)
+	assert_gt(a, 0.0)
+	assert_lt(a, 1.0)
+	assert_gt(ShipView.ease_heading(a, 1.0, 0.05), a)
+	assert_almost_eq(ShipView.ease_heading(0.0, 1.0, 100.0), 1.0, 0.0001)
+
+
+func test_ease_heading_with_no_time_does_not_move() -> void:
+	assert_eq(ShipView.ease_heading(0.3, 2.0, 0.0), 0.3)
+
+
+func test_ease_heading_takes_the_short_way_round() -> void:
+	var a: float = ShipView.ease_heading(PI - 0.1, -PI + 0.1, 0.05)
+	assert_gt(absf(a), PI - 0.1, "moves toward the seam, not back across zero")
+
+
+func test_one_time_constant_covers_about_63_percent() -> void:
+	var a: float = ShipView.ease_heading(0.0, 1.0, ShipView.HEADING_TIME_CONSTANT)
+	assert_almost_eq(a, 1.0 - exp(-1.0), 0.0001)

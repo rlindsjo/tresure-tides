@@ -136,3 +136,66 @@ func test_wheel_up_zooms_in_and_down_zooms_out_about_the_cursor() -> void:
 	var down := _t.mouse_button(MOUSE_BUTTON_WHEEL_DOWN, true, Vector2(300, 200), 0)
 	assert_lt(down[0].factor, 1.0)
 	assert_almost_eq(up[0].factor * down[0].factor, 1.0, 0.0001)
+
+
+func test_exactly_the_slop_distance_is_still_a_tap() -> void:
+	_t.press(1, Vector2.ZERO, 0)
+	assert_eq(_kinds(_t.release(1, Vector2(12, 0), 100)), [GestureTracker.Kind.TAP])
+
+
+func test_just_past_the_slop_is_a_drag_not_a_tap() -> void:
+	_t.press(1, Vector2.ZERO, 0)
+	assert_eq(_kinds(_t.move(1, Vector2(12.5, 0), 10)), [GestureTracker.Kind.DRAG])
+
+
+func test_499_ms_is_a_tap_and_500_ms_is_a_long_press() -> void:
+	_t.press(1, Vector2.ZERO, 0)
+	assert_eq(_kinds(_t.release(1, Vector2.ZERO, 499)), [GestureTracker.Kind.TAP])
+	_t.press(2, Vector2.ZERO, 1000)
+	assert_eq(_kinds(_t.update(1500)), [GestureTracker.Kind.LONG_PRESS])
+
+
+func test_drag_then_pinch_then_lifting_one_finger_gives_no_more_drag() -> void:
+	_t.press(1, Vector2(100, 100), 0)
+	assert_eq(_kinds(_t.move(1, Vector2(150, 100), 10)), [GestureTracker.Kind.DRAG])
+	_t.press(2, Vector2(300, 100), 20)
+	_t.release(2, Vector2(300, 100), 30)
+	assert_eq(_t.move(1, Vector2(200, 100), 40).size(), 0)
+	assert_eq(_t.release(1, Vector2(200, 100), 50).size(), 0)
+
+
+func test_a_cancelled_touch_makes_no_gesture_and_is_forgotten() -> void:
+	_t.press(1, Vector2.ZERO, 0)
+	_t.cancel(1)
+	assert_eq(_t.release(1, Vector2.ZERO, 10).size(), 0)
+	assert_eq(_t.update(900).size(), 0)
+
+
+func test_cancelling_one_finger_of_a_pinch_ends_the_pinch() -> void:
+	_t.press(1, Vector2.ZERO, 0)
+	_t.press(2, Vector2(100, 0), 0)
+	_t.cancel(2)
+	assert_false(_t.is_pinching())
+	assert_eq(_t.release(1, Vector2.ZERO, 10).size(), 0)
+
+
+func test_mouse_and_touch_index_zero_are_separate_pointers() -> void:
+	_t.press(0, Vector2(10, 10), 0)
+	_t.mouse_button(MOUSE_BUTTON_LEFT, true, Vector2(300, 300), 0)
+	assert_true(_t.is_pinching(), "a finger and the mouse button are two pointers")
+	assert_ne(GestureTracker.MOUSE_POINTER, 0)
+
+
+func test_trackpad_magnify_zooms_about_its_position() -> void:
+	var gs := _t.magnify(1.2, Vector2(40, 50))
+	assert_eq(_kinds(gs), [GestureTracker.Kind.ZOOM])
+	assert_eq(gs[0].factor, 1.2)
+	assert_eq(gs[0].position, Vector2(40, 50))
+	assert_eq(_t.magnify(1.0, Vector2.ZERO).size(), 0)
+
+
+func test_trackpad_pan_is_a_drag_against_the_scroll_direction() -> void:
+	var gs := _t.pan(Vector2(0, 1), Vector2(40, 50))
+	assert_eq(_kinds(gs), [GestureTracker.Kind.DRAG])
+	assert_eq(gs[0].delta, Vector2(0, -GestureTracker.PAN_GESTURE_PX))
+	assert_eq(_t.pan(Vector2.ZERO, Vector2.ZERO).size(), 0)

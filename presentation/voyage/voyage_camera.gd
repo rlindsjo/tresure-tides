@@ -41,9 +41,12 @@ func is_overview() -> bool:
 
 ## Follow the player again (the HUD recentre button, and after each order).
 func recentre() -> void:
-	_following = true
 	if _overview:
 		overview(false)
+	_following = true
+	if runner != null:
+		_center = _player_pixels()
+		_apply()
 
 
 func stop_following() -> void:

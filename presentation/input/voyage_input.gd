@@ -15,26 +15,45 @@ func setup(new_runner: VoyageRunner, new_camera: VoyageCamera) -> void:
 
 
 func _process(_delta: float) -> void:
-	_handle(_tracker.update(Time.get_ticks_msec()))
+	process_at(Time.get_ticks_msec())
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	var msec: int = Time.get_ticks_msec()
-	# Touches also arrive as emulated mouse events; use the touch ones only.
+	handle_event(event, Time.get_ticks_msec())
+
+
+## Long-presses fire while the finger is held still.
+func process_at(msec: int) -> void:
+	_handle(_tracker.update(msec))
+
+
+func handle_event(event: InputEvent, msec: int) -> void:
+	# Touches also arrive as emulated mouse events and the other way round;
+	# emulated events are ignored so nothing counts twice.
+	if event.device == InputEvent.DEVICE_ID_EMULATION:
+		return
 	if event is InputEventScreenTouch:
 		var t := event as InputEventScreenTouch
-		if t.pressed:
+		if t.canceled:
+			_tracker.cancel(t.index)
+		elif t.pressed:
 			_handle(_tracker.press(t.index, t.position, msec))
 		else:
 			_handle(_tracker.release(t.index, t.position, msec))
 	elif event is InputEventScreenDrag:
 		var d := event as InputEventScreenDrag
 		_handle(_tracker.move(d.index, d.position, msec))
-	elif event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION:
+	elif event is InputEventMouseButton:
 		var b := event as InputEventMouseButton
 		_handle(_tracker.mouse_button(b.button_index, b.pressed, b.position, msec))
-	elif event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION:
+	elif event is InputEventMouseMotion:
 		_handle(_tracker.mouse_motion((event as InputEventMouseMotion).position, msec))
+	elif event is InputEventMagnifyGesture:
+		var m := event as InputEventMagnifyGesture
+		_handle(_tracker.magnify(m.factor, m.position))
+	elif event is InputEventPanGesture:
+		var g := event as InputEventPanGesture
+		_handle(_tracker.pan(g.delta, g.position))
 
 
 func _handle(gestures: Array[GestureTracker.Gesture]) -> void:

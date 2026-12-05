@@ -18,7 +18,10 @@ const TAP_SLOP_PX: float = 12.0
 const LONG_PRESS_MSEC: int = 500
 ## Zoom factor of one wheel notch.
 const WHEEL_STEP: float = 1.1
-const MOUSE_POINTER: int = 0
+## Touch indices start at 0, so the mouse gets its own id.
+const MOUSE_POINTER: int = -1
+## Scroll units of a trackpad pan gesture to screen pixels.
+const PAN_GESTURE_PX: float = 20.0
 
 
 class Gesture extends RefCounted:
@@ -101,13 +104,23 @@ func release(id: int, pos: Vector2, msec: int) -> Array[Gesture]:
 				out.append(Gesture.new(Kind.LONG_PRESS, p.start))
 			else:
 				out.append(Gesture.new(Kind.TAP, pos))
+	_remove(id)
+	return out
+
+
+## The touch was cancelled by the system: forget it, no gesture.
+func cancel(id: int) -> void:
+	_remove(id)
+
+
+func _remove(id: int) -> void:
 	_pointers.erase(id)
 	if _pinch_ids.has(id):
 		_pinch_ids.clear()
-		# The finger left behind must not turn into a tap or a jumpy drag.
+		# The finger left behind must not turn into a tap, long-press or drag.
 		for other: Pointer in _pointers.values():
 			other.dead = true
-	return out
+			other.dragging = false
 
 
 ## Call every frame so a long-press fires while the finger is held still.
@@ -134,6 +147,26 @@ func mouse_button(button: int, pressed: bool, pos: Vector2, msec: int) -> Array[
 				var g := Gesture.new(Kind.ZOOM, pos)
 				g.factor = WHEEL_STEP if button == MOUSE_BUTTON_WHEEL_UP else 1.0 / WHEEL_STEP
 				out.append(g)
+	return out
+
+
+## Trackpad pinch (macOS): zoom about `pos`.
+func magnify(factor: float, pos: Vector2) -> Array[Gesture]:
+	var out: Array[Gesture] = []
+	if factor > 0.0 and not is_equal_approx(factor, 1.0):
+		var g := Gesture.new(Kind.ZOOM, pos)
+		g.factor = factor
+		out.append(g)
+	return out
+
+
+## Trackpad two-finger scroll: a DRAG whose delta moves the view like a swipe.
+func pan(scroll_delta: Vector2, pos: Vector2) -> Array[Gesture]:
+	var out: Array[Gesture] = []
+	if scroll_delta != Vector2.ZERO:
+		var g := Gesture.new(Kind.DRAG, pos)
+		g.delta = -scroll_delta * PAN_GESTURE_PX
+		out.append(g)
 	return out
 
 

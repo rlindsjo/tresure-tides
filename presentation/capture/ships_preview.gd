@@ -22,7 +22,6 @@ func _ready() -> void:
 	terrain.build(voyage.get_state().map)
 	view.add_child(terrain)
 	view.move_child(terrain, 0)
-	var ship: Ship = voyage.get_state().get_ship(_runner.player_captain_id)
 	_order_somewhere(voyage.get_state())
 
 

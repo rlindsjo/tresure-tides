@@ -4,6 +4,8 @@ extends Node2D
 ## every frame, and a progress bar while it works. Rivals are drawn only when
 ## the player can see them (Visibility.can_see); the player's ship always.
 
+## Seconds for the drawn heading to cover about 63% of a turn.
+const HEADING_TIME_CONSTANT: float = 0.15
 const BAR_SIZE: Vector2 = Vector2(48.0, 7.0)
 const BAR_OFFSET: Vector2 = Vector2(-24.0, -52.0)
 const BAR_BACK: Color = Color(0.0, 0.0, 0.0, 0.6)
@@ -13,6 +15,10 @@ var runner: VoyageRunner
 var captain_id: int = -1
 var _sprite: Sprite2D
 var _fraction: float = 0.0
+## Heading actually drawn: eased toward the sim heading, which jumps by 45
+## degrees where the grid path turns.
+var _shown_heading: float = 0.0
+var _snap_heading: bool = true
 
 
 func setup(new_runner: VoyageRunner, art: VoyageArt, new_captain_id: int) -> void:
@@ -26,22 +32,39 @@ func setup(new_runner: VoyageRunner, art: VoyageArt, new_captain_id: int) -> voi
 	refresh()
 
 
-func _process(_delta: float) -> void:
-	refresh()
+func _process(delta: float) -> void:
+	refresh(delta)
 
 
 ## Moves and rotates to the smoothed values, and sets visibility.
-func refresh() -> void:
+func refresh(delta: float = 0.0) -> void:
 	var pos: Vector2 = runner.smoothed_position(captain_id)
 	visible = is_shown(pos)
 	if not visible:
+		_snap_heading = true  # appears pointing the right way, not turning in
 		return
 	position = pos * float(ViewConstants.TILE_PX)
-	_sprite.rotation = runner.smoothed_heading(captain_id) + ViewConstants.SHIP_ROTATION_OFFSET
+	var target: float = runner.smoothed_heading(captain_id)
+	_shown_heading = target if _snap_heading \
+			else ease_heading(_shown_heading, target, delta)
+	_snap_heading = false
+	_sprite.rotation = _shown_heading + ViewConstants.SHIP_ROTATION_OFFSET
 	var fraction: float = progress_fraction()
 	if fraction != _fraction:
 		_fraction = fraction
 		queue_redraw()
+
+
+## The rotation of the sprite right now.
+func sprite_rotation() -> float:
+	return _sprite.rotation
+
+
+## Exponential approach of `current` to `target` (radians, shortest way round).
+static func ease_heading(current: float, target: float, delta: float,
+		time_constant: float = HEADING_TIME_CONSTANT) -> float:
+	var weight: float = 1.0 - exp(-maxf(delta, 0.0) / time_constant)
+	return lerp_angle(current, target, weight)
 
 
 ## True for the player's own ship, and for rivals the player can see at `pos`.
@@ -67,6 +90,7 @@ static func action_fraction(kind: int, ticks: int) -> float:
 	return clampf(float(ticks) / float(total), 0.0, 1.0)
 
 
+## The bank bar restarts for every cargo item (ITEM_TICKS each): accepted.
 static func action_total_ticks(kind: int) -> int:
 	match kind:
 		Ship.ActionKind.SALVAGE, Ship.ActionKind.DIG:
