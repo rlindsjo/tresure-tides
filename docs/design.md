@@ -114,10 +114,26 @@ Safety resets every voyage in version 1. A lasting renown that carries between v
 
 **Paint shots (combat without sinking)**
 
-- Shots are cannonballs tinted in the shooter's colour; a hit leaves a paint splat on the target.
-- A hit **fouls** the ship: 40% slower for 4 s, and it drops 1 cargo as a crate anyone can grab.
-- Three hits within 10 s **drench** it: sails down, drifting for 3 s, half its cargo dropped.
+Paint stays on a ship until it is cleaned, so the paint you see is the ship's condition: a heavily painted captain has a real reason to sail home.
+
+| Rule | Value |
+| --- | --- |
+| Each hit | Adds 25% paint coverage (up to 100%) and drops 1 cargo as a crate anyone can grab |
+| Speed | 10% slower for every 25% of coverage |
+| Cleaning at sea | Washes off slowly: 25% coverage every 20 s |
+| Cleaning at your home dock | Fully clean in 3 s |
+| 100% coverage: **drenched** | Sails down, drifting for 3 s, half its cargo dropped; coverage then drops to 75% |
+
 - Ships never sink or leave the voyage. Home waters are a no-shooting zone.
+- Merchant ships follow their own simpler rule (see Merchant ships above) and are never cleaned.
+
+**Paint look** (presentation only; the simulation tracks hits and coverage)
+
+- Paint balls are the shooter's colour, with a short coloured trail.
+- A hit throws a splash of droplets and a small puff of coloured mist.
+- Paint sticks to the hull and sails as glossy, dripping slime where it hit. Coverage builds up visibly, and a ship hit by several captains shows several colours.
+- Cleaning removes paint in patches, not as an even fade, so players see it being scrubbed off.
+- Technique: each ship has a small paint mask; every hit stamps a splat into it at the hit position. A shader draws the mask as glossy slime over the ship sprite and uses a noise pattern to dissolve it in patches as coverage falls. Splash and mist are CPU particles, which also work in web builds. No extra art is needed.
 
 **Events** (at most one per voyage): a fog bank, tailwind lanes, a sea serpent that swallows crates, a sudden treasure reveal.
 
