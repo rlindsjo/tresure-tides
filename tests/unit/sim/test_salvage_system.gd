@@ -289,7 +289,7 @@ func test_crate_respawning_under_a_ship_mid_salvage_can_fill_its_hold() -> void:
 	ship.cargo = ["wood", "wood"] as Array[String]
 	SimHelpers.step_n(v, 30)
 	assert_eq(ship.action_kind, Ship.ActionKind.SALVAGE)
-	SimHelpers.step_n(v, 2)  # crate appears at tick 30 and is taken at tick 31
+	SimHelpers.run_events(v, 2)  # crate appears at tick 30 and is taken at tick 31
 	assert_eq(ship.cargo.size(), 3)
 	assert_eq(ship.action_kind, Ship.ActionKind.NONE, "nothing left that fits: salvage stops")
 	var events: Array[GameEvent] = SimHelpers.run_events(v, 100)
