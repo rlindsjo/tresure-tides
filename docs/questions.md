@@ -10,6 +10,7 @@ Open questions first. When answered, move the question to "Answered" with the an
 - Final captain names and personalities.
 
 ## Answered
+- Should a known treasure spot show and be tappable under fog? **Yes: the X shows through fog on map and minimap, and tapping it sails to the dig spot** (owner, 2026-12-05).
 - What do rivals do in M2 (before AI)? **They sit at their home docks** (owner, 2026-12-05).
 - What does the player see in explored areas out of sight? **Terrain, crates, wrecks and claims live on every explored tile; rival ships only within the 5-tile vision** (owner, 2026-12-05).
 - How is a playtest voyage set up? **A plain debug start panel: 3 or 4 captains, 5/10/15 min, seed with a random button, restart** (owner, 2026-12-05).
