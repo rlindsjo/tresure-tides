@@ -1,0 +1,92 @@
+class_name CommandSystem
+extends RefCounted
+## Applies the commands due this tick: pending commands whose tick has come,
+## ordered by (captain id, submission order).
+
+const EVENT_ORDER_REJECTED: String = "order_rejected"
+
+var _nav: NavGrid
+
+
+func _init(nav: NavGrid) -> void:
+	_nav = nav
+
+
+func run(state: VoyageState, events: Array[GameEvent]) -> void:
+	var due: Array[int] = []  # indices into state.pending
+	for i: int in state.pending.size():
+		if state.pending[i].tick <= state.tick:
+			due.append(i)
+	# Indices grow with submission order, so comparing them keeps ties stable.
+	due.sort_custom(func(a: int, b: int) -> bool:
+		var ca: int = state.pending[a].captain_id
+		var cb: int = state.pending[b].captain_id
+		return a < b if ca == cb else ca < cb)
+	var applied: Array[Command] = []
+	for i: int in due:
+		var cmd: Command = state.pending[i]
+		applied.append(cmd)
+		_apply(state, cmd, events)
+	var remaining: Array[Command] = []
+	for cmd: Command in state.pending:
+		if not applied.has(cmd):
+			remaining.append(cmd)
+	state.pending = remaining
+
+
+func _apply(state: VoyageState, cmd: Command, events: Array[GameEvent]) -> void:
+	var ship: Ship = state.get_ship(cmd.captain_id)
+	if ship == null:
+		# Defensive: Voyage.submit already refuses unknown captains.
+		_reject(state, cmd, "no_ship", events)
+	elif cmd is SailToCommand:
+		_sail_to(state, ship, (cmd as SailToCommand).target, events, cmd)
+	elif cmd is ClaimCommand:
+		_claim(state, ship, cmd as ClaimCommand, events)
+	elif cmd is CancelCommand:
+		ship.clear_order()
+	else:
+		_reject(state, cmd, "unsupported_command", events)
+
+
+func _sail_to(state: VoyageState, ship: Ship, target: Vector2i, events: Array[GameEvent],
+		cmd: Command) -> void:
+	var route: Array[Vector2i] = _nav.find_path(ship.cell(), target)
+	if route.is_empty():
+		_reject(state, cmd, "unreachable", events)
+		return
+	ship.path = _without_own_cell(route)
+	ship.order_kind = Ship.OrderKind.SAIL
+	ship.order_island_id = -1
+
+
+func _claim(state: VoyageState, ship: Ship, cmd: ClaimCommand, events: Array[GameEvent]) -> void:
+	var island: IslandSite = null
+	for i: IslandSite in state.map.islands:
+		if i.id == cmd.island_id:
+			island = i
+	if island == null or not island.harbour:
+		_reject(state, cmd, "not_a_harbour_island", events)
+		return
+	var route: Array[Vector2i] = _nav.find_path(ship.cell(), island.dock)
+	if route.is_empty():
+		_reject(state, cmd, "unreachable", events)
+		return
+	ship.path = _without_own_cell(route)
+	ship.order_kind = Ship.OrderKind.CLAIM
+	ship.order_island_id = island.id
+
+
+## The route starts at the ship's own cell. Drop that first cell when there is
+## somewhere further to go: route[1] is a neighbour (diagonals need both
+## orthogonal cells to be sea), so the straight line from anywhere in the
+## current cell to route[1]'s centre stays on sea. A one-cell route is kept.
+static func _without_own_cell(route: Array[Vector2i]) -> Array[Vector2i]:
+	if route.size() >= 2:
+		return route.slice(1)
+	return route
+
+
+func _reject(state: VoyageState, cmd: Command, reason: String, events: Array[GameEvent]) -> void:
+	events.append(GameEvent.make(EVENT_ORDER_REJECTED, state.tick,
+		{"captain_id": cmd.captain_id, "command": cmd.type(), "reason": reason}))
