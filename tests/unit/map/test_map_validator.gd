@@ -313,7 +313,7 @@ func test_validate_timing_on_full_map() -> void:
 	var m: SeaMap = ValidMapBuilder.build()
 	var start: int = Time.get_ticks_msec()
 	for i: int in 20:
-		MapValidator.validate(m)
+		assert_true(MapValidator.validate(m).valid)
 	var per_call: float = (Time.get_ticks_msec() - start) / 20.0
 	gut.p("validate() on 64x40: %.1f ms per call" % per_call)
 
