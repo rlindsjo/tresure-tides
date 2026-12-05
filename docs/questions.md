@@ -10,6 +10,7 @@ Open questions first. When answered, move the question to "Answered" with the an
 - Final captain names and personalities.
 
 ## Answered
+- Should banking take time? **Yes: one item every 0.5 s while stopped at the home dock; the purse counts as one item; leaving early keeps the rest** (owner, 2026-12-05).
 - What does a cargo slot hold, and does gold use slots? **1 wood or fish per slot; gold in an unlimited purse** (owner, 2026-12-05).
 - How much are wood and fish worth against gold for ranking? **All worth 1** (owner, 2026-12-05).
 - How are treasure spots revealed in M1? **Some wrecks hold map pieces** (owner, 2026-12-05).
