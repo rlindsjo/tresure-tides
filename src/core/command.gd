@@ -24,12 +24,14 @@ func _write_fields(_d: Dictionary) -> void:
 
 
 ## Subclasses read their own fields from the dictionary here.
-func _read_fields(_d: Dictionary) -> void:
-	pass
+## Return false if a field is missing-typed or malformed.
+func _read_fields(_d: Dictionary) -> bool:
+	return true
 
 
 ## Rebuilds a command from to_dict() output. Returns null (without logging an
-## error) when "type" is missing or unknown, so callers can reject bad input.
+## error) when "type" is missing or unknown or a field is malformed, so callers
+## can reject bad input. Numbers are converted explicitly (JSON gives floats).
 static func from_dict(d: Dictionary) -> Command:
 	var cmd: Command = null
 	match str(d.get("type", "")):
@@ -41,7 +43,14 @@ static func from_dict(d: Dictionary) -> Command:
 			cmd = CancelCommand.new()
 		_:
 			return null
+	if not _is_number(d.get("captain_id", 0)) or not _is_number(d.get("tick", 0)):
+		return null
 	cmd.captain_id = int(d.get("captain_id", 0))
 	cmd.tick = int(d.get("tick", 0))
-	cmd._read_fields(d)
+	if not cmd._read_fields(d):
+		return null
 	return cmd
+
+
+static func _is_number(v: Variant) -> bool:
+	return v is int or v is float

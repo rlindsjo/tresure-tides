@@ -18,5 +18,5 @@ func to_dict() -> Dictionary:
 
 static func from_dict(d: Dictionary) -> IdAllocator:
 	var allocator := IdAllocator.new()
-	allocator._next_id = int(d.get("next_id", 1))
+	allocator._next_id = maxi(1, int(d.get("next_id", 1)))
 	return allocator

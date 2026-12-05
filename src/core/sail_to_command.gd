@@ -13,6 +13,12 @@ func _write_fields(d: Dictionary) -> void:
 	d["target"] = [target.x, target.y]
 
 
-func _read_fields(d: Dictionary) -> void:
-	var t: Array = d.get("target", [0, 0])
+func _read_fields(d: Dictionary) -> bool:
+	var t: Variant = d.get("target", null)
+	if not t is Array or t.size() != 2:
+		return false
+	for n: Variant in t:
+		if not (n is int or n is float):
+			return false
 	target = Vector2i(int(t[0]), int(t[1]))
+	return true

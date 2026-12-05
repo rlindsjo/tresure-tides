@@ -61,3 +61,18 @@ func test_packed_array_hashes_like_array() -> void:
 func test_bool_and_null_are_hashed() -> void:
 	assert_ne(StateHash.of({"a": true}), StateHash.of({"a": false}))
 	assert_ne(StateHash.of({"a": null}), StateHash.of({"a": false}))
+
+
+func test_raw_json_differs_but_from_dict_round_trip_matches() -> void:
+	var a := IdAllocator.new()
+	a.allocate()
+	var original: Dictionary = a.to_dict()
+	var parsed: Dictionary = JSON.parse_string(JSON.stringify(original, "", true, true))
+	assert_ne(StateHash.of(parsed), StateHash.of(original))
+	assert_eq(StateHash.of(IdAllocator.from_dict(parsed).to_dict()), StateHash.of(original))
+
+
+func test_unsupported_types_are_marked_not_crashed() -> void:
+	assert_true(StateHash.canonical(Vector3(1, 2, 3)).begins_with(StateHash.UNSUPPORTED_PREFIX))
+	assert_true(StateHash.canonical(Color.RED).begins_with(StateHash.UNSUPPORTED_PREFIX))
+	assert_true(StateHash.canonical({"a": Vector3.ONE}).contains(StateHash.UNSUPPORTED_PREFIX))

@@ -114,3 +114,21 @@ func test_shuffle_handles_empty_and_single_element() -> void:
 	r.shuffle(one)
 	assert_eq(empty, [])
 	assert_eq(one, [1])
+
+
+func test_json_round_trip_continues_exact_sequence() -> void:
+	var r := SeededRandom.new(123456789)
+	_sequence(r, 7)
+	var parsed: Dictionary = JSON.parse_string(JSON.stringify(r.to_dict(), "", true, true))
+	var restored: SeededRandom = SeededRandom.from_dict(parsed)
+	assert_eq(_sequence(restored, 10), _sequence(r, 10))
+
+
+func test_chance_draws_one_number_regardless_of_p() -> void:
+	var a := SeededRandom.new(9)
+	var b := SeededRandom.new(9)
+	a.chance(1.0)
+	a.chance(0.0)
+	b.chance(0.3)
+	b.chance(0.7)
+	assert_eq(a.get_state(), b.get_state())

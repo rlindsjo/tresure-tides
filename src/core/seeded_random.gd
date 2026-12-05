@@ -4,14 +4,17 @@ extends RefCounted
 ## Same seed gives the same sequence; get_state()/set_state() continue it exactly.
 
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var _seed: int = 0
 
 
 func _init(seed_value: int = 0) -> void:
+	_seed = seed_value
 	_rng.seed = seed_value
 
 
 ## Restarts the sequence from a seed.
 func reset(seed_value: int) -> void:
+	_seed = seed_value
 	_rng.seed = seed_value
 
 
@@ -22,6 +25,18 @@ func get_state() -> int:
 
 func set_state(state: int) -> void:
 	_rng.state = state
+
+
+## Serialisable snapshot. The 64-bit state is a String because JSON numbers
+## are doubles and would lose precision.
+func to_dict() -> Dictionary:
+	return {"seed": str(_seed), "state": str(_rng.state)}
+
+
+static func from_dict(d: Dictionary) -> SeededRandom:
+	var r := SeededRandom.new(String(d.get("seed", "0")).to_int())
+	r.set_state(String(d.get("state", "0")).to_int())
+	return r
 
 
 func randf() -> float:
@@ -38,8 +53,10 @@ func randi_range(from: int, to: int) -> int:
 
 
 ## True with probability p (p <= 0 never, p >= 1 always).
+## Always draws exactly one number, so the draw count does not depend on p.
 func chance(p: float) -> bool:
-	return _rng.randf() < p
+	var r: float = _rng.randf()
+	return p >= 1.0 or r < p
 
 
 ## Returns a random element, or null for an empty array.

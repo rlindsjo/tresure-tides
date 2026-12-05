@@ -72,3 +72,44 @@ func test_unknown_type_returns_null() -> void:
 
 func test_missing_type_returns_null() -> void:
 	assert_null(Command.from_dict({}))
+
+
+func _all_commands() -> Array[Command]:
+	var s := SailToCommand.new()
+	s.captain_id = 2
+	s.tick = 33
+	s.target = Vector2i(10, 20)
+	var cl := ClaimCommand.new()
+	cl.captain_id = 1
+	cl.tick = 4
+	cl.island_id = 6
+	var ca := CancelCommand.new()
+	ca.captain_id = 3
+	ca.tick = 9
+	return [s, cl, ca]
+
+
+func test_json_round_trip_of_every_type_keeps_dict_and_hash() -> void:
+	for c: Command in _all_commands():
+		var parsed: Dictionary = JSON.parse_string(JSON.stringify(c.to_dict(), "", true, true))
+		var back: Command = Command.from_dict(parsed)
+		assert_not_null(back)
+		assert_eq(back.captain_id, c.captain_id)
+		assert_eq(back.to_dict(), c.to_dict())
+		assert_eq(StateHash.of(back.to_dict()), StateHash.of(c.to_dict()))
+
+
+func test_malformed_target_returns_null() -> void:
+	var base: Dictionary = {"type": "sail_to", "captain_id": 0, "tick": 0}
+	for bad: Variant in [null, 5, "x", [1], [1, 2, 3], ["a", "b"]]:
+		var d: Dictionary = base.duplicate()
+		d["target"] = bad
+		assert_null(Command.from_dict(d), "target %s" % str(bad))
+	assert_null(Command.from_dict(base))
+
+
+func test_malformed_claim_and_header_fields_return_null() -> void:
+	assert_null(Command.from_dict({"type": "claim", "island_id": "x"}))
+	assert_null(Command.from_dict({"type": "claim"}))
+	assert_null(Command.from_dict({"type": "cancel", "tick": "soon"}))
+	assert_null(Command.from_dict({"type": "cancel", "captain_id": [1]}))

@@ -6,6 +6,14 @@ extends RefCounted
 ## ints, floats with "%.9f". An int and a float never hash alike: 1 is "1" and
 ## 1.0 is "1.000000000", so to_dict() must use the same type for a field
 ## every time. Vector2/Vector2i hash like [x, y]; packed arrays like arrays.
+## Floats differing by less than 5e-10 hash alike (tiny negatives round to 0.0 or
+## "-0.000000000"; accepted, not normalised beyond exact -0.0).
+## Hash only to_dict() output, never raw JSON.parse_string output (all floats).
+## Unsupported types (Object, Vector3, Color, ...) do not crash and do not push
+## errors (tests treat errors as failures); they canonicalise to the marker
+## "!unsupported(<type id>)" (see UNSUPPORTED_PREFIX), which tests can detect
+## with canonical().
+const UNSUPPORTED_PREFIX: String = "!unsupported("
 
 
 ## SHA-256 hex digest of the canonical text of d.
@@ -46,4 +54,4 @@ static func canonical(value: Variant) -> String:
 				parts.append(canonical(item))
 			return "[" + ",".join(parts) + "]"
 		_:
-			return "?" + str(typeof(value))
+			return UNSUPPORTED_PREFIX + str(typeof(value)) + ")"
