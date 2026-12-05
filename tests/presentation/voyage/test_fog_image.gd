@@ -1,7 +1,7 @@
 extends GutTest
 ## FogImage: alpha per cell, margin, and upload only when the fog changed.
 
-const FOGGED: int = 217  # round(0.85 * 255)
+const FOGGED: int = 255  # opaque
 
 
 func _alpha(bytes: PackedByteArray, w: int, x: int, y: int) -> int:

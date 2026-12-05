@@ -150,3 +150,11 @@ func test_items_are_sorted_by_kind_then_id() -> void:
 
 func test_unknown_viewer_sees_nothing() -> void:
 	assert_eq(LootVisibility.items_for(_state, -5).size(), 0)
+
+
+func test_claim_shows_when_only_an_island_tile_is_revealed() -> void:
+	_island(7, Vector2i(20, 1))  # island tile is (20, 2), dock (20, 1)
+	_reveal(Vector2i(20, 2))
+	var claims: Array = _items().filter(func(i: Dictionary) -> bool: return i["kind"] == "claim")
+	assert_eq(claims.size(), 1)
+	assert_eq(claims[0]["cell"], Vector2i(20, 2), "flag stands on the island tile")

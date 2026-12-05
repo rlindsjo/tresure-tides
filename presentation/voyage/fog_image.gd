@@ -5,7 +5,7 @@ extends RefCounted
 ## map is dark too). The minimap can reuse this with margin 0.
 ## `refresh()` re-uploads to the texture only when the fog bytes changed.
 
-const FOG_ALPHA: float = 0.85
+const FOG_ALPHA: float = 1.0
 
 var margin: int = 0
 var image: Image

@@ -6,12 +6,13 @@ extends Node2D
 ## an existing node only when its owner changed. Nothing is rebuilt per tick.
 
 ## Longest side on screen, in tiles, of crates and wrecks.
-const CRATE_TILES: float = 0.6
+const CRATE_TILES: float = 0.78
 const WRECK_TILES: float = 1.0
 const TREASURE_TILES: float = 0.8
-## Claim flags are 6x22 px pennants in the pack; drawn this much larger.
-const FLAG_SCALE: float = 3.2
-const NEUTRAL_TILES: float = 0.8
+## Flags are drawn this many tiles tall (pole foot on the cell centre).
+const FLAG_TILES: float = 0.9
+## Pier under a home dock flag, in tiles.
+const PIER_TILES: float = 0.9
 
 var art: VoyageArt
 var markers: LootMarkers = LootMarkers.new()
@@ -94,29 +95,22 @@ func _sprite(texture: Texture2D, tiles: float) -> Sprite2D:
 	return sprite
 
 
-## Owner's flag on a pole, or the neutral ring when unclaimed.
+## Owner's flag on a pole, or the white pennant when unclaimed.
 func _claim_node(owner_slot: int) -> Node2D:
-	if owner_slot < 0:
-		return _sprite(markers.neutral_texture(), NEUTRAL_TILES)
 	return _flag(owner_slot)
 
 
 func _flag(slot: int) -> Sprite2D:
 	var flag := Sprite2D.new()
-	flag.texture = art.flag_texture(slot)
-	flag.scale = Vector2.ONE * FLAG_SCALE
-	flag.offset = Vector2(0.0, -flag.texture.get_height() * 0.5)  # foot on the cell centre
+	flag.texture = markers.flag_texture(slot) if slot >= 0 else markers.neutral_texture()
+	flag.scale = Vector2.ONE * (FLAG_TILES * float(ViewConstants.TILE_PX) / float(LootMarkers.FLAG_H))
+	flag.offset = Vector2(LootMarkers.FLAG_W * 0.5 - LootMarkers.POLE_X, -LootMarkers.FLAG_H * 0.5)
 	return flag
 
 
+## A pier with the owner's flag standing on it.
 func _home_dock_node(slot: int) -> Node2D:
-	var pier: Sprite2D = _sprite(markers.pier_texture(), 0.9)
-	pier.add_child(_flag_on_pier(slot))
-	return pier
-
-
-func _flag_on_pier(slot: int) -> Sprite2D:
-	var flag: Sprite2D = _flag(slot)
-	# Child of a scaled pier: undo its scale so the flag size matches claims.
-	flag.scale = Vector2.ONE * FLAG_SCALE * (1.0 / (0.9 * float(ViewConstants.TILE_PX) / 32.0))
-	return flag
+	var root := Node2D.new()
+	root.add_child(_sprite(markers.pier_texture(), PIER_TILES))
+	root.add_child(_flag(slot))
+	return root

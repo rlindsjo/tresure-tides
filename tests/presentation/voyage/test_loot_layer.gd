@@ -35,8 +35,10 @@ func test_existing_nodes_are_kept_between_ticks() -> void:
 
 
 func test_crate_node_leaves_when_collected() -> void:
+	var node: Node = _layer.nodes["crate:1"]
 	_v.get_state().crates[0].respawn_at = 999
 	_runner.step_once()
+	assert_true(node.is_queued_for_deletion())
 	assert_false(_layer.nodes.has("crate:1"))
 
 
