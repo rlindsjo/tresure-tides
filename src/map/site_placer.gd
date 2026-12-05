@@ -39,7 +39,13 @@ var _treasure_pick: Array[int] = []  # candidate index per treasure spot
 var _harbour_docks: Array[Array] = []  # per island index: Array[Vector2i] of dock options (may be empty)
 var _harbour_eligible: Array[int] = []  # island indices with at least one option
 var _harbour_pick: Array[int] = []  # island index per harbour
-var _undo: Callable = Callable()  # reverts the last applied move
+## Plain-data record of the last applied move (no Callable: a lambda capturing
+## self and stored in self would be a reference cycle and leak the placer).
+enum Move { WRECK, TREASURE, HARBOUR }
+var _undo_move: int = Move.WRECK
+var _undo_index: int = 0  # wreck, treasure or harbour number
+var _undo_old_cell: Vector2i = Vector2i.ZERO  # wreck's old tile
+var _undo_old_pick: int = 0  # old candidate / island index
 
 
 ## Fills wrecks, treasure_spots, crate_points and island harbour flags/docks.
@@ -217,11 +223,11 @@ func _balance() -> bool:
 			current = trial
 			m = trial_means
 		else:
-			_undo.call()
+			_revert()
 	return current <= MapRules.FAIRNESS_MAX_RATIO - 1e-6
 
 
-## Applies one random move and stores how to revert it in `_undo`. Returns
+## Applies one random move and records how to revert it (`_undo_*`). Returns
 ## false (nothing changed) if the move would collide with an existing pick.
 func _propose(worst: int) -> bool:
 	var roll: float = _rng.randf()
@@ -248,7 +254,9 @@ func _move_wreck(worst: int) -> bool:
 			best_score = score
 			best = c
 	_loot[i] = best
-	_undo = func() -> void: _loot[i] = old
+	_undo_move = Move.WRECK
+	_undo_index = i
+	_undo_old_cell = old
 	return true
 
 
@@ -260,9 +268,9 @@ func _move_treasure() -> bool:
 		return false
 	_treasure_pick[j] = new
 	_loot[_wreck_count + j] = _treasure_access[new]
-	_undo = func() -> void:
-		_treasure_pick[j] = old
-		_loot[_wreck_count + j] = _treasure_access[old]
+	_undo_move = Move.TREASURE
+	_undo_index = j
+	_undo_old_pick = old
 	return true
 
 
@@ -275,7 +283,20 @@ func _swap_harbour() -> bool:
 	_harbour_pick[k] = new
 	var slot: int = _wreck_count + _treasure_count + k
 	_loot[slot] = _harbour_docks[new][0]
-	_undo = func() -> void:
-		_harbour_pick[k] = old
-		_loot[slot] = _harbour_docks[old][0]
+	_undo_move = Move.HARBOUR
+	_undo_index = k
+	_undo_old_pick = old
 	return true
+
+
+## Puts back what the last successful `_propose` changed.
+func _revert() -> void:
+	match _undo_move:
+		Move.WRECK:
+			_loot[_undo_index] = _undo_old_cell
+		Move.TREASURE:
+			_treasure_pick[_undo_index] = _undo_old_pick
+			_loot[_wreck_count + _undo_index] = _treasure_access[_undo_old_pick]
+		Move.HARBOUR:
+			_harbour_pick[_undo_index] = _undo_old_pick
+			_loot[_wreck_count + _treasure_count + _undo_index] = _harbour_docks[_undo_old_pick][0]
