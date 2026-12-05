@@ -6,9 +6,9 @@ extends RefCounted
 ## then moves straight at that point at speed * max(0.3, cos(angle diff)).
 ## Time left in the tick after reaching a waypoint carries on to the next one
 ## (the turn budget of the tick is shared across waypoints), so straight paths do not
-## lose time at each cell. The path always starts at the ship's own cell centre,
-## and every segment joins sea cell centres (diagonals only past sea corners),
-## so the ship never leaves the sea.
+## lose time at each cell. The first waypoint is the ship's own cell or a
+## neighbour of it (diagonal only past sea corners), and every later segment
+## joins sea cell centres the same way, so the ship never leaves the sea.
 
 const EVENT_SHIP_ARRIVED: String = "ship_arrived"
 const MIN_SPEED_FACTOR: float = 0.3
