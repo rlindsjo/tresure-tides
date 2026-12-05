@@ -1,0 +1,136 @@
+# Treasure Tides: instructions for Claude
+
+A cartoon pirate game in Godot 4 (GDScript, 2D) for iOS, Android, web and desktop.
+The full design is in `docs/design.md`. Read it before starting any milestone.
+
+## How work is organised
+
+- One **orchestrator** session runs the milestones in `docs/design.md` in order.
+  It splits a milestone into small tasks, hands them to subagents, merges the
+  results and runs every check.
+- **Implementers** do one task each and run `tools/test.sh` before reporting.
+- A **reviewer** reviews every piece of written code before it merges (see Review).
+- The **owner** (the human) is the product owner and playtester. Involve them at
+  the human gates in the milestone table and whenever something is unclear.
+
+### Model choice: use the cheapest model that does the job well
+
+| Model  | Use for |
+|--------|---------|
+| Opus   | Orchestration, architecture and design decisions, code review, hard debugging |
+| Sonnet | Routine implementation, writing tests, presentation code |
+| Haiku  | Mechanical work: running checks and summarising output, renames, formatting, listing or importing assets, updating docs from a clear spec |
+
+When starting a subagent, pick its model explicitly. Escalate to a stronger
+model only when the cheaper one has failed or the task needs judgment.
+
+## Asking the owner
+
+When something is unclear, ambiguous or not covered by `docs/design.md`, **stop
+and ask the owner**. Do not guess on anything that affects gameplay, structure
+or scope.
+
+- Present the question with the options you see and your recommendation.
+- Record the question in `docs/questions.md`, and the answer in
+  `docs/decisions.md` once it's given.
+- Small technical choices inside the design's bounds can be made without asking.
+  Record them in `docs/decisions.md` with a one-line reason.
+- Always ask before changing a pillar, a non-goal or a milestone's scope.
+
+## Code structure (hard rules)
+
+```
+src/                 game logic: plain GDScript, no nodes
+  core/              ids, commands, events, seeded random, state hashing
+  map/               map generation, tiles, validation, pathfinding grid
+  sim/               voyage state, rules, ships, loot, paint shots, merchants, port safety, tick loop
+  ai/                AI captains: observation, utility scoring, personalities
+  harbour/           persistent harbour logic: buildings, production, economy
+  persistence/       save and load, versioned migrations
+presentation/        Godot scenes and nodes only: voyage, harbour, ui, input, audio
+tests/               mirrors src/ (tests/unit/map, tests/unit/sim, ...), plus replays and balance sims
+tools/               test.sh, check_layers.sh, simulate.sh, capture.sh, export_all.sh
+assets/              third-party art and sound, each pack with its licence
+docs/                design.md, decisions.md, questions.md, interventions.md, kickoff.md
+```
+
+1. **Logic is separate from presentation.** Nothing in `src/` may extend `Node`,
+   use the scene tree, `Input`, signals tied to nodes, `Time`, the global
+   `randf()`/`randi()`, or load scenes. Use `RefCounted` or `Resource` classes.
+2. **Dependencies point one way.** `presentation/` may use `src/`; `src/` never
+   uses `presentation/`. Inside `src/`: `core` ← `map` ← `sim` ← `ai`;
+   `harbour` and `persistence` may use `core` and read `sim` results.
+   `tools/check_layers.sh` enforces this and is part of `tools/test.sh`.
+3. **Swappable presentation.** Presentation only reads state and events and
+   sends commands. It must be possible to replace it (3D, text, test harness)
+   without changing `src/`.
+4. **Commands are the only way to change a voyage.** Player input, AI captains,
+   tests and future network peers all send the same serialisable command
+   objects, tagged with captain id and tick.
+5. **Deterministic simulation.** Fixed 20 Hz tick, one seeded random generator
+   owned by the simulation, no frame-rate or wall-clock dependence, stable
+   iteration order. Same seed plus same commands gives an identical state hash.
+6. **Networking-ready, not networked.** Commands, events and full state
+   snapshots must serialise to and from plain dictionaries. Version 1 builds
+   no networking.
+7. Small, focused files and classes with clear names; typed GDScript
+   (`var speed: float`, typed function signatures) everywhere.
+8. Keep scene files (`.tscn`) small; build nodes in code where reasonable.
+   Commit `.uid` and `.import` files; never commit `.godot/`.
+
+## Tests (hard rules)
+
+- **All game logic in `src/` has tests.** Every public behaviour of a module has
+  at least one test; rules with edge cases (banking, fouling, port safety,
+  timers) test the edges.
+- Tests live in `tests/unit/<module>/test_<file>.gd`, mirroring `src/`.
+  Test names state the behaviour: `test_drenched_ship_drops_half_its_cargo`.
+- Every bug fix comes with a regression test that failed before the fix.
+- Determinism, map validity, replays and save round-trips are tested as
+  described in the Verification section of `docs/design.md`.
+- A task is **not done** until `tools/test.sh` passes.
+
+## Review
+
+Every piece of written code is reviewed before it merges, by a different agent
+from the one that wrote it. The review checks:
+
+1. **Clarity:** is it easy to read, well named, in the right module?
+2. **Gaps in logic:** missing cases, wrong rules compared to `docs/design.md`,
+   determinism or layering violations.
+3. **Gaps in testing:** untested behaviour, missing edge cases, weak assertions.
+
+Findings are fixed (and re-reviewed if significant) before merging.
+
+## Commands
+
+The tools are created in milestone M0. Until then they don't exist.
+
+| Command | What it does |
+|---------|--------------|
+| `tools/test.sh` | Layer check plus all unit, determinism, map and replay tests, headless |
+| `tools/simulate.sh` | AI-vs-AI voyages headless; prints balance statistics |
+| `tools/capture.sh` | Renders frames of a scripted voyage to PNG with Movie Maker mode |
+| `tools/export_all.sh` | Builds every export preset |
+
+## Environment
+
+- Godot 4: **not yet installed** on this Mac. At M0, check `godot --version`.
+  If it's missing, ask the owner to install it (for example
+  `brew install --cask godot`). Then pin the exact version here.
+- Pinned Godot version: _to be set in M0_.
+- Test framework (GUT or gdUnit4): _to be chosen in M0, recorded in decisions.md_.
+
+## Logs to keep
+
+- `docs/decisions.md`: decisions and their reasons, newest first.
+- `docs/questions.md`: open questions for the owner, and their answers.
+- `docs/interventions.md`: every time the owner had to step in, with what went
+  wrong and what would have prevented it. This log is the point of the project:
+  keep it honest.
+
+## Git
+
+- Work on short-lived branches per task; merge to `main` only after review and
+  green tests.
+- Commit messages say what changed and why.
