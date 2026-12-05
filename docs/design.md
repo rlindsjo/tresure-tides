@@ -120,7 +120,7 @@ Paint stays on a ship until it is cleaned, so the paint you see is the ship's co
 | --- | --- |
 | Each hit | Adds 25% paint coverage (up to 100%) and drops 1 cargo as a crate anyone can grab |
 | Speed | 10% slower for every 25% of coverage |
-| Cleaning at sea | Washes off slowly: 25% coverage every 20 s |
+| Crew scrubbing at sea | The crew scrubs it off slowly: 25% coverage every 20 s |
 | Cleaning at your home dock | Fully clean in 3 s |
 | 100% coverage: **drenched** | Sails down, drifting for 3 s, half its cargo dropped; coverage then drops to 75% |
 
