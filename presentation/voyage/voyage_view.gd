@@ -11,16 +11,14 @@ extends Node2D
 ##   T5 ships, route, camera -> _add_ships_layer, _add_route_layer, _add_camera
 ## Layers are added with _add_layer(), which keeps the order stable.
 
-## TODO(T1): replace by ViewConstants.TILE_PX when T1 merges.
-const TILE_PX: int = 64
-
 var runner: VoyageRunner
-## VoyageArt (T1); typed loosely until that class exists.
-var art: Object
+var art: VoyageArt
 var layers: Array[Node] = []
+var camera: VoyageCamera
+var input: VoyageInput
 
 
-func setup(new_runner: VoyageRunner, new_art: Object) -> void:
+func setup(new_runner: VoyageRunner, new_art: VoyageArt) -> void:
 	runner = new_runner
 	art = new_art
 	_add_terrain_layer()
@@ -46,11 +44,22 @@ func _add_loot_layer() -> void:
 
 
 func _add_ships_layer() -> void:
-	pass  # T5
+	var ships := Node2D.new()
+	ships.name = "Ships"
+	ships.z_index = ViewConstants.Z_SHIPS
+	for ship: Ship in runner.voyage.get_state().ships:
+		var ship_view := ShipView.new()
+		ships.add_child(ship_view)
+		ship_view.setup(runner, art, ship.captain_id)
+	_add_layer(ships)
 
 
 func _add_route_layer() -> void:
-	pass  # T5
+	var route := RouteLine.new()
+	route.name = "Route"
+	route.z_index = ViewConstants.Z_ROUTE
+	route.setup(runner)
+	_add_layer(route)
 
 
 func _add_fog_layer() -> void:
@@ -58,4 +67,12 @@ func _add_fog_layer() -> void:
 
 
 func _add_camera() -> void:
-	pass  # T5
+	camera = VoyageCamera.new()
+	camera.name = "Camera"
+	_add_layer(camera)
+	camera.setup(runner)
+	camera.make_current()
+	input = VoyageInput.new()
+	input.name = "Input"
+	_add_layer(input)
+	input.setup(runner, camera)
