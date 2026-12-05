@@ -1,0 +1,135 @@
+class_name Minimap
+extends Control
+## Corner minimap: revealed terrain, fog elsewhere, claim owners, the player's
+## known treasure X (through fog), the player's ship, rivals within sight, and
+## the camera's view rectangle. A tap toggles the camera overview; the tap is
+## consumed here so it never reaches the map as an order.
+
+const WIDTH: float = 220.0
+const SEA: Color = Color("2a6fa8")
+const SAND: Color = Color("e0cf8a")
+const GRASS: Color = Color("5a9a45")
+const ROCK: Color = Color("77777a")
+const BACKGROUND: Color = Color(0.03, 0.04, 0.08, 0.9)
+const BORDER: Color = Color(0.85, 0.9, 1.0, 0.6)
+const VIEW_OUTLINE: Color = Color(1, 1, 1, 0.95)
+const TREASURE: Color = Color("ff3b30")
+
+var runner: VoyageRunner
+var camera: VoyageCamera
+var _map_tiles: Vector2i = Vector2i.ONE
+var _rect: Rect2
+var _terrain: ImageTexture
+var _fog: FogImage
+var _items: Array[Dictionary] = []
+
+
+func setup(new_runner: VoyageRunner, new_camera: VoyageCamera) -> void:
+	runner = new_runner
+	camera = new_camera
+	var map: SeaMap = runner.voyage.get_state().map
+	_map_tiles = Vector2i(map.width, map.height)
+	var aspect: float = float(map.height) / float(map.width)
+	custom_minimum_size = Vector2(WIDTH, roundf(WIDTH * aspect))
+	size = custom_minimum_size
+	_rect = MinimapGeometry.map_rect(_map_tiles, size)
+	_terrain = ImageTexture.create_from_image(_terrain_image(map))
+	_fog = FogImage.new(map.width, map.height, 0)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	runner.ticked.connect(_on_ticked)
+	_refresh()
+
+
+func _process(_delta: float) -> void:
+	if runner != null:
+		queue_redraw()  # the camera view rectangle moves every frame
+
+
+func _on_ticked(_events: Array[GameEvent]) -> void:
+	_refresh()
+
+
+func _refresh() -> void:
+	var state: VoyageState = runner.voyage.get_state()
+	var player: Captain = state.get_captain(runner.player_captain_id)
+	if player == null:
+		return
+	_fog.refresh(player.fog)
+	_items = LootVisibility.items_for(state, player.id)
+	queue_redraw()
+
+
+func _gui_input(event: InputEvent) -> void:
+	var tap: bool = false
+	if event is InputEventMouseButton:
+		var b := event as InputEventMouseButton
+		tap = b.pressed and b.button_index == MOUSE_BUTTON_LEFT \
+				and b.device != InputEvent.DEVICE_ID_EMULATION
+	elif event is InputEventScreenTouch:
+		tap = (event as InputEventScreenTouch).pressed
+	if tap and camera != null:
+		camera.toggle_overview()
+	if event is InputEventMouseButton or event is InputEventScreenTouch \
+			or event is InputEventScreenDrag:
+		accept_event()
+
+
+func _draw() -> void:
+	if runner == null or _terrain == null:
+		return
+	draw_rect(Rect2(Vector2.ZERO, size), BACKGROUND)
+	draw_texture_rect(_terrain, _rect, false)
+	if _fog.texture != null:
+		draw_texture_rect(_fog.texture, _rect, false)
+	var state: VoyageState = runner.voyage.get_state()
+	for item: Dictionary in _items:
+		_draw_item(item)
+	_draw_ships(state)
+	draw_rect(Rect2(Vector2.ZERO, size), BORDER, false, 2.0)
+	draw_rect(MinimapGeometry.view_rect(camera.view_rect_tiles(), _map_tiles, _rect),
+			VIEW_OUTLINE, false, 2.0)
+
+
+func _draw_item(item: Dictionary) -> void:
+	var at: Vector2 = _point(Vector2(item["cell"]) + Vector2(0.5, 0.5))
+	match item["kind"]:
+		LootVisibility.CLAIM:
+			var slot: int = int(item["owner_slot"])
+			var color: Color = ViewConstants.slot_color(slot) if slot >= 0 else Color.WHITE
+			draw_rect(Rect2(at - Vector2(3, 3), Vector2(6, 6)), color)
+		LootVisibility.TREASURE:
+			draw_line(at - Vector2(4, 4), at + Vector2(4, 4), TREASURE, 2.0)
+			draw_line(at - Vector2(4, -4), at + Vector2(4, -4), TREASURE, 2.0)
+
+
+func _draw_ships(state: VoyageState) -> void:
+	for ship: Ship in Visibility.visible_ships(state, runner.player_captain_id):
+		var captain: Captain = state.get_captain(ship.captain_id)
+		var color: Color = ViewConstants.slot_color(captain.slot if captain != null else 0)
+		var at: Vector2 = _point(runner.smoothed_position(ship.captain_id))
+		var is_player: bool = ship.captain_id == runner.player_captain_id
+		draw_circle(at, 5.0 if is_player else 4.0, Color.WHITE if is_player else Color.BLACK)
+		draw_circle(at, 3.5 if is_player else 2.5, color)
+
+
+func _point(tile: Vector2) -> Vector2:
+	return MinimapGeometry.tile_to_point(tile, _map_tiles, _rect)
+
+
+static func _terrain_image(map: SeaMap) -> Image:
+	var img: Image = Image.create(map.width, map.height, false, Image.FORMAT_RGBA8)
+	for y: int in map.height:
+		for x: int in map.width:
+			img.set_pixel(x, y, _color_of(map.get_kind(Vector2i(x, y))))
+	return img
+
+
+static func _color_of(kind: int) -> Color:
+	match kind:
+		TileKind.Kind.SAND:
+			return SAND
+		TileKind.Kind.GRASS:
+			return GRASS
+		TileKind.Kind.ROCK:
+			return ROCK
+	return SEA
