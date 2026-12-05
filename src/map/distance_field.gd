@@ -26,7 +26,33 @@ static func from(map: SeaMap, origin: Vector2i) -> DistanceField:
 	f._dist.resize(f._padded_width * (map.height + 2))
 	f._dist.fill(INF)
 	if map.is_sailable(origin):
-		f._run(map, origin)
+		f._run(map, origin, PackedByteArray(), 0)
+	return f
+
+
+## Like `from`, but stops as soon as `count` distinct cells of `targets` are
+## settled (nearest first). Settled cells hold exactly the full field's
+## distances. Any other cell may hold an upper bound or INF, so read only
+## target cells, and treat a target's value as exact only if it is among the
+## `count` smallest of the targets.
+static func from_until(map: SeaMap, origin: Vector2i, targets: Array[Vector2i], count: int) -> DistanceField:
+	var f := DistanceField.new()
+	f._width = map.width
+	f._height = map.height
+	f._padded_width = map.width + 2
+	f._dist.resize(f._padded_width * (map.height + 2))
+	f._dist.fill(INF)
+	var stop: PackedByteArray = PackedByteArray()
+	stop.resize(f._dist.size())
+	var distinct: int = 0
+	for t: Vector2i in targets:
+		if map.in_bounds(t):
+			var i: int = (t.y + 1) * f._padded_width + t.x + 1
+			if stop[i] == 0:
+				stop[i] = 1
+				distinct += 1
+	if map.is_sailable(origin) and count > 0 and distinct > 0:
+		f._run(map, origin, stop, mini(count, distinct))
 	return f
 
 
@@ -41,7 +67,10 @@ func is_reachable(cell: Vector2i) -> bool:
 	return distance_to(cell) != INF
 
 
-func _run(map: SeaMap, origin: Vector2i) -> void:
+## `stop` flags target cells (padded layout); the run ends once `stop_count`
+## of them are settled. stop_count 0 runs to completion.
+func _run(map: SeaMap, origin: Vector2i, stop: PackedByteArray, stop_count: int) -> void:
+	var remaining: int = stop_count
 	var pw: int = _padded_width
 	var sea: PackedByteArray = PackedByteArray()
 	sea.resize(pw * (_height + 2))
@@ -67,6 +96,10 @@ func _run(map: SeaMap, origin: Vector2i) -> void:
 		_pop(keys, ids)
 		if d > _dist[idx]:
 			continue  # stale entry
+		if remaining > 0 and stop[idx] == 1:
+			remaining -= 1
+			if remaining == 0:
+				return
 		for k: int in 4:
 			var n: int = idx + ortho[k]
 			if sea[n] == 1 and d + 1.0 < _dist[n]:

@@ -4,42 +4,55 @@ extends RefCounted
 ## instead of stopping at the first. Runs one DistanceField per home dock.
 
 
+class Target extends RefCounted:
+	var label: String
+	var cell: Vector2i
+
+	func _init(l: String, c: Vector2i) -> void:
+		label = l
+		cell = c
+
+
 static func validate(map: SeaMap) -> MapValidation:
 	var result := MapValidation.new()
 	var problems: Array[String] = result.problems
+	if map.tiles.size() != map.width * map.height:
+		problems.append("tile data has %d entries for a %dx%d map" % [map.tiles.size(), map.width, map.height])
+		return result
 	_check_structure(map, problems)
 	_check_counts(map, problems)
-	var targets: Array[Dictionary] = _targets(map)
-	var fields: Array[DistanceField] = []
-	for dock: Vector2i in map.home_docks:
-		fields.append(DistanceField.from(map, dock))
-	if not fields.is_empty():
-		_check_reachability(map, fields, targets, problems)
-		_check_fairness(map, fields, targets, result)
+	if map.home_docks.is_empty():
+		return result
+	var dock0: DistanceField = DistanceField.from(map, map.home_docks[0])
+	_check_reachability(map, dock0, _targets(map), problems)
+	var loot: Array[Vector2i] = MapFairness.loot_sites(map)
+	if not loot.is_empty():  # the count checks report missing loot
+		result.fairness_means = MapFairness.loot_means(map, loot, dock0)
+		problems.append_array(MapFairness.problems(result.fairness_means))
 	return result
 
 
-## Every cell that must be reachable: {label, cell, loot}. Cells that are not
-## sailable are left out (_check_structure already reports them).
-static func _targets(map: SeaMap) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
+## Every cell that must be reachable. Cells that are not sailable are left out
+## (_check_structure already reports them).
+static func _targets(map: SeaMap) -> Array[Target]:
+	var out: Array[Target] = []
 	for i: int in map.home_docks.size():
-		_add_target(map, out, "home dock %d" % i, map.home_docks[i], false)
+		_add_target(map, out, "home dock %d" % i, map.home_docks[i])
 	for c: Vector2i in map.crate_points:
-		_add_target(map, out, "crate point", c, false)
+		_add_target(map, out, "crate point", c)
 	for w: WreckSite in map.wrecks:
-		_add_target(map, out, "wreck %d" % w.id, w.tile, true)
+		_add_target(map, out, "wreck %d" % w.id, w.tile)
 	for t: TreasureSite in map.treasure_spots:
-		_add_target(map, out, "treasure spot %d access" % t.id, t.access, true)
+		_add_target(map, out, "treasure spot %d access" % t.id, t.access)
 	for isl: IslandSite in map.islands:
 		if isl.harbour:
-			_add_target(map, out, "harbour island %d dock" % isl.id, isl.dock, true)
+			_add_target(map, out, "harbour island %d dock" % isl.id, isl.dock)
 	return out
 
 
-static func _add_target(map: SeaMap, out: Array[Dictionary], label: String, cell: Vector2i, loot: bool) -> void:
+static func _add_target(map: SeaMap, out: Array[Target], label: String, cell: Vector2i) -> void:
 	if map.is_sailable(cell):
-		out.append({"label": label, "cell": cell, "loot": loot})
+		out.append(Target.new(label, cell))
 
 
 static func _check_structure(map: SeaMap, problems: Array[String]) -> void:
@@ -68,6 +81,9 @@ static func _check_structure(map: SeaMap, problems: Array[String]) -> void:
 			if not map.in_bounds(tile) or map.is_sailable(tile):
 				problems.append("island %d tile %s is not land" % [isl.id, tile])
 	_check_unique_ids(map, problems)
+	_check_adjacency(map, problems)
+	_check_home_corners(map, problems)
+	_check_distinct_tiles(map, problems)
 
 
 static func _require_sailable(map: SeaMap, label: String, cell: Vector2i, problems: Array[String]) -> void:
@@ -125,13 +141,12 @@ static func _check_range(what: String, count: int, lo: int, hi: int, problems: A
 		problems.append("%d %s, expected %d to %d" % [count, what, lo, hi])
 
 
-static func _check_reachability(map: SeaMap, fields: Array[DistanceField], targets: Array[Dictionary], problems: Array[String]) -> void:
-	var from0: DistanceField = fields[0]
+static func _check_reachability(map: SeaMap, from0: DistanceField, targets: Array[Target], problems: Array[String]) -> void:
 	if not map.is_sailable(map.home_docks[0]):
 		return  # already reported; everything would look unreachable
-	for t: Dictionary in targets:
-		if not from0.is_reachable(t["cell"]):
-			problems.append("%s %s is not reachable from home dock 0" % [t["label"], t["cell"]])
+	for t: Target in targets:
+		if not from0.is_reachable(t.cell):
+			problems.append("%s %s is not reachable from home dock 0" % [t.label, t.cell])
 	for isl: IslandSite in map.islands:
 		if not isl.harbour and not _touches_reachable_sea(isl, from0):
 			problems.append("island %d has no reachable sea tile beside it" % isl.id)
@@ -146,41 +161,75 @@ static func _touches_reachable_sea(isl: IslandSite, field: DistanceField) -> boo
 	return false
 
 
-static func _check_fairness(map: SeaMap, fields: Array[DistanceField], targets: Array[Dictionary], result: MapValidation) -> void:
-	var loot: Array[Vector2i] = []
-	for t: Dictionary in targets:
-		if t["loot"]:
-			loot.append(t["cell"])
-	if loot.is_empty():
-		return  # the count checks report missing loot
-	var lo: float = INF
-	var hi: float = 0.0
-	for i: int in fields.size():
-		var mean: float = _mean_nearest(fields[i], loot)
-		result.fairness_means.append(mean)
-		if mean == INF:
-			result.problems.append("home dock %d cannot reach any loot site" % i)
+static func _adjacent(a: Vector2i, b: Vector2i) -> bool:
+	return a != b and absi(a.x - b.x) <= 1 and absi(a.y - b.y) <= 1
+
+
+static func _check_adjacency(map: SeaMap, problems: Array[String]) -> void:
+	for t: TreasureSite in map.treasure_spots:
+		if not _adjacent(t.access, t.tile):
+			problems.append("treasure spot %d access %s is not beside its tile %s" % [t.id, t.access, t.tile])
+	for isl: IslandSite in map.islands:
+		if isl.tiles.is_empty():
+			problems.append("island %d has no tiles" % isl.id)
+		elif isl.harbour and not _touches_any(isl, isl.dock):
+			problems.append("harbour island %d dock %s is not beside the island" % [isl.id, isl.dock])
+
+
+static func _touches_any(isl: IslandSite, cell: Vector2i) -> bool:
+	for tile: Vector2i in isl.tiles:
+		if _adjacent(tile, cell):
+			return true
+	return false
+
+
+## Home dock i must sit in its slot's corner quadrant: 0 top-left, 1 top-right,
+## 2 bottom-right, 3 bottom-left.
+static func _check_home_corners(map: SeaMap, problems: Array[String]) -> void:
+	for i: int in mini(map.home_docks.size(), 4):
+		var d: Vector2i = map.home_docks[i]
+		var want_right: bool = i == 1 or i == 2
+		var want_bottom: bool = i == 2 or i == 3
+		var is_right: bool = d.x * 2 >= map.width
+		var is_bottom: bool = d.y * 2 >= map.height
+		if want_right != is_right or want_bottom != is_bottom:
+			problems.append("home dock %d %s is not in its corner quadrant" % [i, d])
+
+
+## Docks, wrecks, treasure access tiles, harbour docks and crate points must
+## all be different tiles; island tiles belong to one island only.
+static func _check_distinct_tiles(map: SeaMap, problems: Array[String]) -> void:
+	var owners: Dictionary = {}
+	for t: Target in _all_site_cells(map):
+		_claim(owners, t.cell, t.label, problems)
+	var land: Dictionary = {}
+	for isl: IslandSite in map.islands:
+		for tile: Vector2i in isl.tiles:
+			_claim(land, tile, "island %d" % isl.id, problems, "tile %s is in both %%s and %%s" % tile)
+
+
+static func _claim(owners: Dictionary, cell: Vector2i, label: String, problems: Array[String], fmt: String = "") -> void:
+	if owners.has(cell):
+		if fmt.is_empty():
+			problems.append("%s and %s share tile %s" % [owners[cell], label, cell])
 		else:
-			lo = minf(lo, mean)
-			hi = maxf(hi, mean)
-	if lo != INF and hi > lo * MapRules.FAIRNESS_MAX_RATIO + MapRules.FAIRNESS_EPSILON:
-		result.problems.append("unfair: loot distance means range from %.2f to %.2f (limit ratio %.2f)"
-				% [lo, hi, MapRules.FAIRNESS_MAX_RATIO])
+			problems.append(fmt % [owners[cell], label])
+	else:
+		owners[cell] = label
 
 
-## Mean distance to the nearest FAIRNESS_NEAREST_SITES reachable sites (all
-## of them if fewer). INF if none is reachable.
-static func _mean_nearest(field: DistanceField, loot: Array[Vector2i]) -> float:
-	var dists: Array[float] = []
-	for c: Vector2i in loot:
-		var d: float = field.distance_to(c)
-		if d != INF:
-			dists.append(d)
-	if dists.is_empty():
-		return INF
-	dists.sort()
-	var n: int = mini(MapRules.FAIRNESS_NEAREST_SITES, dists.size())
-	var total: float = 0.0
-	for i: int in n:
-		total += dists[i]
-	return total / n
+## Like _targets but includes cells that are not sailable.
+static func _all_site_cells(map: SeaMap) -> Array[Target]:
+	var out: Array[Target] = []
+	for i: int in map.home_docks.size():
+		out.append(Target.new("home dock %d" % i, map.home_docks[i]))
+	for i: int in map.crate_points.size():
+		out.append(Target.new("crate point %d" % i, map.crate_points[i]))
+	for w: WreckSite in map.wrecks:
+		out.append(Target.new("wreck %d" % w.id, w.tile))
+	for t: TreasureSite in map.treasure_spots:
+		out.append(Target.new("treasure spot %d access" % t.id, t.access))
+	for isl: IslandSite in map.islands:
+		if isl.harbour:
+			out.append(Target.new("harbour island %d dock" % isl.id, isl.dock))
+	return out

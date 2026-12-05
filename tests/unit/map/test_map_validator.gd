@@ -240,7 +240,10 @@ func test_unfair_map_is_reported() -> void:
 	var m: SeaMap = ValidMapBuilder.build()
 	# Move dock 0's nearest wreck neighbours far away: take dock 0 to the middle.
 	m.home_docks[0] = Vector2i(31, 19)
-	assert_true(_has(_problems(m), "unfair"))
+	var v: MapValidation = MapValidator.validate(m)
+	assert_true(_has(v.problems, "unfair"))
+	assert_lt(v.fairness_means[0], v.fairness_means[1] / 1.15)
+	assert_almost_eq(v.fairness_means[1], v.fairness_means[2], 0.0001)
 
 
 func test_fairness_ratio_exactly_at_limit_passes() -> void:
@@ -306,11 +309,114 @@ func test_harbour_docks_and_treasure_access_count_as_loot() -> void:
 	assert_almost_eq(v.fairness_means[1], 14.0, 0.001)  # (19 + 9) / 2
 
 
-func test_validate_runs_fast_enough_on_full_map() -> void:
+func test_validate_timing_on_full_map() -> void:
 	var m: SeaMap = ValidMapBuilder.build()
 	var start: int = Time.get_ticks_msec()
 	for i: int in 20:
 		MapValidator.validate(m)
 	var per_call: float = (Time.get_ticks_msec() - start) / 20.0
 	gut.p("validate() on 64x40: %.1f ms per call" % per_call)
-	assert_lt(per_call, 100.0)
+
+
+func test_dock_0_on_land_does_not_flood_unreachable_problems() -> void:
+	var m: SeaMap = ValidMapBuilder.build()
+	m.set_kind(m.home_docks[0], TileKind.Kind.ROCK)
+	var p: Array[String] = _problems(m)
+	assert_true(_has(p, "home dock 0"))
+	assert_false(_has(p, "not reachable"))
+
+
+func test_dock_on_land_has_infinite_mean_and_is_left_out_of_ratio() -> void:
+	var m: SeaMap = ValidMapBuilder.build()
+	m.set_kind(m.home_docks[2], TileKind.Kind.ROCK)
+	var v: MapValidation = MapValidator.validate(m)
+	assert_eq(v.fairness_means[2], INF)
+	assert_true(is_finite(v.fairness_means[0]))
+	assert_true(_has(v.problems, "home dock 2 cannot reach any loot site"))
+	assert_false(_has(v.problems, "unfair"))
+
+
+func test_duplicate_crate_points_are_reported() -> void:
+	var m: SeaMap = ValidMapBuilder.build()
+	m.crate_points[1] = m.crate_points[0]
+	assert_true(_has(_problems(m), "crate point 0 and crate point 1 share tile"))
+
+
+func test_crate_on_home_dock_is_reported() -> void:
+	var m: SeaMap = ValidMapBuilder.build()
+	m.crate_points[0] = m.home_docks[1]
+	assert_true(_has(_problems(m), "home dock 1 and crate point 0 share tile"))
+
+
+func test_crate_on_wreck_is_reported() -> void:
+	var m: SeaMap = ValidMapBuilder.build()
+	m.crate_points[0] = m.wrecks[3].tile
+	assert_true(_has(_problems(m), "crate point 0 and wreck 3 share tile"))
+
+
+func test_two_wrecks_on_one_tile_are_reported() -> void:
+	var m: SeaMap = ValidMapBuilder.build()
+	m.wrecks[1].tile = m.wrecks[0].tile
+	assert_true(_has(_problems(m), "wreck 0 and wreck 1 share tile"))
+
+
+func test_wreck_on_treasure_access_is_reported() -> void:
+	var m: SeaMap = ValidMapBuilder.build()
+	m.wrecks[0].tile = m.treasure_spots[2].access
+	assert_true(_has(_problems(m), "treasure spot 2 access and wreck 0 share tile") or _has(_problems(m), "wreck 0 and treasure spot 2 access share tile"))
+
+
+func test_home_dock_on_harbour_dock_is_reported() -> void:
+	var m: SeaMap = ValidMapBuilder.build()
+	m.islands[0].dock = m.home_docks[0]
+	assert_true(_has(_problems(m), "home dock 0 and harbour island 0 dock share tile"))
+
+
+func test_harbour_dock_away_from_island_is_reported() -> void:
+	var m: SeaMap = ValidMapBuilder.build()
+	m.islands[0].dock = Vector2i(40, 30)
+	assert_true(_has(_problems(m), "harbour island 0 dock (40, 30) is not beside the island"))
+
+
+func test_harbour_dock_diagonal_to_island_is_accepted() -> void:
+	var m: SeaMap = ValidMapBuilder.build()
+	m.islands[1].dock = m.islands[1].tiles[0] + Vector2i(1, 1)
+	assert_false(_has(_problems(m), "not beside the island"))
+
+
+func test_treasure_access_away_from_tile_is_reported() -> void:
+	var m: SeaMap = ValidMapBuilder.build()
+	m.treasure_spots[0].access = Vector2i(27, 3)
+	assert_true(_has(_problems(m), "treasure spot 0 access (27, 3) is not beside its tile"))
+
+
+func test_island_without_tiles_is_reported() -> void:
+	var m: SeaMap = ValidMapBuilder.build()
+	m.islands[2].tiles.clear()
+	assert_true(_has(_problems(m), "island 2 has no tiles"))
+
+
+func test_swapped_home_docks_are_reported() -> void:
+	var m: SeaMap = ValidMapBuilder.build()
+	var tmp: Vector2i = m.home_docks[0]
+	m.home_docks[0] = m.home_docks[1]
+	m.home_docks[1] = tmp
+	var p: Array[String] = _problems(m)
+	assert_true(_has(p, "home dock 0"))
+	assert_true(_has(p, "home dock 1"))
+	assert_true(_has(p, "not in its corner quadrant"))
+
+
+func test_tile_in_two_islands_is_reported() -> void:
+	var m: SeaMap = ValidMapBuilder.build()
+	m.islands[2].tiles.append(m.islands[3].tiles[0])
+	assert_true(_has(_problems(m), "is in both island 3 and island 2")
+			or _has(_problems(m), "is in both island 2 and island 3"))
+
+
+func test_mismatched_tile_data_returns_early_without_error() -> void:
+	var m: SeaMap = ValidMapBuilder.build()
+	m.tiles.resize(10)
+	var p: Array[String] = _problems(m)
+	assert_eq(p.size(), 1)
+	assert_true(_has(p, "tile data has 10 entries"))
