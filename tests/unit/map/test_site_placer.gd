@@ -93,7 +93,7 @@ func test_loot_layout_rejects_duplicates_and_loot_beside_harbour_docks() -> void
 
 ## Seeds whose terrain accepts the skewed start below and must be balanced
 ## by the climb (deterministic, so pinned; re-pin if generation changes).
-const SKEW_SEEDS: Array[int] = [1]
+const SKEW_SEEDS: Array[int] = [1, 2, 3, 4, 5, 6, 7, 8]
 
 
 func _skewed_placer(s: int) -> SitePlacer:
