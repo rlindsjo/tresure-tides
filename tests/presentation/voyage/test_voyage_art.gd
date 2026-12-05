@@ -1,0 +1,38 @@
+extends GutTest
+## VoyageArt hands out loaded textures for every slot.
+
+var _art: VoyageArt
+
+
+func before_each() -> void:
+	_art = VoyageArt.new()
+
+
+func test_every_slot_has_a_ship_and_a_flag_texture() -> void:
+	for slot in 4:
+		assert_not_null(_art.ship_texture(slot), "ship %d" % slot)
+		assert_not_null(_art.flag_texture(slot), "flag %d" % slot)
+
+
+func test_slots_have_different_ships() -> void:
+	assert_ne(_art.ship_texture(0), _art.ship_texture(1))
+	assert_ne(_art.ship_texture(2), _art.ship_texture(3))
+
+
+func test_other_textures_load() -> void:
+	assert_not_null(_art.wreck_texture())
+	assert_not_null(_art.crate_texture("wood"))
+	assert_not_null(_art.crate_texture("fish"))
+	assert_not_null(_art.treasure_texture())
+	assert_not_null(_art.cannonball_texture())
+
+
+func test_textures_are_loaded_once() -> void:
+	assert_same(_art.ship_texture(0), _art.ship_texture(0))
+	assert_same(_art.treasure_texture(), _art.treasure_texture())
+
+
+func test_ship_scale_makes_the_ship_about_one_and_a_fifth_tiles_long() -> void:
+	var tex: Texture2D = _art.ship_texture(0)
+	var length_tiles: float = tex.get_height() * ViewConstants.SHIP_SCALE / ViewConstants.TILE_PX
+	assert_almost_eq(length_tiles, 1.2, 0.02)
