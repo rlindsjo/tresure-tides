@@ -4,9 +4,13 @@ extends SceneTree
 # Run from the project root (arguments after "--"):
 #   godot --headless --path . --script tools/record_replay.gd -- --reason "why" [out_path]
 #   godot --headless --path . --script tools/record_replay.gd -- --reason "why" --rerecord <file>
+#   godot --headless --path . --script tools/record_replay.gd -- --reason "why" --generated [out_path]
 #
 # Without --rerecord it records the scripted voyage (tests/fixtures/scripted_voyage.gd)
 # on the ValidMapBuilder map; default output tests/replays/m1_basic_loop.json.
+# With --generated it records ScriptedVoyage.generated_commands on the map
+# MapGenerator makes from ScriptedVoyage.GENERATED_MAP_SEED (map source
+# {"generator": "v1", ...}); default output tests/replays/m1_generated_map.json.
 # With --rerecord it re-runs the file's own map and commands and rewrites it.
 # --reason is required and stored as "recorded_because". Before writing, the
 # old and new results are printed per captain. A regeneration must also be
@@ -14,12 +18,14 @@ extends SceneTree
 # indent, sorted keys and full float precision so diffs can be reviewed.
 
 const DEFAULT_OUT: String = "res://tests/replays/m1_basic_loop.json"
+const GENERATED_OUT: String = "res://tests/replays/m1_generated_map.json"
 
 
 func _init() -> void:
 	var reason: String = ""
 	var rerecord: String = ""
 	var out_path: String = DEFAULT_OUT
+	var generated: bool = false
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	var i: int = 0
 	while i < args.size():
@@ -29,6 +35,10 @@ func _init() -> void:
 		elif args[i] == "--rerecord" and i + 1 < args.size():
 			rerecord = args[i + 1]
 			i += 2
+		elif args[i] == "--generated":
+			generated = true
+			out_path = GENERATED_OUT
+			i += 1
 		else:
 			out_path = args[i]
 			i += 1
@@ -44,6 +54,18 @@ func _init() -> void:
 			return
 		out_path = rerecord
 		old = source
+	elif generated:
+		old = _read(out_path) if FileAccess.file_exists(out_path) else null
+		source = Replay.new()
+		source.map_source = {"generator": Replay.GENERATOR_V1,
+			"seed": ScriptedVoyage.GENERATED_MAP_SEED,
+			"captain_count": ScriptedVoyage.GENERATED_CAPTAINS}
+		var map: SeaMap = Replay.build_map_from(source.map_source)
+		source.sim_seed = ScriptedVoyage.GENERATED_SIM_SEED
+		source.duration_seconds = ScriptedVoyage.GENERATED_DURATION_SECONDS
+		source.ship_classes = [ShipClass.Kind.SLOOP, ShipClass.Kind.BRIGANTINE,
+			ShipClass.Kind.GALLEON, ShipClass.Kind.SLOOP]
+		source.commands = ScriptedVoyage.generated_commands(map)
 	else:
 		old = _read(out_path) if FileAccess.file_exists(out_path) else null
 		source = Replay.new()
@@ -55,7 +77,7 @@ func _init() -> void:
 	var fresh: Replay = Replay.record(source.map_source, source.sim_seed,
 		source.duration_seconds, source.ship_classes, source.commands)
 	if fresh == null:
-		_fail("the voyage could not run (generator maps are not supported yet)")
+		_fail("the voyage could not run")
 		return
 	var version: Dictionary = Engine.get_version_info()
 	fresh.recorded_with = {"godot": "%d.%d.%d" % [version["major"], version["minor"],

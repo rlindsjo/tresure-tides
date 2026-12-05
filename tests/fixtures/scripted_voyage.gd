@@ -87,3 +87,82 @@ static func _cancel(captain_id: int, tick: int) -> Command:
 	c.captain_id = captain_id
 	c.tick = tick
 	return c
+
+
+## Command list for any generated map, written against its site data: each
+## captain in turn takes its nearest crate, the nearest map-piece wreck (else
+## nearest wreck), the treasure spot nearest to that wreck, banks at home, claims
+## its nearest harbour island, takes another crate, is cancelled mid-sea, banks
+## again, and finally the next captain raids that island. Stages are 600 to 700
+## ticks apart so even a galleon arrives before the next order.
+const GENERATED_DURATION_SECONDS: float = 260.0
+const GENERATED_MAP_SEED: int = 14
+const GENERATED_SIM_SEED: int = 5
+const GENERATED_CAPTAINS: int = 4
+
+
+static func generated_commands(map: SeaMap) -> Array[Command]:
+	var out: Array[Command] = []
+	var count: int = map.home_docks.size()
+	var first_island: Array[int] = []
+	for slot: int in count:
+		var id: int = slot + 1  # captain ids follow slots (allocated from 1)
+		var home: Vector2i = map.home_docks[slot]
+		var crates: Array[Vector2i] = _by_distance(map.crate_points, home)
+		var wreck: Vector2i = _nearest_wreck(map, home)
+		var spot: Vector2i = _by_distance(_access_tiles(map), wreck)[0]
+		var islands: Array[int] = _harbour_ids_by_distance(map, home)
+		first_island.append(islands[0])
+		out.append(_sail(id, 0, crates[0]))
+		out.append(_sail(id, 600, wreck))
+		out.append(_sail(id, 1300, spot))
+		out.append(_sail(id, 2000, home))
+		out.append(_claim(id, 2500, islands[0]))
+		out.append(_sail(id, 3200, crates[1]))
+		out.append(_cancel(id, 3400))
+		out.append(_sail(id, 3600, home))
+	for slot: int in count:  # raids: captain n takes captain n+1's first island
+		var rival: int = (slot + 1) % count
+		out.append(_claim(slot + 1, 4300, first_island[rival]))
+	return out
+
+
+static func _by_distance(cells: Array[Vector2i], from: Vector2i) -> Array[Vector2i]:
+	var sorted: Array[Vector2i] = cells.duplicate()
+	sorted.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		var da: float = Vector2(a - from).length_squared()
+		var db: float = Vector2(b - from).length_squared()
+		return da < db or (da == db and (a.x < b.x or (a.x == b.x and a.y < b.y))))
+	return sorted
+
+
+static func _access_tiles(map: SeaMap) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for site: TreasureSite in map.treasure_spots:
+		out.append(site.access)
+	return out
+
+
+static func _nearest_wreck(map: SeaMap, home: Vector2i) -> Vector2i:
+	var pieces: Array[Vector2i] = []
+	var all: Array[Vector2i] = []
+	for w: WreckSite in map.wrecks:
+		all.append(w.tile)
+		if w.map_piece:
+			pieces.append(w.tile)
+	return _by_distance(pieces if not pieces.is_empty() else all, home)[0]
+
+
+static func _harbour_ids_by_distance(map: SeaMap, home: Vector2i) -> Array[int]:
+	var harbours: Array[IslandSite] = []
+	for island: IslandSite in map.islands:
+		if island.harbour:
+			harbours.append(island)
+	harbours.sort_custom(func(a: IslandSite, b: IslandSite) -> bool:
+		var da: float = Vector2(a.dock - home).length_squared()
+		var db: float = Vector2(b.dock - home).length_squared()
+		return da < db or (da == db and a.id < b.id))
+	var ids: Array[int] = []
+	for island: IslandSite in harbours:
+		ids.append(island.id)
+	return ids

@@ -7,7 +7,7 @@ and place, plus `recorded_with` (Godot version) and `recorded_because`.
 
 The `map` field is either the full SeaMap dict, or
 `{"generator": "v1", "seed": N, "captain_count": C}` (loads, but cannot run
-until `Replay._generate_map` is wired to MapGenerator).
+through `MapGenerator`; `m1_generated_map.json` uses it, so a change to the generator also changes its expected hash).
 
 The expected hash depends on the exact rules and float formatting of the
 build. Whenever a rule change alters a voyage on purpose, the hash and results
@@ -17,6 +17,9 @@ milestone's review log saying why the voyage changed:
 
     godot --headless --path . --script tools/record_replay.gd -- --reason "why"
     godot --headless --path . --script tools/record_replay.gd -- --reason "why" --rerecord tests/replays/<file>.json
+
+The generated replay is regenerated with `... -- --reason "why" --generated`; its script is
+`ScriptedVoyage.generated_commands`, written against the map's site data.
 
 The first form rewrites `m1_basic_loop.json` from
 `tests/fixtures/scripted_voyage.gd`; the second re-runs a file's own map and

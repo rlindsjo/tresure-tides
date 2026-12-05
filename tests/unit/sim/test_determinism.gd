@@ -163,3 +163,37 @@ func test_a_different_sim_seed_gives_a_different_hash() -> void:
 	a.run_until_end()
 	b.run_until_end()
 	assert_ne(StateHash.of(a.get_state().to_dict()), StateHash.of(b.get_state().to_dict()))
+
+
+func _generated(captains: int) -> Voyage:
+	var classes: Array[int] = [ShipClass.Kind.SLOOP, ShipClass.Kind.BRIGANTINE,
+		ShipClass.Kind.GALLEON, ShipClass.Kind.SLOOP]
+	var v: Voyage = Voyage.create_from_seed(31, 9, captains,
+		ScriptedVoyage.GENERATED_DURATION_SECONDS, classes.slice(0, captains))
+	assert_not_null(v)
+	for cmd: Command in ScriptedVoyage.generated_commands(v.get_state().map):
+		assert_true(v.submit(cmd))
+	return v
+
+
+func test_generated_three_captain_map_runs_twice_to_the_same_hashes() -> void:
+	var seen: Dictionary = {}
+	var a: Array[String] = _run(_generated(3), seen)
+	assert_eq(a, _run(_generated(3), {}))
+	assert_true(seen.has(BankingSystem.EVENT_ITEM_BANKED))
+	assert_true(seen.has(ClaimSystem.EVENT_ISLAND_CLAIMED))
+	assert_true(seen.has(CrateSystem.EVENT_CRATE_COLLECTED))
+
+
+func test_generated_map_snapshot_through_json_resumes_to_the_same_final_hash() -> void:
+	var expected: Array[String] = _run(_generated(3), {})
+	for cut: int in [700, 2600, 4400]:
+		var v: Voyage = _generated(3)
+		SimHelpers.step_n(v, cut)
+		var snapshot: Dictionary = v.get_state().to_dict()
+		assert_false(StateHash.has_unsupported(snapshot))
+		var restored: VoyageState = VoyageState.from_dict(
+			JSON.parse_string(JSON.stringify(snapshot, "", true, true)))
+		assert_not_null(restored, "restore at %d" % cut)
+		Voyage.from_state(restored).run_until_end()
+		assert_eq(StateHash.of(restored.to_dict()), expected[-1], "cut at %d" % cut)

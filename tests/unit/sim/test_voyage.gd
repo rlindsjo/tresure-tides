@@ -497,3 +497,22 @@ func test_state_from_dict_rejects_mismatched_ships_and_captains() -> void:
 	bad["captains"].reverse()
 	bad["ships"].reverse()
 	assert_null(VoyageState.from_dict(bad))
+
+
+func test_create_from_seed_generates_the_map_and_is_reproducible() -> void:
+	var classes: Array[int] = [SLOOP, SLOOP, SLOOP]
+	var a: Voyage = Voyage.create_from_seed(21, 3, 3, 30.0, classes)
+	var b: Voyage = Voyage.create_from_seed(21, 3, 3, 30.0, classes)
+	assert_not_null(a)
+	assert_eq(a.get_state().captains.size(), 3)
+	assert_eq(a.get_state().map.seed, 21)
+	assert_eq(a.get_state().duration_ticks, 600)
+	assert_eq(StateHash.of(a.get_state().to_dict()), StateHash.of(b.get_state().to_dict()))
+	var c: Voyage = Voyage.create_from_seed(22, 3, 3, 30.0, classes)
+	assert_ne(StateHash.of(a.get_state().to_dict()), StateHash.of(c.get_state().to_dict()))
+
+
+func test_create_from_seed_rejects_bad_arguments() -> void:
+	assert_null(Voyage.create_from_seed(1, 1, 2, 30.0, [SLOOP, SLOOP] as Array[int]))  # 2 captains
+	assert_null(Voyage.create_from_seed(1, 1, 3, 30.0, [SLOOP] as Array[int]))  # class count
+	assert_null(Voyage.create_from_seed(1, 1, 3, 0.0, [SLOOP, SLOOP, SLOOP] as Array[int]))

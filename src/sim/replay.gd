@@ -78,17 +78,21 @@ func run() -> bool:
 
 ## The map described by map_source, or null.
 func build_map() -> SeaMap:
-	if map_source.has("generator"):
-		return _generate_map(map_source)
-	return SeaMap.from_dict(map_source)
+	return build_map_from(map_source)
 
 
-## HOOK: generated-map replays. MapGenerator is not merged yet; when it is,
-## switch on map["generator"] == GENERATOR_V1 and return
-## MapGenerator.generate(int(map["seed"]), int(map["captain_count"])) (adjust
-## to its real API). Until then such replays cannot run.
-static func _generate_map(_source: Dictionary) -> SeaMap:
-	return null
+## The map for a normalised map source (full SeaMap dict or generator form).
+static func build_map_from(source: Dictionary) -> SeaMap:
+	if source.has("generator"):
+		return _generate_map(source)
+	return SeaMap.from_dict(source)
+
+
+## Generated-map sources: {"generator": "v1", "seed": N, "captain_count": C}.
+static func _generate_map(source: Dictionary) -> SeaMap:
+	if str(source["generator"]) != GENERATOR_V1:
+		return null
+	return MapGenerator.generate(int(source["seed"]), int(source["captain_count"]))
 
 
 ## Empty string if run() reproduced the expectation, else what differed:

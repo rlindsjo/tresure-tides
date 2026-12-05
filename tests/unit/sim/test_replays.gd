@@ -115,14 +115,33 @@ func test_changed_command_changes_the_hash() -> void:
 	assert_ne(other.expected_hash, _scripted().expected_hash)
 
 
-func test_generator_map_source_loads_but_cannot_run_until_the_generator_exists() -> void:
+func test_generator_replay_loads_builds_the_generated_map_and_runs() -> void:
 	var d: Dictionary = _scripted().to_dict()
 	d["map"] = {"generator": "v1", "seed": 7, "captain_count": 4}
 	var replay: Replay = Replay.from_dict(d)
 	assert_not_null(replay)
-	assert_eq(replay.map_source["generator"], "v1")
-	assert_null(replay.build_map())  # HOOK in Replay._generate_map
+	assert_eq(replay.map_source, {"generator": "v1", "seed": 7, "captain_count": 4})
+	var map: SeaMap = replay.build_map()
+	assert_not_null(map)
+	assert_eq(StateHash.of(map.to_dict()), StateHash.of(MapGenerator.generate(7, 4).to_dict()))
+	replay.commands.clear()
+	assert_true(replay.run())
+	assert_eq(replay.result.rows.size(), 4)
+
+
+func test_generator_with_unusable_captain_count_cannot_run() -> void:
+	var d: Dictionary = _scripted().to_dict()
+	d["map"] = {"generator": "v1", "seed": 7, "captain_count": 9}
+	var replay: Replay = Replay.from_dict(d)
+	assert_not_null(replay)
+	assert_null(replay.build_map())
 	assert_false(replay.run())
+
+
+func test_unknown_generator_name_is_rejected() -> void:
+	var d: Dictionary = _scripted().to_dict()
+	d["map"] = {"generator": "v2", "seed": 7, "captain_count": 4}
+	assert_null(Replay.from_dict(d))
 
 
 func test_from_dict_rejects_malformed_replays() -> void:
