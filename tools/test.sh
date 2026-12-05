@@ -59,6 +59,11 @@ if grep -qE "SCRIPT ERROR|Parse Error|Failed to load script|Failed to compile" "
     echo "Script errors detected in test output." >&2
     fail
 fi
+# Leaks (reference cycles, orphaned objects) show up only at engine exit.
+if grep -E "resources still in use at exit|ObjectDB instances (were )?leaked" "$log"; then
+    echo "Leak detected at exit (see lines above)." >&2
+    fail
+fi
 # Guard against zero tests running.
 if ! grep -qE "Passing Tests +[1-9]" "$log"; then
     echo "No passing tests reported." >&2

@@ -426,3 +426,28 @@ func test_two_treasure_spots_on_one_tile_are_reported() -> void:
 	var m: SeaMap = ValidMapBuilder.build()
 	m.treasure_spots[1].tile = m.treasure_spots[0].tile
 	assert_true(_has(_problems(m), "treasure spot 0 tile and treasure spot 1 tile share tile"))
+
+
+func test_wreck_next_to_a_home_dock_is_reported() -> void:
+	var m: SeaMap = ValidMapBuilder.build()
+	m.wrecks[0].tile = m.home_docks[0] + Vector2i(1, 1)
+	assert_true(_has(_problems(m), "wreck 0 %s is too close to home dock 0" % [m.wrecks[0].tile]))
+
+
+func test_wreck_two_tiles_from_a_home_dock_is_allowed() -> void:
+	var m: SeaMap = ValidMapBuilder.build()
+	m.wrecks[0].tile = m.home_docks[0] + Vector2i(2, 0)
+	assert_false(_has(_problems(m), "too close"))
+
+
+func test_treasure_access_next_to_a_harbour_dock_is_reported() -> void:
+	var m: SeaMap = ValidMapBuilder.build()
+	var dock: Vector2i = m.islands[0].dock
+	m.treasure_spots[0].access = dock + Vector2i(0, -1)
+	assert_true(_has(_problems(m), "treasure spot 0 access %s is too close to harbour island 0 dock" % [dock + Vector2i(0, -1)]))
+
+
+func test_wreck_next_to_a_plain_islands_tiles_is_not_a_dock_problem() -> void:
+	var m: SeaMap = ValidMapBuilder.build()
+	m.wrecks[0].tile = m.islands[2].tiles[0] + Vector2i(0, 1)
+	assert_false(_has(_problems(m), "too close"))

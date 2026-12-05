@@ -21,3 +21,7 @@ const FAIRNESS_NEAREST_SITES: int = 6
 const FAIRNESS_MAX_RATIO: float = 1.15
 ## Slack for floating point when comparing the ratio.
 const FAIRNESS_EPSILON: float = 1e-9
+
+## Wrecks and treasure access tiles keep at least this Chebyshev distance from
+## every home dock and harbour island dock (2 = never adjacent).
+const LOOT_DOCK_MIN_CHEBYSHEV: int = 2

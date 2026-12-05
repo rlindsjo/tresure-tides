@@ -65,6 +65,7 @@ static func _check_structure(map: SeaMap, sites: Array[SiteCell], problems: Arra
 	_check_unique_ids(map, problems)
 	_check_adjacency(map, problems)
 	_check_home_corners(map, problems)
+	_check_loot_clear_of_docks(map, problems)
 	_check_distinct_tiles(map, sites, problems)
 
 
@@ -163,6 +164,26 @@ static func _touches_any(isl: IslandSite, cell: Vector2i) -> bool:
 		if _adjacent(tile, cell):
 			return true
 	return false
+
+
+## Wrecks and treasure access tiles must keep MapRules.LOOT_DOCK_MIN_CHEBYSHEV
+## from every home dock and harbour island dock.
+static func _check_loot_clear_of_docks(map: SeaMap, problems: Array[String]) -> void:
+	var docks: Array[SiteCell] = []
+	for i: int in map.home_docks.size():
+		docks.append(SiteCell.new("home dock %d" % i, map.home_docks[i]))
+	for isl: IslandSite in map.islands:
+		if isl.harbour:
+			docks.append(SiteCell.new("harbour island %d dock" % isl.id, isl.dock))
+	var loot: Array[SiteCell] = []
+	for w: WreckSite in map.wrecks:
+		loot.append(SiteCell.new("wreck %d" % w.id, w.tile))
+	for t: TreasureSite in map.treasure_spots:
+		loot.append(SiteCell.new("treasure spot %d access" % t.id, t.access))
+	for l: SiteCell in loot:
+		for d: SiteCell in docks:
+			if maxi(absi(l.cell.x - d.cell.x), absi(l.cell.y - d.cell.y)) < MapRules.LOOT_DOCK_MIN_CHEBYSHEV:
+				problems.append("%s %s is too close to %s %s" % [l.label, l.cell, d.label, d.cell])
 
 
 ## Home dock i must sit in its slot's corner quadrant: 0 top-left, 1 top-right,
