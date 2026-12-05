@@ -2,6 +2,9 @@
 
 Newest first. One entry per decision: date, decision, reason, who decided.
 
+## 2026-12-05 Agent scripts must fail closed
+- Every script an agent writes (probes, mutation runners) uses `set -euo pipefail`, `cd <dir> || exit 1` and absolute paths only. Reason: a reviewer's script with a garbled `cd` ran in the owner's main checkout, because agent shells start there. Decided by: orchestrator.
+
 ## 2026-12-05 M2 scope (owner's answers)
 - A treasure spot known to the player shows through fog (map and minimap) and tapping it sails to its access tile, even unexplored. Reason: that is what a map piece is for. Decided by: owner.
 - A claim flag (or white unclaimed pennant) stands on the island tile nearest its dock and shows exactly when that tile is explored. Reason: simplest rule that never draws a flag hidden under fog. Decided by: orchestrator (reviewer's finding).
