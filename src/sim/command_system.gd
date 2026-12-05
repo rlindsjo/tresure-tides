@@ -61,10 +61,7 @@ func _sail_to(state: VoyageState, ship: Ship, target: Vector2i, events: Array[Ga
 
 
 func _claim(state: VoyageState, ship: Ship, cmd: ClaimCommand, events: Array[GameEvent]) -> void:
-	var island: IslandSite = null
-	for i: IslandSite in state.map.islands:
-		if i.id == cmd.island_id:
-			island = i
+	var island: IslandSite = state.map.get_island(cmd.island_id)
 	if island == null or not island.harbour:
 		_reject(state, cmd, "not_a_harbour_island", events)
 		return

@@ -3,8 +3,8 @@ extends RefCounted
 ## A captain's ship. Position is in tile units (cell centre = cell + 0.5).
 
 enum OrderKind { NONE, SAIL, CLAIM }
-## What the ship is busy doing while stopped (used from T6 on).
-enum ActionKind { NONE, SALVAGE, DIG, CLAIM }
+## What the ship is busy doing while stopped. One action at a time.
+enum ActionKind { NONE, SALVAGE, DIG, CLAIM, BANK }
 
 var captain_id: int = 0
 var ship_class: int = ShipClass.Kind.SLOOP
@@ -29,6 +29,28 @@ func cell() -> Vector2i:
 
 func is_stopped() -> bool:
 	return path.is_empty()
+
+
+## True if the ship has no action, or one of the given kinds.
+func can_act(own_kinds: Array[int]) -> bool:
+	return action_kind == ActionKind.NONE or own_kinds.has(action_kind)
+
+
+## Counts one more tick of this action (starting it at 0 if it is a different
+## one) and returns the progress so far.
+func advance_action(kind: int, target_id: int) -> int:
+	if action_kind != kind or action_target_id != target_id:
+		action_kind = kind
+		action_target_id = target_id
+		action_progress_ticks = 0
+	action_progress_ticks += 1
+	return action_progress_ticks
+
+
+func clear_action() -> void:
+	action_kind = ActionKind.NONE
+	action_target_id = -1
+	action_progress_ticks = 0
 
 
 func clear_order() -> void:
@@ -85,12 +107,12 @@ static func from_dict(d: Dictionary) -> Ship:
 	if s.order_kind < OrderKind.NONE or s.order_kind > OrderKind.CLAIM:
 		return null
 	for item: Variant in cargo_in:
-		if not item is String or (item != "wood" and item != "fish"):
+		if not item is String or not Cargo.KINDS.has(item):
 			return null
 		s.cargo.append(item)
 	s.purse = int(d["purse"])
 	s.action_kind = int(action["kind"])
-	if s.action_kind < ActionKind.NONE or s.action_kind > ActionKind.CLAIM:
+	if s.action_kind < ActionKind.NONE or s.action_kind > ActionKind.BANK:
 		return null
 	s.action_target_id = int(action["target_id"])
 	s.action_progress_ticks = int(action["progress_ticks"])

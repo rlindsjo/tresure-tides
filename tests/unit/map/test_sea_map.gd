@@ -164,3 +164,12 @@ func test_from_dict_rejects_malformed_sites_and_cells() -> void:
 	d = _good()
 	d["wrecks"] = [{"tile": [1]}]
 	assert_null(SeaMap.from_dict(d))
+
+
+func test_get_island_finds_by_id_or_returns_null() -> void:
+	var m: SeaMap = SeaMap.create(4, 4)
+	var a := IslandSite.new()
+	a.id = 7
+	m.islands.append(a)
+	assert_eq(m.get_island(7), a)
+	assert_null(m.get_island(1))
