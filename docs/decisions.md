@@ -2,6 +2,12 @@
 
 Newest first. One entry per decision: date, decision, reason, who decided.
 
+## 2026-12-05 M1 T7 choices
+- Places use standard competition ranking (10, 10, 5 gives 1, 1, 3); tied captains each get their place's bonus. Implements the owner's "ties share the better place". Decided by: orchestrator.
+- Replay files store both the expected final hash and per-captain results; `verify()` reports results first. Re-recording requires `--reason`, stored in the file, plus a decisions or review-log entry. Reason: a re-record must never quietly hide a regression. Decided by: orchestrator (reviewer's finding).
+- Replay files are tab-indented (refines serialisation contract rule 4) so diffs are reviewable. Decided by: orchestrator.
+- Two replays: `m1_basic_loop.json` (hand-built map, includes contested crate and claim) and `m1_generated_map.json` (generated 4-captain map, map seed 14). The generated one must be re-recorded whenever the generator changes. Decided by: orchestrator.
+
 ## 2026-12-05 M1 T3 choices
 - Map generator: wrecks dealt to the nearest docks, then a hill-climb moves loot toward the worst-off dock until fairness is 1.08 or better; no mirrored maps. Mean 1.00 attempts per map over 1,000 seeds; final ratios 1.00 to 1.08. The owner's fairness fallback is not needed. Decided by: orchestrator.
 - After 200 failed attempts the generator calls `push_error` and returns the last candidate (invalid), departing from the spec's "always returns a valid map". Reason: never seen in practice (max 2 attempts in 1,000 seeds) and returning beats looping forever; tests assert validity, so it would fail loudly. Decided by: orchestrator (reviewer's finding).
