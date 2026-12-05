@@ -77,3 +77,29 @@ func test_layer_uploads_only_when_the_player_fog_changes() -> void:
 	player.fog[20] = 1
 	runner.step_once()
 	assert_eq(layer.fog_image.upload_count, 2)
+
+
+func _bound_layer() -> FogLayer:
+	var v: Voyage = SimHelpers.voyage(SimHelpers.empty_sea(30, 3),
+		[Vector2i(1, 1)] as Array[Vector2i], [ShipClass.Kind.SLOOP] as Array[int])
+	var runner := VoyageRunner.new()
+	add_child_autofree(runner)
+	runner.setup(v)
+	var layer := FogLayer.new()
+	add_child_autofree(layer)
+	layer.bind(runner)
+	return layer
+
+
+func test_fog_sprite_uses_the_rounding_shader() -> void:
+	var mat: ShaderMaterial = _bound_layer().sprite().material as ShaderMaterial
+	assert_not_null(mat)
+	assert_not_null(mat.shader)
+
+
+func test_fog_shader_is_fog_gdshader_with_a_narrow_edge() -> void:
+	var mat: ShaderMaterial = _bound_layer().sprite().material as ShaderMaterial
+	assert_eq(mat.shader.resource_path, "res://presentation/voyage/fog.gdshader")
+	assert_almost_eq(float(mat.get_shader_parameter("blur_radius")), 0.9, 0.001)
+	assert_almost_eq(float(mat.get_shader_parameter("edge_low")), 0.40, 0.001)
+	assert_almost_eq(float(mat.get_shader_parameter("edge_high")), 0.60, 0.001)
