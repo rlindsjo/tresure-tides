@@ -10,5 +10,9 @@ Open questions first. When answered, move the question to "Answered" with the an
 - Final captain names and personalities.
 
 ## Answered
+- What does a cargo slot hold, and does gold use slots? **1 wood or fish per slot; gold in an unlimited purse** (owner, 2026-12-05).
+- How much are wood and fish worth against gold for ranking? **All worth 1** (owner, 2026-12-05).
+- How are treasure spots revealed in M1? **Some wrecks hold map pieces** (owner, 2026-12-05).
+- How is home dock fairness measured? **Mean sea-path distance to the nearest 6 loot sites, within 15%** (owner, 2026-12-05).
 - Layering: may `persistence` use `harbour`? **Yes, keep persistence → harbour allowed** (owner, 2026-12-05).
 - Which Godot 4 version to pin? **Godot 4.7.2 stable**, installed in /Applications with a `godot` link in ~/.local/bin (owner, 2026-12-05).

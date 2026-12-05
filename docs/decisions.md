@@ -2,6 +2,21 @@
 
 Newest first. One entry per decision: date, decision, reason, who decided.
 
+## 2026-12-05 M1 rules (owner's answers)
+- A cargo slot holds 1 wood or 1 fish. Gold is carried in an unlimited purse that does not use slots (it can still be lost later, like cargo). Reason: keeps the sloop's go-home choice sharp. Decided by: owner.
+- For ranking, wood, fish and gold are each worth 1. Reason: simple; tune at M3 balancing. Decided by: owner.
+- Treasure spots start hidden. About a third of wrecks hold a map piece that reveals the nearest spot to the salvager only. Bottles (M4) and the map maker (M5) will use the same reveal. Decided by: owner.
+- Map fairness: for each home dock, the mean sea-path distance to its nearest 6 loot sites (wrecks, treasure, claimable island docks); the largest mean is at most 1.15 x the smallest. Decided by: owner.
+
+## 2026-12-05 M1 technical choices (within the design)
+- Full M1 spec in `docs/specs/m1.md`. Decided by: orchestrator.
+- Turn rates: sloop 4.0, brigantine 2.5, galleon 1.5 rad/s; ships slow to as little as 30% while turning. Reason: the design says only quick/medium/slow. Decided by: orchestrator.
+- Crates respawn 15 s after pickup; 12 to 20 crate points; 6 to 10 wrecks with 2 to 4 cargo and 1 to 3 gold; 5 to 8 claimable islands. Reason: starting points for M3 balancing. Decided by: orchestrator.
+- Wrecks and treasure are collected automatically after stopping beside them for 3 s; partly salvaged wrecks keep what did not fit. Claiming is an explicit `Claim` command; rivals can take a claimed island by docking for 3 s. Island income is banked directly. Reason: follows the design's commands (sail to, target, claim). Decided by: orchestrator.
+- Banking happens on reaching the home dock tile, moving or not. Cargo still on board when time runs out is lost. Decided by: orchestrator.
+- Tied captains share the better placement. Reason: the player should never lose a tie to an id order. Decided by: orchestrator.
+- Floating-point maths in the simulation, not fixed point. Reason: same build gives the same results; a later server-authoritative network design does not need cross-platform bit equality. Decided by: orchestrator.
+
 ## 2026-12-05 M0 setup choices
 - Godot pinned to 4.7.2 stable, in /Applications, run as `godot` (or `$GODOT`). Reason: latest stable on the owner's machine at project start. Decided by: owner.
 - Test framework: GUT, vendored in `addons/gut`. Reason: pure GDScript, simple headless CLI runner. Decided by: orchestrator, approved by owner.
