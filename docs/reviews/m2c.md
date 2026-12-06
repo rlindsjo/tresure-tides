@@ -121,3 +121,6 @@ Round 1 (Sonnet): presentation only, no `src/` change; 987 tests green; verdict 
 
 ## M2c-T12 (light-sonnet)
 - Review ran after the merge (process slip). Verdict: approve. Nits skipped: fragile pixel assertion in `test_voyage_art`; 2px gap between top log and lower logs.
+
+## M2c-T13 (light-sonnet)
+- Verdict: approve. Minor, skipped: ship may sit off-centre in its cell (ships stop on the landing cell, so near centre); diagonal edge treated as a square boundary; no test for a negative clamp; `offset()` doc wording.
