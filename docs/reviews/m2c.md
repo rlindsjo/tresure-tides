@@ -1,5 +1,8 @@
 # M2c reviews
 
+## M2c-T11 (light-sonnet): approve
+- Nit: landing cap duplicated in boat_trip/crew_trip (skipped). Gap: no test for a target closer than 0.55 tiles (skipped).
+
 ## Pre-M2c: auto-loop (`tools/run_milestone.sh`), light Sonnet review, 2026-12-06
 | # | Sev | Finding | Outcome |
 |---|-----|---------|---------|
