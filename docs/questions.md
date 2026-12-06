@@ -3,12 +3,6 @@
 Open questions first. When answered, move the question to "Answered" with the answer, and record the outcome in `decisions.md`.
 
 ## Open
-- Owner feedback after replaying Playtest 1 fixes (2026-12-06): "gameplay seems fine". Ideas, to decide later:
-  1. Claiming: a tiny boat rows from the ship to land to raise the flag. Orchestrator: presentation only (the 3 s claim stays), cheap at any time.
-  2. Wood crates on beaches, fetched by a tiny boat. Orchestrator: a rule and map change (crate placer, validator, fairness, crate pickup becomes a short stop beside the beach, tap rules, replays); moderate; best before M3 because AI scoring and balance depend on where loot is.
-  3. Gold on beaches too, so the sea is for fighting and fishing. Treasure is already dug on land (gets the same boat); wrecks are at sea. Open: do wrecks move to beaches, and do fish stay as floating crates at sea?
-     Owner (2026-12-06): realistically wrecks would be on a beach or close to shore. Orchestrator recommends beached wrecks on sand at the water's edge, salvaged by boat like wood and treasure (alternative: wrecks on sea tiles next to land). Still open: fish stay floating at sea? Boat purely visual (recommended) or a real unit?
-  4. Owner idea (2026-12-06): crew walk inland to treasure (the pack has 6 crew sprites and 6 dinghies). Orchestrator recommends: treasure may lie inland; dig time = base + a few seconds per tile walked from the landing beach; boat and crew are presentation only (real crew units deferred to M7 at the earliest). Proposed to bundle 1-4 as a short "Shore loot" step between M2b and M3.
 - Fog ideas, to decide after Playtest 1 (owner wants to see the plain fog first, 2026-12-05):
   - A wider see-through fog edge (1 to 2 tiles of partly transparent fog beyond vision); presentation only.
   - A spyglass pickup that widens vision for a while or reveals one area (simulation rule, like bottles; M4?).
@@ -21,6 +15,7 @@ Open questions first. When answered, move the question to "Answered" with the an
 - Final captain names and personalities.
 
 ## Answered
+- Shore loot (owner ideas after replaying the Playtest 1 fixes)? **Yes, as a new milestone M2c before M3: wood crates and wrecks lie on beaches and are fetched by a small boat; treasure may lie inland and the crew walks to it; a boat rows ashore to raise a claim flag; fish stay as floating crates at sea; boats and crew are visual only, the ship's stop timer is the rule** (owner, 2026-12-06).
 - Fleet details for M2b: price, class, buy flow? **10 gold flat from the buying ship's purse; sloops only (bigger classes may join with the shipyard in M5); a Buy button appears when the selected ship is stopped at the dock of a harbour island you hold, greyed out if the purse is short or the fleet is full; the new ship waits beside that dock and selection stays on the buyer** (owner, 2026-12-06).
 - Fleet? **Yes, before M3: start with one ship, buy more during a voyage at a claimed harbour island with gold on board, up to 3 per captain; tap a ship (or its icon) to select it, then tap to order; idle ships wait** (owner, 2026-12-06).
 - Vision shape, given the spikes at the circle's tips? **A straighter edge: octagon, radius 5.5** (owner, 2026-12-06, Playtest 1).
