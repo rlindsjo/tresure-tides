@@ -1,8 +1,9 @@
 class_name ScriptedVoyage
 extends RefCounted
-## (M2c T2: wrecks and treasure are worked from their landing cells; the "crates"
-## at (16,2) and (28,16) are beach-crate landings, which the sim ignores until
-## T3, and the other two are fish points.)
+## (M2c: wrecks and treasure are worked from their landing cells; the "crates"
+## at (16,2) and (28,16) are beach-crate landings, fetched in 40 ticks while the
+## ship waits there, and the other two are fish points, taken by sailing over.
+## The dig at (29,3) is 2 land tiles inland: 100 ticks.)
 ## A scripted 4-captain voyage on ValidMapBuilder's map, shared by the
 ## determinism test and tools/record_replay.gd. Every captain runs the same
 ## plan mirrored into its own quadrant (slot order = ValidMapBuilder's): crates,
@@ -132,7 +133,9 @@ static func generated_commands(map: SeaMap) -> Array[Command]:
 		out.append(_sail(id, 1300, spot, count))
 		out.append(_sail(id, 2000, home, count))
 		out.append(_claim(id, 2500, islands[0], count))
-		out.append(_sail(id, 3200, crates[1], count))
+		var beach: Array[Vector2i] = _by_distance(_beach_landings(map), home)
+		# A beach crate is fetched while the ship waits on its landing cell.
+		out.append(_sail(id, 3200, beach[0] if not beach.is_empty() else crates[1], count))
 		out.append(_cancel(id, 3400, count))
 		out.append(_sail(id, 3600, home, count))
 	for slot: int in count:  # raids: captain n takes captain n+1's first island
@@ -148,6 +151,13 @@ static func _by_distance(cells: Array[Vector2i], from: Vector2i) -> Array[Vector
 		var db: float = Vector2(b - from).length_squared()
 		return da < db or (da == db and (a.x < b.x or (a.x == b.x and a.y < b.y))))
 	return sorted
+
+
+static func _beach_landings(map: SeaMap) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for site: BeachCrateSite in map.beach_crates:
+		out.append(site.landing)
+	return out
 
 
 static func _access_tiles(map: SeaMap) -> Array[Vector2i]:

@@ -15,6 +15,9 @@ func _ship() -> Ship:
 	s.action_kind = Ship.ActionKind.SALVAGE
 	s.action_target_id = 8
 	s.action_progress_ticks = 12
+	s.action_total_ticks = 60
+	s.action_landing = Vector2i(2, 3)
+	s.action_tile = Vector2i(2, 2)
 	return s
 
 
@@ -29,6 +32,84 @@ func test_ship_without_path_is_stopped() -> void:
 	assert_false(s.is_stopped())
 	s.path.clear()
 	assert_true(s.is_stopped())
+
+
+func test_action_progress_total_landing_and_tile_round_trip() -> void:
+	var s := _ship()
+	s.action_kind = Ship.ActionKind.FETCH
+	var back: Ship = Ship.from_dict(JSON.parse_string(JSON.stringify(s.to_dict(), "", true, true)))
+	assert_not_null(back)
+	assert_eq(back.action_kind, Ship.ActionKind.FETCH)
+	assert_eq(back.action_progress_ticks, 12)
+	assert_eq(back.action_total_ticks, 60)
+	assert_eq(back.action_landing, Vector2i(2, 3))
+	assert_eq(back.action_tile, Vector2i(2, 2))
+
+
+func test_from_dict_rejects_progress_beyond_total() -> void:
+	var d: Dictionary = _ship().to_dict()
+	d["action"]["progress_ticks"] = 61
+	assert_null(Ship.from_dict(d))
+	d["action"]["progress_ticks"] = 60
+	assert_not_null(Ship.from_dict(d), "progress equal to total is fine")
+
+
+func test_from_dict_rejects_malformed_action_fields() -> void:
+	for key: String in ["landing", "tile"]:
+		var d: Dictionary = _ship().to_dict()
+		d["action"][key] = [1]
+		assert_null(Ship.from_dict(d), key)
+		d = _ship().to_dict()
+		d["action"].erase(key)
+		assert_null(Ship.from_dict(d), key)
+		d = _ship().to_dict()
+		d["action"][key] = [-3, 2]
+		assert_null(Ship.from_dict(d), key)
+	var d2: Dictionary = _ship().to_dict()
+	d2["action"].erase("total_ticks")
+	assert_null(Ship.from_dict(d2))
+	d2 = _ship().to_dict()
+	d2["action"]["progress_ticks"] = -1
+	assert_null(Ship.from_dict(d2))
+	d2 = _ship().to_dict()
+	d2["action"]["kind"] = Ship.ActionKind.FETCH + 1
+	assert_null(Ship.from_dict(d2))
+
+
+func test_from_dict_rejects_an_action_without_total_or_landing() -> void:
+	var d: Dictionary = _ship().to_dict()
+	d["action"]["total_ticks"] = 0
+	d["action"]["progress_ticks"] = 0
+	assert_null(Ship.from_dict(d), "kind set but total 0")
+	d = _ship().to_dict()
+	d["action"]["landing"] = [-1, -1]
+	assert_null(Ship.from_dict(d), "kind set but no landing")
+	var idle := Ship.new()
+	assert_not_null(Ship.from_dict(idle.to_dict()), "no action needs neither")
+
+
+func test_clear_action_resets_total_landing_and_tile() -> void:
+	var s := _ship()
+	s.clear_action()
+	assert_eq([s.action_progress_ticks, s.action_total_ticks], [0, 0])
+	assert_eq([s.action_landing, s.action_tile], [Ship.NO_CELL, Ship.NO_CELL])
+
+
+func test_advance_action_on_another_cell_starts_over() -> void:
+	var s := Ship.new()
+	s.position = Vector2(2.5, 2.5)
+	assert_eq(s.advance_action(Ship.ActionKind.FETCH, 1, 40, Vector2i(2, 1)), 1)
+	assert_eq(s.advance_action(Ship.ActionKind.FETCH, 1, 40, Vector2i(2, 1)), 2)
+	s.position = Vector2(3.5, 2.5)
+	assert_eq(s.advance_action(Ship.ActionKind.FETCH, 1, 40, Vector2i(2, 1)), 1)
+	assert_eq(s.action_landing, Vector2i(3, 2))
+
+
+func test_state_hash_changes_with_action_progress() -> void:
+	var s := _ship()
+	var before: String = StateHash.of(s.to_dict())
+	s.action_progress_ticks += 1
+	assert_ne(StateHash.of(s.to_dict()), before)
 
 
 func test_json_round_trip_keeps_hash_and_fields() -> void:

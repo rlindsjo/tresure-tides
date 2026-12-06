@@ -29,9 +29,33 @@ func test_state_starts_with_every_wreck_and_treasure_spot_intact() -> void:
 	assert_false(s.treasure[0].dug)
 
 
-func test_stopped_ship_beside_a_wreck_finishes_on_the_sixtieth_tick() -> void:
+func test_beached_wreck_salvage_takes_work_ticks_and_keeps_what_does_not_fit() -> void:
+	# The wreck lies on tile (5,0); the ship works it from its landing (5,1).
+	var wreck: WreckSite = SimHelpers.wreck_site(1, Vector2i(5, 0),
+		["wood", "fish", "wood"] as Array[String], 2, false, WRECK_CELL)
+	var v: Voyage = _voyage([wreck] as Array[WreckSite])
+	var ship: Ship = SimHelpers.put(v, 1, WRECK_CELL)
+	ship.cargo = ["fish", "fish"] as Array[String]  # one free slot
+	SimHelpers.step_n(v, 1)
+	assert_eq(ship.action_kind, Ship.ActionKind.SALVAGE)
+	assert_eq(ship.action_total_ticks, SalvageSystem.WORK_TICKS)
+	assert_eq(ship.action_landing, WRECK_CELL)
+	assert_eq(ship.action_tile, Vector2i(5, 0), "the boat goes to the wreck tile")
+	SimHelpers.step_n(v, 58)
+	assert_eq(ship.purse, 0)
+	var events: Array[GameEvent] = SimHelpers.run_events(v, 1)
+	assert_eq(SimHelpers.of_type(events, SalvageSystem.EVENT_WRECK_SALVAGED).size(), 1)
+	assert_eq(ship.purse, 2)
+	assert_eq(ship.cargo, ["fish", "fish", "wood"] as Array[String])
+	assert_eq(v.get_state().wrecks[0].cargo, ["fish", "wood"] as Array[String])
+	assert_eq(ship.action_total_ticks, 0)
+	assert_eq(ship.action_landing, Ship.NO_CELL)
+	assert_eq(ship.action_tile, Ship.NO_CELL)
+
+
+func test_stopped_ship_on_the_landing_finishes_on_the_sixtieth_tick() -> void:
 	var v: Voyage = _one_wreck(["wood", "fish"] as Array[String], 2)
-	var ship: Ship = SimHelpers.put(v, 1, Vector2i(6, 2))  # diagonal neighbour
+	var ship: Ship = SimHelpers.put(v, 1, WRECK_CELL)
 	var events: Array[GameEvent] = SimHelpers.run_events(v, 59)
 	assert_eq(SimHelpers.of_type(events, SalvageSystem.EVENT_WRECK_SALVAGED).size(), 0)
 	assert_eq(ship.purse, 0)
@@ -47,25 +71,42 @@ func test_stopped_ship_beside_a_wreck_finishes_on_the_sixtieth_tick() -> void:
 	assert_eq(SimHelpers.of_type(events, SalvageSystem.EVENT_WRECK_EMPTIED).size(), 1)
 
 
-func test_ship_two_tiles_away_does_not_salvage() -> void:
+func test_ship_one_cell_off_the_landing_does_not_salvage() -> void:
 	var v: Voyage = _one_wreck(["wood"] as Array[String])
-	var ship: Ship = SimHelpers.put(v, 1, Vector2i(7, 1))
-	SimHelpers.step_n(v, 100)
-	assert_true(ship.cargo.is_empty())
+	for cell: Vector2i in [Vector2i(6, 1), Vector2i(6, 2), Vector2i(7, 1)]:
+		var ship: Ship = SimHelpers.put(v, 1, cell)
+		SimHelpers.step_n(v, 100)
+		assert_true(ship.cargo.is_empty(), "no salvage from %s" % cell)
 	assert_eq(v.get_state().wrecks.size(), 1)
 
 
-func test_moving_resets_salvage_progress() -> void:
+func test_sailing_past_a_wreck_landing_does_not_salvage() -> void:
+	var v: Voyage = _one_wreck(["wood"] as Array[String])
+	v.submit(SimHelpers.sail(v, 1, 0, Vector2i(10, 1)))
+	var events: Array[GameEvent] = SimHelpers.run_events(v, 200)
+	assert_eq(SimHelpers.of_type(events, SalvageSystem.EVENT_WRECK_SALVAGED).size(), 0)
+	assert_eq(v.get_state().wrecks.size(), 1)
+
+
+func test_returning_to_the_landing_restarts_the_salvage_at_zero() -> void:
 	var v: Voyage = _voyage([SimHelpers.wreck_site(1, Vector2i(6, 1), ["wood"] as Array[String])] as Array[WreckSite])
-	var ship: Ship = SimHelpers.put(v, 1, Vector2i(6, 2))
+	var ship: Ship = SimHelpers.put(v, 1, Vector2i(6, 1))
 	SimHelpers.step_n(v, 30)
 	assert_eq(ship.action_progress_ticks, 30)
-	ship.path = [Vector2i(7, 2)] as Array[Vector2i]
+	ship.path = [Vector2i(7, 1)] as Array[Vector2i]
 	v.step()
 	assert_false(ship.is_stopped())
 	assert_eq(ship.action_kind, Ship.ActionKind.NONE)
 	assert_eq(ship.action_progress_ticks, 0)
 	var guard: int = 0
+	while not ship.is_stopped():
+		v.step()
+		guard += 1
+		assert_lt(guard, 40)
+	SimHelpers.step_n(v, 10)  # stopped one cell off the landing: no work
+	assert_eq(ship.action_kind, Ship.ActionKind.NONE)
+	ship.path = [Vector2i(6, 1)] as Array[Vector2i]
+	guard = 0
 	while not ship.is_stopped():
 		v.step()
 		guard += 1
@@ -190,8 +231,8 @@ func test_contested_wreck_lower_id_completes_first_and_takes_what_fits() -> void
 	var docks: Array[Vector2i] = [Vector2i(0, 0), Vector2i(0, 2)]
 	var v: Voyage = _voyage([SimHelpers.wreck_site(1, WRECK_CELL, ["wood", "fish", "wood"] as Array[String], 2)] as Array[WreckSite],
 		[] as Array[TreasureSite], docks, [SLOOP, SLOOP] as Array[int])
-	var s1: Ship = SimHelpers.put(v, 1, Vector2i(4, 1))
-	var s2: Ship = SimHelpers.put(v, 2, Vector2i(6, 1))
+	var s1: Ship = SimHelpers.put(v, 1, WRECK_CELL)
+	var s2: Ship = SimHelpers.put(v, 2, WRECK_CELL)
 	s1.cargo = ["fish"] as Array[String]  # two free slots
 	var events: Array[GameEvent] = SimHelpers.run_events(v, 60)
 	var done: Array[GameEvent] = SimHelpers.of_type(events, SalvageSystem.EVENT_WRECK_SALVAGED)
@@ -208,8 +249,8 @@ func test_ship_whose_wreck_was_emptied_by_a_rival_starts_over_with_nothing() -> 
 	var docks: Array[Vector2i] = [Vector2i(0, 0), Vector2i(0, 2)]
 	var v: Voyage = _voyage([SimHelpers.wreck_site(1, WRECK_CELL, ["wood"] as Array[String])] as Array[WreckSite],
 		[] as Array[TreasureSite], docks, [SLOOP, SLOOP] as Array[int])
-	SimHelpers.put(v, 1, Vector2i(4, 1))
-	var s2: Ship = SimHelpers.put(v, 2, Vector2i(6, 1))
+	SimHelpers.put(v, 1, WRECK_CELL)
+	var s2: Ship = SimHelpers.put(v, 2, WRECK_CELL)
 	SimHelpers.step_n(v, 60)
 	assert_eq(v.get_state().first_ship_of(1).cargo.size(), 1)
 	assert_true(s2.cargo.is_empty())
@@ -220,9 +261,11 @@ func test_dig_gives_five_gold_after_sixty_ticks_for_a_known_spot() -> void:
 	var v: Voyage = _voyage([] as Array[WreckSite],
 		[SimHelpers.treasure_site(1, Vector2i(8, 0), Vector2i(8, 1))] as Array[TreasureSite])
 	v.get_state().get_captain(1).known_treasure = [1] as Array[int]
-	var ship: Ship = SimHelpers.put(v, 1, Vector2i(9, 2))  # diagonal to the access tile
+	var ship: Ship = SimHelpers.put(v, 1, Vector2i(8, 1))  # the access (landing) cell
 	var events: Array[GameEvent] = SimHelpers.run_events(v, 59)
 	assert_eq(ship.purse, 0)
+	assert_eq(ship.action_kind, Ship.ActionKind.DIG)
+	assert_eq(ship.action_tile, Vector2i(8, 0), "the crew goes to the treasure tile")
 	events = SimHelpers.run_events(v, 1)
 	assert_eq(ship.purse, 5)
 	assert_true(v.get_state().treasure[0].dug)
@@ -251,30 +294,44 @@ func test_a_spot_known_to_a_rival_cannot_be_dug_by_an_unaware_captain() -> void:
 		docks, [SLOOP, SLOOP] as Array[int])
 	v.get_state().get_captain(2).known_treasure = [1] as Array[int]
 	var s1: Ship = SimHelpers.put(v, 1, Vector2i(8, 1))
-	var s2: Ship = SimHelpers.put(v, 2, Vector2i(9, 1))
+	var s2: Ship = SimHelpers.put(v, 2, Vector2i(8, 1))
 	SimHelpers.step_n(v, 60)
 	assert_eq(s1.purse, 0)
 	assert_eq(s2.purse, 5)
 
 
-func test_wreck_is_worked_before_treasure_when_both_qualify() -> void:
-	var v: Voyage = _voyage([SimHelpers.wreck_site(1, Vector2i(6, 1), [] as Array[String], 1)] as Array[WreckSite],
-		[SimHelpers.treasure_site(1, Vector2i(5, 0), Vector2i(5, 1))] as Array[TreasureSite])
+func test_wreck_is_chosen_before_crate_before_treasure() -> void:
+	var m: SeaMap = SimHelpers.map(SimHelpers.empty_sea(12, 3), [Vector2i(0, 1)] as Array[Vector2i])
+	m.wrecks = [SimHelpers.wreck_site(1, Vector2i(5, 0), [] as Array[String], 1, false,
+		WRECK_CELL)] as Array[WreckSite]
+	m.beach_crates = [SimHelpers.beach_crate_site(0, Vector2i(5, 2), WRECK_CELL)] \
+		as Array[BeachCrateSite]
+	m.treasure_spots = [SimHelpers.treasure_site(1, Vector2i(4, 0), WRECK_CELL)] \
+		as Array[TreasureSite]
+	var v: Voyage = Voyage.create(m, 1, 60.0, [SLOOP] as Array[int])
 	v.get_state().get_captain(1).known_treasure = [1] as Array[int]
-	var ship: Ship = SimHelpers.put(v, 1, Vector2i(5, 1))
+	var ship: Ship = SimHelpers.put(v, 1, WRECK_CELL)
 	SimHelpers.step_n(v, 1)
 	assert_eq(ship.action_kind, Ship.ActionKind.SALVAGE)
 	SimHelpers.step_n(v, 59)
 	assert_eq(ship.purse, 1)
+	assert_true(ship.cargo.is_empty())
+	SimHelpers.step_n(v, 1)  # wreck gone: now the crate
+	assert_eq(ship.action_kind, Ship.ActionKind.FETCH)
+	SimHelpers.step_n(v, 39)
+	assert_eq(ship.cargo, ["wood"] as Array[String])
 	assert_false(v.get_state().treasure[0].dug)
-	SimHelpers.step_n(v, 60)  # wreck gone: now digs
+	SimHelpers.step_n(v, 1)  # crate away: now digs
+	assert_eq(ship.action_kind, Ship.ActionKind.DIG)
+	SimHelpers.step_n(v, 59)
 	assert_eq(ship.purse, 6)
 	assert_true(v.get_state().treasure[0].dug)
 
 
-func test_lowest_id_wreck_is_chosen_when_two_are_in_reach() -> void:
-	var v: Voyage = _voyage([SimHelpers.wreck_site(2, Vector2i(5, 0), [] as Array[String], 2),
-		SimHelpers.wreck_site(1, Vector2i(5, 2), [] as Array[String], 1)] as Array[WreckSite])
+func test_lowest_id_wreck_is_chosen_when_two_share_a_landing() -> void:
+	var v: Voyage = _voyage([
+		SimHelpers.wreck_site(2, Vector2i(5, 0), [] as Array[String], 2, false, WRECK_CELL),
+		SimHelpers.wreck_site(1, Vector2i(5, 2), [] as Array[String], 1, false, WRECK_CELL)] as Array[WreckSite])
 	var ship: Ship = SimHelpers.put(v, 1, WRECK_CELL)
 	SimHelpers.step_n(v, 60)
 	assert_eq(ship.purse, 1)
@@ -289,8 +346,8 @@ func test_two_captains_digging_the_same_spot_on_the_same_tick_lower_id_gets_it()
 		docks, [SLOOP, SLOOP] as Array[int])
 	v.get_state().get_captain(1).known_treasure = [1] as Array[int]
 	v.get_state().get_captain(2).known_treasure = [1] as Array[int]
-	var s1: Ship = SimHelpers.put(v, 1, Vector2i(7, 1))
-	var s2: Ship = SimHelpers.put(v, 2, Vector2i(9, 1))
+	var s1: Ship = SimHelpers.put(v, 1, Vector2i(8, 1))
+	var s2: Ship = SimHelpers.put(v, 2, Vector2i(8, 1))
 	var events: Array[GameEvent] = SimHelpers.run_events(v, 60)
 	assert_eq(SimHelpers.of_type(events, SalvageSystem.EVENT_TREASURE_DUG).size(), 1)
 	assert_eq(s1.purse, 5)
@@ -301,7 +358,8 @@ func test_two_captains_digging_the_same_spot_on_the_same_tick_lower_id_gets_it()
 
 func test_crate_respawning_under_a_ship_mid_salvage_can_fill_its_hold() -> void:
 	var m: SeaMap = SimHelpers.map(SimHelpers.empty_sea(12, 3), [Vector2i(0, 1)] as Array[Vector2i])
-	m.wrecks = [SimHelpers.wreck_site(1, Vector2i(6, 1), ["fish"] as Array[String])] as Array[WreckSite]
+	m.wrecks = [SimHelpers.wreck_site(1, Vector2i(6, 1), ["fish"] as Array[String], 0, false,
+		Vector2i(5, 1))] as Array[WreckSite]
 	m.crate_points = [Vector2i(5, 1)] as Array[Vector2i]
 	var v: Voyage = Voyage.create(m, 1, 60.0, [SLOOP] as Array[int])
 	v.get_state().crates[0].respawn_at = 30

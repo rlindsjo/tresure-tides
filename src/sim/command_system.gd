@@ -63,6 +63,7 @@ func _sail_to(state: VoyageState, ship: Ship, target: Vector2i, events: Array[Ga
 		_reject(state, cmd, "unreachable", events)
 		return
 	ship.path = _without_own_cell(route)
+	ship.clear_action()  # a new order always ends work, even to the ship's own cell
 	ship.order_kind = Ship.OrderKind.SAIL
 	ship.order_island_id = -1
 
@@ -77,6 +78,7 @@ func _claim(state: VoyageState, ship: Ship, cmd: ClaimCommand, events: Array[Gam
 		_reject(state, cmd, "unreachable", events)
 		return
 	ship.path = _without_own_cell(route)
+	ship.clear_action()
 	ship.order_kind = Ship.OrderKind.CLAIM
 	ship.order_island_id = island.id
 

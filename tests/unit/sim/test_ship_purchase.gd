@@ -358,7 +358,7 @@ func test_buyers_salvage_continues_through_a_purchase() -> void:
 	var m: SeaMap = SimHelpers.map(SimHelpers.empty_sea(12, 12),
 		[HOME_1, HOME_2] as Array[Vector2i])
 	m.set_kind(Vector2i(5, 9), TileKind.Kind.ROCK)
-	m.wrecks = [SimHelpers.wreck_site(1, Vector2i(5, 9), ["wood"] as Array[String])] as Array[WreckSite]
+	m.wrecks = [SimHelpers.wreck_site(1, Vector2i(5, 9), ["wood"] as Array[String], 0, false, DOCK_1)] as Array[WreckSite]
 	m.islands = [SimHelpers.harbour(1, Vector2i(5, 10), DOCK_1)] as Array[IslandSite]
 	var v: Voyage = Voyage.create(m, 1, 100.0, [SLOOP, SLOOP] as Array[int])
 	var buyer: Ship = v.get_state().get_ship(BUYER)
@@ -450,7 +450,7 @@ func test_replay_with_a_buy_command_reproduces_its_hash() -> void:
 	var m: SeaMap = SimHelpers.map(SimHelpers.empty_sea(12, 12),
 		[HOME_1, HOME_2] as Array[Vector2i])
 	m.set_kind(Vector2i(5, 9), TileKind.Kind.ROCK)
-	m.wrecks = [SimHelpers.wreck_site(1, Vector2i(5, 9), [] as Array[String], 10)] as Array[WreckSite]
+	m.wrecks = [SimHelpers.wreck_site(1, Vector2i(5, 9), [] as Array[String], 10, false, DOCK_1)] as Array[WreckSite]
 	m.islands = [SimHelpers.harbour(1, Vector2i(5, 10), DOCK_1)] as Array[IslandSite]
 	var claim := ClaimCommand.new()
 	claim.captain_id = 1

@@ -158,7 +158,7 @@ func test_cancel_while_claiming_on_the_dock_stops_the_claim() -> void:
 func test_ordered_claim_beside_a_wreck_claims_first_in_sixty_ticks() -> void:
 	var m: SeaMap = SimHelpers.map(SimHelpers.empty_sea(12, 3), [Vector2i(0, 0)] as Array[Vector2i])
 	m.islands = [SimHelpers.harbour(1, Vector2i(5, 0), DOCK)] as Array[IslandSite]
-	m.wrecks = [SimHelpers.wreck_site(1, Vector2i(6, 1), [] as Array[String], 1)] as Array[WreckSite]
+	m.wrecks = [SimHelpers.wreck_site(1, Vector2i(6, 1), [] as Array[String], 1, false, DOCK)] as Array[WreckSite]
 	var v: Voyage = Voyage.create(m, 1, 100.0, [SLOOP] as Array[int])
 	var ship: Ship = SimHelpers.put(v, 1, DOCK)
 	v.submit(SimHelpers.claim(v, 1, 0, 1))

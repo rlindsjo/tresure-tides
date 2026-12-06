@@ -423,12 +423,12 @@
 	],
 	"duration_seconds": 200.0,
 	"expected": {
-		"final_hash": "33aa12e2875fd94efa0fcfc33702f02c2518a4c2047af90c9c41c848f0835c0d",
+		"final_hash": "b88296485b578f9318d9fa07c486d985fa3d8baff0da7f5fc941fe81b40d3061",
 		"results": [
 			{
 				"captain_id": 1,
 				"place": 1,
-				"value": 24
+				"value": 25
 			},
 			{
 				"captain_id": 2,
@@ -443,7 +443,7 @@
 			{
 				"captain_id": 4,
 				"place": 2,
-				"value": 17
+				"value": 18
 			}
 		]
 	},
@@ -1172,7 +1172,7 @@
 			}
 		]
 	},
-	"recorded_because": "M2c shore loot: beach wrecks and crates, fish patches, inland treasure",
+	"recorded_because": "M2c-T3 shore-loot rules: ships work only on landing cells, beach crates are fetched (40 ticks), digs take 60 + 20 per walked tile, fish stay sailed-over, crate kinds fixed; action state (total, landing, tile) is in the hash",
 	"recorded_with": {
 		"godot": "4.7.2"
 	},

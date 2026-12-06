@@ -337,7 +337,8 @@ func test_contested_crate_goes_to_the_lower_ship_id() -> void:
 	var crate := Crate.new()
 	crate.id = 0
 	crate.tile = Vector2i(5, 1)
-	crate.kind = "wood"
+	crate.landing = crate.tile
+	crate.kind = "fish"
 	s.crates.append(crate)
 	var late: Ship = SimHelpers.add_ship(v, 1, Vector2i(5, 1))
 	SimHelpers.put(v, 2, Vector2i(5, 1))
@@ -395,6 +396,7 @@ func test_salvage_dig_and_claim_events_carry_ship_id() -> void:
 	var wreck := WreckSite.new()
 	wreck.id = 1
 	wreck.tile = Vector2i(3, 1)
+	wreck.landing = wreck.tile
 	wreck.gold = 4
 	m.wrecks = [wreck] as Array[WreckSite]
 	var spot := TreasureSite.new()
