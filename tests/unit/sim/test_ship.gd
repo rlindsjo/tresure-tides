@@ -76,6 +76,18 @@ func test_from_dict_rejects_malformed_action_fields() -> void:
 	assert_null(Ship.from_dict(d2))
 
 
+func test_from_dict_rejects_an_action_without_total_or_landing() -> void:
+	var d: Dictionary = _ship().to_dict()
+	d["action"]["total_ticks"] = 0
+	d["action"]["progress_ticks"] = 0
+	assert_null(Ship.from_dict(d), "kind set but total 0")
+	d = _ship().to_dict()
+	d["action"]["landing"] = [-1, -1]
+	assert_null(Ship.from_dict(d), "kind set but no landing")
+	var idle := Ship.new()
+	assert_not_null(Ship.from_dict(idle.to_dict()), "no action needs neither")
+
+
 func test_clear_action_resets_total_landing_and_tile() -> void:
 	var s := _ship()
 	s.clear_action()

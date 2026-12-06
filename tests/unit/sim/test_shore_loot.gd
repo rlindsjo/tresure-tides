@@ -149,6 +149,36 @@ func test_returning_to_the_landing_restarts_the_fetch_at_zero() -> void:
 	assert_eq(ship.cargo.size(), 1)
 
 
+func test_ship_waiting_on_the_landing_fetches_the_respawned_crate_from_zero() -> void:
+	var v: Voyage = _crate_voyage()
+	var ship: Ship = SimHelpers.put(v, 1, LANDING)
+	SimHelpers.step_n(v, 40)  # fetched on tick 39, respawns on tick 339
+	assert_eq(ship.cargo.size(), 1)
+	SimHelpers.step_n(v, 300)  # ticks 40..339: the crate is back at the end of 339
+	assert_true(v.get_state().crates[0].is_present())
+	assert_eq(ship.action_progress_ticks, 0, "no progress before the respawn")
+	assert_eq(ship.action_kind, Ship.ActionKind.NONE)
+	SimHelpers.step_n(v, 39)
+	assert_eq(ship.action_progress_ticks, 39)
+	assert_eq(ship.cargo.size(), 1)
+	SimHelpers.step_n(v, 1)  # exactly BEACH_CRATE_FETCH_TICKS after the respawn
+	assert_eq(ship.cargo.size(), 2)
+
+
+func test_sail_order_to_the_ships_own_cell_clears_the_action() -> void:
+	var v: Voyage = _crate_voyage()
+	var ship: Ship = SimHelpers.put(v, 1, LANDING)
+	SimHelpers.step_n(v, 20)
+	assert_eq(ship.action_progress_ticks, 20)
+	v.submit(SimHelpers.sail(v, 1, v.get_state().tick, LANDING))
+	SimHelpers.step_n(v, 1)
+	assert_lt(ship.action_progress_ticks, 5, "the work restarted from zero")
+	SimHelpers.step_n(v, 25)
+	assert_true(ship.cargo.is_empty(), "20 old ticks did not count")
+	SimHelpers.step_n(v, 20)
+	assert_eq(ship.cargo.size(), 1)
+
+
 func test_cancel_does_not_interrupt_a_working_ship() -> void:
 	var v: Voyage = _crate_voyage()
 	var ship: Ship = SimHelpers.put(v, 1, LANDING)
