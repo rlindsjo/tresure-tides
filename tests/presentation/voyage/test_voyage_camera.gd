@@ -87,3 +87,20 @@ func test_overview_ignores_dragging() -> void:
 	var pos: Vector2 = _cam.position
 	_cam.pan_by_screen(Vector2(500, 500))
 	assert_eq(_cam.position, pos)
+
+
+func test_overview_with_inset_zooms_out_and_stays_unclamped() -> void:
+	_cam.overview_inset = Vector2(160.0, 100.0)
+	_cam.overview(true)
+	var expected_zoom: float = CameraClamp.overview_zoom(Vector2i(40, 30), _cam.get_viewport_rect().size, _cam.overview_inset)
+	assert_almost_eq(_cam.zoom.x, expected_zoom, 0.0001)
+	assert_eq(_cam.position, CameraClamp.overview_center(Vector2i(40, 30), _cam.zoom.x, _cam.overview_inset))
+	# The view is wider than the map bounds, so a clamp would pull the centre back.
+	var clamped: Vector2 = CameraClamp.clamp_center(_cam.position, Vector2i(40, 30), _cam.get_viewport_rect().size, _cam.zoom.x)
+	assert_ne(_cam.position, clamped, "overview must skip the clamp")
+
+
+func test_overview_inset_zero_is_the_plain_fit() -> void:
+	_cam.overview(true)
+	assert_almost_eq(_cam.zoom.x, CameraClamp.fit_zoom(Vector2i(40, 30), _cam.get_viewport_rect().size), 0.0001)
+	assert_eq(_cam.position, Vector2(40, 30) * 32.0)
