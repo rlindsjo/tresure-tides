@@ -16,3 +16,6 @@ export_presets.cfg.bak
 
 # OS
 .DS_Store
+
+# Claude Code local settings
+.claude/settings.local.json

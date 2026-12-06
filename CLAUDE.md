@@ -154,3 +154,19 @@ round's findings, with severity and outcome, in `docs/reviews/<milestone>.md`
 - Work on short-lived branches per task; merge to `main` only after review and
   green tests.
 - Commit messages say what changed and why.
+
+## Loop rules (headless rounds)
+
+`tools/run_milestone.sh` starts one fresh `claude -p` session per round. A round does exactly one task row.
+
+- Take the first row in `## Tasks (loop)` of `docs/status.md` in state `retry` or `todo` (a leftover `doing` counts as `retry`). Set it `doing` and commit on `main`.
+- Work on branch `<task-id>` (lowercase, e.g. `m2c-t1`). Brief the implementer subagent(s) with the row's model. Wait for them in the foreground; never end the round while an agent runs.
+- Review at the row's review depth (full-opus or light-sonnet) by a different agent. Send fixes to the same implementer.
+- Tests and review run on the branch before the merge. Run tests as `timeout 900 tools/test.sh > <scratchpad>/test.log 2>&1; echo "exit $?"; grep -E 'Passing Tests|Failing|ALL CHECKS|FAIL|ERROR' <scratchpad>/test.log | tail -20`.
+- Then merge to `main`, set the row `done`, update the notes in `status.md`, log reviews in `docs/reviews/<milestone>.md`, and commit. End the round on clean `main`.
+- Unclear or gameplay question, or a human gate: record it in `docs/questions.md`, write `NEEDS_OWNER: <one line>` in `status.md`, set the row `todo`, return to clean `main`, commit, and end with `LOOP_RESULT: needs_owner`.
+- Failure: leave `main` clean, set the row `retry` (or `failed` if it was already `retry`) with a one-line reason in the notes, and end with `LOOP_RESULT: failed`.
+- End states: `done` means row `done`; `needs_owner` means row `todo` plus a `NEEDS_OWNER:` line; `failed` means row `retry` or `failed`.
+- Always end the final message with one line `LOOP_RESULT: done|failed|needs_owner`.
+- In headless rounds skip clear points, `pbcopy` and interactive asking: `NEEDS_OWNER` replaces them.
+- Never push. Edit `docs/interventions.md` only to add a true intervention.
