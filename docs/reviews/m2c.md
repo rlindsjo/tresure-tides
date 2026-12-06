@@ -103,3 +103,6 @@ Round 1 (Sonnet): presentation only, no `src/` change; 987 tests green; verdict 
 |---|---|---|---|
 | 1 | nit | Dock crate tint and offsets are inline magic numbers | Skipped: tune after Playtest 1b |
 | 2 | nit | Gap between the two pier pieces (~0.025 tile) to check on screen | Left for the T9 capture |
+
+## M2c-T8c (light-sonnet)
+- Round 1: approve. Nit: last wiggle assertion is a trivial same-input check (skipped).
