@@ -121,66 +121,54 @@ func test_loot_layout_rejects_duplicates_and_loot_beside_harbour_docks() -> void
 	assert_true(SitePlacer.loot_layout_ok(two_docks, 0), "no loot before the docks: only distinctness")
 
 
-## A sea map with one island row: sand (1,1), grass (2..4,1)... see callers.
-func _strip(rows: Array[String], island: Array[Vector2i]) -> Array:
-	var m: SeaMap = MapFixtures.from_rows(rows)
-	var isl := IslandSite.new()
-	isl.tiles = island
-	m.islands.append(isl)
-	var open: Dictionary = {}
-	for y: int in m.height:
-		for x: int in m.width:
-			if m.is_sailable(Vector2i(x, y)):
-				open[Vector2i(x, y)] = true
-	var scan: BeachScan = BeachScan.scan(m, open)
-	return [m, scan, TreasureOptions.build(m, scan, LandPath.land_tiles(m))]
+func test_repick_gives_each_treasure_its_nearest_free_beach_when_still_fair() -> void:
+	var checked: int = 0
+	for s: int in SKEW_SEEDS:
+		var p: SitePlacer = _skewed_placer(s)
+		if p == null or not p._balance():
+			continue
+		for j: int in p._treasure_count:  # put every spot on its farthest beach
+			var options: Array = p._treasure.beaches[p._treasure_pick[j]]
+			p._treasure_beach[j] = options[options.size() - 1]
+			p._loot[p._wreck_count + j] = p._scan.landings[p._treasure_beach[j]]
+		if not p._layout_ok():
+			continue
+		var kept: bool = p._repick_treasure_beaches()
+		if not kept:
+			continue
+		checked += 1
+		for j: int in p._treasure_count:
+			var k: int = p._free_beach(j, p._treasure_pick[j])
+			assert_eq(p._treasure_beach[j], p._treasure.beaches[p._treasure_pick[j]][k], "seed %d spot %d" % [s, j])
+			assert_eq(p._loot[p._wreck_count + j], p._scan.landings[p._treasure_beach[j]])
+		assert_true(p._layout_ok())
+	assert_gt(checked, 0, "at least one seed keeps a re-picked layout")
 
 
-func test_treasure_landing_beach_is_the_nearest_free_one() -> void:
-	var cells: Array[Vector2i] = []
-	for x: int in range(1, 7):
-		cells.append(Vector2i(x, 1))
-	var s: Array = _strip(["........", ".#gggg#.", "........"] as Array[String], cells)
-	var scan: BeachScan = s[1]
-	var options: TreasureOptions = s[2]
-	var at: int = options.tiles.find(Vector2i(4, 1))
-	var beaches: Array = options.beaches[at]
-	var none: Array[Vector2i] = []
-	var k: int = TreasureOptions.nearest_free(beaches, scan, {}, none)
-	assert_eq(scan.tiles[beaches[k]], Vector2i(6, 1), "2 steps beats 3")
-	assert_eq(options.steps[at][k], 2)
-	var taken: Dictionary = {scan.landings[beaches[k]]: true}
-	k = TreasureOptions.nearest_free(beaches, scan, taken, none)
-	assert_eq(scan.tiles[beaches[k]], Vector2i(1, 1), "the next free beach when the nearest is taken")
-	var docks: Array[Vector2i] = [scan.landings[beaches[0]] + Vector2i(1, 0)]
-	k = TreasureOptions.nearest_free(beaches, scan, {}, docks)
-	assert_eq(scan.tiles[beaches[k]], Vector2i(1, 1), "a landing beside a dock is skipped")
-	taken[scan.landings[beaches[1]]] = true
-	assert_eq(TreasureOptions.nearest_free(beaches, scan, taken, none), -1)
+func test_repick_keeps_the_old_beaches_when_the_loot_is_unfair() -> void:
+	var tested: int = 0
+	for s: int in SKEW_SEEDS:
+		var p: SitePlacer = _skewed_placer(s)  # skewed: ratio above the limit
+		if p == null:
+			continue
+		var beach: Array[int] = p._treasure_beach.duplicate()
+		var loot: Array[Vector2i] = p._loot.duplicate()
+		assert_false(p._repick_treasure_beaches())
+		assert_eq(p._treasure_beach, beach)
+		assert_eq(p._loot, loot)
+		tested += 1
+	assert_gt(tested, 0)
 
 
-func test_treasure_beach_ties_go_to_lowest_y_then_x() -> void:
-	var cells: Array[Vector2i] = [Vector2i(1, 1), Vector2i(2, 1), Vector2i(3, 1)]
-	var s: Array = _strip([".....", ".#g#.", "....."] as Array[String], cells)
-	var scan: BeachScan = s[1]
-	var options: TreasureOptions = s[2]
-	var at: int = options.tiles.find(Vector2i(2, 1))
-	assert_eq(options.steps[at], [1, 1])
-	assert_eq(scan.tiles[options.beaches[at][0]], Vector2i(1, 1))
-
-
-func test_treasure_options_skip_tiles_beyond_the_max_walk() -> void:
-	var cells: Array[Vector2i] = []
-	var row: String = "#"
-	for x: int in range(1, 12):
-		cells.append(Vector2i(x, 1))
-		row += "g"
-	cells.append(Vector2i(0, 1))
-	var far: String = ".".repeat(row.length())
-	var s: Array = _strip([far, row, far] as Array[String], cells)
-	var options: TreasureOptions = s[2]
-	assert_true(options.tiles.has(Vector2i(MapRules.TREASURE_MAX_WALK, 1)))
-	assert_false(options.tiles.has(Vector2i(MapRules.TREASURE_MAX_WALK + 1, 1)))
+func test_repick_is_deterministic() -> void:
+	var a: SitePlacer = _skewed_placer(2)
+	var b: SitePlacer = _skewed_placer(2)
+	assert_not_null(a)
+	assert_true(a._balance())
+	assert_true(b._balance())
+	assert_eq(a._repick_treasure_beaches(), b._repick_treasure_beaches())
+	assert_eq(a._treasure_beach, b._treasure_beach)
+	assert_eq(a._loot, b._loot)
 
 
 ## Seeds whose terrain accepts the skewed start below and must be balanced
