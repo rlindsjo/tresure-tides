@@ -67,3 +67,29 @@ func test_claim_node_is_replaced_when_the_owner_changes() -> void:
 	claim.owner = state.captain_for_slot(0).id
 	_runner.step_once()
 	assert_ne(_layer.nodes["claim:7"], neutral)
+
+
+func test_fish_bob_stays_within_its_range_and_moves() -> void:
+	var lo: float = 0.0
+	var hi: float = 0.0
+	for i in 100:
+		var b: float = LootLayer.fish_bob(float(i) * 0.1, 0.0)
+		lo = minf(lo, b)
+		hi = maxf(hi, b)
+	assert_lte(hi, LootLayer.FISH_BOB_TILES)
+	assert_gte(lo, -LootLayer.FISH_BOB_TILES)
+	assert_gt(hi - lo, LootLayer.FISH_BOB_TILES)
+
+
+func test_dock_has_one_to_three_crates() -> void:
+	for x in 10:
+		for y in 10:
+			var n: int = LootLayer.dock_crate_count(Vector2i(x, y))
+			assert_between(n, 1, 3)
+
+
+func test_home_dock_is_two_pier_pieces_crates_and_a_flag() -> void:
+	var cell := Vector2i(4, 4)
+	var node: Node2D = _layer._home_dock_node(0, cell)
+	assert_eq(node.get_child_count(), 2 + LootLayer.dock_crate_count(cell) + 1)
+	node.free()

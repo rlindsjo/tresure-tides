@@ -87,3 +87,19 @@ Round 1 (Sonnet): progress direction, targets (action_tile for fetch/salvage, fl
 | 2 | minor | Offset uses sim `ship.position`, ShipView draws the smoothed position | Skipped: ship is stopped while acting, gap is negligible |
 | 3 | nit | `_process` has no null guard on `_runner` | Skipped: `setup()` always runs before the node enters the tree |
 | 4 | nit | `action_landing` unused (ship.position is the origin) | Skipped: same cell while the action runs |
+
+## M2c-T7 crew walk and beached wrecks (light-sonnet)
+Round 1 (Sonnet): layering, determinism, offset and cache checked; 983 tests green; verdict approve.
+
+| # | severity | finding | outcome |
+|---|---|---|---|
+| 1 | minor | No test of `CrewTrip.path_for` on a real state or of the 0.4/0.6 boundaries | Skipped: small, covered by capture in T9 |
+| 2 | nit | Confirm ShipView's own rotation is 0 (only the sprite rotates) | Checked: true, same as BoatView |
+
+## M2c-T8 fish and home pier (light-sonnet)
+Round 1 (Sonnet): presentation only, no `src/` change; 987 tests green; verdict approve.
+
+| # | severity | finding | outcome |
+|---|---|---|---|
+| 1 | nit | Dock crate tint and offsets are inline magic numbers | Skipped: tune after Playtest 1b |
+| 2 | nit | Gap between the two pier pieces (~0.025 tile) to check on screen | Left for the T9 capture |
