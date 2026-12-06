@@ -113,6 +113,12 @@ func test_from_dict_rejects_malformed_loot() -> void:
 	bad2["wrecks"][0]["tile"] = [99, 0]
 	assert_null(VoyageState.from_dict(bad2), "wreck off the map")
 	bad2 = good.duplicate(true)
+	bad2["wrecks"][0]["landing"] = "x"
+	assert_null(VoyageState.from_dict(bad2), "wreck landing must be a cell")
+	bad2 = good.duplicate(true)
+	bad2["wrecks"][0].erase("landing")
+	assert_null(VoyageState.from_dict(bad2), "wreck landing is required")
+	bad2 = good.duplicate(true)
 	bad2["treasure"][0]["access"] = [0, 99]
 	assert_null(VoyageState.from_dict(bad2), "treasure off the map")
 	bad2 = good.duplicate(true)

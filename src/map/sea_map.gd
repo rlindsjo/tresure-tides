@@ -15,6 +15,8 @@ var home_docks: Array[Vector2i] = []
 var islands: Array[IslandSite] = []
 var wrecks: Array[WreckSite] = []
 var treasure_spots: Array[TreasureSite] = []
+var beach_crates: Array[BeachCrateSite] = []
+## Fish patch points (sea cells).
 var crate_points: Array[Vector2i] = []
 
 
@@ -87,13 +89,16 @@ func to_dict() -> Dictionary:
 	var tr: Array = []
 	for t: TreasureSite in treasure_spots:
 		tr.append(t.to_dict())
+	var beach: Array = []
+	for b: BeachCrateSite in beach_crates:
+		beach.append(b.to_dict())
 	var crates: Array = []
 	for c: Vector2i in crate_points:
 		crates.append([c.x, c.y])
 	return {
 		"width": width, "height": height, "seed": str(seed), "captain_count": captain_count,
 		"tiles": rows, "home_docks": docks, "islands": isl, "wrecks": wr,
-		"treasure_spots": tr, "crate_points": crates,
+		"treasure_spots": tr, "beach_crates": beach, "crate_points": crates,
 	}
 
 
@@ -136,6 +141,11 @@ static func from_dict(d: Dictionary) -> SeaMap:
 		if spot == null:
 			return null
 		m.treasure_spots.append(spot)
+	for b: Variant in d.get("beach_crates", []):
+		var crate: BeachCrateSite = BeachCrateSite.from_dict(b)
+		if crate == null:
+			return null
+		m.beach_crates.append(crate)
 	for c: Variant in d.get("crate_points", []):
 		if not CellCodec.is_cell(c):
 			return null
