@@ -440,4 +440,214 @@ func test_hud_panels_and_buttons_use_the_panel_style() -> void:
 		assert_eq(box.bg_color, PanelStyle.FILL)
 		assert_eq(box.border_color, PanelStyle.BORDER)
 		found += 1
-	assert_eq(found, 3)
+	assert_eq(found, 4)  # timer, status, ranking, ship strip
+
+
+# --- Ship strip and buy button -------------------------------------------
+
+const HARBOUR_DOCK: Vector2i = Vector2i(5, 8)
+
+
+## A HUD on a voyage where captain 1 owns a harbour island and its ship stands
+## stopped on the dock with `purse` gold.
+func _harbour_hud(purse: int) -> Dictionary:
+	var m: SeaMap = SimHelpers.map(SimHelpers.empty_sea(12, 12),
+		[Vector2i(0, 0), Vector2i(0, 11)] as Array[Vector2i])
+	m.islands = [SimHelpers.harbour(1, Vector2i(5, 10), HARBOUR_DOCK)] as Array[IslandSite]
+	var v: Voyage = Voyage.create(m, 1, 100.0, [SLOOP, SLOOP] as Array[int])
+	v.get_state().get_claim(1).owner = 1
+	var ship: Ship = v.get_state().first_ship_of(1)
+	ship.position = Vector2(HARBOUR_DOCK) + Vector2(0.5, 0.5)
+	ship.purse = purse
+	var runner := VoyageRunner.new()
+	runner.paused = true
+	add_child_autofree(runner)
+	runner.setup(v)
+	var view := VoyageView.new()
+	add_child_autofree(view)
+	view.setup(runner, VoyageArt.new())
+	var hud := VoyageHud.new()
+	add_child_autofree(hud)
+	hud.setup(runner, view)
+	return {"voyage": v, "runner": runner, "view": view, "hud": hud}
+
+
+func test_strip_shows_one_button_with_a_single_ship() -> void:
+	assert_eq(_hud.strip_box.get_child_count(), 1)
+
+
+func test_strip_entries_follow_the_fleet_size() -> void:
+	var s: Dictionary = _harbour_hud(10)
+	var hud: VoyageHud = s["hud"]
+	var runner: VoyageRunner = s["runner"]
+	var cmd := BuyShipCommand.new()
+	cmd.ship_id = runner.selection.selected_id
+	assert_true(runner.submit_player(cmd))
+	runner.step_once()
+	assert_eq(hud.strip_box.get_child_count(), 2)
+
+
+func test_strip_buttons_are_at_least_64_px() -> void:
+	for button: Button in _hud.strip_box.get_children():
+		assert_gte(button.get_combined_minimum_size().x, 64.0)
+		assert_gte(button.get_combined_minimum_size().y, 64.0)
+
+
+func test_strip_highlights_the_selected_ship_and_pressing_selects() -> void:
+	var s: Dictionary = _harbour_hud(10)
+	var hud: VoyageHud = s["hud"]
+	var runner: VoyageRunner = s["runner"]
+	var cmd := BuyShipCommand.new()
+	cmd.ship_id = runner.selection.selected_id
+	runner.submit_player(cmd)
+	runner.step_once()
+	var first: Button = hud.strip_box.get_child(0)
+	var second: Button = hud.strip_box.get_child(1)
+	var white: Color = (first.get_theme_stylebox("normal") as StyleBoxFlat).border_color
+	assert_eq(white, Color.WHITE, "the selected ship is outlined")
+	assert_ne((second.get_theme_stylebox("normal") as StyleBoxFlat).border_color, Color.WHITE)
+	second.pressed.emit()
+	assert_eq(runner.selection.selected_id, int(second.get_meta("ship_id")))
+	var now_first: Button = hud.strip_box.get_child(0)
+	var now_second: Button = hud.strip_box.get_child(1)
+	assert_ne((now_first.get_theme_stylebox("normal") as StyleBoxFlat).border_color, Color.WHITE)
+	assert_eq((now_second.get_theme_stylebox("normal") as StyleBoxFlat).border_color, Color.WHITE)
+
+
+func test_pressing_a_strip_button_recentres_the_camera() -> void:
+	var s: Dictionary = _harbour_hud(10)
+	var hud: VoyageHud = s["hud"]
+	var view: VoyageView = s["view"]
+	view.camera.pan_by_screen(Vector2(80, 0))
+	assert_false(view.camera.is_following())
+	(hud.strip_box.get_child(0) as Button).pressed.emit()
+	assert_true(view.camera.is_following())
+
+
+func test_buy_button_is_hidden_away_from_an_own_harbour() -> void:
+	assert_false(_hud.buy_button.visible)
+
+
+func test_buy_button_is_enabled_at_an_own_harbour_with_enough_gold() -> void:
+	var hud: VoyageHud = _harbour_hud(FleetRules.SHIP_PRICE)["hud"]
+	assert_true(hud.buy_button.visible)
+	assert_false(hud.buy_button.disabled)
+	assert_eq(hud.buy_button.text, BuyButtonState.text())
+
+
+func test_buy_button_is_disabled_with_a_reason_when_gold_is_short() -> void:
+	var hud: VoyageHud = _harbour_hud(FleetRules.SHIP_PRICE - 1)["hud"]
+	assert_true(hud.buy_button.visible)
+	assert_true(hud.buy_button.disabled)
+	assert_string_contains(hud.buy_button.text, "Need")
+
+
+func test_buy_button_hides_again_after_the_ship_leaves() -> void:
+	var s: Dictionary = _harbour_hud(10)
+	var hud: VoyageHud = s["hud"]
+	var runner: VoyageRunner = s["runner"]
+	runner.voyage.get_state().first_ship_of(1).position = Vector2(1.5, 1.5)
+	hud.refresh()
+	assert_false(hud.buy_button.visible)
+
+
+func test_pressing_buy_submits_a_buy_command_for_the_selected_ship() -> void:
+	var s: Dictionary = _harbour_hud(10)
+	var hud: VoyageHud = s["hud"]
+	var runner: VoyageRunner = s["runner"]
+	var state: VoyageState = runner.voyage.get_state()
+	var buyer: int = runner.selection.selected_id
+	hud.buy_button.pressed.emit()
+	assert_eq(state.pending.size(), 1)
+	var cmd: Command = state.pending[0]
+	assert_true(cmd is BuyShipCommand)
+	assert_eq(cmd.ship_id, buyer)
+	assert_eq(cmd.captain_id, runner.player_captain_id)
+	runner.step_once()
+	assert_eq(state.ships_of(1).size(), 2)
+	assert_eq(state.get_ship(buyer).purse, 10 - FleetRules.SHIP_PRICE)
+
+
+func test_buy_button_follows_the_selected_ship() -> void:
+	var s: Dictionary = _harbour_hud(10)
+	var hud: VoyageHud = s["hud"]
+	var runner: VoyageRunner = s["runner"]
+	var cmd := BuyShipCommand.new()
+	cmd.ship_id = runner.selection.selected_id
+	runner.submit_player(cmd)
+	runner.step_once()
+	# The new ship sits next to the dock, not on it, with no gold.
+	runner.selection.select(runner.voyage.get_state(), runner.voyage.get_state().ships_of(1)[1].id)
+	assert_false(hud.buy_button.visible)
+	runner.selection.select(runner.voyage.get_state(), runner.voyage.get_state().ships_of(1)[0].id)
+	assert_true(hud.buy_button.visible)
+
+
+func test_status_panel_shows_the_selected_ships_purse() -> void:
+	var s: Dictionary = _harbour_hud(10)
+	var hud: VoyageHud = s["hud"]
+	var runner: VoyageRunner = s["runner"]
+	var cmd := BuyShipCommand.new()
+	cmd.ship_id = runner.selection.selected_id
+	runner.submit_player(cmd)
+	runner.step_once()
+	runner.selection.select(runner.voyage.get_state(), runner.voyage.get_state().ships_of(1)[1].id)
+	assert_eq(hud._purse_label.text, "Gold on board: 0")
+
+
+## The HUD in a real 1280 x 720 viewport (corner pinning needs the parent size).
+func _hud_at_1280x720(purse: int) -> VoyageHud:
+	var sub := SubViewport.new()
+	sub.size = Vector2i(1280, 720)
+	add_child_autofree(sub)
+	var s: Dictionary = _harbour_hud(purse)
+	for key: String in ["runner", "view", "hud"]:
+		var node: Node = s[key]
+		node.get_parent().remove_child(node)
+		sub.add_child(node)
+	return s["hud"]
+
+
+func test_buy_button_does_not_overlap_recentre_minimap_or_status_at_1280x720() -> void:
+	var hud: VoyageHud = _hud_at_1280x720(10)
+	await wait_process_frames(2)
+	hud.recentre_button.visible = true
+	hud._place_corners()
+	var buy: Rect2 = hud.buy_button.get_rect()
+	assert_false(buy.intersects(hud.recentre_button.get_rect()))
+	assert_false(buy.intersects(hud.minimap.get_rect()))
+	assert_false(buy.intersects(hud._status_panel.get_rect()))
+	assert_false(buy.intersects(hud._timer_panel.get_rect()))
+	assert_true(Rect2(Vector2.ZERO, Vector2(1280, 720)).encloses(buy))
+	assert_gte(hud.buy_button.size.y, 48.0)
+
+
+func test_a_full_strip_stays_clear_of_the_status_panel_at_1280x720() -> void:
+	var hud: VoyageHud = _hud_at_1280x720(10)
+	await wait_process_frames(2)
+	var column: Control = hud.strip_box.get_parent().get_parent()
+	for i: int in 2:  # two more ships: the strip's largest size
+		var extra := Ship.new()
+		extra.id = 100 + i
+		extra.captain_id = hud.runner.player_captain_id
+		extra.ship_class = SLOOP
+		hud.runner.voyage.get_state().ships.append(extra)
+	hud.refresh()
+	await wait_process_frames(2)
+	assert_eq(hud.strip_box.get_child_count(), 3)
+	assert_lt(column.get_rect().end.y, hud._status_panel.get_rect().position.y)
+	assert_lt(column.get_rect().end.x, hud.buy_button.get_rect().position.x)
+
+
+func test_minimap_draws_every_own_ship() -> void:
+	var s: Dictionary = _harbour_hud(10)
+	var runner: VoyageRunner = s["runner"]
+	var cmd := BuyShipCommand.new()
+	cmd.ship_id = runner.selection.selected_id
+	runner.submit_player(cmd)
+	runner.step_once()
+	var mine: int = 0
+	for ship: Ship in (s["hud"] as VoyageHud).minimap.shown_ships():
+		if ship.captain_id == runner.player_captain_id:
+			mine += 1
+	assert_eq(mine, 2)
