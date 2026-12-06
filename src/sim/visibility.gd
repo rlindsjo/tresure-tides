@@ -6,7 +6,8 @@ extends RefCounted
 
 ## True if `position` (tile units) is inside the vision octagon
 ## (FogSystem.in_vision) around the viewer's ship, boundary included (the same
-## function the fog uses). The fog measures to tile centres, so callers checking a cell pass Vector2(cell) + Vector2(0.5, 0.5).
+## function the fog uses). The fog measures to tile centres, so callers checking
+## a cell pass Vector2(cell) + Vector2(0.5, 0.5).
 ## False for an unknown viewer.
 static func can_see(state: VoyageState, viewer_id: int, position: Vector2) -> bool:
 	var ship: Ship = state.get_ship(viewer_id)

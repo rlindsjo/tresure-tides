@@ -38,12 +38,12 @@ func test_the_players_ship_is_always_shown() -> void:
 	assert_true(_view(r, r.player_captain_id).visible)
 
 
-func test_a_rival_inside_the_reveal_radius_is_shown() -> void:
+func test_a_rival_inside_the_vision_is_shown() -> void:
 	var r := _setup(5)  # 4 tiles away
 	assert_true(_view(r, _rival(r)).visible)
 
 
-func test_a_rival_beyond_the_reveal_radius_is_hidden() -> void:
+func test_a_rival_beyond_the_vision_is_hidden() -> void:
 	var r := _setup(10)  # 9 tiles away
 	assert_false(_view(r, _rival(r)).visible)
 

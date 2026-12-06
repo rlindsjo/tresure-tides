@@ -31,6 +31,10 @@ func test_in_vision_cuts_the_corners() -> void:
 	assert_false(FogSystem.in_vision(Vector2(4.0, 4.0)))
 	assert_false(FogSystem.in_vision(Vector2(5.5, 5.5)))
 	assert_true(FogSystem.in_vision(Vector2(-4.0, -3.0)))
+	# Tight pair around the corner cut at 5.5 * sqrt(2) / 2 = 3.8891 on each axis.
+	assert_true(FogSystem.in_vision(Vector2(3.888, 3.888)))
+	assert_false(FogSystem.in_vision(Vector2(3.892, 3.892)))
+	assert_almost_eq(FogSystem.VISION_DIAGONAL, 5.5 * sqrt(2.0), 1e-9)
 
 
 func test_reveal_from_a_tile_centre_gives_the_exact_octagon() -> void:
@@ -49,7 +53,6 @@ func test_reveal_flat_side_spans_five_tiles_each_way_along_the_axis() -> void:
 	FogSystem.reveal(c, map, Vector2(15.5, 15.5))
 	for dy: int in range(-2, 3):
 		assert_true(_revealed(c, map, 20, 15 + dy), "dx=5 dy=%d" % dy)
-	assert_true(_revealed(c, map, 20, 15 + 2))
 	assert_false(_revealed(c, map, 20, 15 + 3))
 	assert_false(_revealed(c, map, 21, 15))
 	assert_false(_revealed(c, map, 9, 15))

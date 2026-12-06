@@ -14,7 +14,7 @@ func _place(s: VoyageState, captain_id: int, pos: Vector2) -> void:
 	s.get_ship(captain_id).position = pos
 
 
-func test_can_see_a_point_inside_the_radius() -> void:
+func test_can_see_a_point_inside_the_vision() -> void:
 	var s: VoyageState = _state()
 	_place(s, 1, Vector2(10.0, 10.0))
 	assert_true(Visibility.can_see(s, 1, Vector2(12.0, 11.0)))
@@ -73,7 +73,7 @@ func test_unknown_viewer_sees_nothing() -> void:
 	assert_false(Visibility.is_revealed(s, 999, Vector2i(0, 0)))
 
 
-func test_visible_ships_lists_only_rivals_within_radius() -> void:
+func test_visible_ships_lists_only_rivals_within_vision() -> void:
 	var s: VoyageState = _state()
 	_place(s, 1, Vector2(10.0, 10.0))
 	_place(s, 2, Vector2(14.0, 10.0))
