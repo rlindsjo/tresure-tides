@@ -25,6 +25,8 @@ States: todo, doing, retry, done, failed. Review: full-opus or light-sonnet. The
 | M2c-T6 | done | sonnet | light-sonnet | Boat drawing: boat for claiming and for fetching beach crates and wrecks, using `action_landing` and `action_total_ticks`. Presentation only. |
 | M2c-T7 | done | sonnet | light-sonnet | Crew walking to inland treasure and back (`action_tile`, action progress). Wrecks drawn lying on the beach. |
 | M2c-T8 | done | sonnet | light-sonnet | Silvery bobbing fish with a darker outline (reuse `VoyageArt._draw_fish`). Home pier in two pieces up onto the beach, with a stack of 1-3 darker crates. |
+| M2c-T8b | todo | sonnet | light-sonnet | Owner feedback (Playtest look): the rowing boat must turn around (flip heading) on the return leg to the main boat; it currently keeps its outward heading. Presentation only. |
+| M2c-T8c | todo | sonnet | light-sonnet | Owner feedback: fish need more movement (wider bob, slow drift, tail wiggle), deterministic from tick/id, presentation only. |
 | M2c-T9 | todo | sonnet | light-sonnet | Run `tools/capture.sh` on a scripted replay showing beach fetches and a crew walk. Write the M2c report and the Playtest 1b handoff in `status.md`. Leave frame inspection to the supervisor (note frame paths). |
 
 The auto-loop (`tools/run_milestone.sh`, rules in CLAUDE.md) exists and is being piloted on M2c Session 1; compare its token use (`docs/loop-log.md`) with interactive sessions.
