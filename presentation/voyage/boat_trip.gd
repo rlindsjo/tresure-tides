@@ -6,6 +6,9 @@ extends RefCounted
 
 const OUT_END: float = 0.3
 const BACK_START: float = 0.7
+## The boat stops this far from the ship centre (tiles): at the water's edge,
+## about half up on the sand. Pirates walk the rest of the way.
+const SHORE_REACH_TILES: float = 0.55
 
 
 ## True for the actions that send a boat (dig sends crew on foot instead).
@@ -39,16 +42,25 @@ static func target_cell(state: VoyageState, ship: Ship) -> Vector2i:
 	return Ship.NO_CELL
 
 
+## Full offset (tiles) from the ship centre to the shore target, or null.
+static func target_offset(state: VoyageState, ship: Ship) -> Variant:
+	var cell: Vector2i = target_cell(state, ship)
+	if cell == Ship.NO_CELL:
+		return null
+	return Vector2(cell) + Vector2(0.5, 0.5) - ship.position
+
+
 ## Boat offset from the ship centre in tile units, or null if no boat is out.
+## The boat stops at the water's edge, not at the target.
 static func offset(state: VoyageState, ship: Ship) -> Variant:
 	var r: float = reach(ship.action_kind, ship.action_progress_ticks, ship.action_total_ticks)
 	if r < 0.0:
 		return null
-	var cell: Vector2i = target_cell(state, ship)
-	if cell == Ship.NO_CELL:
+	var full: Variant = target_offset(state, ship)
+	if full == null:
 		return null
-	var target: Vector2 = Vector2(cell) + Vector2(0.5, 0.5) - ship.position
-	return target * r
+	var target: Vector2 = full
+	return target.limit_length(SHORE_REACH_TILES) * r
 
 
 ## True on the leg back to the ship, when the boat must face the ship.
