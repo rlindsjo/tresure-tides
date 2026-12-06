@@ -17,8 +17,8 @@ The full design is in `docs/design.md`. Read it before starting any milestone.
 
 | Model  | Use for |
 |--------|---------|
-| Opus   | Orchestration, architecture and design decisions, code review, hard debugging |
-| Sonnet | Routine implementation, writing tests, presentation code |
+| Opus   | Orchestration, architecture and design decisions, review of core invariants (determinism, economy, combat), hard debugging |
+| Sonnet | Routine implementation, writing tests, presentation code, lightweight review of routine plumbing, presentation and tools |
 | Haiku  | Mechanical work: running checks and summarising output, renames, formatting, listing or importing assets, updating docs from a clear spec |
 
 When starting a subagent, pick its model explicitly. Escalate to a stronger
@@ -31,7 +31,11 @@ model only when the cheaper one has failed or the task needs judgment.
 - **Fixes:** send review findings back to the same implementer (it keeps its context) rather than starting a new agent.
 - **Reports:** agents report in under 40 lines: files changed, choices beyond the spec, the `test.sh` summary line, and failure details only.
 - **Test output:** Implementers and reviewers delegate tools/test.sh execution and output parsing to a Haiku subagent (or bash command returning only the summary line), keeping verbose GUT logs out of Opus's context. The bash form: `timeout 900 tools/test.sh > <scratchpad>/test.log 2>&1; echo "exit $?"; grep -E 'Passing Tests|Failing|ALL CHECKS|FAIL|ERROR' <scratchpad>/test.log | tail -20`, then read the log only around a failure. The orchestrator does the same on `main`.
-- **Review depth by layer:** simulation rules in `src/` get a full review with mutation probes on key rules. Presentation, tools and docs get a lightweight diff review: correctness, determinism, layering and test blockers only, at most 5 findings. Never skip the review or the green `test.sh` before a merge.
+- **Review depth by risk:**
+  - *Core invariants* (determinism, the tick loop, ids and serialisation contracts, economy: loot, banking, prices, income, port safety; combat: paint, drenching; in `src/sim/` and `src/core/`): full Opus review with mutation probes on those rules.
+  - *Routine state plumbing* (adding a command or field, wiring a rule that is already specified, like M2b T2 buying ships), presentation, tools and docs: Sonnet does a lightweight diff review (correctness, determinism, layering and test blockers only, at most 5 findings). Escalate to Opus if a check fails, the reviewer is unsure, or the task turns out to touch a core invariant.
+  - The orchestrator decides the class when briefing the task and records it in the review log.
+  - Never skip the review or the green `test.sh` before a merge.
 
 ## Asking the owner
 
