@@ -5,6 +5,8 @@ extends Node
 ##   replay=res://tests/replays/m1_generated_map.json  replay to play
 ##   speed=4        ticks per frame (1 to 8; the capture runs at 20 fps)
 ##   start_tick=0   fast-forward silently to this tick before the first frame
+##   zoom=1         camera zoom, 0.5 to 2 (CameraClamp.ZOOM_MIN to ZOOM_MAX), decimals allowed
+##   fog_style=mist  fog look: mist, chart or storm (default: FogStyle.DEFAULT)
 ## Example:
 ##   tools/capture.sh res://presentation/capture/replay_capture.tscn 330 "" start_tick=600 speed=5
 
@@ -27,6 +29,8 @@ func _ready() -> void:
 		push_error("replay_capture: cannot load the replay")
 		get_tree().quit(1)
 		return
+	if args["fog_style"] != "":
+		FogStyle.current = FogStyle.parse(args["fog_style"]) as FogStyle.Kind
 	var voyage: Voyage = Voyage.create(replay.build_map(), replay.sim_seed,
 			replay.duration_seconds, replay.ship_classes)
 	if voyage == null:
@@ -46,21 +50,39 @@ func _ready() -> void:
 			for label: Node in toast.get_children():
 				label.queue_free()
 	scene.view.camera.recentre()
+	if args["zoom"] != 1.0:
+		scene.view.camera.zoom_about(args["zoom"] / scene.view.camera.zoom.x,
+				get_viewport().get_visible_rect().size * 0.5)
+		scene.view.camera.recentre()  # zooming stops following; follow the ship again
 
 
 ## Parses "key=value" user args. Returns {"args": {replay: String, speed: int,
-## start_tick: int}} with defaults filled in, or {"error": text} for an unknown
+## start_tick: int, fog_style: String}} with defaults filled in, or {"error": text} for an unknown
 ## key, a malformed argument, a non-integer or out-of-range speed (1 to 8) or a
 ## negative or non-integer start_tick.
 static func parse_args(args: PackedStringArray) -> Dictionary:
-	var out: Dictionary = {"replay": DEFAULT_REPLAY, "speed": DEFAULT_SPEED, "start_tick": 0}
+	var out: Dictionary = {"replay": DEFAULT_REPLAY, "speed": DEFAULT_SPEED, "start_tick": 0,
+			"fog_style": "", "zoom": 1.0}
 	for arg: String in args:
 		var parts: PackedStringArray = arg.split("=", true, 1)
 		if parts.size() != 2 or not out.has(parts[0]):
-			return {"error": "unknown or malformed argument '%s' (use replay=, speed=, start_tick=)" % arg}
+			return {"error": "unknown or malformed argument '%s' (use replay=, speed=, start_tick=, fog_style=, zoom=)" % arg}
 		var key: String = parts[0]
 		var value: String = parts[1]
 		if key == "replay":
+			out[key] = value
+			continue
+		if key == "zoom":
+			if not value.is_valid_float() or value.length() > 9:
+				return {"error": "zoom must be a number, got '%s'" % value}
+			var z: float = float(value)
+			if z < CameraClamp.ZOOM_MIN or z > CameraClamp.ZOOM_MAX:
+				return {"error": "zoom must be %s to %s, got '%s'" % [CameraClamp.ZOOM_MIN, CameraClamp.ZOOM_MAX, value]}
+			out[key] = z
+			continue
+		if key == "fog_style":
+			if FogStyle.parse(value) < 0:
+				return {"error": "fog_style must be mist, chart or storm, got '%s'" % value}
 			out[key] = value
 			continue
 		if not value.is_valid_int() or value.length() > 9:

@@ -7,12 +7,13 @@ extends Control
 ## it never reaches the map as an order.
 
 const WIDTH: float = 220.0
+## Panel-coloured frame between the border line and the map.
+const FRAME: float = 5.0
 const SEA: Color = Color("2a6fa8")
 const SAND: Color = Color("e0cf8a")
 const GRASS: Color = Color("5a9a45")
 const ROCK: Color = Color("77777a")
-const BACKGROUND: Color = Color(0.03, 0.04, 0.08, 0.9)
-const BORDER: Color = Color(0.85, 0.9, 1.0, 0.6)
+const BORDER: Color = PanelStyle.BORDER
 const VIEW_OUTLINE: Color = Color(1, 1, 1, 0.95)
 const TREASURE: Color = Color("ff3b30")
 
@@ -33,11 +34,12 @@ func setup(new_runner: VoyageRunner, new_camera: VoyageCamera) -> void:
 	var map: SeaMap = runner.voyage.get_state().map
 	_map_tiles = Vector2i(map.width, map.height)
 	var aspect: float = float(map.height) / float(map.width)
-	custom_minimum_size = Vector2(WIDTH, roundf(WIDTH * aspect))
+	custom_minimum_size = Vector2(WIDTH, roundf((WIDTH - 2.0 * FRAME) * aspect) + 2.0 * FRAME)
 	size = custom_minimum_size
-	_rect = MinimapGeometry.map_rect(_map_tiles, size)
+	var inner: Rect2 = MinimapGeometry.map_rect(_map_tiles, size - Vector2.ONE * 2.0 * FRAME)
+	_rect = Rect2(inner.position + Vector2.ONE * FRAME, inner.size)
 	_terrain = ImageTexture.create_from_image(_terrain_image(map))
-	_fog = FogImage.new(map.width, map.height, 0)
+	_fog = FogImage.new(map.width, map.height, 0, FogStyle.color_of(FogStyle.current))
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	runner.ticked.connect(_on_ticked)
@@ -116,7 +118,7 @@ func _notification(what: int) -> void:
 func _draw() -> void:
 	if runner == null or _terrain == null:
 		return
-	draw_rect(Rect2(Vector2.ZERO, size), BACKGROUND)
+	draw_rect(Rect2(Vector2.ZERO, size), PanelStyle.FILL)
 	draw_texture_rect(_terrain, _rect, false)
 	if _fog.texture != null:
 		draw_texture_rect(_fog.texture, _rect, false)
