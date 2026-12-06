@@ -35,6 +35,21 @@ func test_crate_kinds_look_different_and_are_about_half_a_tile() -> void:
 	assert_eq(wood.get_width(), ViewConstants.TILE_PX / 2)
 
 
+func test_wood_pile_is_one_pyramid_with_a_shadow_and_is_deterministic() -> void:
+	var img: Image = _art.crate_texture("wood").get_image()
+	# Top log centre, bottom row centres and the corner stay as expected.
+	assert_gt(img.get_pixel(16, 6).a, 0.9)
+	assert_gt(img.get_pixel(6, 24).a, 0.9)
+	assert_gt(img.get_pixel(26, 24).a, 0.9)
+	assert_eq(img.get_pixel(0, 0).a, 0.0)
+	# Soft translucent shadow below the pile.
+	var shadow: Color = img.get_pixel(16, 30)
+	assert_gt(shadow.a, 0.0)
+	assert_lt(shadow.a, 0.9)
+	var again: Image = VoyageArt.new().crate_texture("wood").get_image()
+	assert_eq(again.get_data(), img.get_data())
+
+
 func test_textures_are_loaded_once() -> void:
 	assert_same(_art.ship_texture(0), _art.ship_texture(0))
 	assert_same(_art.treasure_texture(), _art.treasure_texture())
