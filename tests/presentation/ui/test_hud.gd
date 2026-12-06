@@ -46,23 +46,51 @@ func test_buttons_are_at_least_48_px() -> void:
 		assert_gte(button.get_combined_minimum_size().y, 48.0)
 
 
-func test_minimap_tap_toggles_overview_and_is_consumed() -> void:
+func _press_at(local: Vector2) -> InputEventMouseButton:
 	var press := InputEventMouseButton.new()
 	press.button_index = MOUSE_BUTTON_LEFT
 	press.pressed = true
-	_hud.minimap._gui_input(press)
-	assert_true(_view.camera.is_overview())
-	_hud.minimap._gui_input(press)
-	assert_false(_view.camera.is_overview())
+	press.position = local
+	return press
+
+
+func test_minimap_tap_moves_the_camera_there_and_stops_following() -> void:
+	var rect: Rect2 = _hud.minimap._rect
+	_hud.minimap._gui_input(_press_at(rect.position + rect.size * 0.25))
+	assert_false(_view.camera.is_following())
+	var expected: Vector2 = Vector2(30, 10) * 0.25 * 64.0
+	var clamped: Vector2 = CameraClamp.clamp_center(expected, Vector2i(30, 10),
+		_view.camera.get_viewport_rect().size, _view.camera.zoom.x)
+	assert_eq(_view.camera.position, clamped)
+	_hud._process(0.0)
+	assert_true(_hud.recentre_button.visible)
+	_hud.recentre_button.pressed.emit()
+	assert_true(_view.camera.is_following())
+
+
+func test_minimap_drag_keeps_moving_the_view() -> void:
+	var rect: Rect2 = _hud.minimap._rect
+	_hud.minimap._gui_input(_press_at(rect.position + rect.size * 0.5))
+	var first: Vector2 = _view.camera.position
+	var drag := InputEventMouseMotion.new()
+	drag.button_mask = MOUSE_BUTTON_MASK_LEFT
+	drag.position = rect.position + rect.size * Vector2(0.9, 0.5)
+	_hud.minimap._gui_input(drag)
+	assert_gt(_view.camera.position.x, first.x)
+
+
+func test_minimap_hover_without_a_button_does_not_move_the_view() -> void:
+	var hover := InputEventMouseMotion.new()
+	hover.position = Vector2(10, 10)
+	_hud.minimap._gui_input(hover)
+	assert_true(_view.camera.is_following())
 
 
 func test_minimap_ignores_emulated_mouse_events() -> void:
-	var press := InputEventMouseButton.new()
-	press.button_index = MOUSE_BUTTON_LEFT
-	press.pressed = true
+	var press: InputEventMouseButton = _press_at(Vector2(10, 10))
 	press.device = InputEvent.DEVICE_ID_EMULATION
 	_hud.minimap._gui_input(press)
-	assert_false(_view.camera.is_overview())
+	assert_true(_view.camera.is_following())
 
 
 func test_minimap_keeps_the_map_aspect() -> void:
@@ -106,11 +134,6 @@ func test_ranking_shows_the_leader_first() -> void:
 	var first: Label = _hud._ranking_box.get_child(0).get_child(1)
 	assert_true(first.text.contains("Rival"))
 	assert_true(first.text.contains("20"))
-
-
-func test_the_overview_keeps_the_top_panels_clear() -> void:
-	assert_gt(_view.camera.overview_inset.x, 150.0)
-	assert_gt(_view.camera.overview_inset.y, 130.0)
 
 
 func test_minimap_hides_rivals_outside_vision() -> void:
@@ -175,17 +198,8 @@ func test_a_real_tap_on_the_minimap_is_consumed_and_sends_no_order() -> void:
 		e.global_position = at
 		sub.push_input(e)
 	await wait_process_frames(2)
-	assert_true(view.camera.is_overview(), "the tap toggled the overview")
-	# A tap that leaked to the map would order and recentre, ending the overview.
-	for pressed: bool in [true, false]:
-		var e2 := InputEventMouseButton.new()
-		e2.button_index = MOUSE_BUTTON_LEFT
-		e2.pressed = pressed
-		e2.position = at
-		e2.global_position = at
-		sub.push_input(e2)
-	await wait_process_frames(2)
-	assert_false(view.camera.is_overview(), "second tap toggled it back")
+	assert_false(view.camera.is_following(), "the tap moved the camera off the ship")
+	# A tap that leaked to the map would order and recentre, so following would resume.
 	var ship: Ship = v.get_state().get_ship(runner.player_captain_id)
 	assert_eq(ship.order_kind, Ship.OrderKind.NONE)
 	assert_true(ship.path.is_empty())

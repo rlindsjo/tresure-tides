@@ -35,15 +35,15 @@ func test_only_the_axis_that_is_too_small_is_centred() -> void:
 	assert_eq(c.y, -2.0 * T + VIEW.y * 0.5)
 
 
-func test_overview_zoom_fits_the_whole_map_48_by_30() -> void:
-	_check_overview(Vector2i(48, 30))
+func test_fit_zoom_fits_the_whole_map_48_by_30() -> void:
+	_check_fit(Vector2i(48, 30))
 
 
-func test_overview_zoom_fits_the_whole_map_64_by_40() -> void:
-	_check_overview(Vector2i(64, 40))
+func test_fit_zoom_fits_the_whole_map_64_by_40() -> void:
+	_check_fit(Vector2i(64, 40))
 
 
-func _check_overview(map: Vector2i) -> void:
+func _check_fit(map: Vector2i) -> void:
 	var z: float = CameraClamp.fit_zoom(map, VIEW)
 	var shown: Vector2 = VIEW / z
 	var world := Vector2(map) * T
@@ -75,29 +75,3 @@ func test_zooming_keeps_the_point_under_the_cursor_fixed() -> void:
 	assert_almost_eq(before.x, after.x, 0.001)
 	assert_almost_eq(before.y, after.y, 0.001)
 
-
-const VIEW_1280: Vector2 = Vector2(1280, 720)
-
-
-func test_overview_zoom_fits_the_map_into_the_free_band() -> void:
-	var zoom: float = CameraClamp.overview_zoom(Vector2i(64, 40), VIEW_1280, Vector2(170, 150))
-	var map_px: Vector2 = Vector2(64, 40) * 64.0 * zoom
-	assert_lte(map_px.x, 1280.0 + 0.01)
-	assert_lte(map_px.y, 720.0 - 320.0 + 0.01)
-	assert_true(is_equal_approx(map_px.x, 1280.0) or is_equal_approx(map_px.y, 400.0))
-
-
-func test_overview_center_leaves_the_insets_clear_top_and_bottom() -> void:
-	var inset := Vector2(170, 150)
-	var zoom: float = CameraClamp.overview_zoom(Vector2i(64, 40), VIEW_1280, inset)
-	var center: Vector2 = CameraClamp.overview_center(Vector2i(64, 40), zoom, inset)
-	var top_screen: float = 360.0 + (0.0 - center.y) * zoom
-	var bottom_screen: float = 360.0 + (40.0 * 64.0 - center.y) * zoom
-	assert_gte(top_screen, 170.0 - 0.01)
-	assert_lte(bottom_screen, 720.0 - 150.0 + 0.01)
-
-
-func test_overview_with_no_inset_is_the_plain_fit_and_map_middle() -> void:
-	assert_eq(CameraClamp.overview_zoom(Vector2i(64, 40), VIEW_1280, Vector2.ZERO),
-		CameraClamp.fit_zoom(Vector2i(64, 40), VIEW_1280))
-	assert_eq(CameraClamp.overview_center(Vector2i(64, 40), 0.3, Vector2.ZERO), Vector2(2048, 1280))

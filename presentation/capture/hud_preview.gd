@@ -1,13 +1,13 @@
 extends Node2D
 ## Capture scene: the HUD on a generated voyage (seed 14, 4 captains). The
 ## player sails to the nearest crate, goes home and banks, is panned away (the
-## recentre button shows) and finally flips to the overview. Check with:
+## recentre button shows) and finally taps the minimap's top-left corner. Check with:
 ##   tools/capture.sh res://presentation/capture/hud_preview.tscn 240 captures/hud
 
 const SEED: int = 14
 const SPEED: float = 2.0
 const PAN_TICK: int = 330
-const OVERVIEW_TICK: int = 420
+const MINIMAP_TICK: int = 420
 
 var _runner: VoyageRunner
 var _view: VoyageView
@@ -40,8 +40,8 @@ func _on_ticked(_events: Array[GameEvent]) -> void:
 		_send_sail(state.get_captain(_runner.player_captain_id).home_dock)
 	elif state.tick == PAN_TICK:
 		_view.camera.pan_by_screen(Vector2(-400.0, 120.0))
-	elif state.tick == OVERVIEW_TICK:
-		_view.camera.toggle_overview()
+	elif state.tick == MINIMAP_TICK:
+		_view.camera.look_at_tile(Vector2(8.0, 6.0))
 
 
 func _nearest_crate(state: VoyageState) -> Vector2i:

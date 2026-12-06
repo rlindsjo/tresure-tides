@@ -2,8 +2,9 @@ class_name Minimap
 extends Control
 ## Corner minimap: revealed terrain, fog elsewhere, claim owners, the player's
 ## known treasure X (through fog), the player's ship, rivals within sight, and
-## the camera's view rectangle. A tap toggles the camera overview; the tap is
-## consumed here so it never reaches the map as an order.
+## the camera's view rectangle. A tap or drag moves the camera there (it stops
+## following the ship; changed after Playtest 1). Input is consumed here so
+## it never reaches the map as an order.
 
 const WIDTH: float = 220.0
 const SEA: Color = Color("2a6fa8")
@@ -61,18 +62,34 @@ func _refresh() -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	var tap: bool = false
+	var at: Variant = _view_point(event)
+	if at != null and camera != null:
+		camera.look_at_tile(MinimapGeometry.point_to_tile(at, _map_tiles, _rect))
+	if event is InputEventMouseButton or event is InputEventScreenTouch \
+			or event is InputEventScreenDrag or event is InputEventMouseMotion:
+		accept_event()
+
+
+## The local point a tap or drag event asks the camera to move to, or null.
+## Mouse events emulated from touch are ignored (the touch itself is handled).
+func _view_point(event: InputEvent) -> Variant:
 	if event is InputEventMouseButton:
 		var b := event as InputEventMouseButton
-		tap = b.pressed and b.button_index == MOUSE_BUTTON_LEFT \
-				and b.device != InputEvent.DEVICE_ID_EMULATION
+		if b.pressed and b.button_index == MOUSE_BUTTON_LEFT \
+				and b.device != InputEvent.DEVICE_ID_EMULATION:
+			return b.position
+	elif event is InputEventMouseMotion:
+		var m := event as InputEventMouseMotion
+		if (m.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0 \
+				and m.device != InputEvent.DEVICE_ID_EMULATION:
+			return m.position
 	elif event is InputEventScreenTouch:
-		tap = (event as InputEventScreenTouch).pressed
-	if tap and camera != null:
-		camera.toggle_overview()
-	if event is InputEventMouseButton or event is InputEventScreenTouch \
-			or event is InputEventScreenDrag:
-		accept_event()
+		var t := event as InputEventScreenTouch
+		if t.pressed:
+			return t.position
+	elif event is InputEventScreenDrag:
+		return (event as InputEventScreenDrag).position
+	return null
 
 
 func _draw() -> void:
