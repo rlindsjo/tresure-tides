@@ -22,3 +22,12 @@ static func view_rect(view_tiles: Rect2, map_tiles: Vector2i, rect: Rect2) -> Re
 	var a: Vector2 = tile_to_point(view_tiles.position, map_tiles, rect)
 	var b: Vector2 = tile_to_point(view_tiles.end, map_tiles, rect)
 	return Rect2(a, b - a).intersection(rect)
+
+
+## The map position (tile units) under a minimap point; points outside the map
+## rectangle map to the nearest map edge. A degenerate rect gives the map middle.
+static func point_to_tile(point: Vector2, map_tiles: Vector2i, rect: Rect2) -> Vector2:
+	if rect.size.x <= 0.0 or rect.size.y <= 0.0:
+		return Vector2(map_tiles) * 0.5
+	var unit: Vector2 = ((point - rect.position) / rect.size).clamp(Vector2.ZERO, Vector2.ONE)
+	return unit * Vector2(map_tiles)

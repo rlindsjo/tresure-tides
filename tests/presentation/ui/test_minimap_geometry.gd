@@ -40,3 +40,29 @@ func test_view_rect_is_cut_to_the_map_when_the_camera_overhangs() -> void:
 	var view: Rect2 = MinimapGeometry.view_rect(Rect2(Vector2(-4, -2), Vector2(20, 11)), MAP, rect)
 	assert_eq(view.position, rect.position)
 	assert_eq(view.end, Vector2(10, 10) + Vector2(16, 9) * 2.0)
+
+
+func test_point_to_tile_maps_rect_corners_and_centre() -> void:
+	var rect := Rect2(Vector2(10, 20), Vector2(128, 80))
+	assert_eq(MinimapGeometry.point_to_tile(rect.position, MAP, rect), Vector2.ZERO)
+	assert_eq(MinimapGeometry.point_to_tile(rect.end, MAP, rect), Vector2(MAP))
+	assert_eq(MinimapGeometry.point_to_tile(rect.get_center(), MAP, rect), Vector2(32, 20))
+
+
+func test_point_to_tile_clamps_points_outside_the_map_rect() -> void:
+	var rect := Rect2(Vector2(10, 20), Vector2(128, 80))
+	assert_eq(MinimapGeometry.point_to_tile(Vector2(-50, -50), MAP, rect), Vector2.ZERO)
+	# Right of the rect clamps x to 64; y = (30 - 20) / 80 * 40 = 5 tiles.
+	assert_eq(MinimapGeometry.point_to_tile(Vector2(900, 30), MAP, rect), Vector2(64, 5))
+
+
+func test_point_to_tile_inverts_tile_to_point() -> void:
+	var rect := Rect2(Vector2(10, 20), Vector2(128, 80))
+	var tile := Vector2(17.5, 31.0)
+	var back: Vector2 = MinimapGeometry.point_to_tile(MinimapGeometry.tile_to_point(tile, MAP, rect), MAP, rect)
+	assert_almost_eq(back.x, tile.x, 0.001)
+	assert_almost_eq(back.y, tile.y, 0.001)
+
+
+func test_point_to_tile_with_an_empty_rect_is_the_map_middle() -> void:
+	assert_eq(MinimapGeometry.point_to_tile(Vector2(5, 5), MAP, Rect2()), Vector2(32, 20))
