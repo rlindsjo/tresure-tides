@@ -81,6 +81,20 @@ func test_fish_bob_stays_within_its_range_and_moves() -> void:
 	assert_gt(hi - lo, LootLayer.FISH_BOB_TILES)
 
 
+func test_fish_drift_and_wiggle_stay_in_range_and_move() -> void:
+	var drift_hi: float = 0.0
+	var wiggle_hi: float = 0.0
+	for i in 200:
+		var t: float = float(i) * 0.1
+		drift_hi = maxf(drift_hi, absf(LootLayer.fish_drift(t, 1.0)))
+		wiggle_hi = maxf(wiggle_hi, absf(LootLayer.fish_wiggle(t, 1.0)))
+	assert_lte(drift_hi, LootLayer.FISH_DRIFT_TILES)
+	assert_gt(drift_hi, LootLayer.FISH_DRIFT_TILES * 0.5)
+	assert_lte(wiggle_hi, LootLayer.FISH_WIGGLE_RAD)
+	assert_gt(wiggle_hi, LootLayer.FISH_WIGGLE_RAD * 0.5)
+	assert_eq(LootLayer.fish_wiggle(2.5, 0.4), LootLayer.fish_wiggle(2.5, 0.4))
+
+
 func test_dock_has_one_to_three_crates() -> void:
 	for x in 10:
 		for y in 10:
