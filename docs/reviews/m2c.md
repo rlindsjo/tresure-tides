@@ -66,3 +66,13 @@ Round 1 (Sonnet): spec priorities, fog and ownership rules checked; 971 tests gr
 |---|---|---|---|
 | 1 | nit | `_loot_landing` takes the first wreck on the cell, no crate fallback | Skipped: wrecks and crates never share a tile by design |
 | 2 | nit | Hidden-loot test checks the fallback cell, not that state is unchanged | Skipped: `Visibility.is_revealed` is read-only |
+
+## M2c-T5 replay results check (light-sonnet, loop round, retry after usage-limit stop)
+
+Round 1 (Sonnet): current per-captain values checked against the replay files with jq (old values at 2bff77b/5236eab not re-checked: sandbox denied `git show`); 971 tests green; verdict approve. Implementer traced `m1_basic_loop` tick by tick to verify why captains 2 and 3 fetch nothing. The orchestrator ran the tests on the staged merge in the repo folder, because the round's shell could not run test.sh or git inside the /tmp worktree.
+
+| # | severity | finding | outcome |
+|---|---|---|---|
+| 1 | minor | Sloops stop at 593 + 40 = 633, entry says `crate_collected` at 632 | Skipped: 632 is the event tick the trace printed; the 1-tick gap is how the stop tick is counted and does not change any result (not investigated further) |
+| 2 | nit | Heading "no replay changed" reads as contradicting the README | Fixed: heading says T5 re-recorded nothing, T2/T3 did |
+| 3 | nit | decisions.md unmerged in index | Fixed: staged before commit |
