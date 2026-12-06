@@ -4,6 +4,9 @@ extends Camera2D
 ## recentre(). Zoom 0.5 to 2.0; overview(true) fits the whole map.
 
 var runner: VoyageRunner
+## Pixels at the top of the view the overview keeps free, so HUD panels do not
+## cover the map's corners (the HUD sets this).
+var overview_inset_top: float = 0.0
 var _map_tiles: Vector2i = Vector2i.ONE
 var _following: bool = true
 var _overview: bool = false
@@ -62,8 +65,8 @@ func overview(on: bool) -> void:
 		_overview = true
 		_following = false
 		_saved_center = _center
-		_center = Vector2(_map_tiles) * float(ViewConstants.TILE_PX) * 0.5
-		zoom = Vector2.ONE * CameraClamp.fit_zoom(_map_tiles, _view())
+		zoom = Vector2.ONE * CameraClamp.overview_zoom(_map_tiles, _view(), overview_inset_top)
+		_center = CameraClamp.overview_center(_map_tiles, zoom.x, overview_inset_top)
 	else:
 		_overview = false
 		zoom = Vector2.ONE * _saved_zoom
@@ -121,5 +124,6 @@ func _player_pixels() -> Vector2:
 
 
 func _apply() -> void:
-	_center = CameraClamp.clamp_center(_center, _map_tiles, _view(), zoom.x)
+	if not _overview:  # the overview centre is fixed, and may sit off the clamp
+		_center = CameraClamp.clamp_center(_center, _map_tiles, _view(), zoom.x)
 	position = _center

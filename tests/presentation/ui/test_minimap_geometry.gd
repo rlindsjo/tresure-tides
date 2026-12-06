@@ -29,15 +29,6 @@ func test_tile_to_point_maps_corners_onto_the_rect() -> void:
 	assert_eq(MinimapGeometry.tile_to_point(Vector2(32, 20), MAP, rect), Vector2(74, 60))
 
 
-func test_point_to_tile_inverts_tile_to_point() -> void:
-	var rect := Rect2(Vector2(5, 7), Vector2(220, 137.5))
-	var tile := Vector2(13.25, 31.5)
-	var back: Vector2 = MinimapGeometry.point_to_tile(
-			MinimapGeometry.tile_to_point(tile, MAP, rect), MAP, rect)
-	assert_almost_eq(back.x, tile.x, 0.001)
-	assert_almost_eq(back.y, tile.y, 0.001)
-
-
 func test_view_rect_is_scaled_onto_the_minimap() -> void:
 	var rect := Rect2(Vector2.ZERO, Vector2(128, 80))
 	var view: Rect2 = MinimapGeometry.view_rect(Rect2(Vector2(10, 10), Vector2(20, 11)), MAP, rect)

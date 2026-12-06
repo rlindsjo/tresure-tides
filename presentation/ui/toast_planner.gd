@@ -1,5 +1,6 @@
 class_name ToastPlanner
 extends RefCounted
+## Salvage and dig toasts sit at the player's ship (the wreck may be gone).
 ## Turns the player's events into floating toasts {text, tile}; tile is a world
 ## position in tile units. Other captains' events never give a toast.
 ## item_banked events are summed per banking stop: the sum is shown when the
@@ -19,6 +20,9 @@ var _bank_last_tick: int = -1
 func plan(state: VoyageState, events: Array[GameEvent], player_id: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for e: GameEvent in events:
+		if e.type == TimerSystem.EVENT_VOYAGE_ENDED:
+			_flush(state, player_id, out)  # a stop cut short by the end still shows
+			continue
 		if int(e.data.get("captain_id", -1)) != player_id:
 			continue
 		match e.type:
@@ -42,13 +46,14 @@ func _toast_for(state: VoyageState, e: GameEvent, player_id: int) -> Dictionary:
 			if crate != null:
 				return _toast("+1 %s" % e.data["kind"], _center(crate.tile))
 		SalvageSystem.EVENT_WRECK_SALVAGED:
-			var wreck: Wreck = state.get_wreck(int(e.data["wreck_id"]))
-			if wreck != null:
-				return _toast("Salvaged: %s" % _salvage_text(e.data), _center(wreck.tile))
+			# At the ship: a wreck emptied this tick is already gone from the state.
+			var salvager: Ship = state.get_ship(player_id)
+			if salvager != null:
+				return _toast("Salvaged: %s" % _salvage_text(e.data), salvager.position)
 		SalvageSystem.EVENT_TREASURE_DUG:
-			var spot: TreasureSpot = state.get_treasure(int(e.data["spot_id"]))
-			if spot != null:
-				return _toast("Treasure! +%d gold" % int(e.data["gold"]), _center(spot.tile))
+			var digger: Ship = state.get_ship(player_id)
+			if digger != null:
+				return _toast("Treasure! +%d gold" % int(e.data["gold"]), digger.position)
 		TreasureReveal.EVENT_TREASURE_REVEALED:
 			var found: TreasureSpot = state.get_treasure(int(e.data["spot_id"]))
 			if found != null:
