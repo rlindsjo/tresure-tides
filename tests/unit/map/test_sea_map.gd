@@ -19,7 +19,8 @@ func _rich_map() -> SeaMap:
 	m.islands = [isl]
 	var w := WreckSite.new()
 	w.id = 2
-	w.tile = Vector2i(3, 1)
+	w.tile = Vector2i(2, 1)
+	w.landing = Vector2i(3, 1)
 	w.cargo = ["wood", "fish"]
 	w.gold = 2
 	w.map_piece = true
@@ -28,7 +29,13 @@ func _rich_map() -> SeaMap:
 	t.id = 3
 	t.tile = Vector2i(1, 1)
 	t.access = Vector2i(1, 0)
+	t.beach = Vector2i(1, 1)
 	m.treasure_spots = [t]
+	var b := BeachCrateSite.new()
+	b.id = 0
+	b.tile = Vector2i(1, 1)
+	b.landing = Vector2i(0, 1)
+	m.beach_crates = [b]
 	m.crate_points = [Vector2i(2, 2), Vector2i(0, 2)]
 	return m
 
@@ -102,6 +109,17 @@ func test_dict_round_trip_restores_everything() -> void:
 	assert_eq(r.wrecks[0].cargo, ["wood", "fish"] as Array[String])
 	assert_eq(r.treasure_spots[0].access, Vector2i(1, 0))
 	assert_eq(r.crate_points, m.crate_points)
+	assert_eq(r.wrecks[0].landing, Vector2i(3, 1))
+	assert_eq(r.treasure_spots[0].beach, Vector2i(1, 1))
+
+
+func test_sea_map_round_trips_beach_crates() -> void:
+	var m: SeaMap = _rich_map()
+	var r: SeaMap = SeaMap.from_dict(m.to_dict())
+	assert_eq(r.beach_crates.size(), 1)
+	assert_eq(r.beach_crates[0].tile, Vector2i(1, 1))
+	assert_eq(r.beach_crates[0].landing, Vector2i(0, 1))
+	assert_eq(StateHash.of(r.to_dict()), StateHash.of(m.to_dict()))
 
 
 func test_tiles_serialise_as_one_digit_string_per_row() -> void:
@@ -163,6 +181,12 @@ func test_from_dict_rejects_malformed_sites_and_cells() -> void:
 	assert_null(SeaMap.from_dict(d))
 	d = _good()
 	d["wrecks"] = [{"tile": [1]}]
+	assert_null(SeaMap.from_dict(d))
+	d = _good()
+	d["beach_crates"] = [{"tile": [1], "landing": [0, 0]}]
+	assert_null(SeaMap.from_dict(d))
+	d = _good()
+	d["beach_crates"] = [{"tile": [1, 1], "landing": "x"}]
 	assert_null(SeaMap.from_dict(d))
 
 

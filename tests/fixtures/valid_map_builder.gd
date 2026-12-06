@@ -8,6 +8,11 @@ extends RefCounted
 
 const WIDTH: int = 64
 const HEIGHT: int = 40
+## Quadrant-0 sea cells. Wreck 0's beach tile lies south of its landing, wreck
+## 1's east of it; beach crates lie south of theirs.
+const WRECK_LANDINGS: Array[Vector2i] = [Vector2i(6, 10), Vector2i(24, 6)]
+const CRATE_LANDINGS: Array[Vector2i] = [Vector2i(16, 2), Vector2i(28, 16)]
+const FISH_POINTS: Array[Vector2i] = [Vector2i(4, 8), Vector2i(12, 18)]
 
 
 static func build() -> SeaMap:
@@ -23,17 +28,37 @@ static func build() -> SeaMap:
 		for k: int in 2:
 			var w := WreckSite.new()
 			w.id = q * 2 + k
-			w.tile = _mirror([Vector2i(6, 10), Vector2i(24, 6)][k], q)
+			w.landing = _mirror(WRECK_LANDINGS[k], q)
+			w.tile = _mirror(WRECK_LANDINGS[k] + Vector2i(0, 1) if k == 0 else WRECK_LANDINGS[k] + Vector2i(1, 0), q)
 			w.map_piece = w.id < 3
 			m.wrecks.append(w)
+		# Treasure: landing (29,3), beach (30,3), buried 2 steps inland at (30,5).
 		var t := TreasureSite.new()
 		t.id = q
-		t.tile = _mirror(Vector2i(30, 3), q)
+		t.tile = _mirror(Vector2i(30, 5), q)
 		t.access = _mirror(Vector2i(29, 3), q)
-		m.set_kind(t.tile, TileKind.Kind.SAND)
+		t.beach = _mirror(Vector2i(30, 3), q)
+		t.walk_tiles = 2
 		m.treasure_spots.append(t)
-		for c: Vector2i in [Vector2i(4, 8), Vector2i(16, 2), Vector2i(28, 16), Vector2i(12, 18)]:
+		for k: int in 2:
+			var b := BeachCrateSite.new()
+			b.id = q * 2 + k
+			b.landing = _mirror(CRATE_LANDINGS[k], q)
+			b.tile = _mirror(CRATE_LANDINGS[k] + Vector2i(0, 1), q)
+			m.beach_crates.append(b)
+		for c: Vector2i in FISH_POINTS:
 			m.crate_points.append(_mirror(c, q))
+	# One island per quadrant carries every beach tile (scattered, one island
+	# for the fixture's sake); ids follow the harbour and plain islands.
+	for q: int in 4:
+		var isl := IslandSite.new()
+		isl.id = 12 + q
+		for c: Vector2i in [Vector2i(6, 11), Vector2i(25, 6), Vector2i(16, 3), Vector2i(28, 17),
+				Vector2i(30, 3), Vector2i(30, 4), Vector2i(30, 5)]:
+			var cell: Vector2i = _mirror(c, q)
+			isl.tiles.append(cell)
+			m.set_kind(cell, TileKind.Kind.GRASS if c.y >= 4 and c.x == 30 else TileKind.Kind.SAND)
+		m.islands.append(isl)
 	return m
 
 

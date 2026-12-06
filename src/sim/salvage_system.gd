@@ -82,7 +82,7 @@ static func _finish_wreck(state: VoyageState, ship: Ship, captain: Captain, wrec
 			"gold": taken_gold,
 			"cargo": taken, "map_piece": had_piece}))
 	if had_piece:
-		TreasureReveal.reveal_nearest(state, captain, wreck.tile, events)
+		TreasureReveal.reveal_nearest(state, captain, wreck.landing, events)
 	if wreck.is_empty():
 		state.wrecks.erase(wreck)
 		events.append(GameEvent.make(EVENT_WRECK_EMPTIED, state.tick, {"wreck_id": wreck.id}))

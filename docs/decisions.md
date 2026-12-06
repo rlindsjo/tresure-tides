@@ -4,6 +4,15 @@ Newest first. One entry per decision: date, decision, reason, who decided.
 
 Implementation choices of finished milestones (M0, M1 tasks) are in `decisions-archive.md`; search it when a detail is needed.
 
+## 2026-12-06 M2c-T2 map generation (implementer choices)
+- Replays `m1_basic_loop`, `m1_generated_map`, `m2b_fleet` re-recorded with reason "M2c shore loot: beach wrecks and crates, fish patches, inland treasure": new map data (beach wrecks, fish points, beach crates, inland treasure) changes the maps and the state hash; scripts now sail to wreck landings. Basic loop values moved by about 1 gold; the generated and fleet voyages differ because the generator now makes different maps.
+- `Wreck` (sim) gets `landing` now (required in `from_dict`), because the map-piece reveal needs it in T2; T3 adds the rest. The sim still treats `crate_points` as floating crates and still works wrecks from Chebyshev 1.
+- `LandPath` walks only tiles listed in `map.islands` (so home islands are never walkable) and offers `land_tiles` and `steps_from` so the generator builds the land set and each beach's flood once. Reason: speed (1,000-seed validity test).
+- Treasure landing beach is re-resolved whenever the treasure moves (`SitePlacer._free_beach`): the nearest free beach at that moment (other landings and harbour docks as they are then). After the hill climb `_repick_treasure_beaches` re-picks every spot's beach once, in spot order, as the nearest free one at that moment (a beach freed by a later spot is not offered to an earlier one; accepted reading of the spec); the result is kept only if `_layout_ok` and the fairness limit still hold, otherwise the old beaches stay (deterministic, no rng). `_layout_ok` rejects a harbour swap that makes a landing too close to a dock. Treasure tile equal to a wreck tile is rejected.
+- `MapValidator` splits site cells into landings (shared-landing rule) and other cells (distinct-tile rule), so a clash is reported once. Messages say "landing", "fish point", "beach crate".
+- `FleetVoyage` picks its second wreck among wrecks with enough gold to reach the ship price (the new maps have less gold near the player). `ValidMapBuilder` carries all beach tiles on one extra island per quadrant (ids 12 to 15, tiles not contiguous) to stay within the island count.
+- `RETRY_SEED` in `test_map_generator.gd` re-pinned from 1102 to 47 (generation changed).
+
 ## 2026-12-06 M2c starting numbers (orchestrator choice, tune in Playtest 1b)
 - Beach wood crate fetch: 2 s (40 ticks). Reason: 1 wood is worth less than a 3 s wreck, but a stop must cost more than sailing over a crate.
 - Wreck salvage: 3 s, unchanged. Reason: the existing rule; the boat is only drawn.
