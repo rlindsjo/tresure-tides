@@ -67,6 +67,16 @@ func test_home_dock_on_land_is_reported() -> void:
 	assert_true(_has(_problems(m), "home dock 2"))
 
 
+func test_crate_point_beside_a_home_dock_is_reported() -> void:
+	var m: SeaMap = ValidMapBuilder.build()
+	var dock: Vector2i = m.home_docks[1]
+	var spot: Vector2i = dock + Vector2i(0, 1)
+	if not m.is_sailable(spot):
+		spot = dock + Vector2i(0, -1)
+	m.crate_points[0] = spot
+	assert_true(_has(_problems(m), "crate point"))
+
+
 func test_out_of_bounds_crate_point_is_reported_once() -> void:
 	var m: SeaMap = ValidMapBuilder.build()
 	m.crate_points[0] = Vector2i(-1, 5)

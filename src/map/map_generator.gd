@@ -5,7 +5,7 @@ extends RefCounted
 ## Each candidate is built from its own seed (the original for the first, then
 ## seeds derived from it and the attempt number), so the result depends only on
 ## the arguments. Candidates are checked with MapValidator; the first valid one
-## wins. Order of work per candidate: home docks and islets, islands, distance
+## wins. Order of work per candidate: home docks and home islands, islands, distance
 ## fields, then sites (SitePlacer) balanced for fairness.
 
 const MAX_ATTEMPTS: int = 200

@@ -1,7 +1,7 @@
 class_name IslandPlacer
 extends RefCounted
 ## Scatters the 10 to 16 islands over the map. `blocked` marks cells where land
-## may not go (edge margin, home waters, home islets plus one tile of sea
+## may not go (edge margin, home waters, home islands plus one tile of sea
 ## around them); every placed island blocks itself and its 1-tile surround, so
 ## islands are always at least one sea tile apart.
 

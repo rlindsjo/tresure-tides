@@ -2,7 +2,7 @@ extends GutTest
 
 const SEEDS: Array[int] = [1, 2, 3, 42, 777, 2024]
 ## A seed whose first candidate is rejected (found by scanning seeds).
-const RETRY_SEED: int = 463
+const RETRY_SEED: int = 1102
 const RETRY_CAPTAINS: int = 3
 
 
@@ -103,7 +103,7 @@ func test_home_waters_are_free_of_other_islands_and_loot() -> void:
 				assert_gt((c - dock).length_squared(), r2, "seed %d loot %s near dock %s" % [s, c, dock])
 
 
-func test_each_home_dock_has_a_home_islet_beside_it_that_is_not_an_island() -> void:
+func test_each_home_dock_has_a_home_island_beside_it_that_is_not_an_island() -> void:
 	for s: int in SEEDS:
 		var m: SeaMap = _gen(s, 3)
 		for dock: Vector2i in m.home_docks:
@@ -112,8 +112,8 @@ func test_each_home_dock_has_a_home_islet_beside_it_that_is_not_an_island() -> v
 				var n: Vector2i = dock + d
 				if not m.is_sailable(n) and m.in_bounds(n):
 					land += 1
-					assert_eq(_island_of(m, n), -1, "seed %d islet %s is in islands" % [s, n])
-			assert_gt(land, 0, "seed %d dock %s has no islet" % [s, dock])
+					assert_eq(_island_of(m, n), -1, "seed %d home island %s is in islands" % [s, n])
+			assert_gt(land, 0, "seed %d dock %s has no home island" % [s, dock])
 
 
 func test_islands_are_separated_by_at_least_one_sea_tile() -> void:
@@ -130,7 +130,7 @@ func test_islands_are_separated_by_at_least_one_sea_tile() -> void:
 						assert_eq(_body_of(m, a), _body_of(m, b), "seed %d: land %s and %s touch across bodies" % [s, a, b])
 
 
-## Island id for island tiles, 1000 + nearest dock slot for home islet tiles.
+## Island id for island tiles, 1000 + nearest dock slot for home island tiles.
 func _body_of(m: SeaMap, cell: Vector2i) -> int:
 	var id: int = _island_of(m, cell)
 	if id >= 0:
