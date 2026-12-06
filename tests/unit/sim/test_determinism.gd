@@ -183,6 +183,38 @@ func test_generated_three_captain_map_runs_twice_to_the_same_hashes() -> void:
 	assert_true(seen.has(CrateSystem.EVENT_CRATE_COLLECTED))
 
 
+func _two_ships_fetching() -> Voyage:
+	var m: SeaMap = SimHelpers.map(SimHelpers.empty_sea(12, 3),
+		[Vector2i(0, 0), Vector2i(0, 2)] as Array[Vector2i])
+	m.beach_crates = [SimHelpers.beach_crate_site(0, Vector2i(5, 0), Vector2i(5, 1))] \
+		as Array[BeachCrateSite]
+	m.crate_points = [Vector2i(3, 1)] as Array[Vector2i]
+	var v: Voyage = Voyage.create(m, 3, 60.0,
+		[ShipClass.Kind.SLOOP, ShipClass.Kind.SLOOP] as Array[int])
+	for captain_id: int in [1, 2]:
+		v.submit(SimHelpers.sail(v, captain_id, 0, Vector2i(5, 1)))
+	return v
+
+
+func test_two_ships_fetching_on_one_landing_are_deterministic_and_snapshot_safe() -> void:
+	var a: Voyage = _two_ships_fetching()
+	var b: Voyage = _two_ships_fetching()
+	var half: Voyage = _two_ships_fetching()
+	a.run_until_end()
+	b.run_until_end()
+	assert_eq(StateHash.of(a.get_state().to_dict()), StateHash.of(b.get_state().to_dict()))
+	SimHelpers.step_n(half, 100)  # both ships have arrived and one is fetching
+	var restored: VoyageState = VoyageState.from_dict(JSON.parse_string(
+		JSON.stringify(half.get_state().to_dict(), "", true, true)))
+	assert_not_null(restored)
+	Voyage.from_state(restored).run_until_end()
+	assert_eq(StateHash.of(restored.to_dict()), StateHash.of(a.get_state().to_dict()))
+	var wood: int = 0
+	for ship: Ship in a.get_state().ships:
+		wood += ship.cargo.count("wood")
+	assert_gt(wood, 0, "the crate was fetched")
+
+
 func test_generated_map_snapshot_through_json_resumes_to_the_same_final_hash() -> void:
 	var expected: Array[String] = _run(_generated(3), {})
 	for cut: int in [700, 2600, 4400]:

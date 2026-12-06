@@ -4,7 +4,10 @@ extends RefCounted
 
 enum OrderKind { NONE, SAIL, CLAIM }
 ## What the ship is busy doing while stopped. One action at a time.
-enum ActionKind { NONE, SALVAGE, DIG, CLAIM, BANK }
+enum ActionKind { NONE, SALVAGE, DIG, CLAIM, BANK, FETCH }
+
+## "No cell" marker for action_landing / action_tile.
+const NO_CELL: Vector2i = Vector2i(-1, -1)
 
 ## Unique among all ships of a voyage (allocated from VoyageState.ids).
 var id: int = 0
@@ -23,6 +26,13 @@ var purse: int = 0
 var action_kind: int = ActionKind.NONE
 var action_target_id: int = -1
 var action_progress_ticks: int = 0
+## Ticks the current action needs; 0 while there is no action.
+var action_total_ticks: int = 0
+## The cell the action works from (the ship's cell when it started).
+var action_landing: Vector2i = NO_CELL
+## The land tile the boat or crew goes to (crate, wreck or treasure tile);
+## NO_CELL for claim, bank and none.
+var action_tile: Vector2i = NO_CELL
 
 
 func cell() -> Vector2i:
@@ -39,12 +49,16 @@ func can_act(own_kinds: Array[int]) -> bool:
 
 
 ## Counts one more tick of this action (starting it at 0 if it is a different
-## one) and returns the progress so far.
-func advance_action(kind: int, target_id: int) -> int:
-	if action_kind != kind or action_target_id != target_id:
+## one, or the ship is on another cell) and returns the progress so far. A new
+## action records `total_ticks`, the ship's cell as landing and `tile`.
+func advance_action(kind: int, target_id: int, total_ticks: int, tile: Vector2i = NO_CELL) -> int:
+	if action_kind != kind or action_target_id != target_id or action_landing != cell():
 		action_kind = kind
 		action_target_id = target_id
 		action_progress_ticks = 0
+		action_total_ticks = total_ticks
+		action_landing = cell()
+		action_tile = tile
 	action_progress_ticks += 1
 	return action_progress_ticks
 
@@ -53,6 +67,9 @@ func clear_action() -> void:
 	action_kind = ActionKind.NONE
 	action_target_id = -1
 	action_progress_ticks = 0
+	action_total_ticks = 0
+	action_landing = NO_CELL
+	action_tile = NO_CELL
 
 
 func clear_order() -> void:
@@ -72,7 +89,9 @@ func to_dict() -> Dictionary:
 		"order": {"kind": order_kind, "island_id": order_island_id},
 		"cargo": cargo_out, "purse": purse,
 		"action": {"kind": action_kind, "target_id": action_target_id,
-			"progress_ticks": action_progress_ticks},
+			"progress_ticks": action_progress_ticks, "total_ticks": action_total_ticks,
+			"landing": [action_landing.x, action_landing.y],
+			"tile": [action_tile.x, action_tile.y]},
 	}
 
 
@@ -90,9 +109,12 @@ static func from_dict(d: Dictionary) -> Ship:
 		return null
 	if not SimDict.has_num(order, "kind") or not SimDict.has_num(order, "island_id"):
 		return null
-	for key: String in ["kind", "target_id", "progress_ticks"]:
+	for key: String in ["kind", "target_id", "progress_ticks", "total_ticks"]:
 		if not SimDict.has_num(action, key):
 			return null
+	if not CellCodec.is_cell(action.get("landing", null)) \
+			or not CellCodec.is_cell(action.get("tile", null)):
+		return null
 	var cells: Variant = SimDict.array_to_cells(d.get("path", null))
 	if cells == null:
 		return null
@@ -115,8 +137,18 @@ static func from_dict(d: Dictionary) -> Ship:
 		s.cargo.append(item)
 	s.purse = int(d["purse"])
 	s.action_kind = int(action["kind"])
-	if s.action_kind < ActionKind.NONE or s.action_kind > ActionKind.BANK:
+	if s.action_kind < ActionKind.NONE or s.action_kind > ActionKind.FETCH:
 		return null
 	s.action_target_id = int(action["target_id"])
 	s.action_progress_ticks = int(action["progress_ticks"])
+	s.action_total_ticks = int(action["total_ticks"])
+	s.action_landing = CellCodec.to_cell(action["landing"])
+	s.action_tile = CellCodec.to_cell(action["tile"])
+	if s.action_progress_ticks < 0 or s.action_total_ticks < 0:
+		return null
+	if s.action_kind != ActionKind.NONE and s.action_progress_ticks > s.action_total_ticks:
+		return null
+	for c: Vector2i in [s.action_landing, s.action_tile]:
+		if c != NO_CELL and (c.x < 0 or c.y < 0):
+			return null
 	return s

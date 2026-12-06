@@ -57,7 +57,8 @@ static func create(map: SeaMap, seed_value: int, duration_seconds: float,
 	return Voyage.from_state(state)
 
 
-## Crates (kind from the rng, in point order), wrecks, treasure and harbour
+## Fish crates (ids 0..F-1 from crate_points), beach crates (next ids, map
+## order; kind fixed per source, no rng draws), wrecks, treasure and harbour
 ## island claims, each sorted by id.
 static func _add_loot(state: VoyageState) -> void:
 	var map: SeaMap = state.map
@@ -65,7 +66,15 @@ static func _add_loot(state: VoyageState) -> void:
 		var crate := Crate.new()
 		crate.id = i
 		crate.tile = map.crate_points[i]
-		crate.kind = Cargo.KINDS[state.rng.randi_range(0, Cargo.KINDS.size() - 1)]
+		crate.landing = crate.tile
+		crate.kind = "fish"
+		state.crates.append(crate)
+	for site: BeachCrateSite in map.beach_crates:
+		var crate := Crate.new()
+		crate.id = state.crates.size()
+		crate.tile = site.tile
+		crate.landing = site.landing
+		crate.kind = "wood"
 		state.crates.append(crate)
 	for site: WreckSite in map.wrecks:
 		state.wrecks.append(Wreck.from_site(site))
