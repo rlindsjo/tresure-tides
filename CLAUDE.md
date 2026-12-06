@@ -168,5 +168,6 @@ round's findings, with severity and outcome, in `docs/reviews/<milestone>.md`
 - Failure: leave `main` clean, set the row `retry` (or `failed` if it was already `retry`) with a one-line reason in the notes, and end with `LOOP_RESULT: failed`.
 - End states: `done` means row `done`; `needs_owner` means row `todo` plus a `NEEDS_OWNER:` line; `failed` means row `retry` or `failed`.
 - Always end the final message with one line `LOOP_RESULT: done|failed|needs_owner`.
+- The loop script sets a `needs_owner` row to `paused`, removes the `NEEDS_OWNER:` line and continues with other rows; a row that failed twice stays `failed` and is skipped. A row starting `[needs: ID,ID]` runs only when those rows are `done`; the script names the row in the prompt, so do that row, not the first todo row.
 - In headless rounds skip clear points, `pbcopy` and interactive asking: `NEEDS_OWNER` replaces them.
 - Never push. Edit `docs/interventions.md` only to add a true intervention.
