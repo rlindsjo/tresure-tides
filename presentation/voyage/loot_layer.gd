@@ -6,7 +6,7 @@ extends Node2D
 ## an existing node only when its owner changed. Nothing is rebuilt per tick.
 
 ## Longest side on screen, in tiles, of crates and wrecks.
-const CRATE_TILES: float = 0.78
+const CRATE_TILES: float = 1.0
 const WRECK_TILES: float = 1.0
 const TREASURE_TILES: float = 0.8
 ## Tilt (radians) of a beached wreck.
@@ -19,7 +19,8 @@ const PIER_TILES: float = 0.9
 ## land piece spans 0.1-1.0 (sand to water's edge), the sea piece -0.8 to 0.1.
 const PIER_LAND_OFFSET: float = 0.55
 const PIER_SEA_OFFSET: float = -0.35
-const DOCK_CRATE_TILES: float = 0.28
+## Size (tiles) of the dock log pile for a count of 1, 2 and 3.
+const DOCK_PILE_TILES: Array[float] = [0.28, 0.38, 0.48]
 ## Fish sway up and down this far (tiles), this fast (radians per second).
 const FISH_BOB_TILES: float = 0.15
 const FISH_BOB_SPEED: float = 3.0
@@ -138,8 +139,8 @@ func _flag(slot: int) -> Sprite2D:
 
 ## One connected pier in two pieces: a land piece from the sand to the water's
 ## edge and a sea piece out towards the mooring cell. It points from the dock
-## towards the nearest land (`pier_direction`). A stack of 1-3 darker crates
-## stands on the beach end, and the owner's flag at the mooring.
+## towards the nearest land (`pier_direction`). One darker log pile (bigger
+## for a count of 1-3) stands on the beach end, and the owner's flag at the mooring.
 func _home_dock_node(slot: int, cell: Vector2i) -> Node2D:
 	var root := Node2D.new()
 	var tile: float = float(ViewConstants.TILE_PX)
@@ -150,13 +151,10 @@ func _home_dock_node(slot: int, cell: Vector2i) -> Node2D:
 		piece.rotation = dir.angle()
 		root.add_child(piece)
 	var across: Vector2 = Vector2(-dir.y, dir.x)
-	for i in dock_crate_count(cell):
-		var crate: Sprite2D = _sprite(art.crate_texture("wood"), DOCK_CRATE_TILES)
-		crate.modulate = Color(0.62, 0.55, 0.5)
-		# Side by side on the land piece, a second row further inland for the 3rd.
-		var along: float = PIER_LAND_OFFSET + 0.1 + float(i >> 1) * 0.3
-		crate.position = (dir * along + across * (float(i % 2) - 0.5) * 0.34) * tile
-		root.add_child(crate)
+	var pile: Sprite2D = _sprite(art.crate_texture("wood"), DOCK_PILE_TILES[dock_crate_count(cell) - 1])
+	pile.modulate = Color(0.62, 0.55, 0.5)
+	pile.position = (dir * (PIER_LAND_OFFSET + 0.1) + across * 0.2) * tile
+	root.add_child(pile)
 	root.add_child(_flag(slot))
 	return root
 
