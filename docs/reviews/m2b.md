@@ -13,3 +13,11 @@ Per-captain replay results checked unchanged against main (basic loop 25/1, 15/3
 | 3 | nit | Non-ship rejection's ship_id -1 unasserted | Sent back |
 | 4 | note | Presentation still keyed by captain id (runner smoothing, ship views, toasts, HUD, route, minimap, input) | For T3/T4 |
 ### Round 2: all fixed (771/771). Orchestrator checked the fix diff; merged; tools/test.sh passes on main.
+
+## T2 Buying ships
+### Round 1 (Opus reviewer, lightweight diff review at the owner's request: blockers only, max 5): 809/809
+Reason order, ownership, price, cap, placement order and occupancy, id allocation, same-tick buyers and layering all checked correct. Spec corrected: "the buyer's claim action continues" was impossible (buying needs ownership); the tests show that salvage and a claim order for another island survive instead.
+| # | Severity | Finding | Outcome |
+|---|---|---|---|
+| 1 | blocker | `ship_bought` event stored `cell` as a Vector2i, not `[x, y]` like every other event (not JSON or plain-dict safe, rule 6) | Sent back |
+### Round 2: fixed (809/809). Orchestrator checked the fix diff; merged; tools/test.sh passes on main.

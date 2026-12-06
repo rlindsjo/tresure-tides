@@ -119,8 +119,9 @@ so presentation knows when to show the button at all.
 unclaimed island, 9 gold, fleet of 3) and the first-failing order; exact 10
 gold leaves 0; placement order N first, skipping land and occupied cells,
 fallback to the dock; new ship id > all ids; event fields; the new ship can
-be ordered next tick and its cargo/purse are separate; the buyer's claim or
-salvage action continues; serialisation and replay round-trip of a voyage
+be ordered next tick and its cargo/purse are separate; the buyer's salvage
+action and any claim order for another island continue (a claim action on
+this island cannot exist: buying needs ownership); serialisation and replay round-trip of a voyage
 with a purchase; determinism with purchases by two captains on the same
 tick (lower captain first, by command order).
 
