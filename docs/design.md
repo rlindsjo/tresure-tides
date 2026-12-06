@@ -96,10 +96,13 @@ A sloop crosses the largest map in about 18 seconds, so every trip home to bank 
 
 | Source | Yield | How |
 | --- | --- | --- |
-| Floating crate | 1 wood or fish | Sail over it; respawns |
-| Wreck | 2 to 4 cargo, some gold | Stop beside it for 3 s |
-| Treasure spot | 5 gold | Revealed by map pieces and bottles |
+| Fish crate | 1 fish | Floats at sea; sail over it; respawns |
+| Wood crate | 1 wood | On a beach; stop beside it while a boat fetches it; respawns |
+| Wreck | 2 to 4 cargo, some gold | Beached; stop beside it for 3 s while a boat salvages it |
+| Treasure spot | 5 gold | Revealed by map pieces and bottles; may lie inland: the crew rows ashore and walks to it, so inland spots take longer |
 | Claimed island | 1 gold every 20 s while held | Dock for 3 s to raise your flag |
+
+The sea is for sailing, fighting and fishing; loot on land is fetched by the ship's boat, and inland treasure on foot. Boats and crew are drawn only: the simulation rule is the ship's stop timer (owner, 2026-12-06).
 
 **Merchant ships and safe harbours**
 
@@ -271,7 +274,7 @@ The voyage is built and balanced first, then the harbour, then the platform expo
 
 ```mermaid
 flowchart LR
-  M0[M0 Setup] --> M1[M1 Simulation core] --> M2[M2 Playable voyage<br/>Playtest 1] --> M3[M3 Rivals and trade]
+  M0[M0 Setup] --> M1[M1 Simulation core] --> M2[M2 Playable voyage<br/>Playtest 1] --> M2b[M2b Fleet] --> M2c[M2c Shore loot<br/>Playtest 1b] --> M3[M3 Rivals and trade]
   M3 --> M4[M4 Full voyage<br/>Playtest 2] --> M5[M5 Harbour] --> M6[M6 Platforms<br/>Playtest 3] -.-> M7[M7 Stretch]
 ```
 
@@ -280,7 +283,8 @@ flowchart LR
 | M0 Setup | Godot project, the tool scripts including the layer check, a sample test, pinned Godot version | `test.sh` passes; `capture.sh` writes frames of an empty scene | None |
 | M1 Simulation core | Map generation at full size, sailing at set speeds, loot, banking, timer, all headless | Unit, determinism and map-validity tests pass | None |
 | M2 Playable voyage | Map, ships and fog drawn; touch and mouse orders; minimap; HUD | A replayed voyage captures frames showing the ship sailing and collecting | Playtest 1: sailing feel, map size |
-| M2b Fleet | Several ships per captain in the simulation, buying ships at claimed harbour islands, ship selection and the ship strip | Unit, determinism and replay tests pass; a replayed voyage captures frames of a player buying and ordering a second ship | Playtest 1b: fleet control |
+| M2b Fleet | Several ships per captain in the simulation, buying ships at claimed harbour islands, ship selection and the ship strip | Unit, determinism and replay tests pass; a replayed voyage captures frames of a player buying and ordering a second ship | None (Playtest 1b after M2c) |
+| M2c Shore loot | Wood crates and wrecks on beaches, fish at sea, inland treasure reached on foot, boats and crew drawn for fetching, digging and claiming | Unit, map-validity, determinism and replay tests pass; a replayed voyage captures frames of a boat fetching beach loot and crew walking to treasure | Playtest 1b: fleet control and shore loot |
 | M3 Rivals and trade | Paint shots, fouling, merchant ships, port safety, 5 AI personalities, 3 difficulty levels | 200-voyage simulation per mode meets the balance targets | None |
 | M4 Full voyage | Events, catch-up, the three timed modes, end screen, sound | Replays cover every event; balance targets still met | Playtest 2: fun and readability |
 | M5 Harbour | Buildings, production, upgrades, chart choice, save and load | Save round-trip passes; a 20-session economy simulation reaches full upgrade in 5 to 8 hours | None |

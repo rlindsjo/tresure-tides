@@ -8,7 +8,7 @@ Delivers: several ships per captain in the simulation, buying ships at claimed
 harbour islands, ship selection and the ship strip.
 Done when: unit, determinism and replay tests pass (`tools/test.sh`), and a
 replayed voyage captures frames of the player buying and ordering a second
-ship. Human gate: Playtest 1b (fleet control).
+ship. Human gate: none; Playtest 1b moved after M2c Shore loot (owner, 2026-12-06).
 
 ## Ground rules
 
