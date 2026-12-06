@@ -44,3 +44,12 @@ func test_ship_scale_makes_the_ship_about_one_and_a_fifth_tiles_long() -> void:
 	var tex: Texture2D = _art.ship_texture(0)
 	var length_tiles: float = tex.get_height() * ViewConstants.SHIP_SCALE / ViewConstants.TILE_PX
 	assert_almost_eq(length_tiles, 1.2, 0.02)
+
+
+func test_fish_texture_is_silvery_with_a_darker_outline_and_no_box() -> void:
+	var img: Image = _art.crate_texture("fish").get_image()
+	assert_eq(img.get_pixel(1, 1).a, 0.0)
+	var body: Color = img.get_pixel(15, 16)
+	var rim: Color = img.get_pixel(7, 16)
+	assert_gt(body.a, 0.0)
+	assert_gt(body.get_luminance(), rim.get_luminance())

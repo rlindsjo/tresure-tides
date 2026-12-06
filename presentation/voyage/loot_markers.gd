@@ -8,7 +8,7 @@ const FLAG_W: int = 28
 const FLAG_H: int = 56
 const POLE_X: int = 6
 const PIER_W: int = 32
-const PIER_H: int = 20
+const PIER_H: int = 12
 const NEUTRAL_COLOR: Color = Color("f4f1e6")
 
 var _flags: Dictionary = {}
@@ -49,7 +49,8 @@ func _draw_flag(colour: Color) -> Texture2D:
 	return ImageTexture.create_from_image(img)
 
 
-## Brown planks seen from above.
+## One piece of the home pier: brown planks seen from above. The pier is two of
+## these in a row, running up the screen onto the beach.
 func pier_texture() -> Texture2D:
 	if _pier == null:
 		var img: Image = Image.create(PIER_W, PIER_H, false, Image.FORMAT_RGBA8)
