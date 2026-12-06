@@ -162,7 +162,7 @@ func _draw_ships(state: VoyageState) -> void:
 	for ship: Ship in shown_ships():
 		var captain: Captain = state.get_captain(ship.captain_id)
 		var color: Color = ViewConstants.slot_color(captain.slot if captain != null else 0)
-		var at: Vector2 = _point(runner.smoothed_position(ship.captain_id))
+		var at: Vector2 = _point(runner.smoothed_position(ship.id))
 		var is_player: bool = ship.captain_id == runner.player_captain_id
 		draw_circle(at, 7.0 if is_player else 6.0, Color.WHITE)
 		draw_circle(at, 4.5 if is_player else 3.5, color)

@@ -201,3 +201,56 @@ func test_trackpad_magnify_zooms_and_pan_moves() -> void:
 	p.delta = Vector2(1, 0)
 	_input.handle_event(p, 10)
 	assert_false(_cam.is_following())
+
+
+## Adds a second player ship 4 tiles right of the first and returns it.
+func _add_second_ship() -> Ship:
+	return SimHelpers.add_ship(_runner.voyage, _runner.player_captain_id, Vector2i(24, 15))
+
+
+func _tap(pos: Vector2) -> void:
+	_input.handle_event(_touch(true, pos), 0)
+	_input.handle_event(_touch(false, pos), 100)
+
+
+func test_a_tap_on_an_own_ship_selects_it_and_sends_no_order() -> void:
+	_build()
+	var second: Ship = _add_second_ship()
+	_tap(_cam.world_to_screen(second.position))
+	assert_eq(_runner.selection.selected_id, second.id)
+	_runner.step_once()
+	assert_true(_ship().path.is_empty())
+	assert_true(second.path.is_empty())
+
+
+func test_a_tap_within_the_select_radius_selects() -> void:
+	_build()
+	var second: Ship = _add_second_ship()
+	_tap(_cam.world_to_screen(second.position) + Vector2(ShipHitTest.SELECT_RADIUS_PX - 2.0, 0))
+	assert_eq(_runner.selection.selected_id, second.id)
+
+
+func test_a_tap_elsewhere_orders_the_selected_ship_by_its_id() -> void:
+	_build()
+	var second: Ship = _add_second_ship()
+	_runner.selection.select(_runner.voyage.get_state(), second.id)
+	_tap(_screen_of(-6))
+	_runner.step_once()
+	assert_false(second.path.is_empty(), "the selected ship got the order")
+	assert_true(_ship().path.is_empty(), "the other ship did not")
+
+
+func test_a_long_press_cancels_only_the_selected_ships_order() -> void:
+	_build()
+	var second: Ship = _add_second_ship()
+	_runner.submit_player(SimHelpers.sail(_runner.voyage, _runner.player_captain_id, 0, Vector2i(30, 15)))
+	var other: SailToCommand = SimHelpers.sail(_runner.voyage, _runner.player_captain_id, 0, Vector2i(30, 12))
+	other.ship_id = second.id
+	_runner.submit_player(other)
+	_runner.step_once()
+	_runner.selection.select(_runner.voyage.get_state(), second.id)
+	_input.handle_event(_touch(true, Vector2(100, 100)), 0)
+	_input.process_at(600)
+	_runner.step_once()
+	assert_true(second.path.is_empty(), "selected ship cancelled")
+	assert_false(_ship().path.is_empty(), "the other ship keeps sailing")

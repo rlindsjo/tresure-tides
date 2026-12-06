@@ -192,3 +192,50 @@ func test_real_sim_a_banking_stop_gives_one_summed_toast() -> void:
 	var toasts: Array[Dictionary] = _run_real(v, 80)
 	assert_eq(toasts.size(), 1)
 	assert_eq(toasts[0]["text"], "Banked 7 gold, 2 wood, 1 fish")
+
+
+func test_rejection_toast_sits_at_the_ship_the_event_names() -> void:
+	var second := Ship.new()
+	second.id = 77
+	second.captain_id = _player
+	second.position = Vector2(9.5, 4.5)
+	_state.ships.append(second)
+	var toasts: Array[Dictionary] = _plan([_event(CommandSystem.EVENT_ORDER_REJECTED,
+		{"captain_id": _player, "ship_id": 77, "reason": "unreachable"})] as Array[GameEvent])
+	assert_eq(toasts[0]["tile"], second.position)
+
+
+func test_salvage_and_dig_toasts_sit_at_the_ship_the_event_names() -> void:
+	var second := Ship.new()
+	second.id = 77
+	second.captain_id = _player
+	second.position = Vector2(9.5, 4.5)
+	_state.ships.append(second)
+	var salvaged: Array[Dictionary] = _plan([_event(SalvageSystem.EVENT_WRECK_SALVAGED,
+		{"captain_id": _player, "ship_id": 77, "gold": 2, "cargo": []})] as Array[GameEvent])
+	assert_eq(salvaged[0]["tile"], second.position)
+	var dug: Array[Dictionary] = _plan([_event(SalvageSystem.EVENT_TREASURE_DUG,
+		{"captain_id": _player, "ship_id": 77, "gold": 5})] as Array[GameEvent])
+	assert_eq(dug[0]["tile"], second.position)
+
+
+func test_the_players_ship_bought_says_new_sloop_at_the_new_ship() -> void:
+	var toasts: Array[Dictionary] = _plan([_event(ShipPurchase.EVENT_SHIP_BOUGHT,
+		{"captain_id": _player, "ship_id": 5, "buyer_ship_id": 1, "island_id": 0,
+			"price": 10, "cell": [6, 7]})] as Array[GameEvent])
+	assert_eq(toasts[0]["text"], "New sloop!")
+	assert_eq(toasts[0]["tile"], Vector2(6.5, 7.5))
+
+
+func test_a_rivals_ship_bought_gives_no_toast() -> void:
+	var toasts: Array[Dictionary] = _plan([_event(ShipPurchase.EVENT_SHIP_BOUGHT,
+		{"captain_id": _rival, "ship_id": 5, "cell": [6, 7]})] as Array[GameEvent])
+	assert_eq(toasts.size(), 0)
+
+
+func test_buy_rejections_have_readable_texts() -> void:
+	assert_eq(ToastPlanner.rejected_text("not_enough_gold"), "Not enough gold")
+	assert_eq(ToastPlanner.rejected_text("fleet_full"), "Fleet is full")
+	assert_eq(ToastPlanner.rejected_text("not_at_own_harbour"), "Go to your harbour first")
+	assert_eq(ToastPlanner.rejected_text("not_your_ship"), "That's not your ship")
+	assert_eq(ToastPlanner.rejected_text("unreachable"), "Can't sail there")

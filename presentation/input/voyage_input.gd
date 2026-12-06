@@ -1,6 +1,7 @@
 class_name VoyageInput
 extends Node
-## Touch and mouse input for the voyage: tap = order, long-press or right click
+## Touch and mouse input for the voyage: tap = select an own ship or order the
+## selected ship, long-press or right click
 ## = cancel, drag = pan, pinch or wheel = zoom. Uses _unhandled_input so taps
 ## on HUD controls never reach the map.
 
@@ -62,16 +63,23 @@ func _handle(gestures: Array[GestureTracker.Gesture]) -> void:
 			GestureTracker.Kind.TAP:
 				_order_at(g.position)
 			GestureTracker.Kind.LONG_PRESS:
-				_cancel_first_ship()
+				_cancel_selected()
 			GestureTracker.Kind.DRAG:
 				camera.pan_by_screen(g.delta)
 			GestureTracker.Kind.ZOOM:
 				camera.zoom_about(g.factor, g.position)
 
 
-## Fleet selection comes in T3; until then orders go to the captain's first ship.
-func _cancel_first_ship() -> void:
-	var ship: Ship = runner.voyage.get_state().first_ship_of(runner.player_captain_id)
+## Own ships' drawn positions on screen, by ship id.
+func ship_screen_positions() -> Dictionary:
+	var out: Dictionary = {}
+	for ship: Ship in runner.voyage.get_state().ships_of(runner.player_captain_id):
+		out[ship.id] = camera.world_to_screen(runner.smoothed_position(ship.id))
+	return out
+
+
+func _cancel_selected() -> void:
+	var ship: Ship = runner.selected_ship()
 	if ship == null:
 		return
 	var cmd := CancelCommand.new()
@@ -79,11 +87,16 @@ func _cancel_first_ship() -> void:
 	runner.submit_player(cmd)
 
 
+## A tap on an own ship selects it; any other tap orders the selected ship.
 func _order_at(screen: Vector2) -> void:
 	var state: VoyageState = runner.voyage.get_state()
 	if state.ended:
 		return
-	var ship: Ship = state.first_ship_of(runner.player_captain_id)
+	var hit: int = ShipHitTest.pick(screen, ship_screen_positions())
+	if hit >= 0:
+		runner.selection.select(state, hit)
+		return
+	var ship: Ship = runner.selected_ship()
 	if ship == null:
 		return
 	var cmd: Command = OrderPicker.pick(state, runner.player_captain_id, ship.id,

@@ -1,6 +1,7 @@
 class_name ToastPlanner
 extends RefCounted
-## Salvage and dig toasts sit at the player's ship (the wreck may be gone).
+## Salvage, dig and rejected-order toasts sit at the ship the event names (the
+## wreck may be gone).
 ## Turns the player's events into floating toasts {text, tile}; tile is a world
 ## position in tile units. Other captains' events never give a toast.
 ## item_banked events are summed per banking stop: the sum is shown when the
@@ -9,6 +10,7 @@ extends RefCounted
 
 const IDLE_TICKS: int = BankingSystem.ITEM_TICKS * 2
 const REJECTED_TEXT: String = "Can't sail there"
+const BOUGHT_TEXT: String = "New sloop!"
 
 var _bank_gold: int = 0
 var _bank_wood: int = 0
@@ -47,11 +49,11 @@ func _toast_for(state: VoyageState, e: GameEvent, player_id: int) -> Dictionary:
 				return _toast("+1 %s" % e.data["kind"], _center(crate.tile))
 		SalvageSystem.EVENT_WRECK_SALVAGED:
 			# At the ship: a wreck emptied this tick is already gone from the state.
-			var salvager: Ship = state.first_ship_of(player_id)
+			var salvager: Ship = _ship_of(state, e, player_id)
 			if salvager != null:
 				return _toast("Salvaged: %s" % _salvage_text(e.data), salvager.position)
 		SalvageSystem.EVENT_TREASURE_DUG:
-			var digger: Ship = state.first_ship_of(player_id)
+			var digger: Ship = _ship_of(state, e, player_id)
 			if digger != null:
 				return _toast("Treasure! +%d gold" % int(e.data["gold"]), digger.position)
 		TreasureReveal.EVENT_TREASURE_REVEALED:
@@ -63,10 +65,34 @@ func _toast_for(state: VoyageState, e: GameEvent, player_id: int) -> Dictionary:
 		IncomeSystem.EVENT_ISLAND_INCOME:
 			return _island_toast(state, int(e.data["island_id"]), "+%d gold" % int(e.data["gold"]))
 		CommandSystem.EVENT_ORDER_REJECTED:
-			var ship: Ship = state.first_ship_of(player_id)
+			var ship: Ship = _ship_of(state, e, player_id)
 			if ship != null:
-				return _toast(REJECTED_TEXT, ship.position)
+				return _toast(rejected_text(String(e.data.get("reason", ""))), ship.position)
+		ShipPurchase.EVENT_SHIP_BOUGHT:
+			var cell: Array = e.data.get("cell", [])
+			if cell.size() == 2:
+				return _toast(BOUGHT_TEXT, _center(Vector2i(int(cell[0]), int(cell[1]))))
 	return {}
+
+
+## The ship an event is about: its ship_id, else the player's first ship.
+func _ship_of(state: VoyageState, e: GameEvent, player_id: int) -> Ship:
+	var ship: Ship = state.get_ship(int(e.data.get("ship_id", -1)))
+	return ship if ship != null else state.first_ship_of(player_id)
+
+
+## Readable text for an order_rejected reason.
+static func rejected_text(reason: String) -> String:
+	match reason:
+		ShipPurchase.REASON_NOT_ENOUGH_GOLD:
+			return "Not enough gold"
+		ShipPurchase.REASON_FLEET_FULL:
+			return "Fleet is full"
+		ShipPurchase.REASON_NOT_AT_HARBOUR:
+			return "Go to your harbour first"
+		"not_your_ship":
+			return "That's not your ship"
+	return REJECTED_TEXT
 
 
 func _salvage_text(data: Dictionary) -> String:

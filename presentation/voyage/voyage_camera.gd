@@ -1,6 +1,6 @@
 class_name VoyageCamera
 extends Camera2D
-## Follows the player's ship; dragging stops that until the next order or
+## Follows the player's selected ship; dragging stops that until the next order or
 ## recentre(). centre_on() (a minimap tap) moves the view and also stops
 ## following. Zoom 0.5 to 2.0.
 
@@ -16,7 +16,7 @@ func setup(new_runner: VoyageRunner) -> void:
 	var map: SeaMap = runner.voyage.get_state().map
 	_map_tiles = Vector2i(map.width, map.height)
 	zoom = Vector2.ONE
-	_center = _player_pixels()
+	_center = _followed_pixels()
 	_apply()
 
 
@@ -24,7 +24,7 @@ func _process(_delta: float) -> void:
 	if runner == null:
 		return
 	if _following:
-		_center = _player_pixels()
+		_center = _followed_pixels()
 	_apply()
 
 
@@ -36,7 +36,7 @@ func is_following() -> bool:
 func recentre() -> void:
 	_following = true
 	if runner != null:
-		_center = _player_pixels()
+		_center = _followed_pixels()
 		_apply()
 
 
@@ -72,6 +72,11 @@ func screen_to_world(screen: Vector2) -> Vector2:
 	return CameraClamp.screen_to_world(screen, _center, _view(), zoom.x)
 
 
+## Where a world position (tile units) is drawn on screen.
+func world_to_screen(tile_pos: Vector2) -> Vector2:
+	return _view() * 0.5 + (tile_pos * float(ViewConstants.TILE_PX) - _center) * zoom.x
+
+
 ## The tile under a screen position.
 func screen_to_cell(screen: Vector2) -> Vector2i:
 	var world: Vector2 = screen_to_world(screen) / float(ViewConstants.TILE_PX)
@@ -88,8 +93,11 @@ func _view() -> Vector2:
 	return get_viewport_rect().size
 
 
-func _player_pixels() -> Vector2:
-	return runner.smoothed_position(runner.player_captain_id) * float(ViewConstants.TILE_PX)
+func _followed_pixels() -> Vector2:
+	var ship: Ship = runner.selected_ship()
+	if ship == null:
+		return _center
+	return runner.smoothed_position(ship.id) * float(ViewConstants.TILE_PX)
 
 
 func _apply() -> void:
