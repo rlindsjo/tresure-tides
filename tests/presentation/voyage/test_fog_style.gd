@@ -38,3 +38,14 @@ func test_fog_layer_material_uses_the_current_style_colour() -> void:
 	var mat := layer.sprite().material as ShaderMaterial
 	var c: Color = mat.get_shader_parameter("fog_color")
 	assert_eq(c.to_html(false), FogStyle.color_of(FogStyle.current).to_html(false))
+
+
+func test_hud_buttons_use_the_panel_fill_and_border() -> void:
+	var button := Button.new()
+	add_child_autofree(button)
+	PanelStyle.style_button(button)
+	var normal := button.get_theme_stylebox("normal") as StyleBoxFlat
+	assert_eq(normal.bg_color, PanelStyle.FILL)
+	assert_eq(normal.border_color, PanelStyle.BORDER)
+	var hover := button.get_theme_stylebox("hover") as StyleBoxFlat
+	assert_ne(hover.bg_color, PanelStyle.FILL)

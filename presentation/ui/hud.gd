@@ -212,4 +212,5 @@ func _button(text: String) -> Button:
 	button.text = text
 	button.custom_minimum_size = BUTTON_SIZE
 	button.add_theme_font_size_override("font_size", FONT_SIZE)
+	PanelStyle.style_button(button)
 	return button

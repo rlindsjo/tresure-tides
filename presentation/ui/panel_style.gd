@@ -20,3 +20,19 @@ static func make() -> StyleBoxFlat:
 	style.set_corner_radius_all(CORNER_RADIUS)
 	style.set_content_margin_all(CONTENT_MARGIN)
 	return style
+
+
+## Button look: same fill, border and corners as panels; lighter on hover,
+## darker when pressed.
+static func style_button(button: Button) -> void:
+	var hover: StyleBoxFlat = make()
+	hover.bg_color = FILL.lightened(0.18)
+	var pressed: StyleBoxFlat = make()
+	pressed.bg_color = FILL.darkened(0.25)
+	button.add_theme_stylebox_override("normal", make())
+	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_stylebox_override("pressed", pressed)
+	button.add_theme_stylebox_override("focus", hover)
+	button.add_theme_color_override("font_color", Color.WHITE)
+	button.add_theme_color_override("font_hover_color", Color.WHITE)
+	button.add_theme_color_override("font_pressed_color", Color.WHITE)

@@ -16,6 +16,19 @@ uniform float noise_amount : hint_range(0.0, 0.2) = 0.04;  // subtle mist grain
 
 varying vec4 tint;  // vertex colour incl. modulate (COLOR in fragment() also has the texture)
 
+float hash21(vec2 p) {
+	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+}
+
+// Bilinear value noise with smoothstep weights: no visible grid.
+float value_noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
+			mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
 void vertex() {
 	tint = COLOR;
 }
@@ -32,9 +45,9 @@ void fragment() {
 	a += texture(TEXTURE, UV + vec2(0.0, px.y)).a * 2.0;
 	a += texture(TEXTURE, UV + vec2(0.0, -px.y)).a * 2.0;
 	a /= 16.0;
-	// Cheap value-like noise, fixed to the map (UV), so the fog does not swim.
-	vec2 g = UV / TEXTURE_PIXEL_SIZE * 3.0;
-	float n = fract(sin(dot(floor(g), vec2(12.9898, 78.233))) * 43758.5453);
+	// Smooth two-octave value noise fixed to the map: features of a few tiles.
+	vec2 g = UV / TEXTURE_PIXEL_SIZE;
+	float n = value_noise(g / 3.0) * 0.65 + value_noise(g / 1.4 + 17.0) * 0.35;
 	vec3 rgb = fog_color * (1.0 + (n - 0.5) * 2.0 * noise_amount);
 	COLOR = vec4(rgb, smoothstep(edge_low, edge_high, a)) * tint;
 }

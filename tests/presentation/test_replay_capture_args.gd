@@ -8,13 +8,13 @@ func _parse(list: Array[String]) -> Dictionary:
 func test_defaults_when_no_args() -> void:
 	var out: Dictionary = _parse([])
 	assert_eq(out["args"], {"replay": ReplayCapture.DEFAULT_REPLAY, "speed": 4, "start_tick": 0,
-			"fog_style": ""})
+			"fog_style": "", "zoom": 1})
 
 
 func test_valid_args_are_read() -> void:
 	var out: Dictionary = _parse(["speed=5", "start_tick=600", "replay=res://a=b.json"])
 	assert_eq(out["args"], {"replay": "res://a=b.json", "speed": 5, "start_tick": 600,
-			"fog_style": ""})
+			"fog_style": "", "zoom": 1})
 
 
 func test_unknown_key_and_malformed_args_are_rejected() -> void:

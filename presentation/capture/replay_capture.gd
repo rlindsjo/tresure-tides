@@ -5,6 +5,7 @@ extends Node
 ##   replay=res://tests/replays/m1_generated_map.json  replay to play
 ##   speed=4        ticks per frame (1 to 8; the capture runs at 20 fps)
 ##   start_tick=0   fast-forward silently to this tick before the first frame
+##   zoom=1         camera zoom factor, a whole number 1 to 4
 ##   fog_style=mist  fog look: mist, chart or storm (default: FogStyle.DEFAULT)
 ## Example:
 ##   tools/capture.sh res://presentation/capture/replay_capture.tscn 330 "" start_tick=600 speed=5
@@ -49,6 +50,8 @@ func _ready() -> void:
 			for label: Node in toast.get_children():
 				label.queue_free()
 	scene.view.camera.recentre()
+	if args["zoom"] != 1:
+		scene.view.camera.zoom_about(float(args["zoom"]), Vector2(get_viewport().get_visible_rect().size) * 0.5)
 
 
 ## Parses "key=value" user args. Returns {"args": {replay: String, speed: int,
@@ -57,11 +60,11 @@ func _ready() -> void:
 ## negative or non-integer start_tick.
 static func parse_args(args: PackedStringArray) -> Dictionary:
 	var out: Dictionary = {"replay": DEFAULT_REPLAY, "speed": DEFAULT_SPEED, "start_tick": 0,
-			"fog_style": ""}
+			"fog_style": "", "zoom": 1}
 	for arg: String in args:
 		var parts: PackedStringArray = arg.split("=", true, 1)
 		if parts.size() != 2 or not out.has(parts[0]):
-			return {"error": "unknown or malformed argument '%s' (use replay=, speed=, start_tick=, fog_style=)" % arg}
+			return {"error": "unknown or malformed argument '%s' (use replay=, speed=, start_tick=, fog_style=, zoom=)" % arg}
 		var key: String = parts[0]
 		var value: String = parts[1]
 		if key == "replay":
@@ -75,6 +78,8 @@ static func parse_args(args: PackedStringArray) -> Dictionary:
 		if not value.is_valid_int() or value.length() > 9:
 			return {"error": "%s must be a whole number, got '%s'" % [key, value]}
 		var number: int = int(value)
+		if key == "zoom" and (number < 1 or number > 4):
+			return {"error": "zoom must be 1 to 4, got %d" % number}
 		if key == "speed" and (number < 1 or number > VoyageRunner.MAX_STEPS_PER_FRAME):
 			return {"error": "speed must be 1 to %d, got %d" % [VoyageRunner.MAX_STEPS_PER_FRAME, number]}
 		if key == "start_tick" and (number < 0 or value.begins_with("+")):
