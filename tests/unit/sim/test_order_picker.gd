@@ -374,3 +374,105 @@ func test_pick_for_another_captains_ship_gives_no_order() -> void:
 
 func test_pick_for_an_unknown_ship_gives_no_order() -> void:
 	assert_null(OrderPicker.pick(_state(), 1, 99, Vector2i(5, 7)))
+
+
+# --- Loot tap targets ---
+
+const LOOT_TILE: Vector2i = Vector2i(5, 7)
+const LOOT_LANDING: Vector2i = Vector2i(5, 8)
+
+
+func _add_wreck(s: VoyageState, tile: Vector2i, landing: Vector2i) -> void:
+	var w: Wreck = Wreck.from_site(SimHelpers.wreck_site(1, tile, ["wood"] as Array[String], 0,
+		false, landing))
+	s.wrecks.append(w)
+
+
+func _add_crate(s: VoyageState, tile: Vector2i, landing: Vector2i) -> Crate:
+	var c := Crate.new()
+	c.id = 50
+	c.tile = tile
+	c.landing = landing
+	c.kind = "wood"
+	s.crates.append(c)
+	return c
+
+
+func test_tap_beach_crate_sails_to_its_landing() -> void:
+	var s: VoyageState = _state()
+	_land(s, LOOT_TILE)
+	_add_crate(s, LOOT_TILE, LOOT_LANDING)
+	_assert_sail(_pick(s, 1, LOOT_TILE), LOOT_LANDING)
+
+
+func test_tap_wreck_sails_to_its_landing() -> void:
+	var s: VoyageState = _state()
+	_land(s, LOOT_TILE)
+	_add_wreck(s, LOOT_TILE, Vector2i(6, 7))
+	_assert_sail(_pick(s, 1, LOOT_TILE), Vector2i(6, 7))
+
+
+func test_tap_inland_treasure_sails_to_its_landing() -> void:
+	var s: VoyageState = _state()
+	s.get_captain(1).known_treasure = [5] as Array[int]
+	var spot: TreasureSpot = s.treasure[0]
+	spot.beach = Vector2i(13, 6)
+	_land(s, spot.beach)
+	_assert_sail(_pick(s, 1, PLAIN_TILE), TREASURE_ACCESS)
+
+
+func test_tap_treasure_landing_beach_sails_to_its_landing() -> void:
+	var s: VoyageState = _state()
+	s.get_captain(1).known_treasure = [5] as Array[int]
+	var spot: TreasureSpot = s.treasure[0]
+	spot.beach = Vector2i(13, 6)
+	_land(s, spot.beach)
+	_assert_sail(_pick(s, 1, spot.beach), TREASURE_ACCESS)
+
+
+func test_treasure_beats_wreck_beats_crate_when_cells_overlap() -> void:
+	var s: VoyageState = _state()
+	s.get_captain(1).known_treasure = [5] as Array[int]
+	_add_wreck(s, PLAIN_TILE, Vector2i(15, 6))
+	_add_crate(s, PLAIN_TILE, Vector2i(13, 6))
+	_assert_sail(_pick(s, 1, PLAIN_TILE), TREASURE_ACCESS)
+	s.treasure[0].dug = true
+	_assert_sail(_pick(s, 1, PLAIN_TILE), Vector2i(15, 6))
+	s.wrecks.clear()
+	_assert_sail(_pick(s, 1, PLAIN_TILE), Vector2i(13, 6))
+
+
+func test_tap_respawning_crate_falls_through_to_nearest_sea() -> void:
+	var s: VoyageState = _state()
+	_land(s, LOOT_TILE)
+	var c: Crate = _add_crate(s, LOOT_TILE, Vector2i(5, 9))
+	c.respawn_at = 500
+	_assert_sail(_pick(s, 1, LOOT_TILE), Vector2i(5, 6))
+
+
+func test_tap_hidden_wreck_or_crate_does_not_reveal_it() -> void:
+	var s: VoyageState = _state()
+	_land(s, LOOT_TILE)
+	_land(s, Vector2i(10, 1))
+	_add_wreck(s, LOOT_TILE, Vector2i(6, 7))
+	_add_crate(s, Vector2i(10, 1), Vector2i(10, 3))
+	s.get_captain(1).fog.fill(0)
+	_assert_sail(_pick(s, 1, LOOT_TILE), Vector2i(5, 6))
+	_assert_sail(_pick(s, 1, Vector2i(10, 1)), Vector2i(10, 0))
+
+
+func test_known_treasure_under_fog_still_works() -> void:
+	var s: VoyageState = _state()
+	s.get_captain(1).known_treasure = [5] as Array[int]
+	s.treasure[0].beach = Vector2i(13, 6)
+	_land(s, Vector2i(13, 6))
+	s.get_captain(1).fog.fill(0)
+	_assert_sail(_pick(s, 1, PLAIN_TILE), TREASURE_ACCESS)
+	_assert_sail(_pick(s, 1, Vector2i(13, 6)), TREASURE_ACCESS)
+
+
+func test_tap_for_another_captains_ship_gives_no_order() -> void:
+	var s: VoyageState = _state()
+	_land(s, LOOT_TILE)
+	_add_crate(s, LOOT_TILE, LOOT_LANDING)
+	assert_null(OrderPicker.pick(s, 1, 5, LOOT_TILE))
