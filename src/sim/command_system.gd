@@ -48,6 +48,10 @@ func _apply(state: VoyageState, cmd: Command, events: Array[GameEvent]) -> void:
 		_claim(state, ship, cmd as ClaimCommand, events)
 	elif cmd is CancelCommand:
 		ship.clear_order()
+	elif cmd is BuyShipCommand:
+		var reason: String = ShipPurchase.buy(state, ship, events)
+		if reason != "":
+			_reject(state, cmd, reason, events)
 	else:
 		_reject(state, cmd, "unsupported_command", events)
 
