@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Auto-loop: one fresh headless `claude -p` session per task row in docs/status.md.
 # Usage: tools/run_milestone.sh [--max-rounds N] [--dry-run]
-# Env: CLAUDE (default claude), GODOT (used by test.sh), LOOP_LOG_DIR, LOOP_BUDGET_USD.
+# Env: CLAUDE (default claude), LOOP_MODEL (default sonnet; retry rounds use opus), GODOT (used by test.sh), LOOP_LOG_DIR, LOOP_BUDGET_USD.
 # Exit codes: 0 tasks done, 1 usage/internal, 2 needs owner, 3 repo not clean main,
 #             4 tests red, 5 a task failed, 6 max rounds reached.
 set -u
@@ -43,7 +43,7 @@ set_state() { # id state
 }
 on_clean_main() { [ "$(git rev-parse --abbrev-ref HEAD)" = main ] && [ -z "$(git status --porcelain)" ]; }
 
-run_args=(-p "$PROMPT" --model opus --output-format json --permission-mode acceptEdits)
+run_args=(-p "$PROMPT" --output-format json --permission-mode acceptEdits)
 [ -n "${LOOP_BUDGET_USD:-}" ] && run_args+=(--max-budget-usd "$LOOP_BUDGET_USD")
 
 if [ "$DRY" = 1 ]; then
@@ -65,8 +65,9 @@ while :; do
   prior="$(row_field "$task" 1)"
   [ "$prior" = doing ] && prior=retry   # a leftover doing row counts as a retry
   out="$LOGDIR/round-$round.json"
-  echo "round $round: $task ($prior) started $(date +%H:%M:%S)"
-  "$CLAUDE_BIN" "${run_args[@]}" > "$out" 2> "$LOGDIR/round-$round.err"
+  model="${LOOP_MODEL:-sonnet}"; [ "$prior" = retry ] && model=opus   # a retried task gets the stronger orchestrator
+  echo "round $round: $task ($prior, $model) started $(date +%H:%M:%S)"
+  "$CLAUDE_BIN" "${run_args[@]}" --model "$model" > "$out" 2> "$LOGDIR/round-$round.err"
   rc=$?
 
   if ! on_clean_main; then

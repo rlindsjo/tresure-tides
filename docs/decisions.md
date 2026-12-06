@@ -4,6 +4,9 @@ Newest first. One entry per decision: date, decision, reason, who decided.
 
 Implementation choices of finished milestones (M0, M1 tasks) are in `decisions-archive.md`; search it when a detail is needed.
 
+## 2026-12-06 Loop orchestrator on Sonnet, Opus on retry
+- `tools/run_milestone.sh` runs each round on `${LOOP_MODEL:-sonnet}`; a `retry` (or leftover `doing`) row runs on Opus. Reason: M2c rounds showed the orchestrator's own Opus cost is small next to the Opus reviews and long Sonnet implementer sessions, and its work is mostly checklist-following; a failed task gets the stronger model. Rows keep their own implementer model and review depth; plan `full-opus` only for core invariants and `haiku` for mechanical rows. Decided by: owner.
+
 ## 2026-12-06 M2c-T3 simulation rules (implementer choices)
 - Replays `m1_basic_loop` (captains 1 and 4 +1: their beach-crate stops now fetch wood), `m1_generated_map` (captain 1 14 to 10: on main, from fish point (15,1), it was Chebyshev-1 from wreck 7 and salvaged it at tick 3348, +3 gold +2 fish; the exact-landing rule removes that accidental salvage; the beach-crate retarget is value-neutral and captain 1 never digs), `m2b_fleet` (results unchanged, hash differs: dig stage waits `dig_ticks(walk)`, action state is in the hash) re-recorded with reasons stored in each file. Reason: the sim rules and the state dict changed on purpose.
 - `Ship.advance_action` also restarts the action when the ship's cell differs from the stored landing (not only on a new kind or target). Reason: a ship teleported or moved without the action being cleared must not keep progress; costs nothing for stopped ships.
