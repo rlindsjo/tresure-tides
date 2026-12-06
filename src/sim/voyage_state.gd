@@ -160,18 +160,20 @@ static func from_dict(d: Dictionary) -> VoyageState:
 	return s
 
 
-## Captain ids strictly increase, ship ids strictly increase, every ship has a
+## Captain ids and ship ids are positive and strictly increase, no ship id is a
+## captain id, every ship has a
 ## known captain, every captain has 1..FleetRules.MAX_SHIPS ships and every id
 ## is below ids.next_id().
 static func _fleet_is_valid(s: VoyageState) -> bool:
-	var last: int = -1
+	var last: int = 0
 	for c: Captain in s.captains:
 		if c.id <= last or c.id >= s.ids.next_id():
 			return false
 		last = c.id
-	last = -1
+	last = 0
 	for ship: Ship in s.ships:
-		if ship.id <= last or ship.id >= s.ids.next_id() or s.get_captain(ship.captain_id) == null:
+		if ship.id <= last or ship.id >= s.ids.next_id() \
+				or s.get_captain(ship.id) != null or s.get_captain(ship.captain_id) == null:
 			return false
 		last = ship.id
 	for c: Captain in s.captains:

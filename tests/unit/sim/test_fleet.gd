@@ -136,8 +136,27 @@ func test_from_dict_rejects_ship_ids_not_strictly_increasing() -> void:
 
 
 func test_from_dict_rejects_a_ship_of_an_unknown_captain() -> void:
+	var v: Voyage = _voyage()
+	SimHelpers.add_ship(v, 2, Vector2i(10, 1))
+	assert_not_null(VoyageState.from_dict(v.get_state().to_dict()))
+	assert_null(_loaded_with(v, func(d: Dictionary) -> void:
+		d["ships"][2]["captain_id"] = 77), "captains 1 and 2 still have ships")
+
+
+func test_from_dict_rejects_ids_of_zero_or_below() -> void:
+	var v: Voyage = _voyage()
+	assert_null(_loaded_with(v, func(d: Dictionary) -> void:
+		d["ships"][0]["id"] = 0))
+	assert_null(_loaded_with(v, func(d: Dictionary) -> void:
+		d["ships"][0]["id"] = -2))
+	assert_null(_loaded_with(v, func(d: Dictionary) -> void:
+		d["captains"][0]["id"] = 0
+		d["ships"][0]["captain_id"] = 0))
+
+
+func test_from_dict_rejects_a_ship_id_that_is_also_a_captain_id() -> void:
 	assert_null(_loaded_with(_voyage(), func(d: Dictionary) -> void:
-		d["ships"][1]["captain_id"] = 77))
+		d["ships"][1]["id"] = 2))
 
 
 func test_from_dict_rejects_a_captain_with_no_ship() -> void:

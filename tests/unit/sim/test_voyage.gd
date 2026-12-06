@@ -479,6 +479,7 @@ func test_unsupported_command_type_is_rejected() -> void:
 	sys.run(v.get_state(), events)
 	assert_eq(events.size(), 1)
 	assert_eq(events[0].data["reason"], "unsupported_command")
+	assert_eq(events[0].data["ship_id"], -1)
 
 
 func test_captain_for_slot_finds_by_slot_not_id() -> void:
