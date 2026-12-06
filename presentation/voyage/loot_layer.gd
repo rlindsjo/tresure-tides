@@ -6,7 +6,9 @@ extends Node2D
 ## an existing node only when its owner changed. Nothing is rebuilt per tick.
 
 ## Longest side on screen, in tiles, of crates and wrecks.
-const CRATE_TILES: float = 1.0
+const CRATE_TILES: float = 0.78
+## Wood is one big log pile, about a tile wide.
+const WOOD_TILES: float = 1.0
 const WRECK_TILES: float = 1.0
 const TREASURE_TILES: float = 0.8
 ## Tilt (radians) of a beached wreck.
@@ -98,7 +100,8 @@ func _make(item: Dictionary) -> Node2D:
 		LootVisibility.CRATE:
 			var crate: Crate = _runner.voyage.get_state().crates.filter(
 					func(c: Crate) -> bool: return c.id == item["id"])[0]
-			var sprite: Sprite2D = _sprite(art.crate_texture(crate.kind), CRATE_TILES)
+			var sprite: Sprite2D = _sprite(art.crate_texture(crate.kind),
+					WOOD_TILES if crate.kind == "wood" else CRATE_TILES)
 			if crate.kind == "fish":
 				sprite.set_meta("fish", true)
 			return sprite
