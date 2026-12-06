@@ -43,3 +43,17 @@ Round 1 (Opus). Mutation probes: shared landing, max walk, reveal from landing, 
 | 5 | nit | Validator does not reject wreck tiles outside `map.islands` | Skipped (not in spec; generator test covers it) |
 
 Round 2 (Opus): all probes killed, 929 tests green; merge. Nit: re-pick is single-pass in spot order; recorded as the accepted reading in decisions.md.
+
+## M2c-T3 Simulation rules (full-opus, loop round)
+
+Round 1 (Opus): 17 mutation probes, all killed; 959 tests green; verdict merge after minor fixes.
+
+| # | severity | finding | outcome |
+|---|---|---|---|
+| 1 | minor | No test for a waiting ship restarting at 0 when a beach crate respawns | Fixed: `test_ship_waiting_on_the_landing_fetches_the_respawned_crate_from_zero` |
+| 2 | minor | `m1_generated_map` re-record reason wrong (captain 1 14->10) | Fixed: cause is the lost accidental Chebyshev-1 salvage of wreck 7; reason corrected in decisions.md and replay |
+| 3 | minor | SailTo to the ship's own cell left the action running | Fixed: `_sail_to` and `_claim` clear the action; test added |
+| 4 | nit | `Ship.from_dict` accepted an action with zero total or no landing | Fixed: rejected; test added |
+| 5 | nit | "Moving clears" documented in two places in `salvage_system.gd` | Skipped (cosmetic) |
+
+Fixes sent to the same implementer; 962 tests green; no re-review (all minor, per reviewer).
