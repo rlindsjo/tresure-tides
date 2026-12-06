@@ -11,7 +11,7 @@ const TREASURE_ACCESS: Vector2i = Vector2i(14, 7)
 
 
 ## 20x12 sea. Captain ids are 1, 2, 3 (slots 0, 1, 2). Everything revealed.
-## Land: home islet of captain 1 at (1,1); harbour island 7 at (8,4);
+## Land: home island of captain 1 at (1,1); harbour island 7 at (8,4);
 ## plain island 9 at (14,6) with treasure spot 5 buried on it.
 func _state() -> VoyageState:
 	var m: SeaMap = SimHelpers.map(SimHelpers.empty_sea(20, 12),
@@ -115,11 +115,11 @@ func test_unknown_treasure_under_fog_still_sails_to_nearest_sea() -> void:
 	_assert_sail(OrderPicker.pick(s, 1, PLAIN_TILE), Vector2i(14, 5))
 
 
-func test_tap_on_unrevealed_own_home_islet_does_not_use_the_dock_rule() -> void:
+func test_tap_on_unrevealed_own_home_island_land_away_from_the_port_uses_nearest_sea() -> void:
 	var s: VoyageState = _state()
+	_land(s, Vector2i(3, 3))
 	s.get_captain(1).fog.fill(0)
-	# Nearest sea to (1,1) is (1,0), (0,1), (2,1), (1,2): lowest y then x wins.
-	_assert_sail(OrderPicker.pick(s, 1, Vector2i(1, 1)), Vector2i(1, 0))
+	_assert_sail(OrderPicker.pick(s, 1, Vector2i(3, 3)), Vector2i(3, 2))
 
 
 func test_revealed_unclaimed_harbour_island_gives_a_claim() -> void:
@@ -195,7 +195,7 @@ func test_known_treasure_on_a_harbour_island_sails_to_its_access_cell() -> void:
 	assert_true(OrderPicker.pick(s, 1, HARBOUR_TILE) is ClaimCommand)
 
 
-func test_island_tile_near_own_home_dock_is_not_a_home_islet() -> void:
+func test_island_tile_near_own_home_dock_is_not_a_home_island() -> void:
 	var s: VoyageState = _state()
 	var plain := IslandSite.new()
 	plain.id = 20
@@ -206,46 +206,48 @@ func test_island_tile_near_own_home_dock_is_not_a_home_islet() -> void:
 	_assert_sail(OrderPicker.pick(s, 1, Vector2i(3, 3)), Vector2i(3, 2))
 
 
-func test_home_dock_tie_goes_to_the_lower_slot() -> void:
+func test_tap_on_own_home_dock_and_each_neighbour_sails_home() -> void:
 	var s: VoyageState = _state()
-	# Land at (3,2) is Chebyshev 2 from DOCK_A (1,2) and from a rival dock at (5,2).
-	s.map.home_docks[1] = Vector2i(5, 2)
-	s.get_captain(2).home_dock = Vector2i(5, 2)
+	_land(s, Vector2i(2, 2))
+	for dy: int in range(-1, 2):
+		for dx: int in range(-1, 2):
+			var cell: Vector2i = DOCK_A + Vector2i(dx, dy)
+			_assert_sail(OrderPicker.pick(s, 1, cell), DOCK_A)
+
+
+func test_home_island_tile_two_away_from_the_dock_sails_to_nearest_sea() -> void:
+	var s: VoyageState = _state()
 	_land(s, Vector2i(3, 2))
-	_assert_sail(OrderPicker.pick(s, 1, Vector2i(3, 2)), DOCK_A)
-	_assert_sail(OrderPicker.pick(s, 2, Vector2i(3, 2)), Vector2i(3, 1))
+	_assert_sail(OrderPicker.pick(s, 1, Vector2i(3, 2)), Vector2i(3, 1))
 
 
-func test_own_home_islet_sails_to_the_home_dock() -> void:
-	_assert_sail(OrderPicker.pick(_state(), 1, Vector2i(1, 1)), DOCK_A)
-
-
-func test_rival_home_islet_sails_to_nearest_sea_not_the_rival_dock() -> void:
+func test_rival_home_dock_is_not_the_captains_home() -> void:
 	var s: VoyageState = _state()
-	_assert_sail(OrderPicker.pick(s, 2, Vector2i(1, 1)), Vector2i(1, 0))
+	_assert_sail(OrderPicker.pick(s, 1, DOCK_B), DOCK_B)
+	_assert_sail(OrderPicker.pick(s, 2, DOCK_B), DOCK_B)
+	_land(s, Vector2i(17, 10))
+	_assert_sail(OrderPicker.pick(s, 1, Vector2i(17, 10)), Vector2i(17, 9))
+	_assert_sail(OrderPicker.pick(s, 2, Vector2i(17, 10)), DOCK_B)
 
 
-func test_home_islet_beyond_four_tiles_from_every_dock_uses_nearest_sea() -> void:
-	var s: VoyageState = _state()
-	_land(s, Vector2i(1, 7))
-	# Dock A is at Chebyshev distance 5 from (1,7).
-	_assert_sail(OrderPicker.pick(s, 1, Vector2i(1, 7)), Vector2i(1, 6))
-
-
-func test_home_islet_exactly_four_tiles_from_the_dock_counts() -> void:
-	var s: VoyageState = _state()
-	_land(s, Vector2i(1, 6))
-	_assert_sail(OrderPicker.pick(s, 1, Vector2i(1, 6)), DOCK_A)
-
-
-func test_land_nearer_to_a_rival_dock_is_not_my_home_islet() -> void:
-	var s: VoyageState = _state()
-	# Within 4 of both DOCK_A (1,2) and a rival dock at (5,2): nearer to the rival.
-	s.map.home_docks[1] = Vector2i(5, 2)
-	s.get_captain(2).home_dock = Vector2i(5, 2)
-	_land(s, Vector2i(4, 2))
-	_assert_sail(OrderPicker.pick(s, 1, Vector2i(4, 2)), Vector2i(4, 1))
-	_assert_sail(OrderPicker.pick(s, 2, Vector2i(4, 2)), Vector2i(5, 2))
+func test_slot_zero_home_island_taps_go_home_only_at_the_port() -> void:
+	for seed: int in [14, 3, 21]:
+		var map: SeaMap = MapGenerator.generate(seed, 4)
+		var s: VoyageState = Voyage.create(map, seed, 60.0, [SLOOP, SLOOP, SLOOP, SLOOP] as Array[int]).get_state()
+		for c: Captain in s.captains:
+			c.fog.fill(1)
+		var own: Captain = s.captains[0]
+		var port_taps: int = 0
+		for y: int in map.height:
+			for x: int in map.width:
+				var cell := Vector2i(x, y)
+				var cmd: Command = OrderPicker.pick(s, own.id, cell)
+				var home: bool = cmd is SailToCommand and (cmd as SailToCommand).target == own.home_dock
+				var near: bool = maxi(absi(x - own.home_dock.x), absi(y - own.home_dock.y)) <= OrderPicker.HOME_PORT_TAP_SLOP
+				if near:
+					port_taps += 1
+				assert_eq(home, near or cell == own.home_dock, "seed %d cell %s" % [seed, cell])
+		assert_eq(port_taps, 9)
 
 
 func test_other_land_sails_to_the_nearest_sea_cell() -> void:
@@ -325,7 +327,7 @@ func test_nearest_sea_exactly_three_tiles_away_is_accepted() -> void:
 
 func test_land_at_map_corner_looks_only_at_cells_on_the_map() -> void:
 	var s: VoyageState = _state()
-	# Captain 2 views, so the corner land is not its home islet.
+	# Captain 2 views, so the corner land is not its home island.
 	_land(s, Vector2i(0, 0))
 	_assert_sail(OrderPicker.pick(s, 2, Vector2i(0, 0)), Vector2i(1, 0))
 	_land(s, Vector2i(19, 11))
@@ -341,3 +343,10 @@ func test_land_on_map_edge_does_not_pick_off_map_cells() -> void:
 	_land(s, Vector2i(1, 10))
 	# Nearest sea to (0,10): (1,9) and (1,11) tie at distance 1.41; lower y wins.
 	_assert_sail(OrderPicker.pick(s, 1, Vector2i(0, 10)), Vector2i(1, 9))
+
+
+func test_port_slop_land_cell_still_sails_home_under_fog() -> void:
+	var s: VoyageState = _state()
+	_land(s, Vector2i(2, 3))
+	s.get_captain(1).fog.fill(0)
+	_assert_sail(OrderPicker.pick(s, 1, Vector2i(2, 3)), DOCK_A)

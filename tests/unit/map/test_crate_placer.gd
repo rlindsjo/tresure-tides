@@ -64,3 +64,13 @@ func test_is_deterministic() -> void:
 	CratePlacer.place(a[0], SeededRandom.new(4), [] as Array[Vector2i], a[1])
 	CratePlacer.place(b[0], SeededRandom.new(4), [] as Array[Vector2i], b[1])
 	assert_eq(a[0].crate_points, b[0].crate_points)
+
+
+func test_keeps_loot_dock_distance_from_home_docks() -> void:
+	for s: int in 20:
+		var t: Array = _setup()
+		var m: SeaMap = t[0]
+		CratePlacer.place(m, SeededRandom.new(s), [] as Array[Vector2i], t[1])
+		for c: Vector2i in m.crate_points:
+			for d: Vector2i in m.home_docks:
+				assert_gte(maxi(absi(c.x - d.x), absi(c.y - d.y)), MapRules.LOOT_DOCK_MIN_CHEBYSHEV)
