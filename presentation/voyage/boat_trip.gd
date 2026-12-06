@@ -49,3 +49,17 @@ static func offset(state: VoyageState, ship: Ship) -> Variant:
 		return null
 	var target: Vector2 = Vector2(cell) + Vector2(0.5, 0.5) - ship.position
 	return target * r
+
+
+## True on the leg back to the ship, when the boat must face the ship.
+static func is_returning(kind: int, progress_ticks: int, total_ticks: int) -> bool:
+	if not uses_boat(kind) or total_ticks <= 0:
+		return false
+	return float(progress_ticks) / float(total_ticks) >= BACK_START
+
+
+## Boat heading in radians for an offset from the ship: away from the ship on
+## the way out and while waiting, towards it on the way back.
+static func heading(offset_tiles: Vector2, returning: bool) -> float:
+	var angle: float = offset_tiles.angle()
+	return wrapf(angle + PI, -PI, PI) if returning else angle

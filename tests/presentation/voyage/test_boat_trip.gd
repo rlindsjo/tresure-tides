@@ -57,3 +57,14 @@ func test_no_offset_when_the_target_tile_is_missing() -> void:
 	ship.action_total_ticks = 60
 	ship.action_progress_ticks = 30
 	assert_null(BoatTrip.offset(v.get_state(), ship))
+
+
+func test_boat_turns_around_on_the_return_leg() -> void:
+	assert_false(BoatTrip.is_returning(FETCH, 50, 100))
+	assert_true(BoatTrip.is_returning(FETCH, 80, 100))
+	assert_false(BoatTrip.is_returning(Ship.ActionKind.DIG, 80, 100))
+	var out: float = BoatTrip.heading(Vector2(4, 0), false)
+	var back: float = BoatTrip.heading(Vector2(4, 0), true)
+	assert_almost_eq(out, 0.0, 0.001)
+	assert_almost_eq(absf(back), PI, 0.001)
+	assert_almost_eq(BoatTrip.heading(Vector2(0, 3), true), -PI / 2.0, 0.001)
