@@ -12,6 +12,8 @@ const FLAG_NUMBERS: Array[int] = [3, 5, 4, 6]
 const WRECK_SHIP_NUMBER: int = 19
 const CANNONBALL_PART: String = "cannonBall"
 const SLOT_COUNT: int = 4
+## Side of the log pile texture, in pixels.
+const LOG_TEX_PX: int = 64
 
 var _cache: Dictionary = {}
 
@@ -25,13 +27,20 @@ func wreck_texture() -> Texture2D:
 
 
 ## A 32 px crate drawn in code (the pack has none; its wood parts are planks):
-## light brown with a cross for "wood", dark brown with a white fish for "fish".
-## Any other kind is drawn as wood.
+## a wooden crate for "wood" (and any other kind), a silvery fish for "fish".
+## Beach wood is drawn as `log_texture`, not as a crate.
 func crate_texture(kind: String) -> Texture2D:
 	var key: String = "crate_fish" if kind == "fish" else "crate_wood"
 	if not _cache.has(key):
 		_cache[key] = _make_crate_texture(kind == "fish")
 	return _cache[key]
+
+
+## A pile of logs (beach wood and the wood HUD icon); crates are separate.
+func log_texture() -> Texture2D:
+	if not _cache.has("logs"):
+		_cache["logs"] = _make_log_texture()
+	return _cache["logs"]
 
 
 ## The pack's flags are tiny 6x22 pennants; callers scale them up (T4 claim flags).
@@ -78,52 +87,88 @@ func _make_crate_texture(fish: bool) -> Texture2D:
 	var img: Image = Image.create(size, size, false, Image.FORMAT_RGBA8)
 	if fish:
 		_draw_fish(img)
-		return ImageTexture.create_from_image(img)
+	else:
+		_draw_wooden_crate(img)
+	return ImageTexture.create_from_image(img)
+
+
+## A wooden crate: dark frame, light body and an X brace.
+func _draw_wooden_crate(img: Image) -> void:
+	var size: int = img.get_width()
+	var body := Color("b27a3e")
+	var edge := Color("5e3a17")
+	img.fill_rect(Rect2i(2, 2, size - 4, size - 4), edge)
+	img.fill_rect(Rect2i(4, 4, size - 8, size - 8), body)
+	for i in range(4, size - 4):
+		_put(img, i, i, edge)
+		_put(img, size - 1 - i, i, edge)
+
+
+## The beach-wood pile: six logs (3-2-1) seen end-on on a 64 px texture.
+func _make_log_texture() -> Texture2D:
+	var img: Image = Image.create(LOG_TEX_PX, LOG_TEX_PX, false, Image.FORMAT_RGBA8)
 	_draw_log_stack(img)
 	return ImageTexture.create_from_image(img)
 
 
-## One pyramid pile of six logs (3-2-1) seen end-on, with a soft shadow under
-## it. Each log has a dark outline, a bark band with bark lines, pale end grain
-## with a darker growth ring and a centre dot. Tone varies by log index only.
+## One pyramid pile of six logs (3-2-1) seen end-on, with a soft shadow on the
+## sand. Each log differs in tone, size and how far its cut end is recessed
+## (uneven lengths), so the pile does not look machine-made. Index-based only.
 func _draw_log_stack(img: Image) -> void:
-	for y in range(28, 32):
-		for x in range(1, 31):
-			var dx: float = (float(x) - 15.5) / 15.0
-			var dy: float = (float(y) - 29.5) / 2.5
+	for y in range(54, 64):
+		for x in range(2, 62):
+			var dx: float = (float(x) - 31.5) / 30.0
+			var dy: float = (float(y) - 58.5) / 5.0
 			if dx * dx + dy * dy <= 1.0:
-				_put(img, x, y, Color(0, 0, 0, 0.28))
+				_put(img, x, y, Color(0, 0, 0, 0.26))
 	var centres: Array[Vector2i] = [
-		Vector2i(6, 24), Vector2i(16, 24), Vector2i(26, 24),
-		Vector2i(11, 15), Vector2i(21, 15), Vector2i(16, 6)]
+		Vector2i(32, 14),
+		Vector2i(21, 31), Vector2i(43, 31),
+		Vector2i(11, 47), Vector2i(32, 47), Vector2i(53, 47)]
+	var radii: Array[float] = [10.5, 10.0, 10.5, 9.5, 10.5, 10.0]
 	for i in centres.size():
-		_draw_log_end(img, centres[i], 5.0, i)
+		_draw_log_end(img, centres[i], radii[i], i)
 
 
+## One log end: bark rim with radial bark lines (thicker where the end is
+## recessed), pale end grain with two growth rings, a centre dot and a crack.
 func _draw_log_end(img: Image, c: Vector2i, r: float, index: int) -> void:
-	var shade: float = float(index % 3) * 0.06 - 0.06
-	var edge := Color("3b210d")
-	var bark := Color("8e5a2c").lightened(shade)
-	var bark_line := Color("5e3817")
-	var grain := Color("e6bf80").lightened(shade * 0.7)
-	var ring := Color("b98648")
+	var shade: float = float(index % 3) * 0.09 - 0.09
+	var edge := Color("33200d")
+	var bark := Color("86552a").lightened(shade)
+	var bark_line := Color("55341a").lightened(shade * 0.5)
+	var grain := Color("e8c486").lightened(shade * 0.8)
+	var ring := Color("b4803f")
+	var ring_dark := Color("94652f")
+	# The cut end sits off-centre towards the upper left by 1-2 px per log.
+	var recess := Vector2(-1.0 - float(index % 2), -1.0 - float(index % 3) * 0.5)
 	var reach: int = ceili(r)
 	for dy in range(-reach, reach + 1):
 		for dx in range(-reach, reach + 1):
-			var d: float = Vector2(dx, dy).length()
+			var p := Vector2(dx, dy)
+			var d: float = p.length()
 			if d > r:
 				continue
-			var col: Color = grain
+			var col: Color = bark
 			if d > r - 1.0:
 				col = edge
-			elif d > r - 2.2:
-				# Bark band; darker flecks break it up, placed by index.
-				col = bark_line if posmod(dx * 3 + dy * 5 + index, 4) == 0 else bark
-			elif d > r * 0.5 - 0.5 and d <= r * 0.5 + 0.5:
-				col = ring
+			else:
+				var dq: float = (p - recess).length()
+				if dq < r - 3.0:
+					col = grain
+					if absf(dq - (r - 3.0) * 0.45) < 0.6:
+						col = ring
+					elif absf(dq - (r - 3.0) * 0.8) < 0.5:
+						col = ring_dark
+				else:
+					var ang: int = int(floorf((atan2(p.y, p.x) + PI) / TAU * 24.0))
+					if posmod(ang + index, 3) == 0 and d < r - 1.5:
+						col = bark_line
 			_put(img, c.x + dx, c.y + dy, col)
-	_put(img, c.x, c.y, ring)
-	_put(img, c.x + (1 if index % 2 == 0 else -1), c.y + 1, ring)
+	var centre: Vector2i = c + Vector2i(int(recess.x), int(recess.y))
+	_put(img, centre.x, centre.y, ring_dark)
+	for k in range(1, 4):
+		_put(img, centre.x + k, centre.y + (k >> 1), ring_dark)
 
 
 ## Silvery fish pointing left on a transparent background: an ellipse body and

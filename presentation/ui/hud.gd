@@ -275,7 +275,7 @@ func _slot_icon(slot: String) -> Control:
 		empty.add_theme_stylebox_override("panel", style)
 		return empty
 	var icon := TextureRect.new()
-	icon.texture = _art.crate_texture(slot)
+	icon.texture = _art.log_texture() if slot == "wood" else _art.crate_texture(slot)
 	icon.custom_minimum_size = Vector2.ONE * ICON_SIZE
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
