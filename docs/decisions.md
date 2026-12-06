@@ -9,6 +9,7 @@ Implementation choices of finished milestones (M0, M1 tasks) are in `decisions-a
 - Wreck salvage: 3 s, unchanged. Reason: the existing rule; the boat is only drawn.
 - Dig: 3 s base plus 0.5 s per land tile walked, charged each way (1 s per tile of distance); at most 8 tiles, so 3 s to 11 s. Reason: beach treasure keeps today's 3 s, deep inland costs a clear extra trip.
 - Counts: 6 to 10 fish patches, 8 to 12 beach crates. Reason: about the old 12 to 20 floating crates in total.
+- A ship works only while stopped exactly on the landing cell (no longer Chebyshev 1 for wrecks). Reason: the owner's "the ship stops on the sea beside them"; a one-cell-off stop no longer salvages. Orchestrator choice.
 - Crate respawn 15 s (wood and fish), unchanged. Details: `docs/specs/m2c.md`.
 
 ## 2026-12-06 Token-saving workflow (owner)

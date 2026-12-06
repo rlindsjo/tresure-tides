@@ -20,7 +20,12 @@ replays). Human gate: none (Playtest 1b follows Session 2).
   waters (the placer's existing open-sea set).
 - **Landing cell**: the sea cell beside a beach tile, the first qualifying
   orthogonal neighbour in the order N, E, S, W. A ship works only while
-  stopped exactly on the landing cell (`ship.cell()`).
+  stopped exactly on the landing cell (`ship.cell()`). The generator's
+  neighbour order therefore **changes** from `SitePlacer._AROUND` (E, W, S, N)
+  to N, E, S, W for landing cells (the harbour-option scan may keep its own).
+- **Distinct landings**: wreck landings, treasure `access` cells and
+  beach-crate landings are pairwise distinct, and distinct from fish cells,
+  home docks and harbour docks, so one stopped ship never has two sites.
 
 ## Numbers (constants in `src/core/sim_constants.gd`, 20 Hz)
 
@@ -68,16 +73,21 @@ beach X takes 3 s as before, an X 4 tiles inland 7 s, the longest allowed
   hill-climb moves a wreck to another pair instead of a random sea cell. The
   loot cell for fairness is the landing cell.
 - Treasure: candidates are SAND/GRASS tiles within `TREASURE_MAX_WALK` land
-  steps of some beach tile; per tile the nearest beach (ties: first in scan
-  order) is its landing beach. Loot cell is the landing cell. Count rule kept
-  (pieces + 1 to 2).
+  steps of some beach tile. Its landing beach is chosen among beach tiles
+  whose landing passes the dock distance and is not taken by another site:
+  fewest `LandPath` steps to the treasure tile, ties by lowest y then x. A
+  tile with no such beach is not a candidate. Loot cell is the landing cell.
+  Count rule kept (pieces + 1 to 2).
 - Beach crates (CratePlacer, after balancing): beach tiles not used by a wreck
   or treasure tile, shuffled, Chebyshev spacing 3 then 1 then 0 as today, count
   `BEACH_CRATES_MIN..MAX` from the rng.
 - Fish patches: reachable sea cells off every site cell, as today's crates
   (`SPACING`), count `FISH_POINTS_MIN..MAX`.
-- Landing cells, fish cells, home docks and harbour docks are all distinct;
-  wreck, crate and treasure land tiles are distinct from each other.
+- The placer filters candidates so all landings (wreck, crate, treasure
+  `access`) are pairwise distinct and distinct from fish cells, home docks and
+  harbour docks. Wreck, crate and treasure land tiles are distinct from each
+  other. The placer never emits shared landings (the validator rejects them);
+  the simulation's wreck > crate > treasure order is defensive only.
 
 **Validator.** New problems, each with a test: wreck tile not SAND or not
 beside its landing; landing not sea, not orthogonally adjacent, or not
@@ -86,7 +96,9 @@ reachable from dock 0 (landings are `SiteCell`s with `must_reach`, land tiles
 (so a home island fails); treasure `beach` not SAND or not orthogonally beside
 `access`, `tile` not SAND/GRASS, `walk_tiles` differing from
 `LandPath.walk_tiles`, -1, or `> TREASURE_MAX_WALK`; duplicate beach-crate
-ids; count ranges for fish points and beach crates; land-tile distinctness.
+ids; count ranges for fish points and beach crates; land-tile distinctness;
+**shared landing** (new problem: two sites' landing cells equal, or a landing
+equal to a fish cell, home dock or harbour dock).
 The old "treasure tile is not sand" check becomes "not SAND or GRASS".
 
 **Dock distance** (`LOOT_DOCK_MIN_CHEBYSHEV = 2`, measured from the sea
@@ -114,11 +126,28 @@ counted. Ratio limit unchanged.
 `test_land_path_is_deterministic_and_empty_when_unreachable`, one validator
 test per new problem above, `test_landing_too_close_to_dock_is_rejected`,
 `test_fairness_measures_wreck_landing_not_the_sand_tile`,
+`test_shared_landing_is_rejected`,
+`test_generated_landings_are_pairwise_distinct`,
+`test_treasure_landing_beach_is_the_nearest_free_one`,
 `test_sea_map_round_trips_beach_crates`, from_dict null cases, and
 `test_map_validity` passes for 1,000 seeds (same seed twice gives an identical
 map dict). Update `tests/fixtures/valid_map_builder.gd` and
 `tests/unit/map/map_fixtures.gd`: beach wrecks, beach crates, fish points and
 one inland treasure, still valid.
+
+**Map piece (T2).** Wrecks now lie on sand, so T2 fixes the reveal:
+`SalvageSystem._finish_wreck` calls `TreasureReveal.reveal_nearest(...,
+wreck.landing, ...)`, not `wreck.tile` (land now, so `DistanceField` gives
+INF), and `FleetVoyage._revealed_spot` takes `wreck.landing` too. Test
+`test_map_piece_from_beached_wreck_reveals_nearest_spot` (in
+`tests/unit/sim/test_salvage_system.gd`).
+
+**Replays (T2).** T2 updates the scripts its change breaks
+(`tests/fixtures/scripted_voyage.gd`, `tests/fixtures/fleet_voyage.gd`: they
+must sail to landing cells; waits are in T3) and re-records the replays its
+change breaks (`m1_generated_map`, `m1_basic_loop` through the fixture map,
+and `m2b_fleet`), each with a logged reason, so `tools/test.sh` passes at the merge. Reason
+text: "M2c shore loot: beach wrecks and crates, fish patches, inland treasure".
 
 ## T3 Simulation rules (src/sim, src/core, tests/unit/sim)
 
@@ -130,7 +159,10 @@ one inland treasure, still valid.
   fish crates ids 0..F-1 from `crate_points`, beach crates next, in map order.
 - `Wreck`: new `landing`. `TreasureSpot`: new `beach`, `walk_tiles`; `access`
   is the landing cell. All in `to_dict`/`from_dict` (null if missing or
-  malformed), hence in the state hash and snapshot.
+  malformed; `TreasureSpot.from_dict` also rejects negative `walk_tiles`),
+  hence in the state hash and snapshot. `Crate.from_dict` rejects a `kind`
+  that does not match its source: fish needs `landing == tile`, wood needs
+  `landing != tile` (a beach).
 - `Ship.ActionKind`: add `FETCH` at the end (`NONE, SALVAGE, DIG, CLAIM, BANK,
   FETCH`); the `from_dict` range check moves to FETCH.
 - `Ship` new fields: `action_total_ticks: int`, `action_landing: Vector2i`
@@ -162,6 +194,9 @@ slot is free, (3) a known, undug treasure spot with that `access`.
 - Dig: `total = SimConstants.dig_ticks(spot.walk_tiles)`; result unchanged
   (`TREASURE_GOLD`, `dug = true`, `treasure_dug`).
 - The tick that brings progress to `total` completes (as `WORK_TICKS` today).
+- Claims: `action_tile` stays `NO_CELL` for CLAIM. Presentation draws the claim
+  boat to the existing flag tile rule in `presentation/voyage/loot_visibility.gd`
+  (`_flag_cell`); no `src/` change.
 
 **Interrupts and edges.** The action is cleared (progress back to 0) when: the
 ship gets a SailTo or Claim order (it moves); it is off the landing cell for
@@ -196,12 +231,25 @@ commands give the same hash.
 `test_dig_ticks_is_base_plus_round_trip_walk` (walk 0, 1, 4, 8),
 `test_inland_dig_completes_after_dig_ticks_for_its_walk`,
 `test_unknown_or_dug_treasure_is_not_worked`,
+`test_crate_from_dict_rejects_kind_that_does_not_match_its_source`,
+`test_treasure_spot_from_dict_rejects_negative_walk_tiles`,
 `test_dock_work_beats_fetch`, `test_fish_is_still_taken_by_sailing_over`,
 `test_fish_kind_is_fixed_and_respawn_draws_no_rng`,
 `test_action_progress_total_landing_and_tile_round_trip`,
 `test_from_dict_rejects_progress_beyond_total`,
 `test_state_hash_changes_with_action_progress`, and a determinism test with
 two ships fetching on one landing.
+
+**Replays and scripts (T3).** T3 updates the scripts its change breaks
+(`ScriptedVoyage.generated_commands`, `FleetVoyage.commands`,
+`_revealed_spot`) to sail to **landing cells** (`wreck.landing`, `spot.access`,
+beach-crate landings, fish points) and wait `WORK_TICKS` for wrecks,
+`dig_ticks(walk_tiles)` for treasure, `BEACH_CRATE_FETCH_TICKS` for beach
+crates. It re-records every replay its change breaks (`m1_basic_loop`,
+`m2b_fleet`, `m1_generated_map` again if needed), each with a logged reason,
+so `tools/test.sh` passes at the merge. If no suitable loot exists the fleet
+script returns empty and the test fails loudly, as now. Update the scripts'
+comments.
 
 ## T4 OrderPicker tap targets (src/sim/order_picker.gd, tests)
 
@@ -226,27 +274,16 @@ itself); tapping fish sails to that cell as before. Tests:
 `test_known_treasure_under_fog_still_works`,
 `test_tap_for_another_captains_ship_gives_no_order`.
 
-## T5 Replays and hand-off (tests/fixtures, tests/replays, tools)
+## T5 Replay check and hand-off (tests/replays, docs)
 
-- Re-record `m1_generated_map` (generator output changed: wrecks, crates and
-  treasure move) and `m2b_fleet` (its script sails to wreck tiles and crate
-  points). Reason for both: "M2c shore loot: beach wrecks and crates, fish
-  patches, inland treasure".
-- **Also `m1_basic_loop`** (not in the status row): it uses the hand-built
-  `ValidMapBuilder` map and `scripted_voyage.gd` targets, which T2 changes
-  (beach wrecks, fixed crate kinds, no rng draw per crate). Re-record it with
-  the same reason.
-- Scripts: `ScriptedVoyage.generated_commands` and `FleetVoyage.commands` sail
-  to **landing cells** (`wreck.landing`, `spot.access`, beach-crate landings,
-  fish points) and wait long enough: `WORK_TICKS` for wrecks,
-  `dig_ticks(walk_tiles)` for treasure, `BEACH_CRATE_FETCH_TICKS` for beach
-  crates. If no suitable loot exists the fleet script returns empty and the
-  test fails loudly, as now. Update the scripts' comments.
-- `tests/replays/README.md`: mention landing targets and the three re-records.
+T2 and T3 already updated the scripts and re-recorded the replays they broke
+(`m1_basic_loop`, `m1_generated_map`, `m2b_fleet`). T5 only:
+- Checks the results: every re-record has a logged reason, and
   `test_replays.gd` still asserts the fleet purchase and banking.
-- Report old and new per-captain results for each replay; changes are expected
-  and must be explained, not just accepted.
-- Write the Session 1 summary into the `status.md` notes: what Session 2
+- Explains old vs new per-captain results for each replay in the reason log;
+  changes are expected and must be explained, not just accepted.
+- `tests/replays/README.md`: mention landing targets and the re-records.
+- Writes the Session 1 summary into the `status.md` notes: what Session 2
   draws (boat for CLAIM/FETCH/SALVAGE, crew path for DIG, beached wrecks, fish
   art, home pier with 1 to 3 dark crates) and the tap targets of T4.
 
@@ -271,11 +308,10 @@ Session 2 should need no `src/` changes.
 - Counts: 6 to 10 fish points, 8 to 12 beach crates, max walk 8.
 - Cancel does not interrupt work; only moving or a vanished target does.
 - `m1_basic_loop` is re-recorded as well (its fixture map changes).
-
-## Open questions
-
-1. Should beach crates count in map fairness? (a) No, as floating crates never
-   did (chosen); (b) yes, better for the M3 AI but riskier for generation
-   success. Recommendation: (a) now, revisit with M3 balance.
-2. Should a drenched ship (M4) lose fetch progress? Chosen: yes, like every
-   other interrupt; confirm when M4 is specced.
+- Orchestrator choice: beach crates stay out of fairness, as floating crates
+  never counted (revisit with M3 balance).
+- Orchestrator choice: a drench resetting an action is deferred to the M4 spec;
+  M2c only requires that M4 calls `clear_action()`.
+- Dig walk time is deliberately left out of fairness.
+- Landings are pairwise distinct; the treasure landing beach is the nearest
+  free one by `LandPath` steps.
