@@ -4,6 +4,13 @@ Newest first. One entry per decision: date, decision, reason, who decided.
 
 Implementation choices of finished milestones (M0, M1 tasks) are in `decisions-archive.md`; search it when a detail is needed.
 
+## 2026-12-06 M2c-T3 simulation rules (implementer choices)
+- Replays `m1_basic_loop` (captains 1 and 4 +1: their beach-crate stops now fetch wood), `m1_generated_map` (captain 1 14 to 10: its second crate stage is now a beach crate and its dig waits `dig_ticks`, scripts changed), `m2b_fleet` (results unchanged, hash differs: dig stage waits `dig_ticks(walk)`, action state is in the hash) re-recorded with reasons stored in each file. Reason: the sim rules and the state dict changed on purpose.
+- `Ship.advance_action` also restarts the action when the ship's cell differs from the stored landing (not only on a new kind or target). Reason: a ship teleported or moved without the action being cleared must not keep progress; costs nothing for stopped ships.
+- A ship that is not stopped clears any salvage, fetch or dig action in `SalvageSystem.run` (was: only when no target was found). Reason: same result, one rule.
+- Crate default `landing` is `Vector2i.ZERO` (not `tile`), so tests and presentation fixtures that build a `Crate` by hand must set it; `Crate.from_dict` requires it. Reason: spec says `from_dict` rejects missing fields.
+- `ScriptedVoyage.generated_commands` fetches the nearest beach crate (falls back to a fish point) in its second crate stage, so the generated replay covers a fetch.
+
 ## 2026-12-06 M2c-T2 map generation (implementer choices)
 - Replays `m1_basic_loop`, `m1_generated_map`, `m2b_fleet` re-recorded with reason "M2c shore loot: beach wrecks and crates, fish patches, inland treasure": new map data (beach wrecks, fish points, beach crates, inland treasure) changes the maps and the state hash; scripts now sail to wreck landings. Basic loop values moved by about 1 gold; the generated and fleet voyages differ because the generator now makes different maps.
 - `Wreck` (sim) gets `landing` now (required in `from_dict`), because the map-piece reveal needs it in T2; T3 adds the rest. The sim still treats `crate_points` as floating crates and still works wrecks from Chebyshev 1.

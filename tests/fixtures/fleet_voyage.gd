@@ -5,7 +5,10 @@ extends RefCounted
 ## there, orders both ships to different crates, and the new ship banks at
 ## home. Rivals get no commands. Shared by tests/unit/sim/test_replays.gd and
 ## tools/record_replay.gd (--fleet); the commands are written against the
-## map's site data, with stage ticks derived from sea distances.
+## map's site data, with stage ticks derived from sea distances. Wrecks are
+## worked from their landing cells (WORK_TICKS), the treasure from its access
+## cell (dig_ticks of its walk); the two crate orders at the end go to fish
+## points, which are taken by sailing over.
 
 const MAP_SEED: int = 85
 const SIM_SEED: int = 5
@@ -56,7 +59,8 @@ func commands(map: SeaMap) -> Array[Command]:
 		return out
 	var tick: int = 0
 	var at: Vector2i = home
-	for stage: Array in [[wreck_a.landing, WORK_TICKS], [spot.access, WORK_TICKS],
+	for stage: Array in [[wreck_a.landing, WORK_TICKS],
+			[spot.access, SimConstants.dig_ticks(spot.walk_tiles)],
 			[wreck_b.landing, WORK_TICKS]]:
 		out.append(_sail(tick, stage[0]))
 		tick += _travel_ticks(map, at, stage[0]) + int(stage[1]) + STAGE_MARGIN_TICKS

@@ -24,7 +24,7 @@ static func run(state: VoyageState, events: Array[GameEvent]) -> void:
 		if not DockWork.can_bank(state, ship):
 			ship.clear_action()
 			continue
-		if ship.advance_action(Ship.ActionKind.BANK, captain.id) < ITEM_TICKS:
+		if ship.advance_action(Ship.ActionKind.BANK, captain.id, ITEM_TICKS) < ITEM_TICKS:
 			continue
 		ship.action_progress_ticks = 0
 		_unload_one(state, ship, captain, events)

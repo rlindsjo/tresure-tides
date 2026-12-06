@@ -54,7 +54,7 @@ func test_mid_run_snapshot_continues_to_the_same_hash() -> void:
 	_scripted(v)
 	# Ship 1 salvages the wreck at (6,3) (map piece, gold, cargo); ship 2 claims;
 	# ship 1's purse/cargo are banked later after sailing home.
-	SimHelpers.put(v, 1, Vector2i(5, 3))
+	SimHelpers.put(v, 1, Vector2i(6, 3))
 	SimHelpers.step_n(v, 30)  # salvage and claim both part-way
 	assert_eq(v.get_state().ships[0].action_kind, Ship.ActionKind.SALVAGE)
 	assert_eq(v.get_state().ships[1].action_kind, Ship.ActionKind.CLAIM)
@@ -139,16 +139,49 @@ func test_from_dict_rejects_malformed_loot() -> void:
 
 
 func test_each_loot_class_round_trips_and_rejects_bad_fields() -> void:
-	var c: Crate = Crate.from_dict({"id": 3, "tile": [1, 2], "kind": "fish", "respawn_at": 40.0})
+	var c: Crate = Crate.from_dict({"id": 3, "tile": [1, 2], "landing": [1, 2], "kind": "fish",
+		"respawn_at": 40.0})
 	assert_eq(c.respawn_at, 40)
 	assert_eq(c.kind, "fish")
-	assert_null(Crate.from_dict({"id": 3, "tile": [1, 2], "kind": "fish"}))
+	assert_false(c.is_beach())
+	assert_eq(Crate.from_dict(c.to_dict()).to_dict(), c.to_dict())
+	assert_null(Crate.from_dict({"id": 3, "tile": [1, 2], "landing": [1, 2], "kind": "fish"}))
+	assert_null(Crate.from_dict({"id": 3, "tile": [1, 2], "kind": "fish", "respawn_at": 1}),
+		"landing is required")
+	var wood: Crate = Crate.from_dict({"id": 4, "tile": [1, 1], "landing": [1, 2], "kind": "wood",
+		"respawn_at": -1})
+	assert_true(wood.is_beach())
 	var w: Wreck = Wreck.from_site(SimHelpers.wreck_site(4, Vector2i(1, 1), ["wood"] as Array[String], 2, true))
 	assert_eq(Wreck.from_dict(w.to_dict()).to_dict(), w.to_dict())
 	assert_null(Wreck.from_dict({"id": 1, "tile": [1, 1], "cargo": [], "gold": 1, "map_piece": 1}))
 	var t: TreasureSpot = TreasureSpot.from_site(SimHelpers.treasure_site(5, Vector2i(1, 1), Vector2i(1, 2)))
 	assert_eq(TreasureSpot.from_dict(t.to_dict()).to_dict(), t.to_dict())
 	assert_null(TreasureSpot.from_dict({"id": 1, "tile": [1, 1], "access": [1]}))
+	t.walk_tiles = 3
+	t.beach = Vector2i(2, 1)
+	var back: TreasureSpot = TreasureSpot.from_dict(t.to_dict())
+	assert_eq([back.beach, back.walk_tiles], [Vector2i(2, 1), 3])
+	var no_beach: Dictionary = t.to_dict()
+	no_beach.erase("beach")
+	assert_null(TreasureSpot.from_dict(no_beach))
+
+
+func test_crate_from_dict_rejects_kind_that_does_not_match_its_source() -> void:
+	var base: Dictionary = {"id": 1, "tile": [1, 2], "respawn_at": -1}
+	var fish_on_beach: Dictionary = base.duplicate()
+	fish_on_beach.merge({"landing": [1, 3], "kind": "fish"})
+	assert_null(Crate.from_dict(fish_on_beach))
+	var wood_at_sea: Dictionary = base.duplicate()
+	wood_at_sea.merge({"landing": [1, 2], "kind": "wood"})
+	assert_null(Crate.from_dict(wood_at_sea))
+
+
+func test_treasure_spot_from_dict_rejects_negative_walk_tiles() -> void:
+	var t: TreasureSpot = TreasureSpot.from_site(SimHelpers.treasure_site(5, Vector2i(1, 1),
+		Vector2i(1, 2)))
+	var d: Dictionary = t.to_dict()
+	d["walk_tiles"] = -1
+	assert_null(TreasureSpot.from_dict(d))
 	var ic := IslandClaim.new()
 	ic.island_id = 2
 	ic.owner = 1
@@ -170,9 +203,9 @@ func test_wreck_loot_rules() -> void:
 
 func test_ship_action_helpers() -> void:
 	var s := Ship.new()
-	assert_eq(s.advance_action(Ship.ActionKind.CLAIM, 4), 1)
-	assert_eq(s.advance_action(Ship.ActionKind.CLAIM, 4), 2)
-	assert_eq(s.advance_action(Ship.ActionKind.CLAIM, 5), 1, "a new target restarts progress")
+	assert_eq(s.advance_action(Ship.ActionKind.CLAIM, 4, 60), 1)
+	assert_eq(s.advance_action(Ship.ActionKind.CLAIM, 4, 60), 2)
+	assert_eq(s.advance_action(Ship.ActionKind.CLAIM, 5, 60), 1, "a new target restarts progress")
 	assert_false(s.can_act([Ship.ActionKind.BANK] as Array[int]))
 	assert_true(s.can_act([Ship.ActionKind.CLAIM] as Array[int]))
 	s.clear_action()
