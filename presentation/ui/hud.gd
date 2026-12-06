@@ -10,8 +10,9 @@ signal new_voyage_requested
 
 const MARGIN: float = 12.0
 const BUTTON_SIZE: Vector2 = Vector2(176.0, 64.0)
-## Pixels the overview keeps free at the top: the ranking panel and its margin.
-const OVERVIEW_INSET_TOP: float = 172.0
+## Pixels the overview keeps free (top, bottom): the ranking panel, and the
+## status panel and minimap, each with its margin.
+const OVERVIEW_INSET: Vector2 = Vector2(172.0, 160.0)
 const ICON_SIZE: float = 40.0
 const PANEL_COLOR: Color = Color(0.04, 0.07, 0.14, 0.72)
 const FONT_SIZE: int = 22
@@ -48,7 +49,7 @@ func setup(new_runner: VoyageRunner, new_view: VoyageView) -> void:
 	_build_status(root)
 	_build_buttons(root)
 	_build_minimap(root)
-	view.camera.overview_inset_top = OVERVIEW_INSET_TOP
+	view.camera.overview_inset = OVERVIEW_INSET
 	toasts = ToastLayer.new()
 	toasts.name = "Toasts"
 	view.add_child(toasts)

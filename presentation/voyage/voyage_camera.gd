@@ -4,9 +4,9 @@ extends Camera2D
 ## recentre(). Zoom 0.5 to 2.0; overview(true) fits the whole map.
 
 var runner: VoyageRunner
-## Pixels at the top of the view the overview keeps free, so HUD panels do not
-## cover the map's corners (the HUD sets this).
-var overview_inset_top: float = 0.0
+## Pixels at the top (x) and bottom (y) of the view the overview keeps free, so
+## HUD panels do not cover the map's corners (the HUD sets this).
+var overview_inset: Vector2 = Vector2.ZERO
 var _map_tiles: Vector2i = Vector2i.ONE
 var _following: bool = true
 var _overview: bool = false
@@ -65,8 +65,8 @@ func overview(on: bool) -> void:
 		_overview = true
 		_following = false
 		_saved_center = _center
-		zoom = Vector2.ONE * CameraClamp.overview_zoom(_map_tiles, _view(), overview_inset_top)
-		_center = CameraClamp.overview_center(_map_tiles, zoom.x, overview_inset_top)
+		zoom = Vector2.ONE * CameraClamp.overview_zoom(_map_tiles, _view(), overview_inset)
+		_center = CameraClamp.overview_center(_map_tiles, zoom.x, overview_inset)
 	else:
 		_overview = false
 		zoom = Vector2.ONE * _saved_zoom
