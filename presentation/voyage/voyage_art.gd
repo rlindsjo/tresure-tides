@@ -92,7 +92,7 @@ func _make_crate_texture(fish: bool) -> Texture2D:
 	return ImageTexture.create_from_image(img)
 
 
-## A wooden crate: dark frame, light planks and a cross brace.
+## A wooden crate: dark frame, light body and an X brace.
 func _draw_wooden_crate(img: Image) -> void:
 	var size: int = img.get_width()
 	var body := Color("b27a3e")
