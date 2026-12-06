@@ -7,7 +7,7 @@
 # capture output (frameNNN.png, frame.wav, .gdignore); anything else makes it refuse.
 # Env: GODOT=/path/to/godot overrides the Godot binary.
 #      FREEZE_WARN_FRAMES (default 40): warn when that many consecutive frames are identical.
-#      CAPTURE_NO_FREEZE_CHECK=1 turns that check off.
+#      CAPTURE_NO_FREEZE_CHECK=1 turns that check off (use it for static scenes).
 set -euo pipefail
 
 usage() {
@@ -93,17 +93,24 @@ fi
 echo "Wrote $COUNT frames to $OUT_DIR"
 
 # Warn (never fail) when a long run of consecutive frames is identical: the scene froze or ended.
+# Static scenes: set CAPTURE_NO_FREEZE_CHECK=1.
 FREEZE_WARN_FRAMES="${FREEZE_WARN_FRAMES:-40}"
+case "$FREEZE_WARN_FRAMES" in
+    ''|*[!0-9]*|0|00*)
+        echo "WARNING: FREEZE_WARN_FRAMES must be a positive integer, got '$FREEZE_WARN_FRAMES'; freeze check skipped." >&2
+        CAPTURE_NO_FREEZE_CHECK=1
+        ;;
+esac
 if [ "${CAPTURE_NO_FREEZE_CHECK:-0}" != "1" ] && [ "$FRAMES" -gt "$FREEZE_WARN_FRAMES" ]; then
-    # cksum prints "crc size name"; the file names sort in frame order.
-    FREEZE="$(find "$OUT_DIR" -maxdepth 1 -name 'frame[0-9]*.png' | sort | xargs cksum \
+    # cksum prints "crc size name"; the glob sorts in frame order. Never fails the script.
+    FREEZE="$( (cd "$OUT_DIR" && cksum frame[0-9]*.png) 2>/dev/null \
         | awk -v warn="$FREEZE_WARN_FRAMES" '
             { key = $1 " " $2
               if (key == prev) { run++ } else { run = 1; start = $3 }
               if (run > best) { best = run; best_start = start }
               prev = key }
-            END { if (best >= warn) print best, best_start }')"
+            END { if (best >= warn) print best, best_start }' || true)" || true
     if [ -n "$FREEZE" ]; then
-        echo "WARNING: ${FREEZE%% *} consecutive identical frames starting at ${FREEZE#* } (the scene may have frozen or ended)." >&2
+        echo "WARNING: ${FREEZE%% *} consecutive identical frames starting at ${FREEZE#* } (the scene may have frozen or ended; static scene? set CAPTURE_NO_FREEZE_CHECK=1)." >&2
     fi
 fi

@@ -42,7 +42,7 @@ func _init() -> void:
 	message_label.add_theme_color_override("font_color", Color(1.0, 0.8, 0.5))
 	box.add_child(message_label)
 	start_button = _button("Start", Vector2(240.0, 64.0))
-	_style_button(start_button, Color(0.18, 0.62, 0.28), Color.WHITE, Color(0.1, 0.35, 0.15))
+	style_green(start_button)
 	start_button.pressed.connect(_on_start_pressed)
 	box.add_child(start_button)
 	_randomise_seed()
@@ -172,7 +172,7 @@ func _style_choice(button: Button) -> void:
 	button.add_theme_color_override("font_hover_pressed_color", Color(0.1, 0.07, 0.0))
 
 
-func _style_button(button: Button, fill: Color, text: Color, border: Color) -> void:
+static func _style_button(button: Button, fill: Color, text: Color, border: Color) -> void:
 	var box: StyleBoxFlat = _box(fill, border, 3)
 	for state: String in ["normal", "hover", "pressed"]:
 		button.add_theme_stylebox_override(state, box)
@@ -182,10 +182,15 @@ func _style_button(button: Button, fill: Color, text: Color, border: Color) -> v
 	button.add_theme_color_override("font_pressed_color", text)
 
 
-func _box(fill: Color, border: Color, border_width: int) -> StyleBoxFlat:
+static func _box(fill: Color, border: Color, border_width: int) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	box.bg_color = fill
 	box.set_border_width_all(border_width)
 	box.border_color = border
 	box.set_corner_radius_all(8)
 	return box
+
+
+## The green "go" button look, shared with the end overlay.
+static func style_green(button: Button) -> void:
+	_style_button(button, Color(0.18, 0.62, 0.28), Color.WHITE, Color(0.1, 0.35, 0.15))
