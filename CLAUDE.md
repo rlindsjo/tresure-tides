@@ -154,3 +154,16 @@ round's findings, with severity and outcome, in `docs/reviews/<milestone>.md`
 - Work on short-lived branches per task; merge to `main` only after review and
   green tests.
 - Commit messages say what changed and why.
+
+## Loop rules (headless rounds)
+
+`tools/run_milestone.sh` starts one fresh `claude -p` session per round. A round does exactly one task row.
+
+- Take the first row in `## Tasks (loop)` of `docs/status.md` in state `retry` or `todo`. Set it `doing` and commit.
+- Brief the implementer subagent(s) with the row's model. Wait for them in the foreground; never end the round while an agent runs.
+- Review at the row's review depth (full-opus or light-sonnet) by a different agent. Send fixes to the same implementer.
+- Get a green `tools/test.sh` on the task branch, merge to `main`, set the row `done`, update the notes in `status.md`, log reviews in `docs/reviews/<milestone>.md`, and commit.
+- Unclear or gameplay question, or a human gate: record it in `docs/questions.md`, write `NEEDS_OWNER: <one line>` in `status.md`, commit, and end with `LOOP_RESULT: needs_owner`.
+- Failure: leave `main` clean, set the row `retry` (or `failed` if it was already `retry`) with a one-line reason in the notes, and end with `LOOP_RESULT: failed`.
+- Always end the final message with one line `LOOP_RESULT: done|failed|needs_owner`.
+- Never push. Edit `docs/interventions.md` only to add a true intervention.
