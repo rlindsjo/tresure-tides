@@ -29,6 +29,13 @@ The generated replay is regenerated with `... -- --reason "why" --generated`; it
 `m2b_fleet.json` (a player buying a second sloop) is regenerated with `... -- --reason "why" --fleet`; its script is
 `FleetVoyage.commands` (tests/fixtures/fleet_voyage.gd).
 
+Since M2c (shore loot) the scripts sail to landing cells: wreck and beach-crate
+landings and the treasure `access` cell. A ship works (salvage, fetch, dig) only
+when it is stopped exactly on the landing cell, so a script that ends its
+sail_to one cell off does nothing. Fish points are taken by sailing over them.
+All three replays were re-recorded for M2c (T2 maps, T3 rules); the old and new
+per-captain results and the reasons are in `docs/decisions.md` (M2c-T5 entry).
+
 The first form rewrites `m1_basic_loop.json` from
 `tests/fixtures/scripted_voyage.gd`; the second re-runs a file's own map and
 commands. Both print the old and new results per captain before writing.
