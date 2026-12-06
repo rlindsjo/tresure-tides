@@ -76,3 +76,14 @@ Round 1 (Sonnet): current per-captain values checked against the replay files wi
 | 1 | minor | Sloops stop at 593 + 40 = 633, entry says `crate_collected` at 632 | Skipped: 632 is the event tick the trace printed; the 1-tick gap is how the stop tick is counted and does not change any result (not investigated further) |
 | 2 | nit | Heading "no replay changed" reads as contradicting the README | Fixed: heading says T5 re-recorded nothing, T2/T3 did |
 | 3 | nit | decisions.md unmerged in index | Fixed: staged before commit |
+
+## M2c-T6 boat drawing (light-sonnet, loop round, retry)
+
+Round 1 (Sonnet): progress direction, targets (action_tile for fetch/salvage, flag cell for claim), origin, layering checked; 977 tests green; verdict approve. The /tmp worktree was unreachable (shell denied git, ls and tests there); the Sonnet implementer wrote the code in an in-repo worktree (`.worktrees/`, git-ignored, Godot-ignored) but could not run git or tests either, so the orchestrator copied the files to branch `m2c-t6r` in the repo folder, ran `tools/test.sh` there and committed.
+
+| # | severity | finding | outcome |
+|---|---|---|---|
+| 1 | minor | Boat rows back stern-first (rotation always points at the shore) | Skipped: cosmetic; Playtest 1b judges the look |
+| 2 | minor | Offset uses sim `ship.position`, ShipView draws the smoothed position | Skipped: ship is stopped while acting, gap is negligible |
+| 3 | nit | `_process` has no null guard on `_runner` | Skipped: `setup()` always runs before the node enters the tree |
+| 4 | nit | `action_landing` unused (ship.position is the origin) | Skipped: same cell while the action runs |
