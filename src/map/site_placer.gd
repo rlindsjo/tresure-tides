@@ -88,6 +88,7 @@ func _run() -> bool:
 			break
 	if not started or not _balance():
 		return false
+	_repick_treasure_beaches()
 	var harbour_docks: Array[Vector2i] = []
 	for island: int in _harbour_pick:
 		harbour_docks.append(_harbour_docks[island][0])
@@ -274,6 +275,26 @@ func _balance() -> bool:
 		else:
 			_revert()
 	return current <= MapRules.FAIRNESS_MAX_RATIO - 1e-6
+
+
+## After the climb, gives every treasure spot (in order) the nearest free beach
+## for its tile as the spec says. The result is kept only if the layout is still
+## valid and the loot still fair; otherwise the old beaches stay. Returns true
+## if the re-picked layout was kept.
+func _repick_treasure_beaches() -> bool:
+	var old_beach: Array[int] = _treasure_beach.duplicate()
+	var old_loot: Array[Vector2i] = _loot.duplicate()
+	for j: int in _treasure_count:
+		var k: int = _free_beach(j, _treasure_pick[j])
+		if k >= 0:
+			_treasure_beach[j] = _treasure.beaches[_treasure_pick[j]][k]
+			_loot[_wreck_count + j] = _scan.landings[_treasure_beach[j]]
+	var fair: bool = LootBalancer.ratio_of(_balancer.means(_loot)) <= MapRules.FAIRNESS_MAX_RATIO - 1e-6
+	if _layout_ok() and fair:
+		return true
+	_treasure_beach = old_beach
+	_loot = old_loot
+	return false
 
 
 ## Applies one random move and records how to revert it (`_undo_*`). Returns
