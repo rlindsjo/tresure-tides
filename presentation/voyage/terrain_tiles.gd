@@ -63,6 +63,8 @@ const QUARTER_TILES: Array[int] = [
 	73, 1, 2, 3, 17, 19, 33, 34, 35, 6, 7, 8, 9, 22, 25, 38, 41, 54, 55, 56, 57,
 	36, 37, 52, 53, 68, 69, 4, 5, 20, 21, 23, 24, 39, 40, 65, 66, 67,
 ]
+## Quarters that face the sea: the sand block's edges and corners, and the concave corners.
+const COAST_TILES: Array[int] = [1, 2, 3, 17, 19, 33, 34, 35, 4, 5, 20, 21]
 const SHEET_COLUMNS: int = 16
 ## Plain sand block, indexed [row][col] (centre unused).
 const SAND_PLAIN: Array = [[1, 2, 3], [17, 0, 19], [33, 34, 35]]
@@ -73,6 +75,13 @@ const SAND_GRASSY: Array = [[6, 7, 8, 9], [22, 0, 0, 25], [38, 0, 0, 41], [54, 5
 const CONCAVE_CORNERS: Array[int] = [21, 20, 5, 4]
 ## Quarter corners in drawing order: NW, NE, SW, SE.
 const CORNERS: Array[Vector2i] = [Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 1)]
+
+
+## True for a quarter that touches the sea (outer coast pieces and the concave
+## corner pieces). TerrainLayer leaves these empty: CoastLayer draws the coast as one
+## smooth outline, because these tiles do not line up with each other.
+static func is_coast_tile(tile: int) -> bool:
+	return COAST_TILES.has(tile)
 
 
 ## Atlas cell of one 32 px quarter in the tilesheet cut into 32 px cells
