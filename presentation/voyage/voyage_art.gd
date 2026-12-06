@@ -76,33 +76,41 @@ func _make_x_texture() -> Texture2D:
 func _make_crate_texture(fish: bool) -> Texture2D:
 	var size: int = 32
 	var img: Image = Image.create(size, size, false, Image.FORMAT_RGBA8)
-	var body: Color = Color("8a5a2b") if fish else Color("b27a3e")
-	var edge: Color = Color("3a220c") if fish else Color("5e3a17")
-	img.fill_rect(Rect2i(2, 2, size - 4, size - 4), edge)
-	img.fill_rect(Rect2i(4, 4, size - 8, size - 8), body)
 	if fish:
 		_draw_fish(img)
-	else:
-		for i in range(4, size - 4):
-			_put(img, i, i, edge)
-			_put(img, size - 1 - i, i, edge)
+		return ImageTexture.create_from_image(img)
+	var body: Color = Color("b27a3e")
+	var edge: Color = Color("5e3a17")
+	img.fill_rect(Rect2i(2, 2, size - 4, size - 4), edge)
+	img.fill_rect(Rect2i(4, 4, size - 8, size - 8), body)
+	for i in range(4, size - 4):
+		_put(img, i, i, edge)
+		_put(img, size - 1 - i, i, edge)
 	return ImageTexture.create_from_image(img)
 
 
-## White fish pointing left: an ellipse body, a triangle tail and a dark eye.
+## Silvery fish pointing left on a transparent background: an ellipse body and
+## a triangle tail, a darker outline around it and a dark eye.
 func _draw_fish(img: Image) -> void:
-	for y in range(10, 23):
-		for x in range(7, 22):
-			var dx: float = (float(x) - 14.0) / 7.5
-			var dy: float = (float(y) - 16.0) / 5.5
-			if dx * dx + dy * dy <= 1.0:
-				_put(img, x, y, Color.WHITE)
-	for x in range(21, 27):
-		var half: int = x - 20
-		for y in range(16 - half, 17 + half):
-			_put(img, x, y, Color.WHITE)
-	_put(img, 10, 14, Color("3a220c"))
-	_put(img, 11, 14, Color("3a220c"))
+	var silver := Color("cfd8de")
+	var outline := Color("33414c")
+	for y in range(img.get_height()):
+		for x in range(img.get_width()):
+			if not _in_fish(x, y):
+				continue
+			var rim: bool = not (_in_fish(x - 1, y) and _in_fish(x + 1, y)
+					and _in_fish(x, y - 1) and _in_fish(x, y + 1))
+			_put(img, x, y, outline if rim else silver)
+	_put(img, 10, 14, outline)
+	_put(img, 11, 14, outline)
+
+
+func _in_fish(x: int, y: int) -> bool:
+	var dx: float = (float(x) - 14.0) / 7.5
+	var dy: float = (float(y) - 16.0) / 5.5
+	if dx * dx + dy * dy <= 1.0:
+		return true
+	return x >= 21 and x < 27 and absi(y - 16) <= x - 20
 
 
 func _put(img: Image, x: int, y: int, c: Color) -> void:
