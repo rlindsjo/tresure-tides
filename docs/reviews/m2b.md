@@ -25,3 +25,11 @@ Reason order, ownership, price, cap, placement order and occupancy, id allocatio
 ## T3 Selection, orders and ship views
 ### Round 1 (Opus reviewer, lightweight: blockers only): approve, no blockers; 838/838
 Checked: a tap on an own ship never orders; orders and cancel use the selected ship id; rivals not selectable; new ships start at their spawn; views keyed by ship id and added on any `ship_bought` (rival ships hidden until seen); camera follows the selection; layering intact. The "command the voyage refused (tick 0)" warning in the log comes from `test_refused_source_commands_are_counted`, which does this on purpose (already on main). Remaining `first_ship_of` uses are intended (selection fallback, toast fallback, capture previews for T5). Merged; tools/test.sh passes on main.
+
+## T4+T5 Ship strip, buy button, HUD; fleet replay and capture (one task)
+### Round 1 (Sonnet reviewer, lightweight: routine presentation and replay fixture): approve, no blockers; 871/871
+| # | Severity | Finding | Outcome |
+|---|---|---|---|
+| 1 | should-fix | GUT orphans (6, 18, 30) in HUD/strip tests, none on main (queue_free'd strip buttons) | Sent back: freed at once, pressed-button test awaits a frame; 0 orphans |
+| 2 | note | `hud_preview` sets claim owner, position and purse directly | Accepted: capture-scene setup, same as `loot_preview` and `loot_zoom1` |
+Orchestrator inspected the replay and HUD frames: buy button at the claimed dock, two ships with ring, bold and faint routes, two-entry strip, no overlaps. Playtest notes: the buy button can cover map items at bottom centre; faint routes are very faint. Merged; tools/test.sh passes on main.
