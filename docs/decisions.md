@@ -4,6 +4,14 @@ Newest first. One entry per decision: date, decision, reason, who decided.
 
 Implementation choices of finished milestones (M0, M1 tasks) are in `decisions-archive.md`; search it when a detail is needed.
 
+## 2026-12-06 M2c starting numbers (orchestrator choice, tune in Playtest 1b)
+- Beach wood crate fetch: 2 s (40 ticks). Reason: 1 wood is worth less than a 3 s wreck, but a stop must cost more than sailing over a crate.
+- Wreck salvage: 3 s, unchanged. Reason: the existing rule; the boat is only drawn.
+- Dig: 3 s base plus 0.5 s per land tile walked, charged each way (1 s per tile of distance); at most 8 tiles, so 3 s to 11 s. Reason: beach treasure keeps today's 3 s, deep inland costs a clear extra trip.
+- Counts: 6 to 10 fish patches, 8 to 12 beach crates. Reason: about the old 12 to 20 floating crates in total.
+- A ship works only while stopped exactly on the landing cell (no longer Chebyshev 1 for wrecks). Reason: the owner's "the ship stops on the sea beside them"; a one-cell-off stop no longer salvages. Orchestrator choice.
+- Crate respawn 15 s (wood and fish), unchanged. Details: `docs/specs/m2c.md`.
+
 ## 2026-12-06 Token-saving workflow (owner)
 - `docs/status.md` is the orchestrator's starting point; finished milestones' implementation choices move to `decisions-archive.md`; the kickoff reads only the needed parts of `design.md`; a fresh session per milestone; findings go back to the same implementer; reports under 40 lines; full reviews with mutation probes for `src/` rules, lightweight blocker-only reviews for presentation, tools and docs. Reason: the orchestrator's context and cold agent starts were the main token costs; reviews and green tests stay mandatory. Decided by: owner (orchestrator's proposal).
 - `tools/test.sh` runs are delegated to a Haiku subagent or a bash command that returns only the summary line, so verbose GUT logs stay out of Opus's and Sonnet's context. Decided by: owner.
