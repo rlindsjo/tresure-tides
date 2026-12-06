@@ -8,6 +8,7 @@ Newest first. One entry per decision: date, decision, reason, who decided.
 - Home islands become proper islands with grass inside them: about 12 to 18 tiles instead of 3 to 5 sand tiles. Reason: a tiny islet as a home port felt wrong; small islands and reefs elsewhere stay. Decided by: owner (size chosen by orchestrator).
 - Fleet comes before M3 as a new milestone, M2b Fleet. Each captain starts with one sloop and may buy more during a voyage at a harbour island they have claimed, paying with gold on board, up to 3 ships. The player taps a ship (or its icon in a ship strip) to select it and then taps to order it; ships without orders wait. Reason: directing several ships is more interesting than following one, and the AI (M3) and paint shots must be built for fleets from the start. Decided by: owner (orchestrator's recommendations accepted).
 - Zoom range and map size may grow later, once several ships share the map; revisit at the next playtest. Decided by: owner.
+- Going home by tap requires tapping the home port (the dock or a cell next to it), not anywhere on the home island; the rest of the island behaves like other land. Reason: later an island may hold treasure or several ports. Decided by: owner.
 - All art stays a placeholder that can be swapped later; it lives only in `presentation/`. Decided by: owner.
 
 ## 2026-12-05 Agent scripts must fail closed
