@@ -28,7 +28,9 @@ func _process(_delta: float) -> void:
 	var tiles: Vector2 = off
 	position = tiles * float(ViewConstants.TILE_PX)
 	if tiles.length() > 0.01:
-		rotation = tiles.angle()
+		var back: bool = BoatTrip.is_returning(
+				ship.action_kind, ship.action_progress_ticks, ship.action_total_ticks)
+		rotation = BoatTrip.heading(tiles, back)
 
 
 func _draw() -> void:
