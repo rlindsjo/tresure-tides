@@ -95,3 +95,11 @@ Round 1 (Sonnet): layering, determinism, offset and cache checked; 983 tests gre
 |---|---|---|---|
 | 1 | minor | No test of `CrewTrip.path_for` on a real state or of the 0.4/0.6 boundaries | Skipped: small, covered by capture in T9 |
 | 2 | nit | Confirm ShipView's own rotation is 0 (only the sprite rotates) | Checked: true, same as BoatView |
+
+## M2c-T8 fish and home pier (light-sonnet)
+Round 1 (Sonnet): presentation only, no `src/` change; 987 tests green; verdict approve.
+
+| # | severity | finding | outcome |
+|---|---|---|---|
+| 1 | nit | Dock crate tint and offsets are inline magic numbers | Skipped: tune after Playtest 1b |
+| 2 | nit | Gap between the two pier pieces (~0.025 tile) to check on screen | Left for the T9 capture |

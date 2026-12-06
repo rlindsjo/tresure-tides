@@ -15,6 +15,12 @@ const WRECK_TILT: float = 0.6
 const FLAG_TILES: float = 0.9
 ## Pier under a home dock flag, in tiles.
 const PIER_TILES: float = 0.9
+## The two pier pieces sit this many tiles above and below the dock cell centre.
+const PIER_PIECE_OFFSET: float = 0.2
+const DOCK_CRATE_TILES: float = 0.28
+## Fish sway up and down this far (tiles), this fast (radians per second).
+const FISH_BOB_TILES: float = 0.06
+const FISH_BOB_SPEED: float = 3.0
 
 var art: VoyageArt
 var markers: LootMarkers = LootMarkers.new()
@@ -24,6 +30,9 @@ var nodes: Dictionary = {}
 var _runner: VoyageRunner
 ## key -> owner_slot last drawn
 var _owner: Dictionary = {}
+## key -> resting y of each fish node (they bob around it)
+var _fish: Dictionary = {}
+var _time: float = 0.0
 
 
 func bind(runner: VoyageRunner, new_art: VoyageArt) -> void:
@@ -65,9 +74,12 @@ func _add(key: String, item: Dictionary) -> void:
 	add_child(node)
 	nodes[key] = node
 	_owner[key] = item["owner_slot"]
+	if node.has_meta("fish"):
+		_fish[key] = node.position.y
 
 
 func _remove(key: String) -> void:
+	_fish.erase(key)
 	nodes[key].queue_free()
 	nodes.erase(key)
 	_owner.erase(key)
@@ -78,7 +90,10 @@ func _make(item: Dictionary) -> Node2D:
 		LootVisibility.CRATE:
 			var crate: Crate = _runner.voyage.get_state().crates.filter(
 					func(c: Crate) -> bool: return c.id == item["id"])[0]
-			return _sprite(art.crate_texture(crate.kind), CRATE_TILES)
+			var sprite: Sprite2D = _sprite(art.crate_texture(crate.kind), CRATE_TILES)
+			if crate.kind == "fish":
+				sprite.set_meta("fish", true)
+			return sprite
 		LootVisibility.WRECK:
 			# Lying on its side on the sand: tilted and weathered.
 			var wreck: Sprite2D = _sprite(art.wreck_texture(), WRECK_TILES)
@@ -90,7 +105,7 @@ func _make(item: Dictionary) -> Node2D:
 		LootVisibility.CLAIM:
 			return _claim_node(int(item["owner_slot"]))
 		_:
-			return _home_dock_node(int(item["owner_slot"]))
+			return _home_dock_node(int(item["owner_slot"]), item["cell"])
 
 
 func _sprite(texture: Texture2D, tiles: float) -> Sprite2D:
@@ -114,9 +129,37 @@ func _flag(slot: int) -> Sprite2D:
 	return flag
 
 
-## A pier with the owner's flag standing on it.
-func _home_dock_node(slot: int) -> Node2D:
+## A pier in two pieces running up the screen onto the beach, a stack of 1-3
+## darker crates on its upper piece, and the owner's flag.
+func _home_dock_node(slot: int, cell: Vector2i) -> Node2D:
 	var root := Node2D.new()
-	root.add_child(_sprite(markers.pier_texture(), PIER_TILES))
+	var tile: float = float(ViewConstants.TILE_PX)
+	for offset: float in [PIER_PIECE_OFFSET, -PIER_PIECE_OFFSET]:
+		var piece: Sprite2D = _sprite(markers.pier_texture(), PIER_TILES)
+		piece.position.y = offset * tile
+		root.add_child(piece)
+	for i in dock_crate_count(cell):
+		var crate: Sprite2D = _sprite(art.crate_texture("wood"), DOCK_CRATE_TILES)
+		crate.modulate = Color(0.62, 0.55, 0.5)
+		# Side by side along the upper piece, a second row on top for the 3rd.
+		crate.position = Vector2((float(i % 2) - 0.5) * 0.34, -PIER_PIECE_OFFSET - float(i >> 1) * 0.3) * tile
+		root.add_child(crate)
 	root.add_child(_flag(slot))
 	return root
+
+
+## How many crates stand on the pier at this dock: 1 to 3, fixed per cell.
+static func dock_crate_count(cell: Vector2i) -> int:
+	return 1 + posmod(cell.x * 7 + cell.y * 13, 3)
+
+
+## Vertical sway of a fish at `time` seconds, in tiles (`phase` offsets each fish).
+static func fish_bob(time: float, phase: float) -> float:
+	return sin(time * FISH_BOB_SPEED + phase) * FISH_BOB_TILES
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	for key: String in _fish.keys():
+		var node: Node2D = nodes[key]
+		node.position.y = _fish[key] + fish_bob(_time, float(key.hash() % 628) * 0.01) * float(ViewConstants.TILE_PX)
