@@ -19,8 +19,13 @@ const PIER_TILES: float = 0.9
 const PIER_PIECE_OFFSET: float = 0.2
 const DOCK_CRATE_TILES: float = 0.28
 ## Fish sway up and down this far (tiles), this fast (radians per second).
-const FISH_BOB_TILES: float = 0.06
+const FISH_BOB_TILES: float = 0.15
 const FISH_BOB_SPEED: float = 3.0
+## Slow sideways drift (tiles, rad/s) and tail-wiggle swing (radians, rad/s).
+const FISH_DRIFT_TILES: float = 0.2
+const FISH_DRIFT_SPEED: float = 0.7
+const FISH_WIGGLE_RAD: float = 0.2
+const FISH_WIGGLE_SPEED: float = 9.0
 
 var art: VoyageArt
 var markers: LootMarkers = LootMarkers.new()
@@ -30,7 +35,7 @@ var nodes: Dictionary = {}
 var _runner: VoyageRunner
 ## key -> owner_slot last drawn
 var _owner: Dictionary = {}
-## key -> resting y of each fish node (they bob around it)
+## key -> resting position of each fish node (they move around it)
 var _fish: Dictionary = {}
 var _time: float = 0.0
 
@@ -75,7 +80,7 @@ func _add(key: String, item: Dictionary) -> void:
 	nodes[key] = node
 	_owner[key] = item["owner_slot"]
 	if node.has_meta("fish"):
-		_fish[key] = node.position.y
+		_fish[key] = node.position
 
 
 func _remove(key: String) -> void:
@@ -158,8 +163,21 @@ static func fish_bob(time: float, phase: float) -> float:
 	return sin(time * FISH_BOB_SPEED + phase) * FISH_BOB_TILES
 
 
+## Slow sideways drift of a fish at `time` seconds, in tiles.
+static func fish_drift(time: float, phase: float) -> float:
+	return sin(time * FISH_DRIFT_SPEED + phase * 1.7) * FISH_DRIFT_TILES
+
+
+## Tail-wiggle rotation of a fish at `time` seconds, in radians.
+static func fish_wiggle(time: float, phase: float) -> float:
+	return sin(time * FISH_WIGGLE_SPEED + phase * 2.3) * FISH_WIGGLE_RAD
+
+
 func _process(delta: float) -> void:
 	_time += delta
 	for key: String in _fish.keys():
 		var node: Node2D = nodes[key]
-		node.position.y = _fish[key] + fish_bob(_time, float(key.hash() % 628) * 0.01) * float(ViewConstants.TILE_PX)
+		var phase: float = float(key.hash() % 628) * 0.01
+		var rest: Vector2 = _fish[key]
+		node.position = rest + Vector2(fish_drift(_time, phase), fish_bob(_time, phase)) * float(ViewConstants.TILE_PX)
+		node.rotation = fish_wiggle(_time, phase)
