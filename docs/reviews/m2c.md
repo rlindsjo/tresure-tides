@@ -109,3 +109,6 @@ Round 1 (Sonnet): presentation only, no `src/` change; 987 tests green; verdict 
 
 ## M2c-T8d (light-sonnet)
 - Round 1: approve. (1) Medium/theoretical: lake loops are dropped so enclosed sea would draw as sand; map generation makes no lakes. Skipped, noted. (2) Grass edge tiles still use old tiles; capture of seed 14 looks continuous. (3) Diagonal pinch loop merging is harmless. (4) CoastLayer has no direct test. Skipped.
+
+## M2c-T8e (light-sonnet)
+- Round 1: approve. Nits skipped: flag overlaps the pier join (check in T9 capture); pier toward rock/grass is fine; child-count test does not pin rotation.
