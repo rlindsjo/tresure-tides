@@ -40,7 +40,4 @@ Before a split, make sure the task table and the notes say exactly what is in fl
 See `docs/questions.md` (Open). None block M2b.
 
 ## Notes for the next session
-- M2c spec must pick starting numbers for beach-crate fetch time and seconds per tile walked to inland treasure; log them as orchestrator choices for Playtest 1b.
-- The boat for claiming (M2c) is drawn only; the claim stays 3 s.
-- M2c: 2-3 bobbing fish instead of a fish crate; reuse `VoyageArt._draw_fish` (now white on the crate), silvery with a darker outline (owner); rule unchanged.
-- M2c: home port drawn as a two-piece pier up onto the beach plus a stack of 1-3 darker crates; no collectable wood crates on home islands.
+- The claim stays 3 s; the boat is drawn only. Details of every M2c look are in `decisions.md` 2026-12-06 (Shore loot).
