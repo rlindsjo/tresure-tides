@@ -17,7 +17,11 @@ States: todo, doing, retry, done, failed. Review: full-opus or light-sonnet. The
 
 | id | state | model | review | task |
 |---|---|---|---|---|
-<!-- | M2c-T1 | todo | sonnet | light-sonnet | example: spec section and files to change | -->
+| M2c-T1 | todo | sonnet | full-opus | Write `docs/specs/m2c.md` from design.md "Loot" and decisions.md 2026-12-06 (Shore loot), following the M2c Session 1 plan below: placement rules, beach-crate fetch, beached-wreck salvage, inland dig = base + seconds per tile walked (pick starting numbers, log them in decisions.md), OrderPicker tap targets, state presentation needs (landing cell, target tile, action progress), replays to re-record. Name files and test names per task. Docs only. |
+| M2c-T2 | todo | sonnet | full-opus | Map generation per `docs/specs/m2c.md`: beach crates and wrecks on sand beside the sea, fish patches at sea, inland treasure with a landing beach, no wood crates on home islands; validator, fairness and dock-distance rules cover them; tests in `tests/unit/map`. |
+| M2c-T3 | todo | sonnet | full-opus | Simulation rules per the spec: beach-crate fetch, beached-wreck salvage, inland dig time, fish by sailing over; expose landing cell, target tile and action progress in state; tests in `tests/unit/sim` (edges: interrupted actions, timers). |
+| M2c-T4 | todo | sonnet | light-sonnet | `OrderPicker` per the spec: tapping a beach crate, beached wreck or inland treasure sails to the right sea cell; tests. |
+| M2c-T5 | todo | sonnet | light-sonnet | Re-record `m1_generated_map` and `m2b_fleet` replays with a logged reason; adjust the fleet script if its loot moved. Then write the Session 1 summary in the notes; Session 2 (presentation) is a fresh interactive session. |
 
 The auto-loop (`tools/run_milestone.sh`, rules in CLAUDE.md) exists and is being piloted on M2c Session 1; compare its token use (`docs/loop-log.md`) with interactive sessions.
 
