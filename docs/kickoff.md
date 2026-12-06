@@ -4,10 +4,10 @@ Paste this into a new Claude Code session opened in this folder, ideally on Opus
 
 ---
 
-You are the orchestrator for Treasure Tides. Read `CLAUDE.md` and `docs/design.md` first.
+You are the orchestrator for Treasure Tides. Read `CLAUDE.md` and `docs/status.md` first. From `docs/design.md`, read the Overview, the milestone table and the sections the current milestone touches, not the whole file.
 
 Then:
-1. Find the next unfinished milestone (check `docs/decisions.md` and the git log to see what is done).
+1. Take the current or next milestone from `docs/status.md` (check `git log --oneline -15` if it looks stale).
 2. Plan it as small tasks and show me the plan briefly before starting.
 3. Run the tasks with subagents, choosing the cheapest suitable model for each as `CLAUDE.md` describes.
 4. Have every piece of code reviewed for clarity, logic gaps and test gaps, and fix the findings.
@@ -17,4 +17,4 @@ Then:
 
 ---
 
-To resume later, start a new session with the same prompt.
+To resume later, start a new session with the same prompt. Start a fresh session for each milestone (or after a few tasks) so the orchestrator's context stays small; all state lives in the docs and git.

@@ -24,6 +24,14 @@ The full design is in `docs/design.md`. Read it before starting any milestone.
 When starting a subagent, pick its model explicitly. Escalate to a stronger
 model only when the cheaper one has failed or the task needs judgment.
 
+### Keeping token use down
+
+- **Orchestrator:** start from `docs/status.md` and keep it current. Read only the parts of `design.md` the milestone needs. Start a fresh session per milestone. Do small doc edits yourself rather than starting an agent.
+- **Briefs:** name the spec section and the files to change, so agents do not explore. Prefer fewer, larger tasks when work is closely linked.
+- **Fixes:** send review findings back to the same implementer (it keeps its context) rather than starting a new agent.
+- **Reports:** agents report in under 40 lines: files changed, choices beyond the spec, the `test.sh` summary line, and failure details only.
+- **Review depth by layer:** simulation rules in `src/` get a full review with mutation probes on key rules. Presentation, tools and docs get a lightweight diff review: correctness, determinism, layering and test blockers only, at most 5 findings. Never skip the review or the green `test.sh` before a merge.
+
 ## Asking the owner
 
 When something is unclear, ambiguous or not covered by `docs/design.md`, **stop
@@ -51,7 +59,7 @@ presentation/        Godot scenes and nodes only: voyage, harbour, ui, input, au
 tests/               mirrors src/ (tests/unit/map, tests/unit/sim, ...), plus replays and balance sims
 tools/               test.sh, check_layers.sh, simulate.sh, capture.sh, export_all.sh
 assets/              third-party art and sound, each pack with its licence
-docs/                design.md, decisions.md, questions.md, interventions.md, kickoff.md
+docs/                design.md, status.md, decisions.md, questions.md, interventions.md, kickoff.md, specs/, reviews/
 ```
 
 1. **Logic is separate from presentation.** Nothing in `src/` may extend `Node`,
@@ -125,7 +133,8 @@ round's findings, with severity and outcome, in `docs/reviews/<milestone>.md`
 
 ## Logs to keep
 
-- `docs/decisions.md`: decisions and their reasons, newest first.
+- `docs/status.md`: current milestone, task states and notes for the next session; the orchestrator's starting point.
+- `docs/decisions.md`: decisions and their reasons, newest first. Finished milestones' implementation choices move to `docs/decisions-archive.md`.
 - `docs/questions.md`: open questions for the owner, and their answers.
 - `docs/interventions.md`: every time the owner had to step in, with what went
   wrong and what would have prevented it. This log is the point of the project:
