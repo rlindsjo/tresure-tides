@@ -45,8 +45,8 @@ func test_every_type_dict_equals_after_round_trip() -> void:
 
 
 func test_type_names_are_distinct() -> void:
-	var names: Array = [SailToCommand.new().type(), ClaimCommand.new().type(), CancelCommand.new().type()]
-	assert_eq(names, ["sail_to", "claim", "cancel"])
+	var names: Array = [SailToCommand.new().type(), ClaimCommand.new().type(), CancelCommand.new().type(), BuyShipCommand.new().type()]
+	assert_eq(names, ["sail_to", "claim", "cancel", "buy_ship"])
 
 
 func test_vector_is_stored_as_two_element_array() -> void:
@@ -135,7 +135,7 @@ func test_ship_commands_round_trip_their_ship_id() -> void:
 
 
 func test_ship_command_without_a_numeric_ship_id_is_rejected() -> void:
-	for c: ShipCommand in [SailToCommand.new(), ClaimCommand.new(), CancelCommand.new()]:
+	for c: ShipCommand in [SailToCommand.new(), ClaimCommand.new(), CancelCommand.new(), BuyShipCommand.new()]:
 		var d: Dictionary = c.to_dict()
 		d.erase("ship_id")
 		assert_null(Command.from_dict(d), "missing: " + c.type())
@@ -152,3 +152,22 @@ func test_sail_to_keeps_its_target_alongside_the_ship_id() -> void:
 	var back := Command.from_dict(s.to_dict()) as SailToCommand
 	assert_eq(back.target, Vector2i(3, 4))
 	assert_eq(back.ship_id, 7)
+
+
+func test_buy_ship_round_trips() -> void:
+	var c := BuyShipCommand.new()
+	c.captain_id = 2
+	c.tick = 31
+	c.ship_id = 8
+	var d: Dictionary = c.to_dict()
+	assert_eq(d, {"type": "buy_ship", "captain_id": 2, "tick": 31, "ship_id": 8})
+	var back: BuyShipCommand = Command.from_dict(JSON.parse_string(JSON.stringify(d))) as BuyShipCommand
+	assert_not_null(back)
+	assert_eq(back.captain_id, 2)
+	assert_eq(back.tick, 31)
+	assert_eq(back.ship_id, 8)
+	assert_eq(back.to_dict(), d)
+
+
+func test_buy_ship_without_a_ship_id_is_refused() -> void:
+	assert_null(Command.from_dict({"type": "buy_ship", "captain_id": 1, "tick": 0}))
