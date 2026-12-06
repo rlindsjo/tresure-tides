@@ -26,6 +26,9 @@ func setup(runner: VoyageRunner, ship_id: int) -> void:
 func _process(_delta: float) -> void:
 	var state: VoyageState = _runner.voyage.get_state()
 	var ship: Ship = state.get_ship(_ship_id)
+	if ship != null and BoatTrip.uses_boat(ship.action_kind):
+		_process_shore(state, ship)
+		return
 	if ship == null or ship.action_kind != Ship.ActionKind.DIG:
 		visible = false
 		_spot_id = -1
@@ -46,6 +49,17 @@ func _process(_delta: float) -> void:
 	var bob: float = 0.12 * sin(float(ship.action_progress_ticks) * 0.8) \
 			if CrewTrip.is_digging(r) else 0.0
 	scale = Vector2.ONE * (1.0 + bob)
+
+
+## Pirates stepping from the boat at the water's edge to the target and back.
+func _process_shore(state: VoyageState, ship: Ship) -> void:
+	_spot_id = -1
+	scale = Vector2.ONE
+	var off: Variant = CrewTrip.shore_offset(state, ship)
+	visible = off != null
+	if off != null:
+		var tiles: Vector2 = off
+		position = tiles * float(ViewConstants.TILE_PX)
 
 
 func _draw() -> void:
