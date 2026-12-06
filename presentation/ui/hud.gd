@@ -36,6 +36,7 @@ var _cargo_row: HBoxContainer
 var _ranking_box: VBoxContainer
 var _cargo_shown: Array[String] = []
 var _strip_shown: Array[Dictionary] = []
+var _pressing_strip: bool = false
 var _buy_shown: Dictionary = {}
 var _ranking_shown: Array[Dictionary] = []
 
@@ -194,7 +195,10 @@ func _show_strip(rows: Array[Dictionary]) -> void:
 	_strip_shown = rows
 	for child: Node in strip_box.get_children():
 		strip_box.remove_child(child)
-		child.queue_free()  # a button may be rebuilding the strip from its own signal
+		if _pressing_strip:
+			child.queue_free()  # the pressed button is still emitting its signal
+		else:
+			child.free()
 	for row: Dictionary in rows:
 		strip_box.add_child(_strip_button(row))
 
@@ -242,7 +246,9 @@ func _strip_button(row: Dictionary) -> Button:
 
 
 func _on_strip_pressed(ship_id: int) -> void:
+	_pressing_strip = true
 	runner.selection.select(runner.voyage.get_state(), ship_id)
+	_pressing_strip = false
 	view.camera.recentre()
 
 

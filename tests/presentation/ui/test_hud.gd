@@ -512,6 +512,7 @@ func test_strip_highlights_the_selected_ship_and_pressing_selects() -> void:
 	var now_second: Button = hud.strip_box.get_child(1)
 	assert_ne((now_first.get_theme_stylebox("normal") as StyleBoxFlat).border_color, Color.WHITE)
 	assert_eq((now_second.get_theme_stylebox("normal") as StyleBoxFlat).border_color, Color.WHITE)
+	await wait_process_frames(1)  # the replaced buttons are freed at frame end
 
 
 func test_pressing_a_strip_button_recentres_the_camera() -> void:
