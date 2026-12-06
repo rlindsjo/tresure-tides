@@ -90,6 +90,7 @@ A sloop crosses the largest map in about 18 seconds, so every trip home to bank 
 - Each captain starts a voyage with one sloop and may buy more ships, up to 3, at a harbour island they have claimed, paying with gold carried on board. Banked gold is never spent. Ships cannot be bought at the home dock.
 - The player taps a ship, or its icon in the ship strip, to select it, then taps the map to order it. A ship without orders waits where it is.
 - Each ship carries its own cargo and purse; banking, salvage, claims and paint work per ship.
+- A ship costs 10 gold from the buying ship's purse; only sloops can be bought (the shipyard may add bigger classes in M5). A Buy button shows when the selected ship is stopped at the dock of a harbour island its captain holds; the new ship waits beside that dock. (owner, 2026-12-06)
 
 **Loot**
 

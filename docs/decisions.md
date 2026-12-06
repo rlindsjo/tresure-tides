@@ -2,6 +2,15 @@
 
 Newest first. One entry per decision: date, decision, reason, who decided.
 
+## 2026-12-06 M2b Fleet (owner's answers and orchestrator's choices)
+- A ship costs 10 gold, paid from the buying ship's purse; spent gold is gone and does not count for ranking. Reason: reachable with 2 to 3 wrecks or a treasure, but a real trade-off; tune in M3. Decided by: owner.
+- Only sloops can be bought in M2b; the shipyard (M5) may add bigger classes at higher prices. Decided by: owner.
+- Buying: a Buy button shows when the selected ship is stopped on the dock of a harbour island its captain holds; it is greyed out if the purse is short or the fleet is full. The new ship waits beside that dock; selection stays on the buyer. Decided by: owner.
+- Ships get their own ids from the voyage id allocator: captains first (ids 1..N, unchanged), then the starting ships in slot order, then bought ships. Every system iterates ships by ship id, so contested crates, wrecks and claims go to the lower ship id (the same order as before for one ship each). Reason: stable, deterministic, keeps old outcomes. Decided by: orchestrator.
+- Ship orders (sail to, claim, cancel, buy) carry a ship id and are rejected unless the ship belongs to the issuing captain. Replay format version 2; the two M1 replays are re-recorded, not migrated (their results must not change). Decided by: orchestrator.
+- A bought ship appears on the first free sea cell beside the dock (N, E, S, W, then NE, SE, SW, NW), or on the dock if all are taken, with the buyer's heading, empty and without orders. Reason: the buyer sits on the dock, and two ships on one spot would read as one. Decided by: orchestrator.
+- A captain's fog is revealed by all its ships, and a rival is visible if any of the viewer's ships sees it. Decided by: orchestrator (follows the design: vision per ship).
+
 ## 2026-12-06 Playtest 1 feedback (owner)
 - Vision becomes an octagon of radius 5.5 (flat sides facing up, down, left and right) for both fog and rival visibility. Reason: the owner still saw spikes on the circle's edge and asked for a straighter edge. Decided by: owner.
 - Tapping the minimap moves the camera to that spot on the map (the camera stops following; Recentre brings it back). The whole-map overview opened from the minimap is removed. Reason: the owner expected the tap to go there, not open a "medium map". Decided by: owner.
