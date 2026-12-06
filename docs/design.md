@@ -75,7 +75,7 @@ A voyage is a race for the most value banked when time runs out, in one of three
 - A minimap in one corner; tap it to zoom out to an overview of the whole sea.
 - Every generated map is validated: all islands reachable, and each home dock within 15% of the others' distance to loot.
 
-**Ships** (the player sails one flagship in version 1)
+**Ships** (each captain starts with one sloop and may buy more during a voyage, up to a fleet of 3: see Fleet below)
 
 | Ship | Speed (tiles/s) | Cargo slots | Paint cannons | Turning | Unlocked by |
 | --- | --- | --- | --- | --- | --- |
@@ -84,6 +84,12 @@ A voyage is a race for the most value banked when time runs out, in one of three
 | Galleon | 2.2 | 10 | 3, broadside | Slow | Shipyard level 3 |
 
 A sloop crosses the largest map in about 18 seconds, so every trip home to bank costs real time.
+
+**Fleet** (owner, 2026-12-06)
+
+- Each captain starts a voyage with one sloop and may buy more ships, up to 3, at a harbour island they have claimed, paying with gold carried on board. Banked gold is never spent. Ships cannot be bought at the home dock.
+- The player taps a ship, or its icon in the ship strip, to select it, then taps the map to order it. A ship without orders waits where it is.
+- Each ship carries its own cargo and purse; banking, salvage, claims and paint work per ship.
 
 **Loot**
 
@@ -273,11 +279,12 @@ flowchart LR
 | M0 Setup | Godot project, the tool scripts including the layer check, a sample test, pinned Godot version | `test.sh` passes; `capture.sh` writes frames of an empty scene | None |
 | M1 Simulation core | Map generation at full size, sailing at set speeds, loot, banking, timer, all headless | Unit, determinism and map-validity tests pass | None |
 | M2 Playable voyage | Map, ships and fog drawn; touch and mouse orders; minimap; HUD | A replayed voyage captures frames showing the ship sailing and collecting | Playtest 1: sailing feel, map size |
+| M2b Fleet | Several ships per captain in the simulation, buying ships at claimed harbour islands, ship selection and the ship strip | Unit, determinism and replay tests pass; a replayed voyage captures frames of a player buying and ordering a second ship | Playtest 1b: fleet control |
 | M3 Rivals and trade | Paint shots, fouling, merchant ships, port safety, 5 AI personalities, 3 difficulty levels | 200-voyage simulation per mode meets the balance targets | None |
 | M4 Full voyage | Events, catch-up, the three timed modes, end screen, sound | Replays cover every event; balance targets still met | Playtest 2: fun and readability |
 | M5 Harbour | Buildings, production, upgrades, chart choice, save and load | Save round-trip passes; a 20-session economy simulation reaches full upgrade in 5 to 8 hours | None |
 | M6 Platforms | Web, iOS, Android and desktop builds | `export_all.sh` builds every preset | Playtest 3: on a real phone |
-| M7 Stretch | Fleet of up to 3 ships, lasting renown, crew morale, more events and captains | Decided after M6 | Decided after M6 |
+| M7 Stretch | Lasting renown, crew morale, more events and captains | Decided after M6 | Decided after M6 |
 
 ## Agent workflow
 
