@@ -4,6 +4,16 @@ Newest first. One entry per decision: date, decision, reason, who decided.
 
 Implementation choices of finished milestones (M0, M1 tasks) are in `decisions-archive.md`; search it when a detail is needed.
 
+## 2026-12-06 M3 starting numbers (orchestrator choices in `docs/specs/m3.md`, flagged for owner review; tune in T13)
+- Cannons: range 6 tiles, ball speed 12 tiles/s, hit radius 0.6, aimed at the target's position at fire time (no leading, so moving dodges). Reload sloop 2 s (design), brigantine 2.5 s, galleon 3 s; a volley fires one ball per cannon (galleon's three balls are a plain volley, no broadside geometry yet). Reason: design gives only the sloop's reload; simple rules first.
+- `TargetCommand` only sets a target; it does not steer. The ship fires while the target is visible and in range; the target is dropped after 5 s out of sight. Player taps (T15) and the AI send a sail order too. Reason: keeps commands single-purpose.
+- No-shooting home zone: 6 tiles around each home dock, for shooter and target alike.
+- Hit drops the ship's last cargo item as a dropped crate that lives 30 s; grabbed by any ship with a free slot within 0.7 tiles. Drench drops floor(half) of cargo; purse gold is never dropped; a drenched ship ignores hits for its 3 s.
+- Coverage is in steps of 5 points (scrub 5 per 4 s, dock clean 5 per 3 ticks), speed factor steps with whole 25% blocks.
+- Merchants: speed 2.5 (flee 3.0), at most 4 alive, spawn every 20 s +/- 5 s, trade takes 2 s, claimed island pays floor(cargo/2). Port score = offer * safety/100 / (1 + distance/20).
+- Port safety: -25 on the shooter's ports once per captain per merchant (the first hit), -10 on ports within 8 tiles of a merchant for every hit, +5 every 10 s regardless of raids (the design says "without raids"; the simple rhythm is flagged).
+- AI: decides every 10 ticks, difficulty table (Easy 1 s delay, 1.2 tiles aim error, 25% second-best; Normal 0.5 s, 0.6, 10%; Hard 0.2 s, 0.2, 3%), personality weights in the spec T9 table, expansion appetite Trader 1.5, Turtle 1.3, Explorer 1.0, Opportunist 0.8, Bully 0.5; buy threshold 0.25.
+
 ## 2026-12-06 Shore loot: look now, rules after Playtest 1b
 - Owner wants: small boat stops at the water's edge (half up on the sand) with one or two pirates walking the rest for wood and treasure; logs or planks instead of crates (stretch); later, big ships keep one water tile from land and wood crates move further inland with a walk time. Longer fetch timings are fine. Decided: presentation items now (M2c-T11, T12); rules changes (buffer, inland crates, walk times) wait until after Playtest 1b as a spec'd task. Reason: rules changes touch the sim, map validation and replays, and the buffer could block one-tile channels. Owner decided.
 
