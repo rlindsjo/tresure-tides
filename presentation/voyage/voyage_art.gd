@@ -83,20 +83,47 @@ func _make_crate_texture(fish: bool) -> Texture2D:
 	return ImageTexture.create_from_image(img)
 
 
-## A stack of three logs (two below, one on top) seen from the side, each with
-## a dark outline, a bark band and a pale end ring on the left.
+## One pyramid pile of six logs (3-2-1) seen end-on, with a soft shadow under
+## it. Each log has a dark outline, a bark band with bark lines, pale end grain
+## with a darker growth ring and a centre dot. Tone varies by log index only.
 func _draw_log_stack(img: Image) -> void:
-	var bark := Color("a8703a")
-	var edge := Color("4a2c12")
-	var ring := Color("e0b573")
-	var logs: Array[Vector2i] = [Vector2i(2, 18), Vector2i(16, 18), Vector2i(9, 6)]
-	for origin: Vector2i in logs:
-		img.fill_rect(Rect2i(origin.x, origin.y, 14, 10), edge)
-		img.fill_rect(Rect2i(origin.x + 1, origin.y + 1, 12, 8), bark)
-		img.fill_rect(Rect2i(origin.x + 1, origin.y + 4, 12, 1), edge)
-		img.fill_rect(Rect2i(origin.x + 1, origin.y + 1, 3, 8), ring)
-		_put(img, origin.x + 2, origin.y + 4, edge)
-		_put(img, origin.x + 2, origin.y + 5, edge)
+	for y in range(28, 32):
+		for x in range(1, 31):
+			var dx: float = (float(x) - 15.5) / 15.0
+			var dy: float = (float(y) - 29.5) / 2.5
+			if dx * dx + dy * dy <= 1.0:
+				_put(img, x, y, Color(0, 0, 0, 0.28))
+	var centres: Array[Vector2i] = [
+		Vector2i(6, 24), Vector2i(16, 24), Vector2i(26, 24),
+		Vector2i(11, 15), Vector2i(21, 15), Vector2i(16, 6)]
+	for i in centres.size():
+		_draw_log_end(img, centres[i], 5.0, i)
+
+
+func _draw_log_end(img: Image, c: Vector2i, r: float, index: int) -> void:
+	var shade: float = float(index % 3) * 0.06 - 0.06
+	var edge := Color("3b210d")
+	var bark := Color("8e5a2c").lightened(shade)
+	var bark_line := Color("5e3817")
+	var grain := Color("e6bf80").lightened(shade * 0.7)
+	var ring := Color("b98648")
+	var reach: int = ceili(r)
+	for dy in range(-reach, reach + 1):
+		for dx in range(-reach, reach + 1):
+			var d: float = Vector2(dx, dy).length()
+			if d > r:
+				continue
+			var col: Color = grain
+			if d > r - 1.0:
+				col = edge
+			elif d > r - 2.2:
+				# Bark band; darker flecks break it up, placed by index.
+				col = bark_line if posmod(dx * 3 + dy * 5 + index, 4) == 0 else bark
+			elif d > r * 0.5 - 0.5 and d <= r * 0.5 + 0.5:
+				col = ring
+			_put(img, c.x + dx, c.y + dy, col)
+	_put(img, c.x, c.y, ring)
+	_put(img, c.x + (1 if index % 2 == 0 else -1), c.y + 1, ring)
 
 
 ## Silvery fish pointing left on a transparent background: an ellipse body and
