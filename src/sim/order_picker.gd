@@ -24,6 +24,11 @@ static func pick(state: VoyageState, captain_id: int, ship_id: int, cell: Vector
 	var access: Variant = _known_treasure_access(state, captain, cell)
 	if access != null:
 		return _sail(state, ship_id, access)
+	# Wrecks and beach crates are only targets on cells the captain has seen.
+	if Visibility.is_revealed(state, captain_id, cell):
+		var landing: Variant = _loot_landing(state, cell)
+		if landing != null:
+			return _sail(state, ship_id, landing)
 	if _is_at_own_port(captain, cell):
 		return _sail(state, ship_id, captain.home_dock)
 	if map.is_sailable(cell):
@@ -83,10 +88,23 @@ static func _island_at(map: SeaMap, cell: Vector2i) -> IslandSite:
 	return null
 
 
-## The access cell of a known, undug treasure spot buried on `cell`, else null.
+## The landing cell of a wreck with loot left, else of a present beach crate,
+## on `cell`; null if neither. Does not check fog: the caller does.
+static func _loot_landing(state: VoyageState, cell: Vector2i) -> Variant:
+	for wreck: Wreck in state.wrecks:
+		if wreck.tile == cell and not wreck.is_empty():
+			return wreck.landing
+	for crate: Crate in state.crates:
+		if crate.is_beach() and crate.is_present() and crate.tile == cell:
+			return crate.landing
+	return null
+
+
+## The access cell of a known, undug treasure spot whose tile or beach is
+## `cell`, else null.
 static func _known_treasure_access(state: VoyageState, captain: Captain, cell: Vector2i) -> Variant:
 	for spot: TreasureSpot in state.treasure:
-		if spot.tile == cell and not spot.dug and captain.known_treasure.has(spot.id):
+		if (spot.tile == cell or spot.beach == cell) and not spot.dug and captain.known_treasure.has(spot.id):
 			return spot.access
 	return null
 
