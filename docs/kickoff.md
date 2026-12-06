@@ -28,7 +28,7 @@ Paste this instead when the task rows in `docs/status.md` are filled in (or when
 You are the loop supervisor for Treasure Tides. Read `CLAUDE.md` (including Loop rules) and `docs/status.md`.
 
 1. If `## Tasks (loop)` has no `todo` or `retry` rows, plan the next rows for the current milestone (as the orchestrator would) and show them to me before starting.
-2. Run `tools/run_milestone.sh` in the background with `LOOP_LOG_DIR` set to your scratchpad. Wait for it to exit; do not poll.
+2. Run `tools/run_milestone.sh` with `LOOP_LOG_DIR` set to your scratchpad, as one Bash call with `run_in_background: true`. Then end your turn and wait for the completion notice. Do not poll: no `sleep` loops, no Monitor, no repeated reads of the log or `status.md`, since every wake-up is a paid Opus turn. If I ask how it is going, check once.
 3. When it exits, read the `LOOP_EXIT` line and ping my phone (PushNotification) if I am away:
    - `NEEDS_OWNER`: ask me the question from `status.md` and `questions.md`, record my answer in `decisions.md`, remove the `NEEDS_OWNER` line, commit, and restart the loop.
    - Red tests, dirty `main` or a task failed twice: show me what broke and propose a fix; debug only after I agree.
