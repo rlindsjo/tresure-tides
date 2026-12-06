@@ -377,7 +377,7 @@
 	],
 	"duration_seconds": 200.0,
 	"expected": {
-		"final_hash": "1d45fb1b2c1fe614b5956d04d4f36c84c835504112a4ba98bf020a452ea0892d",
+		"final_hash": "90c63d1c9f2894ac08c09efcee4b63d8e2670f503964ab58873e5e4a14ce2e2c",
 		"results": [
 			{
 				"captain_id": 1,
@@ -864,7 +864,7 @@
 			}
 		]
 	},
-	"recorded_because": "T7 review: contested crate and claim added, duration 200 s",
+	"recorded_because": "Vision is an octagon of radius 5.5 (owner, Playtest 1)",
 	"recorded_with": {
 		"godot": "4.7.2"
 	},

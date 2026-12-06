@@ -50,57 +50,22 @@ func test_zooming_stops_following_and_is_limited() -> void:
 	assert_eq(_cam.zoom.x, 0.5)
 
 
-func test_overview_there_and_back_restores_zoom_and_centre() -> void:
-	_cam.zoom_about(1.5, Vector2(100, 100))
-	_cam.pan_by_screen(Vector2(40, 20))
-	var zoom_before: float = _cam.zoom.x
-	var pos_before: Vector2 = _cam.position
-	_cam.overview(true)
-	assert_true(_cam.is_overview())
-	assert_lt(_cam.zoom.x, zoom_before)
-	_cam.overview(false)
-	assert_false(_cam.is_overview())
-	assert_eq(_cam.zoom.x, zoom_before)
-	assert_eq(_cam.position, pos_before)
+func test_centre_on_centres_the_view_and_stops_following() -> void:
+	_cam.centre_on(Vector2(10.0, 8.0))
 	assert_false(_cam.is_following())
+	assert_eq(_cam.position, Vector2(10.0, 8.0) * 64.0)
 
 
-func test_recentre_from_overview_leaves_it_and_follows() -> void:
-	_cam.pan_by_screen(Vector2(50, 0))
-	_cam.overview(true)
+func test_centre_on_is_clamped_to_the_map_bounds() -> void:
+	_cam.centre_on(Vector2(0.0, 0.0))
+	var clamped: Vector2 = CameraClamp.clamp_center(Vector2.ZERO, Vector2i(40, 30),
+		_cam.get_viewport_rect().size, _cam.zoom.x)
+	assert_eq(_cam.position, clamped)
+	assert_gt(_cam.position.x, 0.0, "the view may not leave the map plus margin")
+
+
+func test_recentre_after_centre_on_follows_the_ship_again() -> void:
+	_cam.centre_on(Vector2(5.0, 5.0))
 	_cam.recentre()
-	assert_false(_cam.is_overview())
 	assert_true(_cam.is_following())
 	assert_eq(_cam.position, Vector2(20.5, 15.5) * 64.0)
-
-
-func test_drag_overview_then_recentre_ends_up_following() -> void:
-	_cam.pan_by_screen(Vector2(50, 0))
-	_cam.overview(true)
-	_cam.recentre()
-	assert_true(_cam.is_following())
-	assert_eq(_cam.zoom.x, 1.0)
-
-
-func test_overview_ignores_dragging() -> void:
-	_cam.overview(true)
-	var pos: Vector2 = _cam.position
-	_cam.pan_by_screen(Vector2(500, 500))
-	assert_eq(_cam.position, pos)
-
-
-func test_overview_with_inset_zooms_out_and_stays_unclamped() -> void:
-	_cam.overview_inset = Vector2(160.0, 100.0)
-	_cam.overview(true)
-	var expected_zoom: float = CameraClamp.overview_zoom(Vector2i(40, 30), _cam.get_viewport_rect().size, _cam.overview_inset)
-	assert_almost_eq(_cam.zoom.x, expected_zoom, 0.0001)
-	assert_eq(_cam.position, CameraClamp.overview_center(Vector2i(40, 30), _cam.zoom.x, _cam.overview_inset))
-	# The view is wider than the map bounds, so a clamp would pull the centre back.
-	var clamped: Vector2 = CameraClamp.clamp_center(_cam.position, Vector2i(40, 30), _cam.get_viewport_rect().size, _cam.zoom.x)
-	assert_ne(_cam.position, clamped, "overview must skip the clamp")
-
-
-func test_overview_inset_zero_is_the_plain_fit() -> void:
-	_cam.overview(true)
-	assert_almost_eq(_cam.zoom.x, CameraClamp.fit_zoom(Vector2i(40, 30), _cam.get_viewport_rect().size), 0.0001)
-	assert_eq(_cam.position, Vector2(40, 30) * 32.0)

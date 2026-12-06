@@ -9,11 +9,20 @@ Open questions first. When answered, move the question to "Answered" with the an
   - Parrot scouts: a command that sends a parrot ahead to reveal fog; rivals could scout too (new sim unit; M4 or M7; balance against the Explorer captain).
 - Harbour buildings art (needed by M5): render the pirate kit's 3D models to sprites, assemble from tiles, or use another Kenney 2D pack?
 - Sound and music (needed by M4): which source?
+  - Owner idea (2026-12-06): a voice "Ahoy!" when a ship is selected and "Aye aye!" when it is given a target (fits the M2b ship selection). Even without sound, a short caption by the ship could show the line; explore later.
 - Landscape only, or portrait on phones as well?
-- One flagship per player in version 1, or a small fleet?
+- Harbour buildings art (needed by M5): render the pirate kit's 3D models to sprites, assemble from tiles, or use another Kenney 2D pack?
+- Sound and music (needed by M4): which source?
+- Landscape only, or portrait on phones as well?
+- Fleet (owner idea after Playtest 1, 2026-12-06: start with one ship, gain more as resources allow, possibly bought for gold at another port rather than at home; directing several ships is less easy than following one). The design has one flagship in version 1 and a fleet of up to 3 in M7. Questions:
+  1. When: move the fleet ahead of M3 (recommended, since AI and paint shots depend on how many ships a captain has), or keep it in M7?
+  2. Where ships come from: bought during a voyage at a claimed harbour island with gold on board (recommended), built in the harbour between voyages from wood, fish and workers, or both?
+  3. Cap: up to 3 ships per captain (recommended)?
+  4. Controls: tap a ship (or its icon in a ship strip) to select it, then tap to order it; ships without orders wait where they are (recommended), or do simple jobs on their own?
 - Final captain names and personalities.
 
 ## Answered
+- Fleet? **Yes, before M3: start with one ship, buy more during a voyage at a claimed harbour island with gold on board, up to 3 per captain; tap a ship (or its icon) to select it, then tap to order; idle ships wait** (owner, 2026-12-06).
 - Vision shape, given the spikes at the circle's tips? **A straighter edge: octagon, radius 5.5** (owner, 2026-12-06, Playtest 1).
 - Should a known treasure spot show and be tappable under fog? **Yes: the X shows through fog on map and minimap, and tapping it sails to the dig spot** (owner, 2026-12-05).
 - What do rivals do in M2 (before AI)? **They sit at their home docks** (owner, 2026-12-05).

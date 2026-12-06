@@ -110,3 +110,15 @@ func test_a_diagonal_corner_gap_makes_a_cell_sand() -> void:
 				cells.append(Vector2i(x, y))
 	IslandShaper.paint(m, SeededRandom.new(1), cells)
 	assert_eq(m.get_kind(Vector2i(6, 6)), TileKind.Kind.SAND, "centre touches the missing corner")
+
+
+func test_paint_with_zero_rock_chance_paints_no_rock() -> void:
+	var m: SeaMap = SeaMap.create(20, 20)
+	var cells: Array[Vector2i] = []
+	for y: int in range(2, 17):
+		for x: int in range(2, 17):
+			cells.append(Vector2i(x, y))
+	IslandShaper.paint(m, SeededRandom.new(5), cells, 0.0)
+	for c: Vector2i in cells:
+		assert_ne(m.get_kind(c), TileKind.Kind.ROCK)
+	assert_eq(m.get_kind(Vector2i(8, 8)), TileKind.Kind.GRASS)

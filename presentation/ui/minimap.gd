@@ -2,8 +2,9 @@ class_name Minimap
 extends Control
 ## Corner minimap: revealed terrain, fog elsewhere, claim owners, the player's
 ## known treasure X (through fog), the player's ship, rivals within sight, and
-## the camera's view rectangle. A tap toggles the camera overview; the tap is
-## consumed here so it never reaches the map as an order.
+## the camera's view rectangle. A tap or drag moves the camera there (it stops
+## following the ship; changed after Playtest 1). Input is consumed here so
+## it never reaches the map as an order.
 
 const WIDTH: float = 220.0
 const SEA: Color = Color("2a6fa8")
@@ -22,6 +23,8 @@ var _rect: Rect2
 var _terrain: ImageTexture
 var _fog: FogImage
 var _items: Array[Dictionary] = []
+var _mouse_down: bool = false  # a left press landed here and is still held
+var _touch_index: int = -1  # the finger being followed, or -1
 
 
 func setup(new_runner: VoyageRunner, new_camera: VoyageCamera) -> void:
@@ -61,18 +64,53 @@ func _refresh() -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	var tap: bool = false
+	var at: Variant = _view_point(event)
+	if at != null and camera != null:
+		camera.centre_on(MinimapGeometry.point_to_tile(at, _map_tiles, _rect))
+	if event is InputEventMouseButton or event is InputEventScreenTouch \
+			or event is InputEventScreenDrag or event is InputEventMouseMotion:
+		accept_event()
+
+
+## The local point a tap or drag event asks the camera to move to, or null.
+## A drag only counts when its press landed on the minimap (a mouse drag that
+## started on the map and crosses the minimap does not), with several fingers
+## only the first touch that pressed here is followed, and mouse events
+## emulated from touch are ignored (the touch itself is handled).
+func _view_point(event: InputEvent) -> Variant:
 	if event is InputEventMouseButton:
 		var b := event as InputEventMouseButton
-		tap = b.pressed and b.button_index == MOUSE_BUTTON_LEFT \
-				and b.device != InputEvent.DEVICE_ID_EMULATION
+		if b.button_index != MOUSE_BUTTON_LEFT or b.device == InputEvent.DEVICE_ID_EMULATION:
+			return null
+		_mouse_down = b.pressed
+		return b.position if b.pressed else null
+	if event is InputEventMouseMotion:
+		var m := event as InputEventMouseMotion
+		if m.device == InputEvent.DEVICE_ID_EMULATION:
+			return null
+		if (m.button_mask & MOUSE_BUTTON_MASK_LEFT) == 0:
+			_mouse_down = false  # the release was lost
+		elif _mouse_down:
+			return m.position
 	elif event is InputEventScreenTouch:
-		tap = (event as InputEventScreenTouch).pressed
-	if tap and camera != null:
-		camera.toggle_overview()
-	if event is InputEventMouseButton or event is InputEventScreenTouch \
-			or event is InputEventScreenDrag:
-		accept_event()
+		var t := event as InputEventScreenTouch
+		if t.pressed and (_touch_index < 0 or t.index == _touch_index):
+			_touch_index = t.index
+			return t.position
+		if not t.pressed and t.index == _touch_index:
+			_touch_index = -1
+	elif event is InputEventScreenDrag:
+		var d := event as InputEventScreenDrag
+		if d.index == _touch_index:
+			return d.position
+	return null
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT \
+			or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_touch_index = -1
+		_mouse_down = false
 
 
 func _draw() -> void:

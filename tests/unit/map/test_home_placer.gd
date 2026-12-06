@@ -70,7 +70,7 @@ func test_home_island_has_twelve_to_eighteen_tiles_in_each_corner() -> void:
 		var m: SeaMap = _place(4, s)[0]
 		assert_eq(m.home_docks.size(), 4, "seed %d" % s)
 		for d: Vector2i in m.home_docks:
-			assert_between(_island_of(m, d).size(), HomePlacer.ISLET_SIZE_MIN, HomePlacer.ISLET_SIZE_MAX, "seed %d" % s)
+			assert_between(_island_of(m, d).size(), HomePlacer.HOME_ISLAND_SIZE_MIN, HomePlacer.HOME_ISLAND_SIZE_MAX, "seed %d" % s)
 
 
 func test_home_island_has_grass_and_no_rock() -> void:
@@ -102,16 +102,38 @@ func test_three_captain_maps_get_home_islands_too() -> void:
 		var m: SeaMap = _place(3, s)[0]
 		assert_eq(m.home_docks.size(), 3)
 		for d: Vector2i in m.home_docks:
-			assert_between(_island_of(m, d).size(), HomePlacer.ISLET_SIZE_MIN, HomePlacer.ISLET_SIZE_MAX)
+			assert_between(_island_of(m, d).size(), HomePlacer.HOME_ISLAND_SIZE_MIN, HomePlacer.HOME_ISLAND_SIZE_MAX)
 
 
-func test_no_other_island_or_loot_in_home_waters() -> void:
-	for s: int in range(1, 41):
-		var m: SeaMap = MapGenerator.generate(s, 4)
+func test_no_home_island_tile_is_within_the_edge_margin() -> void:
+	for s: int in 100:
+		var m: SeaMap = _place(4, s)[0]
 		for d: Vector2i in m.home_docks:
-			for isl: IslandSite in m.islands:
-				for t: Vector2i in isl.tiles:
-					assert_gt((t - d).length_squared(), HomePlacer.HOME_RADIUS * HomePlacer.HOME_RADIUS, "seed %d island %d" % [s, isl.id])
+			for c: Vector2i in _island_of(m, d):
+				assert_true(c.x >= HomePlacer.EDGE_MARGIN and c.y >= HomePlacer.EDGE_MARGIN \
+						and c.x < m.width - HomePlacer.EDGE_MARGIN and c.y < m.height - HomePlacer.EDGE_MARGIN, "seed %d %s" % [s, c])
+
+
+func test_place_returns_an_empty_mask_when_the_corner_cannot_hold_an_island() -> void:
+	var m: SeaMap = SeaMap.create(12, 6)
+	m.captain_count = 1
+	assert_true(HomePlacer.place(m, SeededRandom.new(1)).is_empty())
+
+
+func test_inner_count_counts_cells_with_all_eight_neighbours_on_the_island() -> void:
+	var block: Array[Vector2i] = []
+	for y: int in 3:
+		for x: int in 3:
+			block.append(Vector2i(x, y))
+	assert_eq(HomePlacer.inner_count(block), 1, "3x3 has one inner cell")
+	var ring: Array[Vector2i] = block.duplicate()
+	ring.erase(Vector2i(2, 2))
+	assert_eq(HomePlacer.inner_count(ring), 0, "a missing corner makes the centre not inner")
+	var wide: Array[Vector2i] = []
+	for y: int in 3:
+		for x: int in 4:
+			wide.append(Vector2i(x, y))
+	assert_eq(HomePlacer.inner_count(wide), 2)
 
 
 func test_blocked_mask_covers_edge_margin_home_waters_and_islands() -> void:

@@ -68,7 +68,7 @@ static func grow(rng: SeededRandom, w: int, h: int, start: Vector2i, target: int
 
 
 ## Paints island cells: SAND where any of the 8 neighbours is not part of the
-## island, otherwise GRASS with some ROCK.
+## island, otherwise GRASS with ROCK at `rock_chance` (0.0 paints no rock).
 static func paint(map: SeaMap, rng: SeededRandom, cells: Array[Vector2i], rock_chance: float = ROCK_CHANCE) -> void:
 	var members: Dictionary = {}
 	for c: Vector2i in cells:

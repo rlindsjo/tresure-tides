@@ -246,7 +246,7 @@ func test_claim_of_a_harbour_island_paths_to_its_dock() -> void:
 	assert_eq(s.order_island_id, 3)
 
 
-func test_fog_reveals_radius_five_and_not_six() -> void:
+func test_fog_reveals_the_vision_octagon_and_not_beyond() -> void:
 	var v: Voyage = SimHelpers.voyage(SimHelpers.empty_sea(30, 30),
 		[Vector2i(10, 10)] as Array[Vector2i], [0] as Array[int])
 	var c: Captain = v.get_state().captains[0]
@@ -255,8 +255,8 @@ func test_fog_reveals_radius_five_and_not_six() -> void:
 	assert_eq(c.fog[10 * 30 + 16], 0)
 	assert_eq(c.fog[16 * 30 + 10], 0)
 	assert_eq(c.fog[10 * 30 + 4], 0)
-	# Diagonal (3,4) is exactly 5 away; (4,4) is not.
-	assert_eq(c.fog[14 * 30 + 13], 1)
+	# Cut corner: (4,3) is inside (7 <= 7.78), (4,4) is outside (8 > 7.78).
+	assert_eq(c.fog[13 * 30 + 14], 1)
 	assert_eq(c.fog[14 * 30 + 14], 0)
 
 
