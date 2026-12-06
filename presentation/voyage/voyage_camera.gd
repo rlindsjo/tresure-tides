@@ -1,7 +1,7 @@
 class_name VoyageCamera
 extends Camera2D
 ## Follows the player's ship; dragging stops that until the next order or
-## recentre(). look_at_tile() (a minimap tap) moves the view and also stops
+## recentre(). centre_on() (a minimap tap) moves the view and also stops
 ## following. Zoom 0.5 to 2.0.
 
 var runner: VoyageRunner
@@ -44,11 +44,11 @@ func stop_following() -> void:
 	_following = false
 
 
-## Centre the view on a map position (tile units), clamped to the map as usual,
+## Centre the view on a map position (fractional tile units), clamped to the map as usual,
 ## and stop following the ship (the minimap tap).
-func look_at_tile(tile: Vector2) -> void:
+func centre_on(map_pos_tiles: Vector2) -> void:
 	_following = false
-	_center = tile * float(ViewConstants.TILE_PX)
+	_center = map_pos_tiles * float(ViewConstants.TILE_PX)
 	_apply()
 
 

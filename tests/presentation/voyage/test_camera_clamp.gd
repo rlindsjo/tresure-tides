@@ -35,26 +35,6 @@ func test_only_the_axis_that_is_too_small_is_centred() -> void:
 	assert_eq(c.y, -2.0 * T + VIEW.y * 0.5)
 
 
-func test_fit_zoom_fits_the_whole_map_48_by_30() -> void:
-	_check_fit(Vector2i(48, 30))
-
-
-func test_fit_zoom_fits_the_whole_map_64_by_40() -> void:
-	_check_fit(Vector2i(64, 40))
-
-
-func _check_fit(map: Vector2i) -> void:
-	var z: float = CameraClamp.fit_zoom(map, VIEW)
-	var shown: Vector2 = VIEW / z
-	var world := Vector2(map) * T
-	assert_true(shown.x >= world.x - 0.01 and shown.y >= world.y - 0.01)
-	# One axis fits exactly.
-	assert_true(is_equal_approx(shown.x, world.x) or is_equal_approx(shown.y, world.y))
-	var c: Vector2 = CameraClamp.clamp_center(world * 0.5, map, VIEW, z)
-	var view_rect := Rect2(c - shown * 0.5, shown)
-	assert_true(view_rect.encloses(Rect2(Vector2.ZERO, world)), "whole map visible")
-
-
 func test_zoom_is_limited_to_half_to_double() -> void:
 	assert_eq(CameraClamp.clamp_zoom(0.1), 0.5)
 	assert_eq(CameraClamp.clamp_zoom(9.0), 2.0)

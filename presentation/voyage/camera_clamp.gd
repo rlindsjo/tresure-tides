@@ -30,12 +30,6 @@ static func clamp_center(center: Vector2, map_tiles: Vector2i, view_px: Vector2,
 	return out
 
 
-## Zoom at which the whole map (no margin) fits the view. May be below ZOOM_MIN.
-static func fit_zoom(map_tiles: Vector2i, view_px: Vector2) -> float:
-	var world := Vector2(map_tiles) * float(ViewConstants.TILE_PX)
-	return minf(view_px.x / world.x, view_px.y / world.y)
-
-
 static func clamp_zoom(zoom: float) -> float:
 	return clampf(zoom, ZOOM_MIN, ZOOM_MAX)
 

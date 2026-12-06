@@ -52,7 +52,8 @@ func test_point_to_tile_maps_rect_corners_and_centre() -> void:
 func test_point_to_tile_clamps_points_outside_the_map_rect() -> void:
 	var rect := Rect2(Vector2(10, 20), Vector2(128, 80))
 	assert_eq(MinimapGeometry.point_to_tile(Vector2(-50, -50), MAP, rect), Vector2.ZERO)
-	assert_eq(MinimapGeometry.point_to_tile(Vector2(900, 30), MAP, rect), Vector2(64, 0.5 * 40.0 - 15.0))
+	# Right of the rect clamps x to 64; y = (30 - 20) / 80 * 40 = 5 tiles.
+	assert_eq(MinimapGeometry.point_to_tile(Vector2(900, 30), MAP, rect), Vector2(64, 5))
 
 
 func test_point_to_tile_inverts_tile_to_point() -> void:

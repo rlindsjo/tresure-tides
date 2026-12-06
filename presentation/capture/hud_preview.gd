@@ -1,7 +1,7 @@
 extends Node2D
 ## Capture scene: the HUD on a generated voyage (seed 14, 4 captains). The
 ## player sails to the nearest crate, goes home and banks, is panned away (the
-## recentre button shows) and finally taps the minimap's top-left corner. Check with:
+## recentre button shows) and finally taps the minimap (a real mouse press into its _gui_input). Check with:
 ##   tools/capture.sh res://presentation/capture/hud_preview.tscn 240 captures/hud
 
 const SEED: int = 14
@@ -12,6 +12,7 @@ const MINIMAP_TICK: int = 420
 var _runner: VoyageRunner
 var _view: VoyageView
 var _go_home_tick: int = 160
+var _hud: VoyageHud
 
 
 func _ready() -> void:
@@ -27,9 +28,9 @@ func _ready() -> void:
 	_view = VoyageView.new()
 	add_child(_view)
 	_view.setup(_runner, VoyageArt.new())
-	var hud := VoyageHud.new()
-	add_child(hud)
-	hud.setup(_runner, _view)
+	_hud = VoyageHud.new()
+	add_child(_hud)
+	_hud.setup(_runner, _view)
 	_send_sail(_nearest_crate(state))
 	_runner.ticked.connect(_on_ticked)
 
@@ -41,7 +42,7 @@ func _on_ticked(_events: Array[GameEvent]) -> void:
 	elif state.tick == PAN_TICK:
 		_view.camera.pan_by_screen(Vector2(-400.0, 120.0))
 	elif state.tick == MINIMAP_TICK:
-		_view.camera.look_at_tile(Vector2(8.0, 6.0))
+		_tap_minimap_top_left()
 
 
 func _nearest_crate(state: VoyageState) -> Vector2i:
@@ -59,3 +60,11 @@ func _send_sail(target: Vector2i) -> void:
 	if cmd != null:
 		_runner.submit_player(cmd)
 		_view.camera.recentre()
+
+
+func _tap_minimap_top_left() -> void:
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = Vector2(20.0, 20.0)
+	_hud.minimap._gui_input(press)

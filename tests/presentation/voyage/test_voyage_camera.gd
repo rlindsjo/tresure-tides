@@ -50,22 +50,22 @@ func test_zooming_stops_following_and_is_limited() -> void:
 	assert_eq(_cam.zoom.x, 0.5)
 
 
-func test_look_at_tile_centres_the_view_and_stops_following() -> void:
-	_cam.look_at_tile(Vector2(10.0, 8.0))
+func test_centre_on_centres_the_view_and_stops_following() -> void:
+	_cam.centre_on(Vector2(10.0, 8.0))
 	assert_false(_cam.is_following())
 	assert_eq(_cam.position, Vector2(10.0, 8.0) * 64.0)
 
 
-func test_look_at_tile_is_clamped_to_the_map_bounds() -> void:
-	_cam.look_at_tile(Vector2(0.0, 0.0))
+func test_centre_on_is_clamped_to_the_map_bounds() -> void:
+	_cam.centre_on(Vector2(0.0, 0.0))
 	var clamped: Vector2 = CameraClamp.clamp_center(Vector2.ZERO, Vector2i(40, 30),
 		_cam.get_viewport_rect().size, _cam.zoom.x)
 	assert_eq(_cam.position, clamped)
 	assert_gt(_cam.position.x, 0.0, "the view may not leave the map plus margin")
 
 
-func test_recentre_after_look_at_tile_follows_the_ship_again() -> void:
-	_cam.look_at_tile(Vector2(5.0, 5.0))
+func test_recentre_after_centre_on_follows_the_ship_again() -> void:
+	_cam.centre_on(Vector2(5.0, 5.0))
 	_cam.recentre()
 	assert_true(_cam.is_following())
 	assert_eq(_cam.position, Vector2(20.5, 15.5) * 64.0)

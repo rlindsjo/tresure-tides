@@ -55,16 +55,96 @@ func _press_at(local: Vector2) -> InputEventMouseButton:
 
 
 func test_minimap_tap_moves_the_camera_there_and_stops_following() -> void:
+	# The rect centre is map tile (15, 5): inside the clamp range, so the exact
+	# mapped position shows.
 	var rect: Rect2 = _hud.minimap._rect
-	_hud.minimap._gui_input(_press_at(rect.position + rect.size * 0.25))
+	_hud.minimap._gui_input(_press_at(rect.get_center()))
 	assert_false(_view.camera.is_following())
-	var expected: Vector2 = Vector2(30, 10) * 0.25 * 64.0
-	var clamped: Vector2 = CameraClamp.clamp_center(expected, Vector2i(30, 10),
-		_view.camera.get_viewport_rect().size, _view.camera.zoom.x)
-	assert_eq(_view.camera.position, clamped)
+	assert_eq(_view.camera.position, Vector2(15, 5) * 64.0)
 	_hud._process(0.0)
 	assert_true(_hud.recentre_button.visible)
 	_hud.recentre_button.pressed.emit()
+	assert_true(_view.camera.is_following())
+
+
+func test_minimap_tap_near_the_corner_is_clamped() -> void:
+	var rect: Rect2 = _hud.minimap._rect
+	_hud.minimap._gui_input(_press_at(rect.position))
+	var clamped: Vector2 = CameraClamp.clamp_center(Vector2.ZERO, Vector2i(30, 10),
+		_view.camera.get_viewport_rect().size, _view.camera.zoom.x)
+	assert_eq(_view.camera.position, clamped)
+
+
+func _touch(index: int, pressed: bool, at: Vector2) -> InputEventScreenTouch:
+	var t := InputEventScreenTouch.new()
+	t.index = index
+	t.pressed = pressed
+	t.position = at
+	return t
+
+
+func _screen_drag(index: int, at: Vector2) -> InputEventScreenDrag:
+	var d := InputEventScreenDrag.new()
+	d.index = index
+	d.position = at
+	return d
+
+
+func test_minimap_touch_press_moves_the_camera_and_release_does_not() -> void:
+	var rect: Rect2 = _hud.minimap._rect
+	_hud.minimap._gui_input(_touch(0, true, rect.get_center()))
+	assert_eq(_view.camera.position, Vector2(15, 5) * 64.0)
+	_view.camera.centre_on(Vector2(12, 5))
+	_hud.minimap._gui_input(_touch(0, false, rect.get_center()))
+	assert_eq(_view.camera.position, Vector2(12, 5) * 64.0)
+
+
+func test_minimap_screen_drag_moves_the_camera() -> void:
+	var rect: Rect2 = _hud.minimap._rect
+	_hud.minimap._gui_input(_touch(0, true, rect.get_center()))
+	_hud.minimap._gui_input(_screen_drag(0, rect.position + rect.size * Vector2(0.4, 0.5)))
+	assert_eq(_view.camera.position, Vector2(12, 5) * 64.0)
+
+
+func test_minimap_follows_only_the_first_finger() -> void:
+	var rect: Rect2 = _hud.minimap._rect
+	_hud.minimap._gui_input(_touch(0, true, rect.get_center()))
+	_hud.minimap._gui_input(_touch(1, true, rect.position + rect.size * Vector2(0.9, 0.5)))
+	_hud.minimap._gui_input(_screen_drag(1, rect.position + rect.size * Vector2(0.9, 0.5)))
+	assert_eq(_view.camera.position, Vector2(15, 5) * 64.0, "second finger ignored")
+	_hud.minimap._gui_input(_screen_drag(0, rect.position + rect.size * Vector2(0.4, 0.5)))
+	assert_eq(_view.camera.position, Vector2(12, 5) * 64.0)
+	_hud.minimap._gui_input(_touch(0, false, rect.get_center()))
+	_hud.minimap._gui_input(_screen_drag(0, rect.position + rect.size * Vector2(0.6, 0.5)))
+	assert_eq(_view.camera.position, Vector2(12, 5) * 64.0, "released finger ignored")
+
+
+func test_minimap_mouse_release_does_not_move_the_camera() -> void:
+	var rect: Rect2 = _hud.minimap._rect
+	_hud.minimap._gui_input(_press_at(rect.get_center()))
+	_view.camera.centre_on(Vector2(12, 5))
+	var release: InputEventMouseButton = _press_at(rect.position)
+	release.pressed = false
+	_hud.minimap._gui_input(release)
+	assert_eq(_view.camera.position, Vector2(12, 5) * 64.0)
+
+
+func test_minimap_ignores_emulated_mouse_motion() -> void:
+	var rect: Rect2 = _hud.minimap._rect
+	_hud.minimap._gui_input(_press_at(rect.get_center()))
+	var motion := InputEventMouseMotion.new()
+	motion.device = InputEvent.DEVICE_ID_EMULATION
+	motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+	motion.position = rect.position
+	_hud.minimap._gui_input(motion)
+	assert_eq(_view.camera.position, Vector2(15, 5) * 64.0)
+
+
+func test_minimap_motion_without_a_press_on_it_does_not_move_the_view() -> void:
+	var motion := InputEventMouseMotion.new()
+	motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+	motion.position = _hud.minimap._rect.get_center()
+	_hud.minimap._gui_input(motion)
 	assert_true(_view.camera.is_following())
 
 
@@ -208,3 +288,95 @@ func test_a_real_tap_on_the_minimap_is_consumed_and_sends_no_order() -> void:
 
 func test_minimap_textures_use_nearest_filtering() -> void:
 	assert_eq(_hud.minimap.texture_filter, CanvasItem.TEXTURE_FILTER_NEAREST)
+
+
+func _real_scene() -> Dictionary:
+	var sub := SubViewport.new()
+	sub.size = Vector2i(1280, 720)
+	sub.handle_input_locally = true
+	add_child_autofree(sub)
+	var v: Voyage = SimHelpers.voyage(SimHelpers.empty_sea(48, 30),
+		[Vector2i(2, 2), Vector2i(20, 2)] as Array[Vector2i], [SLOOP, SLOOP] as Array[int])
+	var runner := VoyageRunner.new()
+	runner.paused = true
+	sub.add_child(runner)
+	runner.setup(v)
+	var view := VoyageView.new()
+	sub.add_child(view)
+	view.setup(runner, VoyageArt.new())
+	var input := VoyageInput.new()
+	sub.add_child(input)
+	input.setup(runner, view.camera)
+	var hud := VoyageHud.new()
+	sub.add_child(hud)
+	hud.setup(runner, view)
+	await wait_process_frames(2)
+	return {"sub": sub, "voyage": v, "runner": runner, "view": view, "hud": hud}
+
+
+func _mouse(sub: SubViewport, pressed: bool, at: Vector2) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = pressed
+	e.position = at
+	e.global_position = at
+	sub.push_input(e)
+
+
+func _motion(sub: SubViewport, at: Vector2) -> void:
+	var e := InputEventMouseMotion.new()
+	e.button_mask = MOUSE_BUTTON_MASK_LEFT
+	e.position = at
+	e.global_position = at
+	sub.push_input(e)
+
+
+func test_a_real_drag_from_the_minimap_out_of_it_clamps_and_sends_no_order() -> void:
+	var s: Dictionary = await _real_scene()
+	var sub: SubViewport = s["sub"]
+	var view: VoyageView = s["view"]
+	var hud: VoyageHud = s["hud"]
+	var inside: Vector2 = hud.minimap.get_global_rect().get_center()
+	_mouse(sub, true, inside)
+	_motion(sub, Vector2(1270.0, 400.0))  # far right, off the minimap
+	await wait_process_frames(2)
+	var local: Vector2 = Vector2(1270.0, 400.0) - hud.minimap.get_global_rect().position
+	var wanted: Vector2 = MinimapGeometry.point_to_tile(local, Vector2i(48, 30), hud.minimap._rect)
+	assert_true(wanted.x == 48.0 or wanted.y == 30.0 or wanted.y == 0.0, "target is at the map edge")
+	var clamped: Vector2 = CameraClamp.clamp_center(wanted * 64.0, Vector2i(48, 30),
+		Vector2(1280, 720), view.camera.zoom.x)
+	assert_eq(view.camera.position, clamped)
+	_mouse(sub, false, Vector2(1270.0, 400.0))
+	await wait_process_frames(2)
+	assert_eq(view.camera.position, clamped, "release did not move the view")
+	var ship: Ship = (s["voyage"] as Voyage).get_state().get_ship((s["runner"] as VoyageRunner).player_captain_id)
+	assert_eq(ship.order_kind, Ship.OrderKind.NONE)
+	assert_eq((s["voyage"] as Voyage).get_state().pending.size(), 0)
+
+
+func test_a_real_drag_from_the_map_across_the_minimap_leaves_the_camera_alone() -> void:
+	var s: Dictionary = await _real_scene()
+	var sub: SubViewport = s["sub"]
+	var view: VoyageView = s["view"]
+	var hud: VoyageHud = s["hud"]
+	var centre: Vector2 = hud.minimap.get_global_rect().get_center()
+	var start := Vector2(640.0, 400.0)
+	assert_false(hud.minimap.get_global_rect().has_point(start))
+	_mouse(sub, true, start)
+	_motion(sub, centre)
+	await wait_process_frames(2)
+	var after_drag: Vector2 = view.camera.position
+	_motion(sub, centre + Vector2(5.0, 5.0))
+	await wait_process_frames(2)
+	assert_eq(view.camera.position, after_drag, "only the map's own pan moved the view")
+	assert_ne(view.camera.position, Vector2(24, 15) * 64.0, "not centred by the minimap")
+	_mouse(sub, false, centre)
+	await wait_process_frames(2)
+	# A later tap on the map still sends an order.
+	var runner: VoyageRunner = s["runner"]
+	var ship: Ship = (s["voyage"] as Voyage).get_state().get_ship(runner.player_captain_id)
+	var target: Vector2 = view.camera.get_viewport_transform() * (Vector2(ship.cell() + Vector2i(6, 0)) * 64.0 + Vector2(32, 32))
+	_mouse(sub, true, target)
+	_mouse(sub, false, target)
+	await wait_process_frames(2)
+	assert_gt((s["voyage"] as Voyage).get_state().pending.size(), 0, "a map tap still orders")

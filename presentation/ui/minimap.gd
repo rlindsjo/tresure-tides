@@ -23,6 +23,8 @@ var _rect: Rect2
 var _terrain: ImageTexture
 var _fog: FogImage
 var _items: Array[Dictionary] = []
+var _mouse_down: bool = false  # a left press landed here and is still held
+var _touch_index: int = -1  # the finger being followed, or -1
 
 
 func setup(new_runner: VoyageRunner, new_camera: VoyageCamera) -> void:
@@ -64,31 +66,39 @@ func _refresh() -> void:
 func _gui_input(event: InputEvent) -> void:
 	var at: Variant = _view_point(event)
 	if at != null and camera != null:
-		camera.look_at_tile(MinimapGeometry.point_to_tile(at, _map_tiles, _rect))
+		camera.centre_on(MinimapGeometry.point_to_tile(at, _map_tiles, _rect))
 	if event is InputEventMouseButton or event is InputEventScreenTouch \
 			or event is InputEventScreenDrag or event is InputEventMouseMotion:
 		accept_event()
 
 
 ## The local point a tap or drag event asks the camera to move to, or null.
-## Mouse events emulated from touch are ignored (the touch itself is handled).
+## A drag only counts when its press landed on the minimap (a mouse drag that
+## started on the map and crosses the minimap does not), with several fingers
+## only the first touch that pressed here is followed, and mouse events
+## emulated from touch are ignored (the touch itself is handled).
 func _view_point(event: InputEvent) -> Variant:
 	if event is InputEventMouseButton:
 		var b := event as InputEventMouseButton
-		if b.pressed and b.button_index == MOUSE_BUTTON_LEFT \
-				and b.device != InputEvent.DEVICE_ID_EMULATION:
-			return b.position
-	elif event is InputEventMouseMotion:
+		if b.button_index != MOUSE_BUTTON_LEFT or b.device == InputEvent.DEVICE_ID_EMULATION:
+			return null
+		_mouse_down = b.pressed
+		return b.position if b.pressed else null
+	if event is InputEventMouseMotion:
 		var m := event as InputEventMouseMotion
-		if (m.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0 \
-				and m.device != InputEvent.DEVICE_ID_EMULATION:
+		if _mouse_down and m.device != InputEvent.DEVICE_ID_EMULATION:
 			return m.position
 	elif event is InputEventScreenTouch:
 		var t := event as InputEventScreenTouch
-		if t.pressed:
+		if t.pressed and _touch_index < 0:
+			_touch_index = t.index
 			return t.position
+		if not t.pressed and t.index == _touch_index:
+			_touch_index = -1
 	elif event is InputEventScreenDrag:
-		return (event as InputEventScreenDrag).position
+		var d := event as InputEventScreenDrag
+		if d.index == _touch_index:
+			return d.position
 	return null
 
 
