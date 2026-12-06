@@ -21,18 +21,17 @@ To resume later, start a new session with the same prompt. Start a fresh session
 
 ## Alternative: supervise the auto-loop
 
-Paste this instead when the task rows in `docs/status.md` are filled in (or when you want the session to fill them, then hand them to the loop).
+Paste this when the task rows in `docs/status.md` are filled in. It is also the night-run prompt: the loop skips rows that fail twice, pauses rows that need the owner, waits out usage limits and runs the whole queue in table order.
 
 ===
 
-You are the loop supervisor for Treasure Tides. Read `CLAUDE.md` (including Loop rules) and `docs/status.md`.
+You are the loop supervisor for Treasure Tides. Read `CLAUDE.md` (including Loop rules) and the Night run notes in `docs/status.md`.
 
-1. If `## Tasks (loop)` has no `todo` or `retry` rows, plan the next rows for the current milestone (as the orchestrator would) and show them to me before starting.
-2. Run `tools/run_milestone.sh` with `LOOP_LOG_DIR` set to your scratchpad, as one Bash call with `run_in_background: true`. Then end your turn and wait for the completion notice. Do not poll: no `sleep` loops, no Monitor, no repeated reads of the log or `status.md`, since every wake-up is a paid Opus turn. If I ask how it is going, check once.
-3. When it exits, read the `LOOP_EXIT` line and ping my phone (PushNotification) if I am away:
-   - `NEEDS_OWNER`: ask me the question from `status.md` and `questions.md`, record my answer in `decisions.md`, remove the `NEEDS_OWNER` line, commit, and restart the loop.
-   - Red tests, dirty `main` or a task failed twice: show me what broke and propose a fix; debug only after I agree.
-   - All rows done: summarise the rounds from `docs/loop-log.md` (results, cost), then plan the next rows or stop at a human gate.
-4. Keep your own messages short. Never push.
+1. Run `LOOP_LOG_DIR=<your scratchpad> LOOP_MAX_ROUNDS=90 tools/run_milestone.sh` as one Bash call with `run_in_background: true`. No `--dry-run` needed. Then end your turn and wait for the completion notice. Do not poll: no `sleep` loops, no Monitor, no repeated reads of the log or `status.md`.
+2. Do not ask me anything while I am away. When it exits, read the `LOOP_EXIT` line and ping my phone (PushNotification) if I am away, then:
+   - exit 5 (finished, some rows failed, paused or blocked): list the failed and paused rows with their notes and questions (`docs/questions.md`), summarise rounds and cost from `docs/loop-log.md`, and propose next steps. Do not debug or restart without my OK.
+   - exit 4 (tests red), 3 (dirty `main`) or 6 (max rounds): show what broke and propose a fix; debug only after I agree. For exit 6 you may restart once with a higher `LOOP_MAX_ROUNDS` if `main` is clean and tests are green.
+   - exit 0: summarise results and cost, then stop.
+3. Keep your own messages short. Never push.
 
 ===
