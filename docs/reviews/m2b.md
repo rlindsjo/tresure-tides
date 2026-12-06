@@ -33,3 +33,8 @@ Checked: a tap on an own ship never orders; orders and cancel use the selected s
 | 1 | should-fix | GUT orphans (6, 18, 30) in HUD/strip tests, none on main (queue_free'd strip buttons) | Sent back: freed at once, pressed-button test awaits a frame; 0 orphans |
 | 2 | note | `hud_preview` sets claim owner, position and purse directly | Accepted: capture-scene setup, same as `loot_preview` and `loot_zoom1` |
 Orchestrator inspected the replay and HUD frames: buy button at the claimed dock, two ships with ring, bold and faint routes, two-entry strip, no overlaps. Playtest notes: the buy button can cover map items at bottom centre; faint routes are very faint. Merged; tools/test.sh passes on main.
+
+## M2b done check (2026-12-06)
+- tools/test.sh on main: 871/871, ALL CHECKS PASSED, 0 orphans; layer check, determinism and the three replays (m1_basic_loop, m1_generated_map, m2b_fleet) pass.
+- Capture: the fleet replay (map seed 85) shows the purchase with the buy button, then two player ships with the selection ring, bold and faint routes and a two-entry strip. Inspected by the orchestrator.
+- Human gate: none; Playtest 1b moved after M2c.

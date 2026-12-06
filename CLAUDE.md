@@ -27,6 +27,7 @@ model only when the cheaper one has failed or the task needs judgment.
 ### Keeping token use down
 
 - **Orchestrator:** start from `docs/status.md` and keep it current. Read only the parts of `design.md` the milestone needs. Start a fresh session per milestone—or mid-milestone right before presentation/capture tasks—using docs/status.md as the handoff. Do small doc edits yourself rather than starting an agent.
+- **Clear points:** after every 2-3 merged tasks, at each session split and at each milestone end, update `docs/status.md`, copy the kickoff prompt to the owner's clipboard (`sed -n '/^---$/,/^---$/p' docs/kickoff.md | sed '1d;$d' | pbcopy`) and tell the owner in one line: "Good point to clear: /clear, then paste."
 - **Opus writes little:** the Opus orchestrator keeps its own messages to the owner and to agents short (under 15 lines). Sonnet writes specs, code, docs and reports from the orchestrator's bullet points; Opus reviews and decides.
 - **Briefs:** name the spec section and the files to change, so agents do not explore. Prefer fewer, larger tasks when work is closely linked.
 - **Fixes:** send review findings back to the same implementer (it keeps its context) rather than starting a new agent.
