@@ -2,6 +2,7 @@
 	"commands": [
 		{
 			"captain_id": 1,
+			"ship_id": 5,
 			"target": [
 				4,
 				8
@@ -11,6 +12,7 @@
 		},
 		{
 			"captain_id": 1,
+			"ship_id": 5,
 			"target": [
 				6,
 				10
@@ -20,6 +22,7 @@
 		},
 		{
 			"captain_id": 1,
+			"ship_id": 5,
 			"target": [
 				1,
 				1
@@ -29,6 +32,7 @@
 		},
 		{
 			"captain_id": 1,
+			"ship_id": 5,
 			"target": [
 				16,
 				2
@@ -39,11 +43,13 @@
 		{
 			"captain_id": 1,
 			"island_id": 0,
+			"ship_id": 5,
 			"tick": 650,
 			"type": "claim"
 		},
 		{
 			"captain_id": 1,
+			"ship_id": 5,
 			"target": [
 				12,
 				18
@@ -54,11 +60,13 @@
 		{
 			"captain_id": 1,
 			"island_id": 1,
+			"ship_id": 5,
 			"tick": 1100,
 			"type": "claim"
 		},
 		{
 			"captain_id": 1,
+			"ship_id": 5,
 			"target": [
 				29,
 				3
@@ -68,6 +76,7 @@
 		},
 		{
 			"captain_id": 1,
+			"ship_id": 5,
 			"target": [
 				1,
 				1
@@ -77,6 +86,7 @@
 		},
 		{
 			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
 				59,
 				8
@@ -86,6 +96,7 @@
 		},
 		{
 			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
 				57,
 				10
@@ -95,6 +106,7 @@
 		},
 		{
 			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
 				62,
 				1
@@ -104,6 +116,7 @@
 		},
 		{
 			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
 				47,
 				2
@@ -114,11 +127,13 @@
 		{
 			"captain_id": 2,
 			"island_id": 3,
+			"ship_id": 6,
 			"tick": 650,
 			"type": "claim"
 		},
 		{
 			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
 				51,
 				18
@@ -129,11 +144,13 @@
 		{
 			"captain_id": 2,
 			"island_id": 4,
+			"ship_id": 6,
 			"tick": 1100,
 			"type": "claim"
 		},
 		{
 			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
 				62,
 				1
@@ -143,6 +160,7 @@
 		},
 		{
 			"captain_id": 3,
+			"ship_id": 7,
 			"target": [
 				59,
 				31
@@ -152,6 +170,7 @@
 		},
 		{
 			"captain_id": 3,
+			"ship_id": 7,
 			"target": [
 				57,
 				29
@@ -161,6 +180,7 @@
 		},
 		{
 			"captain_id": 3,
+			"ship_id": 7,
 			"target": [
 				62,
 				38
@@ -170,6 +190,7 @@
 		},
 		{
 			"captain_id": 3,
+			"ship_id": 7,
 			"target": [
 				47,
 				37
@@ -180,11 +201,13 @@
 		{
 			"captain_id": 3,
 			"island_id": 6,
+			"ship_id": 7,
 			"tick": 650,
 			"type": "claim"
 		},
 		{
 			"captain_id": 3,
+			"ship_id": 7,
 			"target": [
 				51,
 				21
@@ -194,11 +217,13 @@
 		},
 		{
 			"captain_id": 3,
+			"ship_id": 7,
 			"tick": 940,
 			"type": "cancel"
 		},
 		{
 			"captain_id": 3,
+			"ship_id": 7,
 			"target": [
 				35,
 				23
@@ -209,11 +234,13 @@
 		{
 			"captain_id": 3,
 			"island_id": 7,
+			"ship_id": 7,
 			"tick": 1100,
 			"type": "claim"
 		},
 		{
 			"captain_id": 3,
+			"ship_id": 7,
 			"target": [
 				62,
 				38
@@ -223,6 +250,7 @@
 		},
 		{
 			"captain_id": 4,
+			"ship_id": 8,
 			"target": [
 				4,
 				31
@@ -232,6 +260,7 @@
 		},
 		{
 			"captain_id": 4,
+			"ship_id": 8,
 			"target": [
 				6,
 				29
@@ -241,6 +270,7 @@
 		},
 		{
 			"captain_id": 4,
+			"ship_id": 8,
 			"target": [
 				6,
 				29
@@ -250,6 +280,7 @@
 		},
 		{
 			"captain_id": 4,
+			"ship_id": 8,
 			"target": [
 				1,
 				38
@@ -259,6 +290,7 @@
 		},
 		{
 			"captain_id": 4,
+			"ship_id": 8,
 			"target": [
 				16,
 				37
@@ -269,11 +301,13 @@
 		{
 			"captain_id": 4,
 			"island_id": 9,
+			"ship_id": 8,
 			"tick": 650,
 			"type": "claim"
 		},
 		{
 			"captain_id": 4,
+			"ship_id": 8,
 			"target": [
 				12,
 				21
@@ -284,11 +318,13 @@
 		{
 			"captain_id": 4,
 			"island_id": 10,
+			"ship_id": 8,
 			"tick": 1100,
 			"type": "claim"
 		},
 		{
 			"captain_id": 4,
+			"ship_id": 8,
 			"target": [
 				1,
 				38
@@ -298,6 +334,7 @@
 		},
 		{
 			"captain_id": 1,
+			"ship_id": 5,
 			"target": [
 				12,
 				18
@@ -307,6 +344,7 @@
 		},
 		{
 			"captain_id": 1,
+			"ship_id": 5,
 			"target": [
 				54,
 				5
@@ -317,11 +355,13 @@
 		{
 			"captain_id": 1,
 			"island_id": 3,
+			"ship_id": 5,
 			"tick": 3350,
 			"type": "claim"
 		},
 		{
 			"captain_id": 1,
+			"ship_id": 5,
 			"target": [
 				1,
 				1
@@ -331,6 +371,7 @@
 		},
 		{
 			"captain_id": 4,
+			"ship_id": 8,
 			"target": [
 				12,
 				18
@@ -340,6 +381,7 @@
 		},
 		{
 			"captain_id": 4,
+			"ship_id": 8,
 			"target": [
 				54,
 				5
@@ -350,11 +392,13 @@
 		{
 			"captain_id": 4,
 			"island_id": 3,
+			"ship_id": 8,
 			"tick": 3350,
 			"type": "claim"
 		},
 		{
 			"captain_id": 4,
+			"ship_id": 8,
 			"target": [
 				1,
 				38
@@ -365,19 +409,21 @@
 		{
 			"captain_id": 2,
 			"island_id": 0,
+			"ship_id": 6,
 			"tick": 1500,
 			"type": "claim"
 		},
 		{
 			"captain_id": 1,
 			"island_id": 0,
+			"ship_id": 5,
 			"tick": 2100,
 			"type": "claim"
 		}
 	],
 	"duration_seconds": 200.0,
 	"expected": {
-		"final_hash": "90c63d1c9f2894ac08c09efcee4b63d8e2670f503964ab58873e5e4a14ce2e2c",
+		"final_hash": "9e0aa398b2eee8c647457e02087c34cdfed6536f73b5506c61066addb2383d2d",
 		"results": [
 			{
 				"captain_id": 1,
@@ -401,7 +447,7 @@
 			}
 		]
 	},
-	"format_version": 1,
+	"format_version": 2,
 	"map": {
 		"captain_count": 4,
 		"crate_points": [
@@ -864,7 +910,7 @@
 			}
 		]
 	},
-	"recorded_because": "Vision is an octagon of radius 5.5 (owner, Playtest 1)",
+	"recorded_because": "M2b T1: commands carry ship_id and ids now include ships (replay format 2); per-captain results unchanged",
 	"recorded_with": {
 		"godot": "4.7.2"
 	},

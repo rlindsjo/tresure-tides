@@ -76,11 +76,11 @@ func test_paused_runner_does_not_tick_and_step_once_still_does() -> void:
 func test_replay_source_submits_commands_on_their_tick() -> void:
 	var v: Voyage = _voyage()
 	var cid: int = v.get_state().captains[0].id
-	var cmds: Array[Command] = [SimHelpers.sail(cid, 3, Vector2i(10, 1))]
+	var cmds: Array[Command] = [SimHelpers.sail(v, cid, 3, Vector2i(10, 1))]
 	var replay: Replay = Replay.new()
 	replay.commands = cmds
 	var r: VoyageRunner = _runner_for(v, ReplayCommandSource.new(replay))
-	var ship: Ship = v.get_state().get_ship(cid)
+	var ship: Ship = v.get_state().first_ship_of(cid)
 	for i: int in 3:
 		r.step_once()
 	assert_eq(ship.position, Vector2(0.5, 1.5), "nothing before tick 3")
@@ -91,9 +91,9 @@ func test_replay_source_submits_commands_on_their_tick() -> void:
 
 func test_replay_source_keeps_file_order_within_a_tick() -> void:
 	var replay: Replay = Replay.new()
-	replay.commands = [SimHelpers.sail(1, 2, Vector2i(1, 1)),
-		SimHelpers.sail(1, 5, Vector2i(2, 1)),
-		SimHelpers.sail(1, 2, Vector2i(3, 1))] as Array[Command]
+	replay.commands = [SimHelpers.sail(_voyage(), 1, 2, Vector2i(1, 1)),
+		SimHelpers.sail(_voyage(), 1, 5, Vector2i(2, 1)),
+		SimHelpers.sail(_voyage(), 1, 2, Vector2i(3, 1))] as Array[Command]
 	var src := ReplayCommandSource.new(replay)
 	var at2: Array[Command] = src.commands_for_tick(2)
 	assert_eq(at2.size(), 2)
@@ -103,32 +103,34 @@ func test_replay_source_keeps_file_order_within_a_tick() -> void:
 
 
 func test_replay_runner_rejects_player_commands() -> void:
-	var r: VoyageRunner = _runner_for(_voyage(), ReplayCommandSource.new(Replay.new()))
-	assert_false(r.submit_player(SimHelpers.sail(0, 0, Vector2i(5, 1))))
+	var v0: Voyage = _voyage()
+	var r: VoyageRunner = _runner_for(v0, ReplayCommandSource.new(Replay.new()))
+	assert_false(r.submit_player(SimHelpers.sail(v0, 0, 0, Vector2i(5, 1))))
 
 
 func test_player_commands_are_stamped_with_player_and_next_tick() -> void:
 	var v: Voyage = _voyage()
 	var r: VoyageRunner = _runner_for(v)
 	_frames(r, 4)
-	var cmd: SailToCommand = SimHelpers.sail(999, 0, Vector2i(10, 1))
+	var cmd: SailToCommand = SimHelpers.sail(v, 1, 0, Vector2i(10, 1))
+	cmd.captain_id = 999
 	assert_true(r.submit_player(cmd))
 	assert_eq(cmd.captain_id, r.player_captain_id)
 	assert_eq(cmd.captain_id, v.get_state().captain_for_slot(0).id)
 	assert_eq(cmd.tick, 4)
 	r.step_once()
-	assert_ne(v.get_state().get_ship(r.player_captain_id).order_kind, Ship.OrderKind.NONE)
+	assert_ne(v.get_state().first_ship_of(r.player_captain_id).order_kind, Ship.OrderKind.NONE)
 
 
 func test_smoothing_is_previous_at_alpha_0_and_current_at_alpha_1() -> void:
 	var v: Voyage = _voyage()
 	var r: VoyageRunner = _runner_for(v)
 	var cid: int = r.player_captain_id
-	var start: Vector2 = v.get_state().get_ship(cid).position
+	var start: Vector2 = v.get_state().first_ship_of(cid).position
 	assert_eq(r.smoothed_position(cid), start, "before the first step")
-	r.submit_player(SimHelpers.sail(cid, 0, Vector2i(10, 1)))
+	r.submit_player(SimHelpers.sail(v, cid, 0, Vector2i(10, 1)))
 	r.step_once()
-	var now: Vector2 = v.get_state().get_ship(cid).position
+	var now: Vector2 = v.get_state().first_ship_of(cid).position
 	assert_ne(now, start)
 	assert_eq(r.alpha(), 0.0)
 	assert_eq(r.smoothed_position(cid), start)
@@ -191,10 +193,10 @@ func test_smoothed_values_equal_final_state_after_the_end() -> void:
 	var v: Voyage = _voyage(1.0)
 	var r: VoyageRunner = _runner_for(v)
 	var cid: int = r.player_captain_id
-	r.submit_player(SimHelpers.sail(cid, 0, Vector2i(10, 1)))
+	r.submit_player(SimHelpers.sail(v, cid, 0, Vector2i(10, 1)))
 	_frames(r, 30)
 	assert_true(v.get_state().ended)
-	var ship: Ship = v.get_state().get_ship(cid)
+	var ship: Ship = v.get_state().first_ship_of(cid)
 	assert_eq(r.alpha(), 1.0)
 	assert_eq(r.smoothed_position(cid), ship.position)
 	assert_almost_eq(r.smoothed_heading(cid), ship.heading, 0.0001)
@@ -207,7 +209,7 @@ func test_heading_smoothing_follows_the_short_way_across_the_wrap() -> void:
 	var ship: Ship = SimHelpers.put(v, cid, Vector2i(10, 1))
 	ship.heading = PI - 0.01
 	r._record_previous()
-	r.submit_player(SimHelpers.sail(cid, 0, Vector2i(0, 0)))  # to the west, slightly north
+	r.submit_player(SimHelpers.sail(v, cid, 0, Vector2i(0, 0)))  # to the west, slightly north
 	r.step_once()
 	var prev: float = PI - 0.01
 	var now: float = ship.heading
@@ -222,8 +224,8 @@ func test_heading_smoothing_follows_the_short_way_across_the_wrap() -> void:
 func test_refused_source_commands_are_counted() -> void:
 	var v: Voyage = _voyage()
 	var replay: Replay = Replay.new()
-	replay.commands = [SimHelpers.sail(12345, 0, Vector2i(5, 1)),
-		SimHelpers.sail(12345, 1, Vector2i(5, 1))] as Array[Command]
+	replay.commands = [SimHelpers.sail(v, 12345, 0, Vector2i(5, 1)),
+		SimHelpers.sail(v, 12345, 1, Vector2i(5, 1))] as Array[Command]
 	var r: VoyageRunner = _runner_for(v, ReplayCommandSource.new(replay))
 	r.step_once()
 	r.step_once()

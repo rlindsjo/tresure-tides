@@ -1,5 +1,5 @@
 class_name SailToCommand
-extends Command
+extends ShipCommand
 ## Order a ship to sail to a sea tile.
 
 var target: Vector2i = Vector2i.ZERO
@@ -9,11 +9,11 @@ func type() -> String:
 	return "sail_to"
 
 
-func _write_fields(d: Dictionary) -> void:
+func _write_order_fields(d: Dictionary) -> void:
 	d["target"] = [target.x, target.y]
 
 
-func _read_fields(d: Dictionary) -> bool:
+func _read_order_fields(d: Dictionary) -> bool:
 	var t: Variant = d.get("target", null)
 	if not t is Array or t.size() != 2:
 		return false

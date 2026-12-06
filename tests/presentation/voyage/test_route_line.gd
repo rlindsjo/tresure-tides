@@ -21,7 +21,7 @@ func test_no_path_gives_no_points() -> void:
 
 
 func test_route_runs_from_the_ship_through_the_path_cell_centres() -> void:
-	assert_true(_runner.submit_player(SimHelpers.sail(0, 0, Vector2i(10, 2))))
+	assert_true(_runner.submit_player(SimHelpers.sail(_runner.voyage, _runner.player_captain_id, 0, Vector2i(10, 2))))
 	_runner.step_once()
 	var pts: PackedVector2Array = _route.route_points()
 	assert_gt(pts.size(), 1)
@@ -30,8 +30,10 @@ func test_route_runs_from_the_ship_through_the_path_cell_centres() -> void:
 
 
 func test_cancelling_empties_the_route() -> void:
-	_runner.submit_player(SimHelpers.sail(0, 0, Vector2i(10, 2)))
+	_runner.submit_player(SimHelpers.sail(_runner.voyage, _runner.player_captain_id, 0, Vector2i(10, 2)))
 	_runner.step_once()
-	_runner.submit_player(CancelCommand.new())
+	var cancel := CancelCommand.new()
+	cancel.ship_id = _runner.voyage.get_state().first_ship_of(_runner.player_captain_id).id
+	_runner.submit_player(cancel)
 	_runner.step_once()
 	assert_eq(_route.route_points().size(), 0)

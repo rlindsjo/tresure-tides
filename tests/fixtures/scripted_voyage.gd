@@ -66,25 +66,34 @@ static func _mirror(c: Vector2i, quadrant: int) -> Vector2i:
 	return Vector2i(x, y)
 
 
-static func _sail(captain_id: int, tick: int, target: Vector2i) -> Command:
+## Starting ships are allocated after the captains, in slot order, so captain n's
+## ship is n + captain count.
+static func _ship_of(captain_id: int, captain_count: int) -> int:
+	return captain_id + captain_count
+
+
+static func _sail(captain_id: int, tick: int, target: Vector2i, captain_count: int = 4) -> Command:
 	var c := SailToCommand.new()
 	c.captain_id = captain_id
+	c.ship_id = _ship_of(captain_id, captain_count)
 	c.tick = tick
 	c.target = target
 	return c
 
 
-static func _claim(captain_id: int, tick: int, island_id: int) -> Command:
+static func _claim(captain_id: int, tick: int, island_id: int, captain_count: int = 4) -> Command:
 	var c := ClaimCommand.new()
 	c.captain_id = captain_id
+	c.ship_id = _ship_of(captain_id, captain_count)
 	c.tick = tick
 	c.island_id = island_id
 	return c
 
 
-static func _cancel(captain_id: int, tick: int) -> Command:
+static func _cancel(captain_id: int, tick: int, captain_count: int = 4) -> Command:
 	var c := CancelCommand.new()
 	c.captain_id = captain_id
+	c.ship_id = _ship_of(captain_id, captain_count)
 	c.tick = tick
 	return c
 
@@ -115,17 +124,17 @@ static func generated_commands(map: SeaMap) -> Array[Command]:
 		var spot: Vector2i = _by_distance(_access_tiles(map), wreck)[0]
 		var islands: Array[int] = _harbour_ids_by_distance(map, home)
 		first_island.append(islands[0])
-		out.append(_sail(id, 0, crates[0]))
-		out.append(_sail(id, 600, wreck))
-		out.append(_sail(id, 1300, spot))
-		out.append(_sail(id, 2000, home))
-		out.append(_claim(id, 2500, islands[0]))
-		out.append(_sail(id, 3200, crates[1]))
-		out.append(_cancel(id, 3400))
-		out.append(_sail(id, 3600, home))
+		out.append(_sail(id, 0, crates[0], count))
+		out.append(_sail(id, 600, wreck, count))
+		out.append(_sail(id, 1300, spot, count))
+		out.append(_sail(id, 2000, home, count))
+		out.append(_claim(id, 2500, islands[0], count))
+		out.append(_sail(id, 3200, crates[1], count))
+		out.append(_cancel(id, 3400, count))
+		out.append(_sail(id, 3600, home, count))
 	for slot: int in count:  # raids: captain n takes captain n+1's first island
 		var rival: int = (slot + 1) % count
-		out.append(_claim(slot + 1, 4300, first_island[rival]))
+		out.append(_claim(slot + 1, 4300, first_island[rival], count))
 	return out
 
 

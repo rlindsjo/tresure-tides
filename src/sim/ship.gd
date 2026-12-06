@@ -6,6 +6,8 @@ enum OrderKind { NONE, SAIL, CLAIM }
 ## What the ship is busy doing while stopped. One action at a time.
 enum ActionKind { NONE, SALVAGE, DIG, CLAIM, BANK }
 
+## Unique among all ships of a voyage (allocated from VoyageState.ids).
+var id: int = 0
 var captain_id: int = 0
 var ship_class: int = ShipClass.Kind.SLOOP
 var position: Vector2 = Vector2.ZERO
@@ -64,7 +66,7 @@ func to_dict() -> Dictionary:
 	for item: String in cargo:
 		cargo_out.append(item)
 	return {
-		"captain_id": captain_id, "ship_class": ship_class,
+		"id": id, "captain_id": captain_id, "ship_class": ship_class,
 		"position": [position.x, position.y], "heading": heading,
 		"path": SimDict.cells_to_array(path),
 		"order": {"kind": order_kind, "island_id": order_island_id},
@@ -76,7 +78,7 @@ func to_dict() -> Dictionary:
 
 ## Returns null on any malformed field.
 static func from_dict(d: Dictionary) -> Ship:
-	for key: String in ["captain_id", "ship_class", "heading", "purse"]:
+	for key: String in ["id", "captain_id", "ship_class", "heading", "purse"]:
 		if not SimDict.has_num(d, key):
 			return null
 	var pos: Variant = d.get("position", null)
@@ -95,6 +97,7 @@ static func from_dict(d: Dictionary) -> Ship:
 	if cells == null:
 		return null
 	var s := Ship.new()
+	s.id = int(d["id"])
 	s.captain_id = int(d["captain_id"])
 	s.ship_class = int(d["ship_class"])
 	if not ShipClass.is_valid(s.ship_class):

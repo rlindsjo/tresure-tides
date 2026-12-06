@@ -76,7 +76,7 @@ func is_shown(pos: Vector2) -> bool:
 
 ## Fraction of the current action done, 0.0 when the ship has no action.
 func progress_fraction() -> float:
-	var ship: Ship = runner.voyage.get_state().get_ship(captain_id)
+	var ship: Ship = runner.voyage.get_state().first_ship_of(captain_id)
 	if ship == null:
 		return 0.0
 	return action_fraction(ship.action_kind, ship.action_progress_ticks)

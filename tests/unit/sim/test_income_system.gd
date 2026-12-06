@@ -46,7 +46,7 @@ func test_unowned_island_pays_nothing() -> void:
 func test_first_payment_comes_twenty_seconds_after_the_claim() -> void:
 	var v: Voyage = _owned(-1, -1)
 	SimHelpers.put(v, 1, Vector2i(5, 1))
-	v.submit(SimHelpers.claim(1, 0, 1))
+	v.submit(SimHelpers.claim(v, 1, 0, 1))
 	var events: Array[GameEvent] = SimHelpers.run_events(v, 460)  # ticks 0..459
 	var paid: Array[GameEvent] = SimHelpers.of_type(events, IncomeSystem.EVENT_ISLAND_INCOME)
 	assert_eq(paid.size(), 1)

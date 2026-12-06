@@ -31,7 +31,7 @@ func _build(source: CommandSource = null) -> void:
 
 
 func _ship() -> Ship:
-	return _runner.voyage.get_state().get_ship(_runner.player_captain_id)
+	return _runner.voyage.get_state().first_ship_of(_runner.player_captain_id)
 
 
 ## Screen position of the middle of the cell `dx` tiles right of the camera's centre cell.
@@ -114,7 +114,7 @@ func test_a_tap_that_picks_nothing_does_nothing() -> void:
 
 
 func _start_sailing() -> void:
-	_runner.submit_player(SimHelpers.sail(0, 0, Vector2i(30, 15)))
+	_runner.submit_player(SimHelpers.sail(_runner.voyage, _runner.player_captain_id, 0, Vector2i(30, 15)))
 	_runner.step_once()
 	assert_false(_ship().path.is_empty())
 

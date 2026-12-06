@@ -47,7 +47,7 @@ func _on_ticked(_events: Array[GameEvent]) -> void:
 
 
 func _nearest_crate(state: VoyageState) -> Vector2i:
-	var from: Vector2i = state.get_ship(_runner.player_captain_id).cell()
+	var from: Vector2i = state.first_ship_of(_runner.player_captain_id).cell()
 	var best: Vector2i = state.map.crate_points[0]
 	for cell: Vector2i in state.map.crate_points:
 		if Vector2(cell - from).length() < Vector2(best - from).length():
@@ -57,7 +57,8 @@ func _nearest_crate(state: VoyageState) -> Vector2i:
 
 func _send_sail(target: Vector2i) -> void:
 	var state: VoyageState = _runner.voyage.get_state()
-	var cmd: Command = OrderPicker.pick(state, _runner.player_captain_id, target)
+	var cmd: Command = OrderPicker.pick(state, _runner.player_captain_id,
+			state.first_ship_of(_runner.player_captain_id).id, target)
 	if cmd != null:
 		_runner.submit_player(cmd)
 		_view.camera.recentre()

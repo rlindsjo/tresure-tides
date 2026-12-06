@@ -23,7 +23,7 @@ func route_points() -> PackedVector2Array:
 	var out := PackedVector2Array()
 	if runner == null:
 		return out
-	var ship: Ship = runner.voyage.get_state().get_ship(runner.player_captain_id)
+	var ship: Ship = runner.voyage.get_state().first_ship_of(runner.player_captain_id)
 	if ship == null or ship.path.is_empty():
 		return out
 	var tile: float = float(ViewConstants.TILE_PX)

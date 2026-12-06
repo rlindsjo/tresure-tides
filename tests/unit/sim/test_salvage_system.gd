@@ -191,7 +191,7 @@ func test_ship_whose_wreck_was_emptied_by_a_rival_starts_over_with_nothing() -> 
 	SimHelpers.put(v, 1, Vector2i(4, 1))
 	var s2: Ship = SimHelpers.put(v, 2, Vector2i(6, 1))
 	SimHelpers.step_n(v, 60)
-	assert_eq(v.get_state().get_ship(1).cargo.size(), 1)
+	assert_eq(v.get_state().first_ship_of(1).cargo.size(), 1)
 	assert_true(s2.cargo.is_empty())
 	assert_eq(s2.action_kind, Ship.ActionKind.NONE)
 

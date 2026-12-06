@@ -51,7 +51,7 @@ func test_ship_one_cell_away_does_not_collect() -> void:
 func test_sailing_over_a_crate_collects_it() -> void:
 	var v: Voyage = _voyage([Vector2i(4, 1)] as Array[Vector2i])
 	v.get_state().ships[0].heading = 0.0
-	v.submit(SimHelpers.sail(1, 0, Vector2i(9, 1)))
+	v.submit(SimHelpers.sail(v, 1, 0, Vector2i(9, 1)))
 	v.run_until_end()
 	assert_eq(v.get_state().ships[0].cargo.size(), 1)
 

@@ -55,7 +55,7 @@ func test_order_rejected_says_cant_sail_there_at_the_ship() -> void:
 	var toasts: Array[Dictionary] = _plan([_event(CommandSystem.EVENT_ORDER_REJECTED,
 		{"captain_id": _player, "command": "sail_to", "reason": "unreachable"})] as Array[GameEvent])
 	assert_eq(toasts[0]["text"], "Can't sail there")
-	assert_eq(toasts[0]["tile"], _state.get_ship(_player).position)
+	assert_eq(toasts[0]["tile"], _state.first_ship_of(_player).position)
 
 
 func test_wreck_salvaged_lists_gold_and_cargo() -> void:
@@ -63,7 +63,7 @@ func test_wreck_salvaged_lists_gold_and_cargo() -> void:
 		{"captain_id": _player, "wreck_id": 3, "gold": 8, "cargo": ["wood", "fish", "wood"],
 			"map_piece": false})] as Array[GameEvent])
 	assert_eq(toasts[0]["text"], "Salvaged: 8 gold, 2 wood, 1 fish")
-	assert_eq(toasts[0]["tile"], _state.get_ship(_player).position)
+	assert_eq(toasts[0]["tile"], _state.first_ship_of(_player).position)
 
 
 func test_treasure_revealed_sits_on_the_spot_and_dug_at_the_ship() -> void:
@@ -79,7 +79,7 @@ func test_treasure_revealed_sits_on_the_spot_and_dug_at_the_ship() -> void:
 	assert_eq(toasts[0]["text"], "Treasure map!")
 	assert_eq(toasts[1]["text"], "Treasure! +50 gold")
 	assert_eq(toasts[0]["tile"], Vector2(12.5, 6.5))
-	assert_eq(toasts[1]["tile"], _state.get_ship(_player).position)
+	assert_eq(toasts[1]["tile"], _state.first_ship_of(_player).position)
 
 
 func test_unknown_ids_give_no_toast_instead_of_crashing() -> void:
@@ -186,7 +186,7 @@ func test_real_sim_a_wreck_emptied_by_salvage_still_gives_a_toast() -> void:
 func test_real_sim_a_banking_stop_gives_one_summed_toast() -> void:
 	var v: Voyage = SimHelpers.voyage(SimHelpers.empty_sea(20, 5),
 		[Vector2i(2, 2)] as Array[Vector2i], [SLOOP] as Array[int])
-	var ship: Ship = v.get_state().get_ship(1)
+	var ship: Ship = v.get_state().first_ship_of(1)
 	ship.cargo.append_array(["wood", "fish", "wood"])
 	ship.purse = 7
 	var toasts: Array[Dictionary] = _run_real(v, 80)

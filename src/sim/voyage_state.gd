@@ -10,7 +10,7 @@ var rng: SeededRandom = SeededRandom.new()
 var ids: IdAllocator = IdAllocator.new()
 ## Sorted by id.
 var captains: Array[Captain] = []
-## Sorted by captain id (one ship per captain).
+## Sorted by ship id (a captain may have several).
 var ships: Array[Ship] = []
 ## Sorted by id (the crate point's index).
 var crates: Array[Crate] = []
@@ -40,7 +40,25 @@ func captain_for_slot(slot: int) -> Captain:
 	return null
 
 
-func get_ship(captain_id: int) -> Ship:
+## The ship with this ship id, or null.
+func get_ship(ship_id: int) -> Ship:
+	for s: Ship in ships:
+		if s.id == ship_id:
+			return s
+	return null
+
+
+## All ships of a captain, sorted by ship id.
+func ships_of(captain_id: int) -> Array[Ship]:
+	var out: Array[Ship] = []
+	for s: Ship in ships:
+		if s.captain_id == captain_id:
+			out.append(s)
+	return out
+
+
+## The captain's lowest-id ship, or null. For one-ship code paths; prefer ships_of.
+func first_ship_of(captain_id: int) -> Ship:
 	for s: Ship in ships:
 		if s.captain_id == captain_id:
 			return s
@@ -130,13 +148,8 @@ static func from_dict(d: Dictionary) -> VoyageState:
 		if ship == null:
 			return null
 		s.ships.append(ship)
-	if s.ships.size() != s.captains.size():
+	if not _fleet_is_valid(s):
 		return null
-	for i: int in s.captains.size():
-		if s.ships[i].captain_id != s.captains[i].id:
-			return null
-		if i > 0 and s.captains[i].id <= s.captains[i - 1].id:
-			return null
 	if not _load_loot(s, d):
 		return null
 	for cmd_d: Variant in d["pending"]:
@@ -145,6 +158,29 @@ static func from_dict(d: Dictionary) -> VoyageState:
 			return null
 		s.pending.append(cmd)
 	return s
+
+
+## Captain ids and ship ids are positive and strictly increase, no ship id is a
+## captain id, every ship has a
+## known captain, every captain has 1..FleetRules.MAX_SHIPS ships and every id
+## is below ids.next_id().
+static func _fleet_is_valid(s: VoyageState) -> bool:
+	var last: int = 0
+	for c: Captain in s.captains:
+		if c.id <= last or c.id >= s.ids.next_id():
+			return false
+		last = c.id
+	last = 0
+	for ship: Ship in s.ships:
+		if ship.id <= last or ship.id >= s.ids.next_id() \
+				or s.get_captain(ship.id) != null or s.get_captain(ship.captain_id) == null:
+			return false
+		last = ship.id
+	for c: Captain in s.captains:
+		var n: int = s.ships_of(c.id).size()
+		if n < 1 or n > FleetRules.MAX_SHIPS:
+			return false
+	return true
 
 
 ## Parses crates, wrecks, treasure and claims into `s`. False if any entry is

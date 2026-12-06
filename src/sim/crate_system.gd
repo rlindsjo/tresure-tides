@@ -3,7 +3,7 @@ extends RefCounted
 ## Crate pickup and respawn (spec "Crates").
 ##
 ## collect: a ship whose cell is a present crate's tile and that has a free
-## slot takes it. Ships are visited in captain id order, so when two ships
+## slot takes it. Ships are visited in ship id order, so when two ships
 ## qualify the lower id gets the crate.
 ## respawn: RESPAWN_TICKS after pickup the crate reappears with a fresh kind
 ## from the simulation rng (crates in id order). It appears even if a ship is
@@ -24,7 +24,8 @@ static func collect(state: VoyageState, events: Array[GameEvent]) -> void:
 				ship.cargo.append(crate.kind)
 				crate.respawn_at = state.tick + RESPAWN_TICKS
 				events.append(GameEvent.make(EVENT_CRATE_COLLECTED, state.tick,
-					{"captain_id": ship.captain_id, "crate_id": crate.id, "kind": crate.kind}))
+					{"captain_id": ship.captain_id, "ship_id": ship.id, "crate_id": crate.id,
+						"kind": crate.kind}))
 				break
 
 

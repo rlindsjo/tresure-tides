@@ -11,7 +11,7 @@ func _state(w: int = 30, h: int = 20) -> VoyageState:
 
 
 func _place(s: VoyageState, captain_id: int, pos: Vector2) -> void:
-	s.get_ship(captain_id).position = pos
+	s.first_ship_of(captain_id).position = pos
 
 
 func test_can_see_a_point_inside_the_vision() -> void:
@@ -61,9 +61,9 @@ func test_can_see_agrees_with_the_fog_reveal_for_a_grid_of_offsets() -> void:
 func test_a_captain_always_sees_its_own_ship() -> void:
 	var s: VoyageState = _state()
 	_place(s, 1, Vector2(3.5, 4.5))
-	assert_true(Visibility.can_see(s, 1, s.get_ship(1).position))
+	assert_true(Visibility.can_see(s, 1, s.first_ship_of(1).position))
 	var own: Array[Ship] = Visibility.visible_ships(s, 1)
-	assert_true(own.has(s.get_ship(1)))
+	assert_true(own.has(s.first_ship_of(1)))
 
 
 func test_unknown_viewer_sees_nothing() -> void:

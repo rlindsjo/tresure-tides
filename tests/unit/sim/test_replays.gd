@@ -209,3 +209,22 @@ func test_run_fails_for_unusable_inputs() -> void:
 	replay = _scripted()
 	replay.commands[0].tick = 999999  # beyond the duration: submit refuses
 	assert_false(replay.run())
+
+
+func test_version_1_replays_are_refused_with_a_clear_error() -> void:
+	var d: Dictionary = _scripted().to_dict()
+	d["format_version"] = 1
+	assert_null(Replay.from_dict(d))
+	var message: String = Replay.format_error(d)
+	assert_string_contains(message, "format_version 1")
+	assert_string_contains(message, "re-record")
+
+
+func test_format_error_is_empty_for_the_current_version_and_names_other_problems() -> void:
+	var d: Dictionary = _scripted().to_dict()
+	assert_eq(Replay.FORMAT_VERSION, 2)
+	assert_eq(Replay.format_error(d), "")
+	d["format_version"] = 3
+	assert_string_contains(Replay.format_error(d), "newer")
+	d.erase("format_version")
+	assert_string_contains(Replay.format_error(d), "no format_version")

@@ -7,7 +7,7 @@ extends RefCounted
 ## lowest-id known, undug treasure spot whose access tile is within Chebyshev
 ## distance 1. (A wreck whose remaining cargo does not fit and has no gold or
 ## map piece is not a target: no progress, no events, no loop.) Moving, or the
-## target going away, resets progress. Ships are processed in captain id
+## target going away, resets progress. Ships are processed in ship id
 ## order, so on a shared wreck the lower id completes first on a tie and takes
 ## what fits; the other ship then sees what is left. A ship busy with another
 ## kind of action (claim, banking) is left alone, and dock work (DockWork:
@@ -78,7 +78,8 @@ static func _finish_wreck(state: VoyageState, ship: Ship, captain: Captain, wrec
 	var had_piece: bool = wreck.map_piece
 	wreck.map_piece = false
 	events.append(GameEvent.make(EVENT_WRECK_SALVAGED, state.tick,
-		{"captain_id": ship.captain_id, "wreck_id": wreck.id, "gold": taken_gold,
+		{"captain_id": ship.captain_id, "ship_id": ship.id, "wreck_id": wreck.id,
+			"gold": taken_gold,
 			"cargo": taken, "map_piece": had_piece}))
 	if had_piece:
 		TreasureReveal.reveal_nearest(state, captain, wreck.tile, events)
@@ -93,4 +94,5 @@ static func _finish_dig(state: VoyageState, ship: Ship, spot: TreasureSpot,
 	spot.dug = true
 	ship.purse += TREASURE_GOLD
 	events.append(GameEvent.make(EVENT_TREASURE_DUG, state.tick,
-		{"captain_id": ship.captain_id, "spot_id": spot.id, "gold": TREASURE_GOLD}))
+		{"captain_id": ship.captain_id, "ship_id": ship.id, "spot_id": spot.id,
+			"gold": TREASURE_GOLD}))
