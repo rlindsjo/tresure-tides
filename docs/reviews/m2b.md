@@ -21,3 +21,7 @@ Reason order, ownership, price, cap, placement order and occupancy, id allocatio
 |---|---|---|---|
 | 1 | blocker | `ship_bought` event stored `cell` as a Vector2i, not `[x, y]` like every other event (not JSON or plain-dict safe, rule 6) | Sent back |
 ### Round 2: fixed (809/809). Orchestrator checked the fix diff; merged; tools/test.sh passes on main.
+
+## T3 Selection, orders and ship views
+### Round 1 (Opus reviewer, lightweight: blockers only): approve, no blockers; 838/838
+Checked: a tap on an own ship never orders; orders and cancel use the selected ship id; rivals not selectable; new ships start at their spawn; views keyed by ship id and added on any `ship_bought` (rival ships hidden until seen); camera follows the selection; layering intact. The "command the voyage refused (tick 0)" warning in the log comes from `test_refused_source_commands_are_counted`, which does this on purpose (already on main). Remaining `first_ship_of` uses are intended (selection fallback, toast fallback, capture previews for T5). Merged; tools/test.sh passes on main.
