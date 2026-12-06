@@ -18,10 +18,6 @@ func _ready() -> void:
 	var view := VoyageView.new()
 	add_child(view)
 	view.setup(_runner, VoyageArt.new())
-	var terrain := TerrainLayer.new()
-	terrain.build(voyage.get_state().map)
-	view.add_child(terrain)
-	view.move_child(terrain, 0)
 	_order_somewhere(voyage.get_state())
 
 

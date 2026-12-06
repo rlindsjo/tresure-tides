@@ -48,7 +48,7 @@ func _on_ended(result: VoyageResult) -> void:
 	end_overlay = EndOverlay.new()
 	end_overlay.name = "EndOverlay"
 	add_child(end_overlay)
-	end_overlay.setup(result, slots)
+	end_overlay.setup(result, slots, voyage_scene.runner.player_captain_id)
 	end_overlay.new_voyage_requested.connect(show_start)
 
 

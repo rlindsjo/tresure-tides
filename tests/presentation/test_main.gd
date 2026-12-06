@@ -50,7 +50,7 @@ func test_end_overlay_appears_when_the_voyage_ends_and_new_voyage_returns() -> v
 	while not runner.voyage.get_state().ended:
 		runner.step_once()
 	assert_not_null(_main.end_overlay)
-	assert_eq(_main.end_overlay.row_texts.size(), 3)
+	assert_eq(_main.end_overlay.row_cells.size(), 3)
 	_main.end_overlay.new_voyage_button.pressed.emit()
 	await get_tree().process_frame
 	assert_null(_main.end_overlay)
@@ -58,10 +58,12 @@ func test_end_overlay_appears_when_the_voyage_ends_and_new_voyage_returns() -> v
 	assert_eq(_main.get_child_count(), 1)
 
 
-func test_a_bad_seed_text_falls_back_to_a_random_seed() -> void:
-	_main.start_panel.seed_edit.text = "abc"
-	assert_gt(_main.start_panel.seed_value(), 0)
-	assert_true(_main.start_panel.seed_edit.text.is_valid_int())
+func test_every_ship_started_from_the_panel_is_a_sloop() -> void:
+	_main.start_voyage(4, 5, 14)
+	var ships: Array[Ship] = _main.voyage_scene.runner.voyage.get_state().ships
+	assert_eq(ships.size(), 4)
+	for ship: Ship in ships:
+		assert_eq(ship.ship_class, ShipClass.Kind.SLOOP)
 
 
 func test_panel_choices_and_touch_targets() -> void:

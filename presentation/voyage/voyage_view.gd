@@ -54,6 +54,9 @@ func _add_ships_layer() -> void:
 	for ship: Ship in runner.voyage.get_state().ships:
 		var ship_view := ShipView.new()
 		ships.add_child(ship_view)
+		# The player's ship is drawn above the rivals.
+		if ship.captain_id == runner.player_captain_id:
+			ship_view.z_index = 1
 		ship_view.setup(runner, art, ship.captain_id)
 	_add_layer(ships)
 

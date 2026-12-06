@@ -6,6 +6,8 @@
 # FRAMES is a positive integer (default 20). OUT_DIR may only hold earlier
 # capture output (frameNNN.png, frame.wav, .gdignore); anything else makes it refuse.
 # Env: GODOT=/path/to/godot overrides the Godot binary.
+#      FREEZE_WARN_FRAMES (default 40): warn when that many consecutive frames are identical.
+#      CAPTURE_NO_FREEZE_CHECK=1 turns that check off.
 set -euo pipefail
 
 usage() {
@@ -89,3 +91,19 @@ if [ "$COUNT" -lt "$MIN" ]; then
     exit 1
 fi
 echo "Wrote $COUNT frames to $OUT_DIR"
+
+# Warn (never fail) when a long run of consecutive frames is identical: the scene froze or ended.
+FREEZE_WARN_FRAMES="${FREEZE_WARN_FRAMES:-40}"
+if [ "${CAPTURE_NO_FREEZE_CHECK:-0}" != "1" ] && [ "$FRAMES" -gt "$FREEZE_WARN_FRAMES" ]; then
+    # cksum prints "crc size name"; the file names sort in frame order.
+    FREEZE="$(find "$OUT_DIR" -maxdepth 1 -name 'frame[0-9]*.png' | sort | xargs cksum \
+        | awk -v warn="$FREEZE_WARN_FRAMES" '
+            { key = $1 " " $2
+              if (key == prev) { run++ } else { run = 1; start = $3 }
+              if (run > best) { best = run; best_start = start }
+              prev = key }
+            END { if (best >= warn) print best, best_start }')"
+    if [ -n "$FREEZE" ]; then
+        echo "WARNING: ${FREEZE%% *} consecutive identical frames starting at ${FREEZE#* } (the scene may have frozen or ended)." >&2
+    fi
+fi

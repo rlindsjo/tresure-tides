@@ -16,8 +16,13 @@ var scene: VoyageScene
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color(0.12, 0.38, 0.62))
-	var args: Dictionary = parse_args(OS.get_cmdline_user_args())
-	var replay: Replay = load_replay(str(args.get("replay", DEFAULT_REPLAY)))
+	var parsed: Dictionary = parse_args(OS.get_cmdline_user_args())
+	if parsed.has("error"):
+		push_error("replay_capture: %s" % parsed["error"])
+		get_tree().quit(1)
+		return
+	var args: Dictionary = parsed["args"]
+	var replay: Replay = load_replay(args["replay"])
 	if replay == null:
 		push_error("replay_capture: cannot load the replay")
 		get_tree().quit(1)
@@ -31,9 +36,8 @@ func _ready() -> void:
 	scene = VoyageScene.new()
 	add_child(scene)
 	scene.setup(voyage, ReplayCommandSource.new(replay))
-	scene.runner.speed = clampf(float(args.get("speed", DEFAULT_SPEED)), 1.0,
-			float(VoyageRunner.MAX_STEPS_PER_FRAME))
-	var start_tick: int = int(args.get("start_tick", 0))
+	scene.runner.speed = float(args["speed"])
+	var start_tick: int = args["start_tick"]
 	for i: int in start_tick:
 		scene.runner.step_once()
 	# Skipped ticks leave stale toasts and a stale camera: reset both.
@@ -44,14 +48,30 @@ func _ready() -> void:
 	scene.view.camera.recentre()
 
 
-## "key=value" strings to a dictionary (anything without "=" is ignored).
+## Parses "key=value" user args. Returns {"args": {replay: String, speed: int,
+## start_tick: int}} with defaults filled in, or {"error": text} for an unknown
+## key, a malformed argument, a non-integer or out-of-range speed (1 to 8) or a
+## negative or non-integer start_tick.
 static func parse_args(args: PackedStringArray) -> Dictionary:
-	var out: Dictionary = {}
+	var out: Dictionary = {"replay": DEFAULT_REPLAY, "speed": DEFAULT_SPEED, "start_tick": 0}
 	for arg: String in args:
 		var parts: PackedStringArray = arg.split("=", true, 1)
-		if parts.size() == 2:
-			out[parts[0]] = parts[1]
-	return out
+		if parts.size() != 2 or not out.has(parts[0]):
+			return {"error": "unknown or malformed argument '%s' (use replay=, speed=, start_tick=)" % arg}
+		var key: String = parts[0]
+		var value: String = parts[1]
+		if key == "replay":
+			out[key] = value
+			continue
+		if not value.is_valid_int() or value.length() > 9:
+			return {"error": "%s must be a whole number, got '%s'" % [key, value]}
+		var number: int = int(value)
+		if key == "speed" and (number < 1 or number > VoyageRunner.MAX_STEPS_PER_FRAME):
+			return {"error": "speed must be 1 to %d, got %d" % [VoyageRunner.MAX_STEPS_PER_FRAME, number]}
+		if key == "start_tick" and (number < 0 or value.begins_with("+")):
+			return {"error": "start_tick must be 0 or more, got '%s'" % value}
+		out[key] = number
+	return {"args": out}
 
 
 static func load_replay(path: String) -> Replay:
