@@ -35,6 +35,9 @@ func setup(new_runner: VoyageRunner, art: VoyageArt, new_ship_id: int) -> void:
 	_sprite.texture = art.ship_texture(captain.slot if captain != null else 0)
 	_sprite.scale = Vector2.ONE * ViewConstants.SHIP_SCALE
 	add_child(_sprite)
+	var boat: BoatView = BoatView.new()
+	boat.setup(runner, ship_id)
+	add_child(boat)
 	refresh()
 
 
