@@ -118,3 +118,6 @@ Round 1 (Sonnet): presentation only, no `src/` change; 987 tests green; verdict 
 
 ## M2c-T10 crew dig capture (light-sonnet, inline by orchestrator)
 - Finding (fixed): `CrewView` z (22) sat below the known-treasure X (35), so the digging crew were hidden under the X. Now `Z_KNOWN_TREASURE - Z_SHIPS` relative to ShipView (absolute 36). Presentation only; 999 tests pass.
+
+## M2c-T12 (light-sonnet)
+- Review ran after the merge (process slip). Verdict: approve. Nits skipped: fragile pixel assertion in `test_voyage_art`; 2px gap between top log and lower logs.
