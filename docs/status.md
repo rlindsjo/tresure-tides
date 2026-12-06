@@ -12,6 +12,12 @@ Before a split, make sure the task table and the notes say exactly what is in fl
 - Done: M2b Fleet (2026-12-06; spec `docs/specs/m2b.md`, reviews `docs/reviews/m2b.md`).
 - **Current: M2c Shore loot, Session 1** (plan below; spec not written yet). Then Playtest 1b, then M3.
 
+## First: auto-loop (owner-approved, before M2c Session 1)
+- A Sonnet agent writes `tools/run_milestone.sh`: a loop of fresh `claude -p` sessions, one task each, driven by this file; stops on `NEEDS_OWNER` here (open question or human gate), on red tests or a task failing twice, and at milestone end.
+- Permission allowlist in `.claude/settings.json` (godot, git, tools/*, edits in the repo; no push). Agents run in the foreground in `-p` mode (verify).
+- Phone ping (PushNotification, Remote Control) on NEEDS_OWNER, a red stop and milestone end. Add the loop rules to CLAUDE.md.
+- Lightweight review, then pilot it on M2c Session 1 and compare token use with this session.
+
 ## M2c plan (owner-approved, two sessions)
 **Session 1: spec, simulation and tests (`src/`)**
 - Write `docs/specs/m2c.md` from `design.md` Loot and `decisions.md` 2026-12-06; pick starting numbers for the beach-crate fetch time and the seconds per tile walked to inland treasure (orchestrator choices, logged).
