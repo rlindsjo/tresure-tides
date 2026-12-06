@@ -36,9 +36,9 @@ static func items_for(state: VoyageState, viewer_id: int) -> Array[Dictionary]:
 		var island: IslandSite = state.map.get_island(claim.island_id)
 		if island == null:
 			continue
-		var flag_cell: Vector2i = _flag_cell(island)
-		if Visibility.is_revealed(state, viewer_id, flag_cell):
-			out.append(_item(CLAIM, claim.island_id, flag_cell, _slot_of(state, claim.owner)))
+		var flag: Vector2i = flag_cell(island)
+		if Visibility.is_revealed(state, viewer_id, flag):
+			out.append(_item(CLAIM, claim.island_id, flag, _slot_of(state, claim.owner)))
 	for captain: Captain in state.captains:
 		if Visibility.is_revealed(state, viewer_id, captain.home_dock):
 			out.append(_item(HOME_DOCK, captain.id, captain.home_dock, captain.slot))
@@ -50,7 +50,8 @@ static func items_for(state: VoyageState, viewer_id: int) -> Array[Dictionary]:
 
 
 ## The flag stands on the island tile nearest the dock (ties: lower y, then x).
-static func _flag_cell(island: IslandSite) -> Vector2i:
+## Public: the claim boat rows to it too.
+static func flag_cell(island: IslandSite) -> Vector2i:
 	var best: Vector2i = island.dock
 	var best_d: int = 1 << 30
 	for tile: Vector2i in island.tiles:
