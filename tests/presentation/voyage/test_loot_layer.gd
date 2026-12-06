@@ -102,10 +102,10 @@ func test_dock_has_one_to_three_crates() -> void:
 			assert_between(n, 1, 3)
 
 
-func test_home_dock_is_two_pier_pieces_one_log_pile_and_a_flag() -> void:
+func test_home_dock_is_two_pier_pieces_its_crates_and_a_flag() -> void:
 	var cell := Vector2i(4, 4)
 	var node: Node2D = _layer._home_dock_node(0, cell)
-	assert_eq(node.get_child_count(), 2 + 1 + 1)
+	assert_eq(node.get_child_count(), 2 + LootLayer.dock_crate_count(cell) + 1)
 	node.free()
 
 

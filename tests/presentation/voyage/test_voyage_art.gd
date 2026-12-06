@@ -35,19 +35,35 @@ func test_crate_kinds_look_different_and_are_about_half_a_tile() -> void:
 	assert_eq(wood.get_width(), ViewConstants.TILE_PX / 2)
 
 
-func test_wood_pile_is_one_pyramid_with_a_shadow_and_is_deterministic() -> void:
+func test_wood_crate_is_a_solid_box_not_a_log_pile() -> void:
 	var img: Image = _art.crate_texture("wood").get_image()
-	# Top log centre, bottom row centres and the corner stay as expected.
-	assert_gt(img.get_pixel(16, 6).a, 0.9)
-	assert_gt(img.get_pixel(6, 24).a, 0.9)
-	assert_gt(img.get_pixel(26, 24).a, 0.9)
+	assert_ne(_art.crate_texture("wood"), _art.log_texture())
+	assert_gt(img.get_pixel(3, 3).a, 0.9)
+	assert_gt(img.get_pixel(28, 28).a, 0.9)
+	assert_eq(img.get_pixel(0, 0).a, 0.0)
+
+
+func test_log_pile_is_one_pyramid_with_a_shadow_and_is_deterministic() -> void:
+	var tex: Texture2D = _art.log_texture()
+	assert_eq(tex.get_width(), VoyageArt.LOG_TEX_PX)
+	var img: Image = tex.get_image()
+	assert_gt(img.get_pixel(32, 14).a, 0.9)
+	assert_gt(img.get_pixel(11, 47).a, 0.9)
+	assert_gt(img.get_pixel(53, 47).a, 0.9)
 	assert_eq(img.get_pixel(0, 0).a, 0.0)
 	# Soft translucent shadow below the pile.
-	var shadow: Color = img.get_pixel(16, 30)
+	var shadow: Color = img.get_pixel(32, 62)
 	assert_gt(shadow.a, 0.0)
 	assert_lt(shadow.a, 0.9)
-	var again: Image = VoyageArt.new().crate_texture("wood").get_image()
+	var again: Image = VoyageArt.new().log_texture().get_image()
 	assert_eq(again.get_data(), img.get_data())
+
+
+func test_logs_show_pale_end_grain_inside_darker_bark() -> void:
+	var img: Image = _art.log_texture().get_image()
+	var grain: Color = img.get_pixel(30, 13)
+	var bark: Color = img.get_pixel(32, 5)
+	assert_gt(grain.get_luminance(), bark.get_luminance())
 
 
 func test_textures_are_loaded_once() -> void:
