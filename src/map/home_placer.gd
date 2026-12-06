@@ -80,9 +80,11 @@ static func _place_home_island(map: SeaMap, rng: SeededRandom, dock: Vector2i, s
 	var cells: Array[Vector2i] = []
 	for _try: int in GROW_TRIES:
 		var start: Vector2i = dock + (Vector2i(dx, 0) if rng.chance(0.5) else Vector2i(0, dy))
-		cells = IslandShaper.grow(rng, w, h, start, rng.randi_range(HOME_ISLAND_SIZE_MIN, HOME_ISLAND_SIZE_MAX), allowed)
+		var target: int = rng.randi_range(HOME_ISLAND_SIZE_MIN, HOME_ISLAND_SIZE_MAX)
+		cells = IslandShaper.grow(rng, w, h, start, target, allowed)
 		# Hole filling can push a grown island past its target, so check both ends.
-		if cells.size() >= HOME_ISLAND_SIZE_MIN and cells.size() <= HOME_ISLAND_SIZE_MAX and inner_count(cells) >= MIN_GRASS:
+		var size_ok: bool = cells.size() >= HOME_ISLAND_SIZE_MIN and cells.size() <= HOME_ISLAND_SIZE_MAX
+		if size_ok and inner_count(cells) >= MIN_GRASS:
 			IslandShaper.paint(map, rng, cells, 0.0)
 			return cells
 	return []

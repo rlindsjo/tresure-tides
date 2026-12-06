@@ -130,7 +130,7 @@ func test_islands_are_separated_by_at_least_one_sea_tile() -> void:
 						assert_eq(_body_of(m, a), _body_of(m, b), "seed %d: land %s and %s touch across bodies" % [s, a, b])
 
 
-## Island id for island tiles, 1000 + nearest dock slot for home home island tiles.
+## Island id for island tiles, 1000 + nearest dock slot for home island tiles.
 func _body_of(m: SeaMap, cell: Vector2i) -> int:
 	var id: int = _island_of(m, cell)
 	if id >= 0:

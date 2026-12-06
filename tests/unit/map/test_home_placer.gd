@@ -70,7 +70,8 @@ func test_home_island_has_twelve_to_eighteen_tiles_in_each_corner() -> void:
 		var m: SeaMap = _place(4, s)[0]
 		assert_eq(m.home_docks.size(), 4, "seed %d" % s)
 		for d: Vector2i in m.home_docks:
-			assert_between(_island_of(m, d).size(), HomePlacer.HOME_ISLAND_SIZE_MIN, HomePlacer.HOME_ISLAND_SIZE_MAX, "seed %d" % s)
+			var size: int = _island_of(m, d).size()
+			assert_between(size, HomePlacer.HOME_ISLAND_SIZE_MIN, HomePlacer.HOME_ISLAND_SIZE_MAX, "seed %d" % s)
 
 
 func test_home_island_has_grass_and_no_rock() -> void:
@@ -110,14 +111,21 @@ func test_no_home_island_tile_is_within_the_edge_margin() -> void:
 		var m: SeaMap = _place(4, s)[0]
 		for d: Vector2i in m.home_docks:
 			for c: Vector2i in _island_of(m, d):
-				assert_true(c.x >= HomePlacer.EDGE_MARGIN and c.y >= HomePlacer.EDGE_MARGIN \
-						and c.x < m.width - HomePlacer.EDGE_MARGIN and c.y < m.height - HomePlacer.EDGE_MARGIN, "seed %d %s" % [s, c])
+				var inside: bool = c.x >= HomePlacer.EDGE_MARGIN and c.y >= HomePlacer.EDGE_MARGIN
+				inside = inside and c.x < m.width - HomePlacer.EDGE_MARGIN
+				inside = inside and c.y < m.height - HomePlacer.EDGE_MARGIN
+				assert_true(inside, "seed %d %s" % [s, c])
 
 
-func test_place_returns_an_empty_mask_when_the_corner_cannot_hold_an_island() -> void:
-	var m: SeaMap = SeaMap.create(12, 6)
-	m.captain_count = 1
-	assert_true(HomePlacer.place(m, SeededRandom.new(1)).is_empty())
+func test_home_island_fails_when_the_edge_margin_squeezes_the_corner() -> void:
+	var m: SeaMap = SeaMap.create(20, 20)
+	var dock := Vector2i(3, 3)
+	assert_true(m.in_bounds(dock))
+	# Corner side of slot 0 within the margin is x, y in 2..3: 4 cells, not 12.
+	assert_true(HomePlacer._place_home_island(m, SeededRandom.new(1), dock, 0).is_empty())
+	for y: int in m.height:
+		for x: int in m.width:
+			assert_true(m.is_sailable(Vector2i(x, y)), "nothing painted on failure")
 
 
 func test_inner_count_counts_cells_with_all_eight_neighbours_on_the_island() -> void:
@@ -144,7 +152,8 @@ func test_blocked_mask_covers_edge_margin_home_waters_and_islands() -> void:
 	assert_eq(blocked[(m.height - 1) * m.width + m.width - 1], 1)
 	for d: Vector2i in m.home_docks:
 		assert_eq(blocked[d.y * m.width + d.x], 1)
-		assert_eq(blocked[(d.y + HomePlacer.HOME_RADIUS) * m.width + d.x] if d.y + HomePlacer.HOME_RADIUS < m.height else 1, 1)
+		var below: int = d.y + HomePlacer.HOME_RADIUS
+		assert_eq(blocked[below * m.width + d.x] if below < m.height else 1, 1)
 	assert_eq(blocked[20 * m.width + 32], 0, "map centre is free")
 
 

@@ -248,3 +248,105 @@ func test_slot_zero_home_island_taps_go_home_only_at_the_port() -> void:
 					port_taps += 1
 				assert_eq(home, near or cell == own.home_dock, "seed %d cell %s" % [seed, cell])
 		assert_eq(port_taps, 9)
+
+
+func test_other_land_sails_to_the_nearest_sea_cell() -> void:
+	var s: VoyageState = _state()
+	for x: int in range(6, 11):
+		for y: int in range(7, 10):
+			_land(s, Vector2i(x, y))
+	# Centre of a 5x3 block: sea is 2 away both above (y=6) and below (y=10); upper wins.
+	_assert_sail(OrderPicker.pick(s, 1, Vector2i(8, 8)), Vector2i(8, 6))
+
+
+func test_nearest_sea_prefers_orthogonal_over_diagonal_neighbours() -> void:
+	var s: VoyageState = _state()
+	# A land cell with sea only at the corners and one orthogonal neighbour.
+	for dy: int in range(-1, 2):
+		for dx: int in range(-1, 2):
+			_land(s, Vector2i(10 + dx, 8 + dy))
+	s.map.set_kind(Vector2i(11, 8), TileKind.Kind.SEA)
+	s.map.set_kind(Vector2i(9, 7), TileKind.Kind.SEA)
+	_assert_sail(OrderPicker.pick(s, 1, Vector2i(10, 8)), Vector2i(11, 8))
+
+
+func test_nearest_sea_ties_go_to_lower_y_then_lower_x() -> void:
+	var s: VoyageState = _state()
+	# All four orthogonal neighbours are sea at distance 1: the northern one wins.
+	_land(s, Vector2i(10, 8))
+	_assert_sail(OrderPicker.pick(s, 1, Vector2i(10, 8)), Vector2i(10, 7))
+	# Without the north neighbour, the west one (same y as east, lower x) wins.
+	_land(s, Vector2i(10, 7))
+	_assert_sail(OrderPicker.pick(s, 1, Vector2i(10, 8)), Vector2i(9, 8))
+
+
+func test_nearest_sea_diagonal_tie_goes_to_lower_y_then_lower_x() -> void:
+	var s: VoyageState = _state()
+	# Only the four diagonal neighbours are sea.
+	for dy: int in range(-1, 2):
+		for dx: int in range(-1, 2):
+			_land(s, Vector2i(10 + dx, 8 + dy))
+	for dy: int in range(-2, 3):
+		for dx: int in range(-2, 3):
+			if absi(dx) == 2 or absi(dy) == 2:
+				_land(s, Vector2i(10 + dx, 8 + dy))
+	for c: Vector2i in [Vector2i(9, 7), Vector2i(11, 7), Vector2i(9, 9), Vector2i(11, 9)]:
+		s.map.set_kind(c, TileKind.Kind.SEA)
+	_assert_sail(OrderPicker.pick(s, 1, Vector2i(10, 8)), Vector2i(9, 7))
+
+
+func test_nearest_sea_off_the_straight_line_is_found_within_the_square() -> void:
+	var s: VoyageState = _state()
+	for y: int in range(2, 11):
+		_land(s, Vector2i(14, y))
+	for x: int in range(11, 18):
+		for y: int in range(7, 10):
+			_land(s, Vector2i(x, y))
+	# From (14,8) the nearest sea is (13,6) (dx -1, dy -2).
+	_assert_sail(OrderPicker.pick(s, 1, Vector2i(14, 8)), Vector2i(13, 6))
+
+
+func test_nearest_sea_beyond_three_tiles_gives_no_order() -> void:
+	var s: VoyageState = _state()
+	for x: int in range(5, 16):
+		for y: int in range(0, 12):
+			_land(s, Vector2i(x, y))
+	assert_null(OrderPicker.pick(s, 1, Vector2i(10, 5)))
+	assert_null(OrderPicker.pick(s, 1, Vector2i(8, 5)))
+
+
+func test_nearest_sea_exactly_three_tiles_away_is_accepted() -> void:
+	var s: VoyageState = _state()
+	for x: int in range(5, 16):
+		for y: int in range(0, 12):
+			_land(s, Vector2i(x, y))
+	# (7,5): sea column x=4 is dx=-3. Boundary accepted.
+	_assert_sail(OrderPicker.pick(s, 1, Vector2i(7, 5)), Vector2i(4, 5))
+	assert_null(OrderPicker.pick(s, 1, Vector2i(8, 5)))
+
+
+func test_land_at_map_corner_looks_only_at_cells_on_the_map() -> void:
+	var s: VoyageState = _state()
+	# Captain 2 views, so the corner land is not its home island.
+	_land(s, Vector2i(0, 0))
+	_assert_sail(OrderPicker.pick(s, 2, Vector2i(0, 0)), Vector2i(1, 0))
+	_land(s, Vector2i(19, 11))
+	_assert_sail(OrderPicker.pick(s, 1, Vector2i(19, 11)), Vector2i(19, 10))
+	_land(s, Vector2i(19, 0))
+	_assert_sail(OrderPicker.pick(s, 1, Vector2i(19, 0)), Vector2i(18, 0))
+
+
+func test_land_on_map_edge_does_not_pick_off_map_cells() -> void:
+	var s: VoyageState = _state()
+	for y: int in range(8, 12):
+		_land(s, Vector2i(0, y))
+	_land(s, Vector2i(1, 10))
+	# Nearest sea to (0,10): (1,9) and (1,11) tie at distance 1.41; lower y wins.
+	_assert_sail(OrderPicker.pick(s, 1, Vector2i(0, 10)), Vector2i(1, 9))
+
+
+func test_port_slop_land_cell_still_sails_home_under_fog() -> void:
+	var s: VoyageState = _state()
+	_land(s, Vector2i(2, 3))
+	s.get_captain(1).fog.fill(0)
+	_assert_sail(OrderPicker.pick(s, 1, Vector2i(2, 3)), DOCK_A)

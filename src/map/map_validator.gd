@@ -166,7 +166,7 @@ static func _touches_any(isl: IslandSite, cell: Vector2i) -> bool:
 	return false
 
 
-## Wrecks and treasure access tiles must keep MapRules.LOOT_DOCK_MIN_CHEBYSHEV
+## Wrecks, treasure access tiles and (for home docks) crate points must keep MapRules.LOOT_DOCK_MIN_CHEBYSHEV
 ## from every home dock and harbour island dock.
 static func _check_loot_clear_of_docks(map: SeaMap, problems: Array[String]) -> void:
 	var docks: Array[SiteCell] = []
@@ -184,6 +184,11 @@ static func _check_loot_clear_of_docks(map: SeaMap, problems: Array[String]) -> 
 		for d: SiteCell in docks:
 			if maxi(absi(l.cell.x - d.cell.x), absi(l.cell.y - d.cell.y)) < MapRules.LOOT_DOCK_MIN_CHEBYSHEV:
 				problems.append("%s %s is too close to %s %s" % [l.label, l.cell, d.label, d.cell])
+	for c: Vector2i in map.crate_points:
+		for i: int in map.home_docks.size():
+			var d: Vector2i = map.home_docks[i]
+			if maxi(absi(c.x - d.x), absi(c.y - d.y)) < MapRules.LOOT_DOCK_MIN_CHEBYSHEV:
+				problems.append("crate point %s is too close to home dock %d %s" % [c, i, d])
 
 
 ## Home dock i must sit in its slot's corner quadrant: 0 top-left, 1 top-right,
