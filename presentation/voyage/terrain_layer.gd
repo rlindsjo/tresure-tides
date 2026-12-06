@@ -12,6 +12,7 @@ const SOURCE_ID: int = 0
 
 var _sea: TileMapLayer
 var _decor: TileMapLayer
+var _coast: CoastLayer
 
 
 func _init() -> void:
@@ -28,6 +29,10 @@ func _init() -> void:
 	move_child(_sea, 0)
 	z_as_relative = true
 	_sea.z_index = -1
+	_coast = CoastLayer.new()
+	_coast.name = "Coast"
+	add_child(_coast)
+	_coast.z_index = -1
 	add_child(_decor)
 	_decor.z_index = 1
 
@@ -38,6 +43,7 @@ func build(map: SeaMap) -> void:
 	clear()
 	_sea.clear()
 	_decor.clear()
+	_coast.build(map)
 	for y in map.height:
 		for x in map.width:
 			var cell := Vector2i(x, y)
@@ -54,6 +60,8 @@ func build(map: SeaMap) -> void:
 func _put_quarters(layer: TileMapLayer, cell: Vector2i, quarters: Array[Vector3i]) -> void:
 	for i in quarters.size():
 		var q: Vector3i = quarters[i]
+		if layer == self and TerrainTiles.is_coast_tile(q.x):
+			continue
 		var layer_cell := Vector2i(cell.x * 2 + i % 2, cell.y * 2 + i / 2)
 		layer.set_cell(layer_cell, SOURCE_ID, TerrainTiles.atlas_coords(q.x, q.y, q.z))
 
