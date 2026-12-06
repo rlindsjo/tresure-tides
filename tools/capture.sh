@@ -1,18 +1,26 @@
 #!/usr/bin/env bash
 # Render frames of a scene to PNG with Godot's Movie Maker mode.
-# Usage: tools/capture.sh [SCENE] [FRAMES] [OUT_DIR]
+# Usage: tools/capture.sh [SCENE] [FRAMES] [OUT_DIR] [SCENE_ARG...]
+# Arguments after OUT_DIR (use "" for the default OUT_DIR) are passed to the scene
+# as user args (after `--`), e.g. start_tick=600 speed=5 for replay_capture.tscn.
 # FRAMES is a positive integer (default 20). OUT_DIR may only hold earlier
 # capture output (frameNNN.png, frame.wav, .gdignore); anything else makes it refuse.
 # Env: GODOT=/path/to/godot overrides the Godot binary.
+#      FREEZE_WARN_FRAMES (default 40): warn when that many consecutive frames are identical.
+#      CAPTURE_NO_FREEZE_CHECK=1 turns that check off (use it for static scenes).
 set -euo pipefail
 
 usage() {
-    echo "Usage: tools/capture.sh [SCENE] [FRAMES] [OUT_DIR]" >&2
+    echo "Usage: tools/capture.sh [SCENE] [FRAMES] [OUT_DIR] [SCENE_ARG...]" >&2
 }
 
 SCENE="${1:-res://presentation/capture/empty_capture.tscn}"
 FRAMES="${2:-20}"
 FPS=20 # matches the simulation tick
+SCENE_ARGS=()
+if [ "$#" -gt 3 ]; then
+    SCENE_ARGS=("${@:4}")
+fi
 GODOT="${GODOT:-godot}"
 
 case "$FRAMES" in
@@ -67,7 +75,7 @@ LIMIT=$((FRAMES / FPS + 60))
 status=0
 perl -e 'alarm shift; exec @ARGV' "$LIMIT" "$GODOT" --path "$ROOT" \
     --write-movie "$OUT_DIR/frame.png" --fixed-fps "$FPS" --disable-vsync \
-    --quit-after "$FRAMES" "$SCENE" || status=$?
+    --quit-after "$FRAMES" "$SCENE" ${SCENE_ARGS[@]+-- "${SCENE_ARGS[@]}"} || status=$?
 if [ "$status" -eq 142 ] || [ "$status" -eq 14 ]; then
     echo "capture failed: Godot exceeded the ${LIMIT}s time limit and was killed" >&2
     exit 1
@@ -83,3 +91,26 @@ if [ "$COUNT" -lt "$MIN" ]; then
     exit 1
 fi
 echo "Wrote $COUNT frames to $OUT_DIR"
+
+# Warn (never fail) when a long run of consecutive frames is identical: the scene froze or ended.
+# Static scenes: set CAPTURE_NO_FREEZE_CHECK=1.
+FREEZE_WARN_FRAMES="${FREEZE_WARN_FRAMES:-40}"
+case "$FREEZE_WARN_FRAMES" in
+    ''|*[!0-9]*|0|00*)
+        echo "WARNING: FREEZE_WARN_FRAMES must be a positive integer, got '$FREEZE_WARN_FRAMES'; freeze check skipped." >&2
+        CAPTURE_NO_FREEZE_CHECK=1
+        ;;
+esac
+if [ "${CAPTURE_NO_FREEZE_CHECK:-0}" != "1" ] && [ "$FRAMES" -gt "$FREEZE_WARN_FRAMES" ]; then
+    # cksum prints "crc size name"; the glob sorts in frame order. Never fails the script.
+    FREEZE="$( (cd "$OUT_DIR" && cksum frame[0-9]*.png) 2>/dev/null \
+        | awk -v warn="$FREEZE_WARN_FRAMES" '
+            { key = $1 " " $2
+              if (key == prev) { run++ } else { run = 1; start = $3 }
+              if (run > best) { best = run; best_start = start }
+              prev = key }
+            END { if (best >= warn) print best, best_start }' || true)" || true
+    if [ -n "$FREEZE" ]; then
+        echo "WARNING: ${FREEZE%% *} consecutive identical frames starting at ${FREEZE#* } (the scene may have frozen or ended; static scene? set CAPTURE_NO_FREEZE_CHECK=1)." >&2
+    fi
+fi
