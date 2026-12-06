@@ -109,7 +109,8 @@ func test_ranking_shows_the_leader_first() -> void:
 
 
 func test_the_overview_keeps_the_top_panels_clear() -> void:
-	assert_gt(_view.camera.overview_inset_top, 150.0)
+	assert_gt(_view.camera.overview_inset.x, 150.0)
+	assert_gt(_view.camera.overview_inset.y, 130.0)
 
 
 func test_minimap_hides_rivals_outside_vision() -> void:
@@ -175,7 +176,21 @@ func test_a_real_tap_on_the_minimap_is_consumed_and_sends_no_order() -> void:
 		sub.push_input(e)
 	await wait_process_frames(2)
 	assert_true(view.camera.is_overview(), "the tap toggled the overview")
+	# A tap that leaked to the map would order and recentre, ending the overview.
+	for pressed: bool in [true, false]:
+		var e2 := InputEventMouseButton.new()
+		e2.button_index = MOUSE_BUTTON_LEFT
+		e2.pressed = pressed
+		e2.position = at
+		e2.global_position = at
+		sub.push_input(e2)
+	await wait_process_frames(2)
+	assert_false(view.camera.is_overview(), "second tap toggled it back")
 	var ship: Ship = v.get_state().get_ship(runner.player_captain_id)
 	assert_eq(ship.order_kind, Ship.OrderKind.NONE)
 	assert_true(ship.path.is_empty())
 	assert_eq(v.get_state().pending.size(), 0)
+
+
+func test_minimap_textures_use_nearest_filtering() -> void:
+	assert_eq(_hud.minimap.texture_filter, CanvasItem.TEXTURE_FILTER_NEAREST)
