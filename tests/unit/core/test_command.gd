@@ -113,3 +113,42 @@ func test_malformed_claim_and_header_fields_return_null() -> void:
 	assert_null(Command.from_dict({"type": "claim"}))
 	assert_null(Command.from_dict({"type": "cancel", "tick": "soon"}))
 	assert_null(Command.from_dict({"type": "cancel", "captain_id": [1]}))
+
+
+func test_ship_commands_round_trip_their_ship_id() -> void:
+	var s := SailToCommand.new()
+	s.captain_id = 2
+	s.ship_id = 9
+	s.target = Vector2i(1, 2)
+	var cl := ClaimCommand.new()
+	cl.ship_id = 10
+	cl.island_id = 4
+	var ca := CancelCommand.new()
+	ca.ship_id = 11
+	for c: ShipCommand in [s, cl, ca]:
+		var d: Dictionary = c.to_dict()
+		assert_eq(d["ship_id"], c.ship_id)
+		var back: ShipCommand = Command.from_dict(JSON.parse_string(JSON.stringify(d))) as ShipCommand
+		assert_not_null(back)
+		assert_eq(back.ship_id, c.ship_id)
+		assert_eq(back.to_dict(), d)
+
+
+func test_ship_command_without_a_numeric_ship_id_is_rejected() -> void:
+	for c: ShipCommand in [SailToCommand.new(), ClaimCommand.new(), CancelCommand.new()]:
+		var d: Dictionary = c.to_dict()
+		d.erase("ship_id")
+		assert_null(Command.from_dict(d), "missing: " + c.type())
+		d["ship_id"] = "3"
+		assert_null(Command.from_dict(d), "string: " + c.type())
+		d["ship_id"] = null
+		assert_null(Command.from_dict(d), "null: " + c.type())
+
+
+func test_sail_to_keeps_its_target_alongside_the_ship_id() -> void:
+	var s := SailToCommand.new()
+	s.ship_id = 7
+	s.target = Vector2i(3, 4)
+	var back := Command.from_dict(s.to_dict()) as SailToCommand
+	assert_eq(back.target, Vector2i(3, 4))
+	assert_eq(back.ship_id, 7)

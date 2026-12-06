@@ -1,7 +1,8 @@
 class_name CommandSystem
 extends RefCounted
 ## Applies the commands due this tick: pending commands whose tick has come,
-## ordered by (captain id, submission order).
+## ordered by (captain id, submission order). Every command names the ship it
+## orders; a ship that is unknown or another captain's is rejected.
 
 const EVENT_ORDER_REJECTED: String = "order_rejected"
 
@@ -35,10 +36,12 @@ func run(state: VoyageState, events: Array[GameEvent]) -> void:
 
 
 func _apply(state: VoyageState, cmd: Command, events: Array[GameEvent]) -> void:
-	var ship: Ship = state.get_ship(cmd.captain_id)
-	if ship == null:
-		# Defensive: Voyage.submit already refuses unknown captains.
-		_reject(state, cmd, "no_ship", events)
+	if not cmd is ShipCommand:
+		_reject(state, cmd, "unsupported_command", events)
+		return
+	var ship: Ship = state.get_ship((cmd as ShipCommand).ship_id)
+	if ship == null or ship.captain_id != cmd.captain_id:
+		_reject(state, cmd, "not_your_ship", events)
 	elif cmd is SailToCommand:
 		_sail_to(state, ship, (cmd as SailToCommand).target, events, cmd)
 	elif cmd is ClaimCommand:
@@ -85,5 +88,7 @@ static func _without_own_cell(route: Array[Vector2i]) -> Array[Vector2i]:
 
 
 func _reject(state: VoyageState, cmd: Command, reason: String, events: Array[GameEvent]) -> void:
+	var ship_id: int = (cmd as ShipCommand).ship_id if cmd is ShipCommand else -1
 	events.append(GameEvent.make(EVENT_ORDER_REJECTED, state.tick,
-		{"captain_id": cmd.captain_id, "command": cmd.type(), "reason": reason}))
+		{"captain_id": cmd.captain_id, "ship_id": ship_id, "command": cmd.type(),
+			"reason": reason}))

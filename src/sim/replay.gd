@@ -5,7 +5,7 @@ extends RefCounted
 ##
 ## File format (JSON, written with JSON.stringify(d, "\t", true, true): tab
 ## indent, sorted keys, full float precision, so diffs can be reviewed):
-##   format_version: 1
+##   format_version: 2 (1 is refused: its commands have no ship_id; see format_error)
 ##   map: either the full SeaMap dict ("tiles" key present), or
 ##        {"generator": "v1", "seed": N, "captain_count": C}
 ##   sim_seed, duration_seconds, ship_classes: [int], commands: [Command dicts]
@@ -15,7 +15,7 @@ extends RefCounted
 ## The hash depends on exact float formatting, so it holds for the same build
 ## and rules only; regenerate it when rules change (tests/replays/README.md).
 
-const FORMAT_VERSION: int = 1
+const FORMAT_VERSION: int = 2
 const GENERATOR_V1: String = "v1"
 
 var map_source: Dictionary = {}
@@ -154,10 +154,25 @@ func to_dict() -> Dictionary:
 	}
 
 
-## Returns null on any malformed part, an unknown format_version or an
-## unknown map source.
+## Empty if the dictionary's format_version is the supported one, else a
+## message saying what is wrong (from_dict returns null for those).
+static func format_error(d: Dictionary) -> String:
+	if not SimDict.has_num(d, "format_version"):
+		return "replay has no format_version"
+	var version: int = int(d["format_version"])
+	if version == FORMAT_VERSION:
+		return ""
+	if version < FORMAT_VERSION:
+		return "replay format_version %d is no longer supported (need %d; commands now carry ship_id): re-record it" \
+			% [version, FORMAT_VERSION]
+	return "replay format_version %d is newer than this build supports (%d)" \
+		% [version, FORMAT_VERSION]
+
+
+## Returns null on any malformed part, an unsupported format_version (see
+## format_error) or an unknown map source.
 static func from_dict(d: Dictionary) -> Replay:
-	if not SimDict.has_num(d, "format_version") or int(d["format_version"]) != FORMAT_VERSION:
+	if format_error(d) != "":
 		return null
 	for key: String in ["sim_seed", "duration_seconds"]:
 		if not SimDict.has_num(d, key):

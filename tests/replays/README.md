@@ -1,6 +1,9 @@
 # Replays
 
-Each `*.json` file is a recorded voyage: map source, sim seed, duration, ship
+Replay format version 2: every ship command carries `ship_id` (a captain's
+starting ship has id captain id + captain count). Version 1 files are refused
+by `Replay.from_dict` (`Replay.format_error` says why) and are not migrated;
+re-record them. Each `*.json` file is a recorded voyage: map source, sim seed, duration, ship
 classes, every command, the expected final state hash and per-captain value
 and place, plus `recorded_with` (Godot version) and `recorded_because`.
 `tests/unit/sim/test_replays.gd` runs every file here.

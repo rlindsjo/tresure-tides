@@ -16,7 +16,7 @@ var _command_system: CommandSystem
 var _events: Array[GameEvent] = []
 
 
-## One captain and ship per map.home_docks slot; ship_classes[i] is slot i's
+## One captain, then one starting ship, per map.home_docks slot; ship_classes[i] is slot i's
 ## class. Returns null if the sizes differ, a class is invalid or the duration
 ## rounds to zero ticks or less.
 static func create(map: SeaMap, seed_value: int, duration_seconds: float,
@@ -42,13 +42,16 @@ static func create(map: SeaMap, seed_value: int, duration_seconds: float,
 		captain.home_dock = dock
 		captain.fog.resize(map.width * map.height)
 		captain.fog.fill(0)
+		state.captains.append(captain)
+	# Ship ids come after all captain ids, in slot order.
+	for captain: Captain in state.captains:
 		var ship := Ship.new()
+		ship.id = state.ids.allocate()
 		ship.captain_id = captain.id
-		ship.ship_class = ship_classes[slot]
-		ship.position = Vector2(dock) + Vector2(0.5, 0.5)
+		ship.ship_class = ship_classes[captain.slot]
+		ship.position = Vector2(captain.home_dock) + Vector2(0.5, 0.5)
 		ship.heading = (centre - ship.position).angle()
 		FogSystem.reveal(captain, map, ship.position)
-		state.captains.append(captain)
 		state.ships.append(ship)
 	_add_loot(state)
 	return Voyage.from_state(state)

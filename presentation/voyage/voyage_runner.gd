@@ -105,7 +105,7 @@ func alpha() -> float:
 
 
 func smoothed_position(captain_id: int) -> Vector2:
-	var ship: Ship = voyage.get_state().get_ship(captain_id)
+	var ship: Ship = voyage.get_state().first_ship_of(captain_id)
 	if ship == null:
 		return Vector2.ZERO
 	var prev: Vector2 = _previous.get(captain_id, {}).get("position", ship.position)
@@ -113,7 +113,7 @@ func smoothed_position(captain_id: int) -> Vector2:
 
 
 func smoothed_heading(captain_id: int) -> float:
-	var ship: Ship = voyage.get_state().get_ship(captain_id)
+	var ship: Ship = voyage.get_state().first_ship_of(captain_id)
 	if ship == null:
 		return 0.0
 	var prev: float = _previous.get(captain_id, {}).get("heading", ship.heading)

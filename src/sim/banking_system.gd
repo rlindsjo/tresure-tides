@@ -31,7 +31,7 @@ static func run(state: VoyageState, events: Array[GameEvent]) -> void:
 		if ship.cargo.is_empty() and ship.purse <= 0:
 			ship.clear_action()
 			events.append(GameEvent.make(EVENT_BANKING_DONE, state.tick,
-				{"captain_id": captain.id}))
+				{"captain_id": captain.id, "ship_id": ship.id}))
 
 
 static func _unload_one(state: VoyageState, ship: Ship, captain: Captain,
@@ -49,4 +49,4 @@ static func _unload_one(state: VoyageState, ship: Ship, captain: Captain,
 		captain.banked_gold += ship.purse
 		ship.purse = 0
 	events.append(GameEvent.make(EVENT_ITEM_BANKED, state.tick,
-		{"captain_id": captain.id, "item": item, "amount": amount}))
+		{"captain_id": captain.id, "ship_id": ship.id, "item": item, "amount": amount}))

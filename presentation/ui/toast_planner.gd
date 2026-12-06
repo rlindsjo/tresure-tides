@@ -47,11 +47,11 @@ func _toast_for(state: VoyageState, e: GameEvent, player_id: int) -> Dictionary:
 				return _toast("+1 %s" % e.data["kind"], _center(crate.tile))
 		SalvageSystem.EVENT_WRECK_SALVAGED:
 			# At the ship: a wreck emptied this tick is already gone from the state.
-			var salvager: Ship = state.get_ship(player_id)
+			var salvager: Ship = state.first_ship_of(player_id)
 			if salvager != null:
 				return _toast("Salvaged: %s" % _salvage_text(e.data), salvager.position)
 		SalvageSystem.EVENT_TREASURE_DUG:
-			var digger: Ship = state.get_ship(player_id)
+			var digger: Ship = state.first_ship_of(player_id)
 			if digger != null:
 				return _toast("Treasure! +%d gold" % int(e.data["gold"]), digger.position)
 		TreasureReveal.EVENT_TREASURE_REVEALED:
@@ -63,7 +63,7 @@ func _toast_for(state: VoyageState, e: GameEvent, player_id: int) -> Dictionary:
 		IncomeSystem.EVENT_ISLAND_INCOME:
 			return _island_toast(state, int(e.data["island_id"]), "+%d gold" % int(e.data["gold"]))
 		CommandSystem.EVENT_ORDER_REJECTED:
-			var ship: Ship = state.get_ship(player_id)
+			var ship: Ship = state.first_ship_of(player_id)
 			if ship != null:
 				return _toast(REJECTED_TEXT, ship.position)
 	return {}

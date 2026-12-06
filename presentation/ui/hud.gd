@@ -82,7 +82,7 @@ func _on_ticked(_events: Array[GameEvent]) -> void:
 func refresh() -> void:
 	var state: VoyageState = runner.voyage.get_state()
 	_timer_label.text = HudFormat.time_text(state.duration_ticks, state.tick)
-	var ship: Ship = state.get_ship(runner.player_captain_id)
+	var ship: Ship = state.first_ship_of(runner.player_captain_id)
 	var captain: Captain = state.get_captain(runner.player_captain_id)
 	if ship != null:
 		_purse_label.text = "Gold on board: %d" % ship.purse

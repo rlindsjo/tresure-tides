@@ -221,7 +221,7 @@ func test_toast_layer_shows_a_label_that_frees_itself() -> void:
 func test_labels_follow_the_state_after_a_change() -> void:
 	var state: VoyageState = _runner.voyage.get_state()
 	var captain: Captain = state.get_captain(_runner.player_captain_id)
-	var ship: Ship = state.get_ship(_runner.player_captain_id)
+	var ship: Ship = state.first_ship_of(_runner.player_captain_id)
 	captain.banked_gold = 5
 	captain.banked_wood = 2
 	captain.banked_fish = 1
@@ -249,10 +249,10 @@ func test_ranking_shows_the_leader_first() -> void:
 
 func test_minimap_hides_rivals_outside_vision() -> void:
 	var state: VoyageState = _runner.voyage.get_state()
-	var rival: Ship = state.get_ship(state.captain_for_slot(1).id)
+	var rival: Ship = state.first_ship_of(state.captain_for_slot(1).id)
 	rival.position = Vector2(25.5, 5.5)
 	assert_eq(_hud.minimap.shown_ships().size(), 1)
-	rival.position = state.get_ship(_runner.player_captain_id).position + Vector2(2, 0)
+	rival.position = state.first_ship_of(_runner.player_captain_id).position + Vector2(2, 0)
 	assert_eq(_hud.minimap.shown_ships().size(), 2)
 
 
@@ -311,7 +311,7 @@ func test_a_real_tap_on_the_minimap_is_consumed_and_sends_no_order() -> void:
 	await wait_process_frames(2)
 	assert_false(view.camera.is_following(), "the tap moved the camera off the ship")
 	# A tap that leaked to the map would order and recentre, so following would resume.
-	var ship: Ship = v.get_state().get_ship(runner.player_captain_id)
+	var ship: Ship = v.get_state().first_ship_of(runner.player_captain_id)
 	assert_eq(ship.order_kind, Ship.OrderKind.NONE)
 	assert_true(ship.path.is_empty())
 	assert_eq(v.get_state().pending.size(), 0)
@@ -380,7 +380,7 @@ func test_a_real_drag_from_the_minimap_out_of_it_clamps_and_sends_no_order() -> 
 	_mouse(sub, false, Vector2(1270.0, 400.0))
 	await wait_process_frames(2)
 	assert_eq(view.camera.position, clamped, "release did not move the view")
-	var ship: Ship = (s["voyage"] as Voyage).get_state().get_ship((s["runner"] as VoyageRunner).player_captain_id)
+	var ship: Ship = (s["voyage"] as Voyage).get_state().first_ship_of((s["runner"] as VoyageRunner).player_captain_id)
 	assert_eq(ship.order_kind, Ship.OrderKind.NONE)
 	assert_eq((s["voyage"] as Voyage).get_state().pending.size(), 0)
 
@@ -405,7 +405,7 @@ func test_a_real_drag_from_the_map_across_the_minimap_leaves_the_camera_alone() 
 	await wait_process_frames(2)
 	# A later tap on the map still sends an order.
 	var runner: VoyageRunner = s["runner"]
-	var ship: Ship = (s["voyage"] as Voyage).get_state().get_ship(runner.player_captain_id)
+	var ship: Ship = (s["voyage"] as Voyage).get_state().first_ship_of(runner.player_captain_id)
 	var target: Vector2 = view.camera.get_viewport_transform() * (Vector2(ship.cell() + Vector2i(6, 0)) * 64.0 + Vector2(32, 32))
 	_mouse(sub, true, target)
 	_mouse(sub, false, target)

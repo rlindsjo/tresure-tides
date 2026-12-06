@@ -20,7 +20,7 @@ static func run(state: VoyageState, events: Array[GameEvent]) -> void:
 	for ship: Ship in state.ships:
 		if _move(ship):
 			events.append(GameEvent.make(EVENT_SHIP_ARRIVED, state.tick,
-				{"captain_id": ship.captain_id, "cell": [ship.cell().x, ship.cell().y]}))
+				{"captain_id": ship.captain_id, "ship_id": ship.id, "cell": [ship.cell().x, ship.cell().y]}))
 			if ship.order_kind == Ship.OrderKind.SAIL:
 				ship.clear_order()
 

@@ -23,9 +23,10 @@ func _ready() -> void:
 
 ## Tries cells about 10 to 16 tiles away until the sim accepts a SailTo.
 func _order_somewhere(state: VoyageState) -> void:
-	var from: Vector2i = state.get_ship(_runner.player_captain_id).cell()
+	var from: Vector2i = state.first_ship_of(_runner.player_captain_id).cell()
 	for r: int in range(12, 4, -1):
 		for d: Vector2i in [Vector2i(r, 0), Vector2i(0, r), Vector2i(r, r), Vector2i(r, -r), Vector2i(-r, r)]:
-			var cmd: Command = OrderPicker.pick(state, _runner.player_captain_id, from + d)
+			var cmd: Command = OrderPicker.pick(state, _runner.player_captain_id,
+					state.first_ship_of(_runner.player_captain_id).id, from + d)
 			if cmd != null and _runner.submit_player(cmd):
 				return

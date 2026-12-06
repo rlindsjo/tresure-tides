@@ -2,6 +2,7 @@
 	"commands": [
 		{
 			"captain_id": 1,
+			"ship_id": 5,
 			"target": [
 				3,
 				1
@@ -11,6 +12,7 @@
 		},
 		{
 			"captain_id": 1,
+			"ship_id": 5,
 			"target": [
 				1,
 				20
@@ -20,6 +22,7 @@
 		},
 		{
 			"captain_id": 1,
+			"ship_id": 5,
 			"target": [
 				11,
 				23
@@ -29,6 +32,7 @@
 		},
 		{
 			"captain_id": 1,
+			"ship_id": 5,
 			"target": [
 				8,
 				7
@@ -39,11 +43,13 @@
 		{
 			"captain_id": 1,
 			"island_id": 6,
+			"ship_id": 5,
 			"tick": 2500,
 			"type": "claim"
 		},
 		{
 			"captain_id": 1,
+			"ship_id": 5,
 			"target": [
 				30,
 				16
@@ -53,11 +59,13 @@
 		},
 		{
 			"captain_id": 1,
+			"ship_id": 5,
 			"tick": 3400,
 			"type": "cancel"
 		},
 		{
 			"captain_id": 1,
+			"ship_id": 5,
 			"target": [
 				8,
 				7
@@ -67,6 +75,7 @@
 		},
 		{
 			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
 				54,
 				5
@@ -76,6 +85,7 @@
 		},
 		{
 			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
 				52,
 				12
@@ -85,6 +95,7 @@
 		},
 		{
 			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
 				47,
 				26
@@ -94,6 +105,7 @@
 		},
 		{
 			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
 				57,
 				6
@@ -104,11 +116,13 @@
 		{
 			"captain_id": 2,
 			"island_id": 4,
+			"ship_id": 6,
 			"tick": 2500,
 			"type": "claim"
 		},
 		{
 			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
 				58,
 				3
@@ -118,11 +132,13 @@
 		},
 		{
 			"captain_id": 2,
+			"ship_id": 6,
 			"tick": 3400,
 			"type": "cancel"
 		},
 		{
 			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
 				57,
 				6
@@ -132,6 +148,7 @@
 		},
 		{
 			"captain_id": 3,
+			"ship_id": 7,
 			"target": [
 				57,
 				31
@@ -141,6 +158,7 @@
 		},
 		{
 			"captain_id": 3,
+			"ship_id": 7,
 			"target": [
 				52,
 				12
@@ -150,6 +168,7 @@
 		},
 		{
 			"captain_id": 3,
+			"ship_id": 7,
 			"target": [
 				47,
 				26
@@ -159,6 +178,7 @@
 		},
 		{
 			"captain_id": 3,
+			"ship_id": 7,
 			"target": [
 				57,
 				33
@@ -169,11 +189,13 @@
 		{
 			"captain_id": 3,
 			"island_id": 0,
+			"ship_id": 7,
 			"tick": 2500,
 			"type": "claim"
 		},
 		{
 			"captain_id": 3,
+			"ship_id": 7,
 			"target": [
 				61,
 				32
@@ -183,11 +205,13 @@
 		},
 		{
 			"captain_id": 3,
+			"ship_id": 7,
 			"tick": 3400,
 			"type": "cancel"
 		},
 		{
 			"captain_id": 3,
+			"ship_id": 7,
 			"target": [
 				57,
 				33
@@ -197,6 +221,7 @@
 		},
 		{
 			"captain_id": 4,
+			"ship_id": 8,
 			"target": [
 				8,
 				33
@@ -206,6 +231,7 @@
 		},
 		{
 			"captain_id": 4,
+			"ship_id": 8,
 			"target": [
 				1,
 				20
@@ -215,6 +241,7 @@
 		},
 		{
 			"captain_id": 4,
+			"ship_id": 8,
 			"target": [
 				11,
 				23
@@ -224,6 +251,7 @@
 		},
 		{
 			"captain_id": 4,
+			"ship_id": 8,
 			"target": [
 				6,
 				31
@@ -234,11 +262,13 @@
 		{
 			"captain_id": 4,
 			"island_id": 10,
+			"ship_id": 8,
 			"tick": 2500,
 			"type": "claim"
 		},
 		{
 			"captain_id": 4,
+			"ship_id": 8,
 			"target": [
 				22,
 				27
@@ -248,11 +278,13 @@
 		},
 		{
 			"captain_id": 4,
+			"ship_id": 8,
 			"tick": 3400,
 			"type": "cancel"
 		},
 		{
 			"captain_id": 4,
+			"ship_id": 8,
 			"target": [
 				6,
 				31
@@ -263,31 +295,35 @@
 		{
 			"captain_id": 1,
 			"island_id": 4,
+			"ship_id": 5,
 			"tick": 4300,
 			"type": "claim"
 		},
 		{
 			"captain_id": 2,
 			"island_id": 0,
+			"ship_id": 6,
 			"tick": 4300,
 			"type": "claim"
 		},
 		{
 			"captain_id": 3,
 			"island_id": 10,
+			"ship_id": 7,
 			"tick": 4300,
 			"type": "claim"
 		},
 		{
 			"captain_id": 4,
 			"island_id": 6,
+			"ship_id": 8,
 			"tick": 4300,
 			"type": "claim"
 		}
 	],
 	"duration_seconds": 260.0,
 	"expected": {
-		"final_hash": "a2c6e96215e07035e5df4bd1de0991e17e4edb593c72db74f9bca6c188433155",
+		"final_hash": "8de7cb5c9508b8788f38baa595ae8fde4c8be63a02fe8e9b866a26febe32410a",
 		"results": [
 			{
 				"captain_id": 1,
@@ -311,13 +347,13 @@
 			}
 		]
 	},
-	"format_version": 1,
+	"format_version": 2,
 	"map": {
 		"captain_count": 4,
 		"generator": "v1",
 		"seed": 14
 	},
-	"recorded_because": "Home islands are 12-18 tiles with grass (owner, Playtest 1); crates keep 2 tiles from home docks",
+	"recorded_because": "M2b T1: commands carry ship_id and ids now include ships (replay format 2); per-captain results unchanged",
 	"recorded_with": {
 		"godot": "4.7.2"
 	},

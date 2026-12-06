@@ -26,7 +26,7 @@ func test_only_harbour_islands_get_a_claim_record_starting_unowned() -> void:
 func test_claim_takes_exactly_sixty_ticks_stopped_on_the_dock() -> void:
 	var v: Voyage = _voyage()
 	var ship: Ship = SimHelpers.put(v, 1, DOCK)
-	v.submit(SimHelpers.claim(1, 0, 1))
+	v.submit(SimHelpers.claim(v, 1, 0, 1))
 	var events: Array[GameEvent] = SimHelpers.run_events(v, 59)
 	assert_eq(v.get_state().claims[0].owner, -1)
 	assert_eq(ship.action_kind, Ship.ActionKind.CLAIM)
@@ -47,7 +47,7 @@ func test_claim_takes_exactly_sixty_ticks_stopped_on_the_dock() -> void:
 func test_sailing_to_the_dock_then_claiming() -> void:
 	var v: Voyage = _voyage()
 	v.get_state().ships[0].heading = 0.0
-	v.submit(SimHelpers.claim(1, 0, 1))
+	v.submit(SimHelpers.claim(v, 1, 0, 1))
 	v.run_until_end()
 	assert_eq(v.get_state().claims[0].owner, 1)
 
@@ -55,7 +55,7 @@ func test_sailing_to_the_dock_then_claiming() -> void:
 func test_claim_progress_is_lost_when_the_ship_is_pulled_off_the_dock() -> void:
 	var v: Voyage = _voyage()
 	var ship: Ship = SimHelpers.put(v, 1, DOCK)
-	v.submit(SimHelpers.claim(1, 0, 1))
+	v.submit(SimHelpers.claim(v, 1, 0, 1))
 	SimHelpers.step_n(v, 30)
 	ship.path = [Vector2i(6, 1)] as Array[Vector2i]
 	v.step()
@@ -76,7 +76,7 @@ func test_claiming_ones_own_island_only_clears_the_order() -> void:
 	var claim: IslandClaim = v.get_state().claims[0]
 	claim.owner = 1
 	claim.next_income_tick = 123
-	v.submit(SimHelpers.claim(1, 0, 1))
+	v.submit(SimHelpers.claim(v, 1, 0, 1))
 	var events: Array[GameEvent] = SimHelpers.run_events(v, 1)
 	assert_eq(ship.order_kind, Ship.OrderKind.NONE)
 	assert_eq(claim.owner, 1)
@@ -86,7 +86,7 @@ func test_claiming_ones_own_island_only_clears_the_order() -> void:
 
 func test_claim_command_for_a_plain_island_is_rejected() -> void:
 	var v: Voyage = _voyage()
-	v.submit(SimHelpers.claim(1, 0, 2))
+	v.submit(SimHelpers.claim(v, 1, 0, 2))
 	var events: Array[GameEvent] = SimHelpers.run_events(v, 1)
 	assert_eq(SimHelpers.of_type(events, CommandSystem.EVENT_ORDER_REJECTED).size(), 1)
 
@@ -94,12 +94,12 @@ func test_claim_command_for_a_plain_island_is_rejected() -> void:
 func test_rival_takes_the_island_in_sixty_ticks_and_restarts_the_income_clock() -> void:
 	var v: Voyage = _voyage()
 	SimHelpers.put(v, 1, DOCK)
-	v.submit(SimHelpers.claim(1, 0, 1))
+	v.submit(SimHelpers.claim(v, 1, 0, 1))
 	SimHelpers.run_events(v, 500)  # captain 1 owns from tick 59 and was paid at tick 459
 	assert_eq(v.get_state().get_captain(1).banked_gold, 1)
 	SimHelpers.put(v, 1, Vector2i(0, 0))
 	SimHelpers.put(v, 2, DOCK)
-	v.submit(SimHelpers.claim(2, 500, 1))
+	v.submit(SimHelpers.claim(v, 2, 500, 1))
 	var events: Array[GameEvent] = SimHelpers.run_events(v, 60)  # ticks 500..559
 	var claimed: Array[GameEvent] = SimHelpers.of_type(events, ClaimSystem.EVENT_ISLAND_CLAIMED)
 	assert_eq(claimed.size(), 1)
@@ -121,8 +121,8 @@ func test_rivals_finishing_on_the_same_tick_lower_id_keeps_it_and_the_rival_star
 	var v: Voyage = _voyage()
 	SimHelpers.put(v, 1, DOCK)
 	var s2: Ship = SimHelpers.put(v, 2, DOCK)
-	v.submit(SimHelpers.claim(1, 0, 1))
-	v.submit(SimHelpers.claim(2, 0, 1))
+	v.submit(SimHelpers.claim(v, 1, 0, 1))
+	v.submit(SimHelpers.claim(v, 2, 0, 1))
 	var events: Array[GameEvent] = SimHelpers.run_events(v, 60)
 	var claimed: Array[GameEvent] = SimHelpers.of_type(events, ClaimSystem.EVENT_ISLAND_CLAIMED)
 	assert_eq(claimed.size(), 1)
@@ -140,11 +140,12 @@ func test_rivals_finishing_on_the_same_tick_lower_id_keeps_it_and_the_rival_star
 func test_cancel_while_claiming_on_the_dock_stops_the_claim() -> void:
 	var v: Voyage = _voyage()
 	var ship: Ship = SimHelpers.put(v, 1, DOCK)
-	v.submit(SimHelpers.claim(1, 0, 1))
+	v.submit(SimHelpers.claim(v, 1, 0, 1))
 	SimHelpers.step_n(v, 30)
 	assert_eq(ship.action_progress_ticks, 30)
 	var cancel := CancelCommand.new()
 	cancel.captain_id = 1
+	cancel.ship_id = SimHelpers.ship_id_of(v, 1)
 	cancel.tick = 30
 	v.submit(cancel)
 	v.step()
@@ -160,7 +161,7 @@ func test_ordered_claim_beside_a_wreck_claims_first_in_sixty_ticks() -> void:
 	m.wrecks = [SimHelpers.wreck_site(1, Vector2i(6, 1), [] as Array[String], 1)] as Array[WreckSite]
 	var v: Voyage = Voyage.create(m, 1, 100.0, [SLOOP] as Array[int])
 	var ship: Ship = SimHelpers.put(v, 1, DOCK)
-	v.submit(SimHelpers.claim(1, 0, 1))
+	v.submit(SimHelpers.claim(v, 1, 0, 1))
 	var events: Array[GameEvent] = SimHelpers.run_events(v, 60)
 	var claimed: Array[GameEvent] = SimHelpers.of_type(events, ClaimSystem.EVENT_ISLAND_CLAIMED)
 	assert_eq(claimed.size(), 1)

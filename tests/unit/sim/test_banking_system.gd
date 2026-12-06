@@ -11,7 +11,7 @@ func _voyage() -> Voyage:
 
 
 func _full_sloop(v: Voyage) -> Ship:
-	var ship: Ship = v.get_state().get_ship(1)
+	var ship: Ship = v.get_state().first_ship_of(1)
 	ship.cargo = ["wood", "fish", "wood"] as Array[String]
 	ship.purse = 4
 	return ship

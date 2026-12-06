@@ -25,7 +25,7 @@ func _through_json(d: Dictionary) -> Dictionary:
 func _scripted(v: Voyage) -> void:
 	SimHelpers.put(v, 1, Vector2i(3, 2))  # collects a crate at tick 0
 	SimHelpers.put(v, 2, Vector2i(10, 3))
-	v.submit(SimHelpers.claim(2, 0, 1))
+	v.submit(SimHelpers.claim(v, 2, 0, 1))
 	v.get_state().get_captain(1).known_treasure = [2] as Array[int]
 
 

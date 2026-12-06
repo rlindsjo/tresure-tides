@@ -12,6 +12,11 @@ func allocate() -> int:
 	return id
 
 
+## The id the next allocate() returns; every id handed out so far is below it.
+func next_id() -> int:
+	return _next_id
+
+
 func to_dict() -> Dictionary:
 	return {"next_id": _next_id}
 

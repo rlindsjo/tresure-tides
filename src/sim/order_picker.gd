@@ -10,49 +10,53 @@ const NEAREST_SEA_RANGE: int = 3
 const HOME_PORT_TAP_SLOP: int = 1
 
 
-## The command for tapping `cell`, or null for no order. Except for treasure
+## The command ordering ship `ship_id` for tapping `cell`, or null for no order
+## (also null if the ship is not the captain's). Except for treasure
 ## spots the captain already knows, never reveals what is on an unseen cell.
-static func pick(state: VoyageState, captain_id: int, cell: Vector2i) -> Command:
+static func pick(state: VoyageState, captain_id: int, ship_id: int, cell: Vector2i) -> Command:
 	var captain: Captain = state.get_captain(captain_id)
 	var map: SeaMap = state.map
-	if captain == null or not map.in_bounds(cell):
+	var ship: Ship = state.get_ship(ship_id)
+	if captain == null or ship == null or ship.captain_id != captain_id \
+			or not map.in_bounds(cell):
 		return null
 	# A known spot counts even under fog: the captain already knows it is there.
 	var access: Variant = _known_treasure_access(state, captain, cell)
 	if access != null:
-		return _sail(state, captain_id, access)
+		return _sail(state, ship_id, access)
 	if _is_at_own_port(captain, cell):
-		return _sail(state, captain_id, captain.home_dock)
+		return _sail(state, ship_id, captain.home_dock)
 	if map.is_sailable(cell):
-		return _sail(state, captain_id, cell)
+		return _sail(state, ship_id, cell)
 	if not Visibility.is_revealed(state, captain_id, cell):
-		return _sail_near(state, captain_id, cell)
+		return _sail_near(state, ship_id, cell)
 	var island: IslandSite = _island_at(map, cell)
 	if island != null and island.harbour:
 		var claim: IslandClaim = state.get_claim(island.id)
 		if claim != null and claim.owner == captain_id:
-			return _sail(state, captain_id, island.dock)
+			return _sail(state, ship_id, island.dock)
 		var c := ClaimCommand.new()
-		_tag(c, state, captain_id)
+		_tag(c, state, ship_id)
 		c.island_id = island.id
 		return c
-	return _sail_near(state, captain_id, cell)
+	return _sail_near(state, ship_id, cell)
 
 
-static func _tag(cmd: Command, state: VoyageState, captain_id: int) -> void:
-	cmd.captain_id = captain_id
+static func _tag(cmd: ShipCommand, state: VoyageState, ship_id: int) -> void:
+	cmd.captain_id = state.get_ship(ship_id).captain_id
+	cmd.ship_id = ship_id
 	cmd.tick = state.tick
 
 
-static func _sail(state: VoyageState, captain_id: int, target: Vector2i) -> SailToCommand:
+static func _sail(state: VoyageState, ship_id: int, target: Vector2i) -> SailToCommand:
 	var c := SailToCommand.new()
-	_tag(c, state, captain_id)
+	_tag(c, state, ship_id)
 	c.target = target
 	return c
 
 
 ## SailTo the nearest sailable cell to `cell`, or null if none is close enough.
-static func _sail_near(state: VoyageState, captain_id: int, cell: Vector2i) -> Command:
+static func _sail_near(state: VoyageState, ship_id: int, cell: Vector2i) -> Command:
 	var map: SeaMap = state.map
 	var best: Vector2i = cell
 	var best_d: int = -1
@@ -69,7 +73,7 @@ static func _sail_near(state: VoyageState, captain_id: int, cell: Vector2i) -> C
 				best = p
 	if best_d < 0:
 		return null
-	return _sail(state, captain_id, best)
+	return _sail(state, ship_id, best)
 
 
 static func _island_at(map: SeaMap, cell: Vector2i) -> IslandSite:

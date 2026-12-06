@@ -1,5 +1,5 @@
 class_name CancelCommand
-extends Command
+extends ShipCommand
 ## Stop the ship and clear its current order.
 
 

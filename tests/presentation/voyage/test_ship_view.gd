@@ -52,11 +52,11 @@ func test_rival_visibility_toggles_as_it_moves_in_and_out_of_range() -> void:
 	var r := _setup(10)
 	var sv := _view(r, _rival(r))
 	assert_false(sv.visible)
-	r.voyage.get_state().get_ship(_rival(r)).position = Vector2(3.5, 1.5)
+	r.voyage.get_state().first_ship_of(_rival(r)).position = Vector2(3.5, 1.5)
 	r._record_previous()
 	sv.refresh()
 	assert_true(sv.visible)
-	r.voyage.get_state().get_ship(_rival(r)).position = Vector2(20.5, 1.5)
+	r.voyage.get_state().first_ship_of(_rival(r)).position = Vector2(20.5, 1.5)
 	r._record_previous()
 	sv.refresh()
 	assert_false(sv.visible)
@@ -89,7 +89,7 @@ func test_progress_is_clamped_to_one() -> void:
 
 func test_progress_fraction_reads_the_ships_action() -> void:
 	var r := _setup(28)
-	var ship: Ship = r.voyage.get_state().get_ship(r.player_captain_id)
+	var ship: Ship = r.voyage.get_state().first_ship_of(r.player_captain_id)
 	ship.action_kind = Ship.ActionKind.SALVAGE
 	ship.action_progress_ticks = SalvageSystem.WORK_TICKS / 3
 	var sv := _view(r, r.player_captain_id)
@@ -98,7 +98,7 @@ func test_progress_fraction_reads_the_ships_action() -> void:
 
 func test_heading_zero_points_the_bow_along_plus_x() -> void:
 	var r := _setup(28)
-	r.voyage.get_state().get_ship(r.player_captain_id).heading = 0.0
+	r.voyage.get_state().first_ship_of(r.player_captain_id).heading = 0.0
 	r._record_previous()
 	var sv := _view(r, r.player_captain_id)
 	assert_almost_eq(sv.sprite_rotation(), ViewConstants.SHIP_ROTATION_OFFSET, 0.0001)
@@ -106,7 +106,7 @@ func test_heading_zero_points_the_bow_along_plus_x() -> void:
 
 func test_the_first_frame_snaps_to_the_heading() -> void:
 	var r := _setup(28)
-	var ship: Ship = r.voyage.get_state().get_ship(r.player_captain_id)
+	var ship: Ship = r.voyage.get_state().first_ship_of(r.player_captain_id)
 	ship.heading = 1.0
 	r._record_previous()
 	var sv := _view(r, r.player_captain_id)
@@ -137,7 +137,7 @@ func test_one_time_constant_covers_about_63_percent() -> void:
 
 func test_a_ninety_degree_jump_turns_part_way_in_one_frame() -> void:
 	var r := _setup(28)
-	var ship: Ship = r.voyage.get_state().get_ship(r.player_captain_id)
+	var ship: Ship = r.voyage.get_state().first_ship_of(r.player_captain_id)
 	var sv := _view(r, r.player_captain_id)
 	ship.heading = PI / 2.0
 	r._record_previous()
@@ -149,7 +149,7 @@ func test_a_ninety_degree_jump_turns_part_way_in_one_frame() -> void:
 
 func test_a_rival_that_reappears_snaps_to_its_heading() -> void:
 	var r := _setup(10)
-	var rival: Ship = r.voyage.get_state().get_ship(_rival(r))
+	var rival: Ship = r.voyage.get_state().first_ship_of(_rival(r))
 	var sv := _view(r, _rival(r))
 	assert_false(sv.visible)
 	rival.position = Vector2(3.5, 1.5)

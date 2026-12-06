@@ -35,7 +35,7 @@ static func run(state: VoyageState, events: Array[GameEvent]) -> void:
 			ship.clear_action()
 			_reset_rivals(state, ship, claim.island_id)
 			events.append(GameEvent.make(EVENT_ISLAND_CLAIMED, state.tick,
-				{"captain_id": ship.captain_id, "island_id": claim.island_id,
+				{"captain_id": ship.captain_id, "ship_id": ship.id, "island_id": claim.island_id,
 					"previous_owner": previous}))
 
 

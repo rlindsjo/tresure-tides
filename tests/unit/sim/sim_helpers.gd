@@ -11,12 +11,31 @@ static func voyage(rows: Array[String], docks: Array[Vector2i], classes: Array[i
 	return Voyage.create(m, seed_value, seconds, classes)
 
 
-static func sail(captain_id: int, tick: int, target: Vector2i) -> SailToCommand:
+## Orders the captain's first ship (ship_id -1 if the captain is unknown).
+static func sail(v: Voyage, captain_id: int, tick: int, target: Vector2i) -> SailToCommand:
 	var c := SailToCommand.new()
 	c.captain_id = captain_id
+	c.ship_id = ship_id_of(v, captain_id)
 	c.tick = tick
 	c.target = target
 	return c
+
+
+static func ship_id_of(v: Voyage, captain_id: int) -> int:
+	var ship: Ship = v.get_state().first_ship_of(captain_id)
+	return ship.id if ship != null else -1
+
+
+## Adds another ship for a captain (buying ships is not built yet): the next
+## free id, placed at the centre of `cell`, kept sorted by id.
+static func add_ship(v: Voyage, captain_id: int, cell: Vector2i) -> Ship:
+	var state: VoyageState = v.get_state()
+	var ship := Ship.new()
+	ship.id = state.ids.allocate()
+	ship.captain_id = captain_id
+	ship.position = Vector2(cell) + Vector2(0.5, 0.5)
+	state.ships.append(ship)
+	return ship
 
 
 static func empty_sea(w: int, h: int) -> Array[String]:
@@ -66,9 +85,10 @@ static func harbour(id: int, tile: Vector2i, dock: Vector2i) -> IslandSite:
 	return i
 
 
-static func claim(captain_id: int, tick: int, island_id: int) -> ClaimCommand:
+static func claim(v: Voyage, captain_id: int, tick: int, island_id: int) -> ClaimCommand:
 	var c := ClaimCommand.new()
 	c.captain_id = captain_id
+	c.ship_id = ship_id_of(v, captain_id)
 	c.tick = tick
 	c.island_id = island_id
 	return c
@@ -76,7 +96,7 @@ static func claim(captain_id: int, tick: int, island_id: int) -> ClaimCommand:
 
 ## Moves a captain's ship to the centre of a cell.
 static func put(v: Voyage, captain_id: int, cell: Vector2i) -> Ship:
-	var ship: Ship = v.get_state().get_ship(captain_id)
+	var ship: Ship = v.get_state().first_ship_of(captain_id)
 	ship.position = Vector2(cell) + Vector2(0.5, 0.5)
 	return ship
 

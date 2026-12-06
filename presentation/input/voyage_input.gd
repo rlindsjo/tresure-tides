@@ -62,18 +62,31 @@ func _handle(gestures: Array[GestureTracker.Gesture]) -> void:
 			GestureTracker.Kind.TAP:
 				_order_at(g.position)
 			GestureTracker.Kind.LONG_PRESS:
-				runner.submit_player(CancelCommand.new())
+				_cancel_first_ship()
 			GestureTracker.Kind.DRAG:
 				camera.pan_by_screen(g.delta)
 			GestureTracker.Kind.ZOOM:
 				camera.zoom_about(g.factor, g.position)
 
 
+## Fleet selection comes in T3; until then orders go to the captain's first ship.
+func _cancel_first_ship() -> void:
+	var ship: Ship = runner.voyage.get_state().first_ship_of(runner.player_captain_id)
+	if ship == null:
+		return
+	var cmd := CancelCommand.new()
+	cmd.ship_id = ship.id
+	runner.submit_player(cmd)
+
+
 func _order_at(screen: Vector2) -> void:
 	var state: VoyageState = runner.voyage.get_state()
 	if state.ended:
 		return
-	var cmd: Command = OrderPicker.pick(state, runner.player_captain_id,
+	var ship: Ship = state.first_ship_of(runner.player_captain_id)
+	if ship == null:
+		return
+	var cmd: Command = OrderPicker.pick(state, runner.player_captain_id, ship.id,
 			camera.screen_to_cell(screen))
 	if cmd == null:
 		return
