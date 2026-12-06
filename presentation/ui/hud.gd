@@ -12,6 +12,10 @@ const MARGIN: float = PanelStyle.SCREEN_MARGIN
 const BUTTON_SIZE: Vector2 = Vector2(176.0, 64.0)
 const ICON_SIZE: float = 40.0
 const FONT_SIZE: int = 22
+const STRIP_BUTTON_SIZE: Vector2 = Vector2(176.0, 68.0)
+const BUY_BUTTON_SIZE: Vector2 = Vector2(280.0, 72.0)
+## Gap between the buy button and the Recentre button below it.
+const BUY_GAP: float = 8.0
 
 var runner: VoyageRunner
 var view: VoyageView
@@ -19,6 +23,8 @@ var minimap: Minimap
 var toasts: ToastLayer
 var recentre_button: Button
 var new_voyage_button: Button
+var buy_button: Button
+var strip_box: VBoxContainer
 
 var _art := VoyageArt.new()
 var _timer_panel: PanelContainer
@@ -29,6 +35,9 @@ var _banked_label: Label
 var _cargo_row: HBoxContainer
 var _ranking_box: VBoxContainer
 var _cargo_shown: Array[String] = []
+var _strip_shown: Array[Dictionary] = []
+var _pressing_strip: bool = false
+var _buy_shown: Dictionary = {}
 var _ranking_shown: Array[Dictionary] = []
 
 
@@ -50,6 +59,7 @@ func setup(new_runner: VoyageRunner, new_view: VoyageView) -> void:
 	view.add_child(toasts)
 	toasts.setup(runner, view.camera)
 	runner.ticked.connect(_on_ticked)
+	runner.selection.changed.connect(refresh)
 	refresh()
 	_place_corners()
 
@@ -61,7 +71,14 @@ func _place_corners() -> void:
 	_pin(_status_panel, Control.PRESET_BOTTOM_LEFT)
 	_pin(new_voyage_button, Control.PRESET_TOP_RIGHT)
 	_pin(recentre_button, Control.PRESET_CENTER_BOTTOM)
+	_place_buy_button()
 	_pin(minimap, Control.PRESET_BOTTOM_RIGHT)
+
+
+## Bottom centre, just above Recentre (which may be hidden; the slot stays free).
+func _place_buy_button() -> void:
+	_pin(buy_button, Control.PRESET_CENTER_BOTTOM)
+	buy_button.position.y -= BUTTON_SIZE.y + BUY_GAP
 
 
 func _pin(control: Control, preset: Control.LayoutPreset) -> void:
@@ -82,7 +99,7 @@ func _on_ticked(_events: Array[GameEvent]) -> void:
 func refresh() -> void:
 	var state: VoyageState = runner.voyage.get_state()
 	_timer_label.text = HudFormat.time_text(state.duration_ticks, state.tick)
-	var ship: Ship = runner.selected_ship()  # T4 shows the selected ship's cargo
+	var ship: Ship = runner.selected_ship()
 	var captain: Captain = state.get_captain(runner.player_captain_id)
 	if ship != null:
 		_purse_label.text = "Gold on board: %d" % ship.purse
@@ -92,6 +109,8 @@ func refresh() -> void:
 			HudFormat.amounts_text(captain.banked_gold, captain.banked_wood, captain.banked_fish),
 			captain.banked_gold + captain.banked_wood + captain.banked_fish]
 	_show_ranking(RankingRows.rows(state))
+	_show_strip(ShipStripRows.rows(state, runner.player_captain_id, runner.selection.selected_id))
+	_show_buy(BuyButtonState.of(state, runner.selection.selected_id))
 
 
 func _build_timer(root: Control) -> void:
@@ -104,10 +123,17 @@ func _build_timer(root: Control) -> void:
 
 
 func _build_ranking(root: Control) -> void:
-	var panel: PanelContainer = _panel(root)
-	panel.position = Vector2(MARGIN, MARGIN)
+	var column := VBoxContainer.new()
+	column.position = Vector2(MARGIN, MARGIN)
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_theme_constant_override("separation", int(BUY_GAP))
+	root.add_child(column)
+	var panel: PanelContainer = _panel(column)
 	_ranking_box = VBoxContainer.new()
 	panel.add_child(_ranking_box)
+	var strip_panel: PanelContainer = _panel(column)
+	strip_box = VBoxContainer.new()
+	strip_panel.add_child(strip_box)
 
 
 func _build_status(root: Control) -> void:
@@ -128,6 +154,11 @@ func _build_buttons(root: Control) -> void:
 	new_voyage_button = _button("New voyage")
 	new_voyage_button.pressed.connect(func() -> void: new_voyage_requested.emit())
 	root.add_child(new_voyage_button)
+	buy_button = _button(BuyButtonState.text())
+	buy_button.custom_minimum_size = BUY_BUTTON_SIZE
+	buy_button.visible = false
+	buy_button.pressed.connect(_on_buy_pressed)
+	root.add_child(buy_button)
 	recentre_button = _button("Recentre")
 	recentre_button.visible = false
 	recentre_button.pressed.connect(func() -> void: view.camera.recentre())
@@ -138,6 +169,87 @@ func _build_minimap(root: Control) -> void:
 	minimap = Minimap.new()
 	minimap.setup(runner, view.camera)
 	root.add_child(minimap)
+
+
+## Submits a BuyShipCommand for the selected ship (the sim re-checks the rules).
+func _on_buy_pressed() -> void:
+	var cmd := BuyShipCommand.new()
+	cmd.ship_id = runner.selection.selected_id
+	runner.submit_player(cmd)
+
+
+func _show_buy(info: Dictionary) -> void:
+	if info == _buy_shown:
+		return
+	_buy_shown = info
+	buy_button.visible = info["visible"]
+	buy_button.disabled = not info["enabled"]
+	buy_button.text = info["text"] if info["caption"] == "" else "%s\n%s" % [info["text"], info["caption"]]
+	buy_button.size = buy_button.get_combined_minimum_size()
+	_place_buy_button()
+
+
+func _show_strip(rows: Array[Dictionary]) -> void:
+	if rows == _strip_shown:
+		return
+	_strip_shown = rows
+	for child: Node in strip_box.get_children():
+		strip_box.remove_child(child)
+		if _pressing_strip:
+			child.queue_free()  # the pressed button is still emitting its signal
+		else:
+			child.free()
+	for row: Dictionary in rows:
+		strip_box.add_child(_strip_button(row))
+
+
+func _strip_button(row: Dictionary) -> Button:
+	var button := Button.new()
+	button.custom_minimum_size = STRIP_BUTTON_SIZE
+	PanelStyle.style_button(button)
+	if row["selected"]:
+		var style: StyleBoxFlat = PanelStyle.make()
+		style.bg_color = PanelStyle.FILL.lightened(0.08)
+		style.border_color = Color.WHITE
+		style.set_border_width_all(4)
+		for state_name: String in ["normal", "hover", "pressed"]:
+			button.add_theme_stylebox_override(state_name, style)
+	button.set_meta("ship_id", row["ship_id"])
+	button.pressed.connect(_on_strip_pressed.bind(int(row["ship_id"])))
+	var line := HBoxContainer.new()
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.set_anchors_preset(Control.PRESET_FULL_RECT)
+	line.offset_left = 10.0
+	line.add_theme_constant_override("separation", 6)
+	button.add_child(line)
+	var icon := TextureRect.new()
+	icon.texture = _art.ship_texture(int(row["slot"]))
+	icon.custom_minimum_size = Vector2(36.0, 52.0)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.add_child(icon)
+	var text := VBoxContainer.new()
+	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	text.alignment = BoxContainer.ALIGNMENT_CENTER
+	line.add_child(text)
+	var top: Label = _label(20)
+	top.text = "%d  %s" % [row["number"], ShipStripRows.cargo_text(row)]
+	top.add_theme_color_override("font_color", row["color"].lightened(0.35))
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	text.add_child(top)
+	var bottom: Label = _label(20)
+	bottom.text = "%d gold" % row["purse"]
+	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	text.add_child(bottom)
+	return button
+
+
+func _on_strip_pressed(ship_id: int) -> void:
+	_pressing_strip = true
+	runner.selection.select(runner.voyage.get_state(), ship_id)
+	_pressing_strip = false
+	view.camera.recentre()
 
 
 func _show_cargo(slots: Array[String]) -> void:

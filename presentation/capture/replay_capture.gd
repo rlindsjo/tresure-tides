@@ -1,7 +1,8 @@
 class_name ReplayCapture
 extends Node
 ## Capture scene: plays a replay file with the HUD on and the camera following
-## the player (slot 0) at zoom 1. User args after `--`:
+## the selected player ship (the first one, slot 0, until the HUD selects another)
+## at zoom 1; it plays fleet replays too (replay=res://tests/replays/m2b_fleet.json). User args after `--`:
 ##   replay=res://tests/replays/m1_generated_map.json  replay to play
 ##   speed=4        ticks per frame (1 to 8; the capture runs at 20 fps)
 ##   start_tick=0   fast-forward silently to this tick before the first frame

@@ -228,3 +228,59 @@ func test_format_error_is_empty_for_the_current_version_and_names_other_problems
 	assert_string_contains(Replay.format_error(d), "newer")
 	d.erase("format_version")
 	assert_string_contains(Replay.format_error(d), "no format_version")
+
+
+# --- M2b fleet replay -------------------------------------------------------
+
+const FLEET_REPLAY: String = "res://tests/replays/m2b_fleet.json"
+
+
+## Runs the fleet replay's own map and commands, collecting every event.
+func _fleet_events() -> Array[GameEvent]:
+	var replay: Replay = _load(FLEET_REPLAY)
+	var v: Voyage = Voyage.create(replay.build_map(), replay.sim_seed,
+		replay.duration_seconds, replay.ship_classes)
+	for cmd: Command in replay.commands:
+		v.submit(cmd)
+	var out: Array[GameEvent] = []
+	while not v.get_state().ended:
+		v.step()
+		out.append_array(v.drain_events())
+	return out
+
+
+func test_fleet_replay_exists_uses_a_generated_map_and_no_rival_commands() -> void:
+	var replay: Replay = _load(FLEET_REPLAY)
+	assert_not_null(replay)
+	assert_eq(replay.map_source["generator"], "v1")
+	for cmd: Command in replay.commands:
+		assert_eq(cmd.captain_id, FleetVoyage.PLAYER, "rivals stay idle")
+
+
+func test_fleet_replay_has_the_player_buying_a_ship() -> void:
+	var bought: Array[GameEvent] = SimHelpers.of_type(_fleet_events(), ShipPurchase.EVENT_SHIP_BOUGHT)
+	assert_eq(bought.size(), 1)
+	assert_eq(bought[0].data["captain_id"], FleetVoyage.PLAYER)
+	assert_eq(bought[0].data["ship_id"], FleetVoyage.bought_ship_id())
+	assert_eq(bought[0].data["buyer_ship_id"], FleetVoyage.first_ship_id())
+
+
+func test_fleet_replay_has_the_bought_ship_banking_something() -> void:
+	var banked_by_new_ship: int = 0
+	for e: GameEvent in SimHelpers.of_type(_fleet_events(), BankingSystem.EVENT_ITEM_BANKED):
+		if e.data["ship_id"] == FleetVoyage.bought_ship_id():
+			banked_by_new_ship += 1
+	assert_gt(banked_by_new_ship, 0)
+
+
+func test_fleet_replay_orders_both_ships_after_the_purchase() -> void:
+	var replay: Replay = _load(FLEET_REPLAY)
+	var bought_tick: int = -1
+	for e: GameEvent in SimHelpers.of_type(_fleet_events(), ShipPurchase.EVENT_SHIP_BOUGHT):
+		bought_tick = e.tick
+	var ordered: Dictionary = {}
+	for cmd: Command in replay.commands:
+		if cmd is SailToCommand and cmd.tick >= bought_tick:
+			ordered[cmd.ship_id] = true
+	assert_true(ordered.has(FleetVoyage.first_ship_id()))
+	assert_true(ordered.has(FleetVoyage.bought_ship_id()))

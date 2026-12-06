@@ -5,12 +5,16 @@ extends SceneTree
 #   godot --headless --path . --script tools/record_replay.gd -- --reason "why" [out_path]
 #   godot --headless --path . --script tools/record_replay.gd -- --reason "why" --rerecord <file>
 #   godot --headless --path . --script tools/record_replay.gd -- --reason "why" --generated [out_path]
+#   godot --headless --path . --script tools/record_replay.gd -- --reason "why" --fleet [out_path]
 #
 # Without --rerecord it records the scripted voyage (tests/fixtures/scripted_voyage.gd)
 # on the ValidMapBuilder map; default output tests/replays/m1_basic_loop.json.
 # With --generated it records ScriptedVoyage.generated_commands on the map
 # MapGenerator makes from ScriptedVoyage.GENERATED_MAP_SEED (map source
 # {"generator": "v1", ...}); default output tests/replays/m1_generated_map.json.
+# With --fleet it records the M2b fleet voyage (FleetVoyage, tests/fixtures/fleet_voyage.gd:
+# the player buys a second sloop) on the generated map of FleetVoyage.MAP_SEED;
+# default output tests/replays/m2b_fleet.json.
 # With --rerecord it re-runs the file's own map and commands and rewrites it.
 # --reason is required and stored as "recorded_because". Before writing, the
 # old and new results are printed per captain. A regeneration must also be
@@ -19,6 +23,7 @@ extends SceneTree
 
 const DEFAULT_OUT: String = "res://tests/replays/m1_basic_loop.json"
 const GENERATED_OUT: String = "res://tests/replays/m1_generated_map.json"
+const FLEET_OUT: String = "res://tests/replays/m2b_fleet.json"
 
 
 func _init() -> void:
@@ -26,6 +31,7 @@ func _init() -> void:
 	var rerecord: String = ""
 	var out_path: String = DEFAULT_OUT
 	var generated: bool = false
+	var fleet: bool = false
 	var positional: bool = false
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	var i: int = 0
@@ -42,6 +48,10 @@ func _init() -> void:
 		elif args[i] == "--generated":
 			generated = true
 			out_path = GENERATED_OUT
+			i += 1
+		elif args[i] == "--fleet":
+			fleet = true
+			out_path = FLEET_OUT
 			i += 1
 		elif args[i].begins_with("--"):
 			_fail("unknown flag " + args[i])
@@ -65,6 +75,16 @@ func _init() -> void:
 			return
 		out_path = rerecord
 		old = source
+	elif fleet:
+		old = _read(out_path) if FileAccess.file_exists(out_path) else null
+		source = Replay.new()
+		source.map_source = {"generator": Replay.GENERATOR_V1, "seed": FleetVoyage.MAP_SEED,
+			"captain_count": FleetVoyage.CAPTAINS}
+		var fleet_voyage := FleetVoyage.new()
+		source.commands = fleet_voyage.commands(Replay.build_map_from(source.map_source))
+		source.sim_seed = FleetVoyage.SIM_SEED
+		source.duration_seconds = fleet_voyage.duration_seconds
+		source.ship_classes = FleetVoyage.SHIP_CLASSES
 	elif generated:
 		old = _read(out_path) if FileAccess.file_exists(out_path) else null
 		source = Replay.new()

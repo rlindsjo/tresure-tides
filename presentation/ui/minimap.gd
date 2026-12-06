@@ -1,7 +1,7 @@
 class_name Minimap
 extends Control
 ## Corner minimap: revealed terrain, fog elsewhere, claim owners, the player's
-## known treasure X (through fog), the player's ship, rivals within sight, and
+## known treasure X (through fog), the player's ships (the selected one larger), rivals within sight, and
 ## the camera's view rectangle. A tap or drag moves the camera there (it stops
 ## following the ship; changed after Playtest 1). Input is consumed here so
 ## it never reaches the map as an order.
@@ -15,6 +15,8 @@ const GRASS: Color = Color("5a9a45")
 const ROCK: Color = Color("77777a")
 const BORDER: Color = PanelStyle.BORDER
 const VIEW_OUTLINE: Color = Color(1, 1, 1, 0.95)
+## Radius of the selected ship's marker (own other ships are 7, rivals 6).
+const SELECTED_RADIUS: float = 10.0
 const TREASURE: Color = Color("ff3b30")
 
 var runner: VoyageRunner
@@ -164,8 +166,12 @@ func _draw_ships(state: VoyageState) -> void:
 		var color: Color = ViewConstants.slot_color(captain.slot if captain != null else 0)
 		var at: Vector2 = _point(runner.smoothed_position(ship.id))
 		var is_player: bool = ship.captain_id == runner.player_captain_id
-		draw_circle(at, 7.0 if is_player else 6.0, Color.WHITE)
-		draw_circle(at, 4.5 if is_player else 3.5, color)
+		var selected: bool = ship.id == runner.selection.selected_id
+		if selected:
+			draw_circle(at, SELECTED_RADIUS + 2.0, Color.BLACK)
+		var outer: float = SELECTED_RADIUS if selected else (7.0 if is_player else 6.0)
+		draw_circle(at, outer, Color.WHITE)
+		draw_circle(at, outer - 2.5, color)
 
 
 func _point(tile: Vector2) -> Vector2:
