@@ -12,11 +12,13 @@ LOGDIR="${LOOP_LOG_DIR:-${TMPDIR:-/tmp}/tt-loop}"
 STATUS=docs/status.md
 LOOPLOG=docs/loop-log.md
 MAX_ROUNDS=20
+TEST_CMD="${TEST_CMD:-timeout 900 tools/test.sh}"
 DRY=0
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    --max-rounds) MAX_ROUNDS="${2:-}"; shift 2 ;;
+    --max-rounds) MAX_ROUNDS="${2:-}"; shift 2
+      case "$MAX_ROUNDS" in ''|*[!0-9]*) echo "--max-rounds needs a number"; echo "LOOP_EXIT: 1 bad --max-rounds"; exit 1 ;; esac ;;
     --dry-run) DRY=1; shift ;;
     *) echo "usage: $0 [--max-rounds N] [--dry-run]"; echo "LOOP_EXIT: 1 bad arguments"; exit 1 ;;
   esac
@@ -33,8 +35,8 @@ task_rows() {
     awk -F'|' '{id=$2; gsub(/^ +| +$/,"",id); if (id!="id" && id !~ /^-+$/ && id !~ /^:?-+:?$/) print}'
 }
 # field N (1=id, 2=state ...) of the row with the given id
-row_field() { task_rows | awk -F'|' -v id="$1" -v n="$(( $2 + 1 ))" '{k=$2; gsub(/^ +| +$/,"",k); if (k==id){v=$n; gsub(/^ +| +$/,"",v); print v; exit}}'; }
-next_task() { task_rows | awk -F'|' '{s=$3; gsub(/ /,"",s); if (s=="todo"||s=="retry"){id=$2; gsub(/^ +| +$/,"",id); print id; exit}}'; }
+row_field() { task_rows | awk -F'|' -v id="$1" -v n="$(( $2 + 2 ))" '{k=$2; gsub(/^ +| +$/,"",k); if (k==id){v=$n; gsub(/^ +| +$/,"",v); print v; exit}}'; }
+next_task() { task_rows | awk -F'|' '{s=$3; gsub(/ /,"",s); if (s=="todo"||s=="retry"||s=="doing"){id=$2; gsub(/^ +| +$/,"",id); print id; exit}}'; }
 any_failed() { task_rows | awk -F'|' '{s=$3; gsub(/ /,"",s); if (s=="failed") f=1} END{exit !f}'; }
 set_state() { # id state
   awk -F'|' -v OFS='|' -v id="$1" -v st="$2" '{k=$2; gsub(/^ +| +$/,"",k); if ($0 ~ /^\|/ && k==id) $3=" " st " "; print}' "$STATUS" > "$STATUS.tmp" && mv "$STATUS.tmp" "$STATUS"
@@ -61,6 +63,7 @@ while :; do
   [ "$round" -ge "$MAX_ROUNDS" ] && finish 6 "max rounds ($MAX_ROUNDS) reached"
   round=$((round + 1))
   prior="$(row_field "$task" 1)"
+  [ "$prior" = doing ] && prior=retry   # a leftover doing row counts as a retry
   out="$LOGDIR/round-$round.json"
   echo "round $round: $task ($prior) started $(date +%H:%M:%S)"
   "$CLAUDE_BIN" "${run_args[@]}" > "$out" 2> "$LOGDIR/round-$round.err"
@@ -72,20 +75,25 @@ while :; do
   fi
 
   result_text="$(jq -r '.result // empty' "$out" 2>/dev/null)"
-  result="$(printf '%s\n' "$result_text" | grep -o 'LOOP_RESULT: *[a-z_]*' | tail -1 | sed 's/.*: *//')"
+  result="$(printf '%s\n' "$result_text" | grep -E '^LOOP_RESULT: (done|failed|needs_owner)$' | tail -1 | sed 's/.*: //')"
   case "$result" in done|failed|needs_owner) ;; *) result=failed; echo "round $round: missing or garbled LOOP_RESULT (claude exit $rc)" ;; esac
   cost="$(jq -r '.total_cost_usd // 0' "$out" 2>/dev/null || echo 0)"
   tokens="$(jq -r '.usage // {} | "\(.input_tokens // 0)/\(.output_tokens // 0)/\(.cache_read_input_tokens // 0)/\(.cache_creation_input_tokens // 0)"' "$out" 2>/dev/null || echo 0/0/0/0)"
   turns="$(jq -r '.num_turns // 0' "$out" 2>/dev/null || echo 0)"
   mins="$(jq -r '((.duration_ms // 0) / 60000 * 10 | floor) / 10' "$out" 2>/dev/null || echo 0)"
 
+  # Claimed done but the row says otherwise: failed.
+  if [ "$result" = done ] && [ "$(row_field "$task" 1)" != done ]; then
+    echo "round $round: result done but row $task is not done"; result=failed
+  fi
+  # needs_owner: put the row back to todo so it is retried after the owner answers.
+  if [ "$result" = needs_owner ] && [ "$(row_field "$task" 1)" != done ]; then set_state "$task" todo; fi
+
   # A failed round the session did not mark: retry once, then failed.
   if [ "$result" = failed ]; then
     cur="$(row_field "$task" 1)"
     if [ "$prior" = retry ]; then new=failed; else new=retry; fi
-    if [ "$cur" != failed ] && { [ "$cur" = doing ] || [ "$cur" = todo ] || [ "$cur" = "$prior" -a "$prior" = retry ]; }; then
-      set_state "$task" "$new"
-    fi
+    case "$cur" in doing|todo|retry) set_state "$task" "$new" ;; esac
   fi
 
   if [ ! -f "$LOOPLOG" ]; then
@@ -96,11 +104,16 @@ while :; do
   git commit -q -m "Loop log: $task $result" || true
   echo "round $round: $task -> $result, \$$cost, tokens $tokens, $turns turns, $mins min"
 
-  timeout 900 tools/test.sh > "$LOGDIR/test-$round.log" 2>&1
+  $TEST_CMD > "$LOGDIR/test-$round.log" 2>&1
   trc=$?
   if [ "$trc" -ne 0 ]; then
     grep -E 'Passing Tests|Failing|ALL CHECKS|FAIL|ERROR' "$LOGDIR/test-$round.log" | tail -20
     finish 4 "tests red after round $round (exit $trc)"
+  fi
+
+  if [ -n "$(git status --porcelain)" ]; then
+    git status --short | head
+    finish 3 "test run left the working tree dirty (round $round)"
   fi
 
   case "$result" in
