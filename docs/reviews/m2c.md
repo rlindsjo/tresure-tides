@@ -57,3 +57,12 @@ Round 1 (Opus): 17 mutation probes, all killed; 959 tests green; verdict merge a
 | 5 | nit | "Moving clears" documented in two places in `salvage_system.gd` | Skipped (cosmetic) |
 
 Fixes sent to the same implementer; 962 tests green; no re-review (all minor, per reviewer).
+
+## M2c-T4 OrderPicker tap targets (light-sonnet, loop round)
+
+Round 1 (Sonnet): spec priorities, fog and ownership rules checked; 971 tests green; verdict approve.
+
+| # | severity | finding | outcome |
+|---|---|---|---|
+| 1 | nit | `_loot_landing` takes the first wreck on the cell, no crate fallback | Skipped: wrecks and crates never share a tile by design |
+| 2 | nit | Hidden-loot test checks the fallback cell, not that state is unchanged | Skipped: `Visibility.is_revealed` is read-only |
