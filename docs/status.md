@@ -1,7 +1,9 @@
 # Status
 
-The orchestrator's starting point. Keep it short (under 40 lines) and update it
-whenever a task merges, a milestone ends or the owner decides something.
+The orchestrator's starting point and the handoff between sessions. Keep it short
+(under 40 lines) and update it whenever a task merges, a milestone ends or the
+owner decides something. Start a fresh session per milestone—or mid-milestone right before presentation/capture tasks—using docs/status.md as the handoff.
+Before a split, make sure the task table and the notes say exactly what is in flight.
 
 **Updated:** 2026-12-06
 

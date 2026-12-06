@@ -26,7 +26,7 @@ model only when the cheaper one has failed or the task needs judgment.
 
 ### Keeping token use down
 
-- **Orchestrator:** start from `docs/status.md` and keep it current. Read only the parts of `design.md` the milestone needs. Start a fresh session per milestone. Do small doc edits yourself rather than starting an agent.
+- **Orchestrator:** start from `docs/status.md` and keep it current. Read only the parts of `design.md` the milestone needs. Start a fresh session per milestone—or mid-milestone right before presentation/capture tasks—using docs/status.md as the handoff. Do small doc edits yourself rather than starting an agent.
 - **Briefs:** name the spec section and the files to change, so agents do not explore. Prefer fewer, larger tasks when work is closely linked.
 - **Fixes:** send review findings back to the same implementer (it keeps its context) rather than starting a new agent.
 - **Reports:** agents report in under 40 lines: files changed, choices beyond the spec, the `test.sh` summary line, and failure details only.

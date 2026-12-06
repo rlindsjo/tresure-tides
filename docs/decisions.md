@@ -7,6 +7,7 @@ Implementation choices of finished milestones (M0, M1 tasks) are in `decisions-a
 ## 2026-12-06 Token-saving workflow (owner)
 - `docs/status.md` is the orchestrator's starting point; finished milestones' implementation choices move to `decisions-archive.md`; the kickoff reads only the needed parts of `design.md`; a fresh session per milestone; findings go back to the same implementer; reports under 40 lines; full reviews with mutation probes for `src/` rules, lightweight blocker-only reviews for presentation, tools and docs. Reason: the orchestrator's context and cold agent starts were the main token costs; reviews and green tests stay mandatory. Decided by: owner (orchestrator's proposal).
 - `tools/test.sh` runs are delegated to a Haiku subagent or a bash command that returns only the summary line, so verbose GUT logs stay out of Opus's and Sonnet's context. Decided by: owner.
+- Session splits: Start a fresh session per milestone—or mid-milestone right before presentation/capture tasks—using docs/status.md as the handoff. Decided by: owner.
 - Review depth by risk: full Opus review with mutation probes only for core invariants (determinism, economy, combat in `src/sim/` and `src/core/`); Sonnet does lightweight reviews of routine state plumbing, presentation, tools and docs, escalating to Opus if a check fails. Decided by: owner.
 - M2b T4 and T5 run as one task. Reason: closely linked, saves one agent start-up. Decided by: orchestrator.
 

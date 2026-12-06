@@ -17,4 +17,4 @@ Then:
 
 ---
 
-To resume later, start a new session with the same prompt. Start a fresh session for each milestone (or after a few tasks) so the orchestrator's context stays small; all state lives in the docs and git.
+To resume later, start a new session with the same prompt. Start a fresh session per milestone—or mid-milestone right before presentation/capture tasks—using docs/status.md as the handoff. This keeps the orchestrator's context small; all state lives in the docs and git.
