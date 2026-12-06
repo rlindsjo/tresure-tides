@@ -26,6 +26,9 @@ milestone's review log saying why the voyage changed:
 The generated replay is regenerated with `... -- --reason "why" --generated`; its script is
 `ScriptedVoyage.generated_commands`, written against the map's site data.
 
+`m2b_fleet.json` (a player buying a second sloop) is regenerated with `... -- --reason "why" --fleet`; its script is
+`FleetVoyage.commands` (tests/fixtures/fleet_voyage.gd).
+
 The first form rewrites `m1_basic_loop.json` from
 `tests/fixtures/scripted_voyage.gd`; the second re-runs a file's own map and
 commands. Both print the old and new results per captain before writing.

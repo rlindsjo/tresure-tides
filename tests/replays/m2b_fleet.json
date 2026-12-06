@@ -1,0 +1,120 @@
+{
+	"commands": [
+		{
+			"captain_id": 1,
+			"ship_id": 5,
+			"target": [
+				8,
+				2
+			],
+			"tick": 0,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 1,
+			"ship_id": 5,
+			"target": [
+				21,
+				12
+			],
+			"tick": 132,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 1,
+			"ship_id": 5,
+			"target": [
+				21,
+				2
+			],
+			"tick": 355,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 1,
+			"island_id": 2,
+			"ship_id": 5,
+			"tick": 523,
+			"type": "claim"
+		},
+		{
+			"captain_id": 1,
+			"ship_id": 5,
+			"tick": 658,
+			"type": "buy_ship"
+		},
+		{
+			"captain_id": 1,
+			"ship_id": 9,
+			"target": [
+				21,
+				17
+			],
+			"tick": 663,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 1,
+			"ship_id": 5,
+			"target": [
+				5,
+				16
+			],
+			"tick": 664,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 1,
+			"ship_id": 9,
+			"target": [
+				6,
+				6
+			],
+			"tick": 782,
+			"type": "sail_to"
+		}
+	],
+	"duration_seconds": 107.1,
+	"expected": {
+		"final_hash": "511dbcca238dd6cd638258708dc1415b66bf1fbe043624d5568d1adfeaf8e42d",
+		"results": [
+			{
+				"captain_id": 1,
+				"place": 1,
+				"value": 4
+			},
+			{
+				"captain_id": 2,
+				"place": 2,
+				"value": 0
+			},
+			{
+				"captain_id": 3,
+				"place": 2,
+				"value": 0
+			},
+			{
+				"captain_id": 4,
+				"place": 2,
+				"value": 0
+			}
+		]
+	},
+	"format_version": 2,
+	"map": {
+		"captain_count": 4,
+		"generator": "v1",
+		"seed": 85
+	},
+	"recorded_because": "M2b T5: new fleet replay (player buys a second sloop)",
+	"recorded_with": {
+		"godot": "4.7.2"
+	},
+	"ship_classes": [
+		0,
+		0,
+		0,
+		0
+	],
+	"sim_seed": 5
+}
