@@ -4,6 +4,9 @@ Newest first. One entry per decision: date, decision, reason, who decided.
 
 Implementation choices of finished milestones (M0, M1 tasks) are in `decisions-archive.md`; search it when a detail is needed.
 
+## 2026-12-06 Shore loot: look now, rules after Playtest 1b
+- Owner wants: small boat stops at the water's edge (half up on the sand) with one or two pirates walking the rest for wood and treasure; logs or planks instead of crates (stretch); later, big ships keep one water tile from land and wood crates move further inland with a walk time. Longer fetch timings are fine. Decided: presentation items now (M2c-T11, T12); rules changes (buffer, inland crates, walk times) wait until after Playtest 1b as a spec'd task. Reason: rules changes touch the sim, map validation and replays, and the buffer could block one-tile channels. Owner decided.
+
 ## 2026-12-06 Loop orchestrator on Sonnet, Opus on retry
 - `tools/run_milestone.sh` runs each round on `${LOOP_MODEL:-sonnet}`; a `retry` (or leftover `doing`) row runs on Opus. Reason: M2c rounds showed the orchestrator's own Opus cost is small next to the Opus reviews and long Sonnet implementer sessions, and its work is mostly checklist-following; a failed task gets the stronger model. Rows keep their own implementer model and review depth; plan `full-opus` only for core invariants and `haiku` for mechanical rows. Decided by: owner.
 
