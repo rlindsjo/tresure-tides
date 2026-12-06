@@ -25,7 +25,7 @@ States: todo, doing, retry, done, failed. Review: full-opus or light-sonnet. The
 | M2c-T6 | done | sonnet | light-sonnet | Boat drawing: boat for claiming and for fetching beach crates and wrecks, using `action_landing` and `action_total_ticks`. Presentation only. |
 | M2c-T7 | done | sonnet | light-sonnet | Crew walking to inland treasure and back (`action_tile`, action progress). Wrecks drawn lying on the beach. |
 | M2c-T8 | done | sonnet | light-sonnet | Silvery bobbing fish with a darker outline (reuse `VoyageArt._draw_fish`). Home pier in two pieces up onto the beach, with a stack of 1-3 darker crates. |
-| M2c-T8b | todo | sonnet | light-sonnet | Owner feedback (Playtest look): the rowing boat must turn around (flip heading) on the return leg to the main boat; it currently keeps its outward heading. Presentation only. |
+| M2c-T8b | done | sonnet | light-sonnet | Owner feedback (Playtest look): the rowing boat must turn around (flip heading) on the return leg to the main boat; it currently keeps its outward heading. Presentation only. |
 | M2c-T8c | todo | sonnet | light-sonnet | Owner feedback: fish need more movement (wider bob, slow drift, tail wiggle), deterministic from tick/id, presentation only. |
 | M2c-T9 | todo | sonnet | light-sonnet | Run `tools/capture.sh` on a scripted replay showing beach fetches and a crew walk. Write the M2c report and the Playtest 1b handoff in `status.md`. Leave frame inspection to the supervisor (note frame paths). |
 
@@ -62,3 +62,4 @@ See `docs/questions.md` (Open). None block M2b.
 - M2c-T8 done (987 tests, Sonnet review approve): fish texture is silvery with a dark outline and no box (`VoyageArt.crate_texture("fish")`), bobbing in `LootLayer._process`; home pier is two pieces with 1-3 darker crates (`dock_crate_count` by cell).
 - Loop permissions: the shell allows git and `tools/test.sh` only from the repo folder (`timeout 900 tools/test.sh > file` works; adding `; echo`/`grep` in the same command needs approval). /tmp worktrees and `git -C` are blocked, and subagents cannot run git or tests at all. Working way: implementer writes files, orchestrator brings them onto a task branch in the repo folder, tests, commits, merges. Stale worktrees `/tmp/tt-scratch/m2c-t5`, `m2c-t6`, `.worktrees/m2c-t6` (branch `m2c-t6-retry`) and branch `m2c-t6` are left over; the owner can remove them (`git worktree remove` is denied to the loop).
 - The claim stays 3 s; the boat is drawn only. Details of every M2c look are in `decisions.md` 2026-12-06 (Shore loot).
+- M2c-T8b done (988 tests, Sonnet review approve): `BoatTrip.is_returning/heading` flip the boat by PI on the return leg. Boundary tests skipped (nit).
