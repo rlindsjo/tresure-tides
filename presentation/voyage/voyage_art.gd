@@ -79,14 +79,24 @@ func _make_crate_texture(fish: bool) -> Texture2D:
 	if fish:
 		_draw_fish(img)
 		return ImageTexture.create_from_image(img)
-	var body: Color = Color("b27a3e")
-	var edge: Color = Color("5e3a17")
-	img.fill_rect(Rect2i(2, 2, size - 4, size - 4), edge)
-	img.fill_rect(Rect2i(4, 4, size - 8, size - 8), body)
-	for i in range(4, size - 4):
-		_put(img, i, i, edge)
-		_put(img, size - 1 - i, i, edge)
+	_draw_log_stack(img)
 	return ImageTexture.create_from_image(img)
+
+
+## A stack of three logs (two below, one on top) seen from the side, each with
+## a dark outline, a bark band and a pale end ring on the left.
+func _draw_log_stack(img: Image) -> void:
+	var bark := Color("a8703a")
+	var edge := Color("4a2c12")
+	var ring := Color("e0b573")
+	var logs: Array[Vector2i] = [Vector2i(2, 18), Vector2i(16, 18), Vector2i(9, 6)]
+	for origin: Vector2i in logs:
+		img.fill_rect(Rect2i(origin.x, origin.y, 14, 10), edge)
+		img.fill_rect(Rect2i(origin.x + 1, origin.y + 1, 12, 8), bark)
+		img.fill_rect(Rect2i(origin.x + 1, origin.y + 4, 12, 1), edge)
+		img.fill_rect(Rect2i(origin.x + 1, origin.y + 1, 3, 8), ring)
+		_put(img, origin.x + 2, origin.y + 4, edge)
+		_put(img, origin.x + 2, origin.y + 5, edge)
 
 
 ## Silvery fish pointing left on a transparent background: an ellipse body and
