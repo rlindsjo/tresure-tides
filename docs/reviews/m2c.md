@@ -127,3 +127,6 @@ Round 1 (Sonnet): presentation only, no `src/` change; 987 tests green; verdict 
 
 ## M2c-T14 (light-sonnet)
 - Round 1: changes-needed in effect. Minor, fixed: raising `CRATE_TILES` to 1.0 also enlarged fish (now `WOOD_TILES` 1.0 for wood only). Minor, open for the owner: HUD icon readability (looks fine in capture frame 30). Nits skipped: small pier piles (0.28 tile) may look muddy; `dock_crate_count` name still says crate (T14b restores crates there).
+
+## M2c-T14b (light-sonnet)
+- Verdict: approve. Nits: crate comment said "cross brace" (fixed to "X brace"); log texture tests check a few pixels (acceptable).
