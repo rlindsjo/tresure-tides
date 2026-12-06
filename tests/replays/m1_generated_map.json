@@ -353,7 +353,7 @@
 		"generator": "v1",
 		"seed": 14
 	},
-	"recorded_because": "M2c-T3 shore-loot rules: scripts sail to landing cells, wait the dig time for the walk and fetch a beach crate; action state is in the hash",
+	"recorded_because": "M2c-T3 shore-loot rules: ships work only on exact landing cells; captain 1 loses 4 (14 to 10) because from fish point (15,1) it was Chebyshev-1 from wreck 7 and salvaged it at tick 3348 (+3 gold, +2 fish), which the exact-landing rule removes; the beach-crate retarget is value-neutral; action state is in the hash",
 	"recorded_with": {
 		"godot": "4.7.2"
 	},

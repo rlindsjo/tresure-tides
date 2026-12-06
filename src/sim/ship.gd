@@ -146,7 +146,8 @@ static func from_dict(d: Dictionary) -> Ship:
 	s.action_tile = CellCodec.to_cell(action["tile"])
 	if s.action_progress_ticks < 0 or s.action_total_ticks < 0:
 		return null
-	if s.action_kind != ActionKind.NONE and s.action_progress_ticks > s.action_total_ticks:
+	if s.action_kind != ActionKind.NONE and (s.action_progress_ticks > s.action_total_ticks
+			or s.action_total_ticks == 0 or s.action_landing == NO_CELL):
 		return null
 	for c: Vector2i in [s.action_landing, s.action_tile]:
 		if c != NO_CELL and (c.x < 0 or c.y < 0):
