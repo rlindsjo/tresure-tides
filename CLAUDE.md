@@ -160,7 +160,7 @@ round's findings, with severity and outcome, in `docs/reviews/<milestone>.md`
 `tools/run_milestone.sh` starts one fresh `claude -p` session per round. A round does exactly one task row.
 
 - Take the first row in `## Tasks (loop)` of `docs/status.md` in state `retry` or `todo` (a leftover `doing` counts as `retry`). Set it `doing` and commit on `main`.
-- Work on branch `<task-id>` (lowercase, e.g. `m2c-t1`). Brief the implementer subagent(s) with the row's model. Wait for them in the foreground; never end the round while an agent runs.
+- Work on branch `<task-id>` (lowercase, e.g. `m2c-t1`) in a git worktree in your scratchpad, never in the repo folder: `git worktree add <scratchpad>/<task-id> -b <task-id> main` (on a retry the branch exists: `git worktree add -f <scratchpad>/<task-id> <task-id>`). The repo folder stays on `main` the whole round; implementers, tests and review work in the worktree, and you merge into `main` from the repo folder (decision 2026-12-05). Brief the implementer subagent(s) with the row's model. Wait for them in the foreground; never end the round while an agent runs.
 - Review at the row's review depth (full-opus or light-sonnet) by a different agent. Send fixes to the same implementer.
 - Tests and review run on the branch before the merge. Run tests as `timeout 900 tools/test.sh > <scratchpad>/test.log 2>&1; echo "exit $?"; grep -E 'Passing Tests|Failing|ALL CHECKS|FAIL|ERROR' <scratchpad>/test.log | tail -20`.
 - Then merge to `main`, set the row `done`, update the notes in `status.md`, log reviews in `docs/reviews/<milestone>.md`, and commit. End the round on clean `main`.
