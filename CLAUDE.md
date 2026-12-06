@@ -30,6 +30,7 @@ model only when the cheaper one has failed or the task needs judgment.
 - **Briefs:** name the spec section and the files to change, so agents do not explore. Prefer fewer, larger tasks when work is closely linked.
 - **Fixes:** send review findings back to the same implementer (it keeps its context) rather than starting a new agent.
 - **Reports:** agents report in under 40 lines: files changed, choices beyond the spec, the `test.sh` summary line, and failure details only.
+- **Test output:** Implementers and reviewers delegate tools/test.sh execution and output parsing to a Haiku subagent (or bash command returning only the summary line), keeping verbose GUT logs out of Opus's context. The bash form: `timeout 900 tools/test.sh > <scratchpad>/test.log 2>&1; echo "exit $?"; grep -E 'Passing Tests|Failing|ALL CHECKS|FAIL|ERROR' <scratchpad>/test.log | tail -20`, then read the log only around a failure. The orchestrator does the same on `main`.
 - **Review depth by layer:** simulation rules in `src/` get a full review with mutation probes on key rules. Presentation, tools and docs get a lightweight diff review: correctness, determinism, layering and test blockers only, at most 5 findings. Never skip the review or the green `test.sh` before a merge.
 
 ## Asking the owner
