@@ -85,5 +85,5 @@ static func shore_offset(state: VoyageState, ship: Ship) -> Variant:
 	if full == null:
 		return null
 	var target: Vector2 = full
-	var landing: Vector2 = target.limit_length(BoatTrip.SHORE_REACH_TILES)
+	var landing: Vector2 = BoatTrip.landing_offset(target)
 	return landing.lerp(target, r)
