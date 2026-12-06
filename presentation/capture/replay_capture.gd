@@ -5,7 +5,7 @@ extends Node
 ##   replay=res://tests/replays/m1_generated_map.json  replay to play
 ##   speed=4        ticks per frame (1 to 8; the capture runs at 20 fps)
 ##   start_tick=0   fast-forward silently to this tick before the first frame
-##   zoom=1         camera zoom factor, a whole number 1 to 4
+##   zoom=1         camera zoom, 0.5 to 2 (CameraClamp.ZOOM_MIN to ZOOM_MAX), decimals allowed
 ##   fog_style=mist  fog look: mist, chart or storm (default: FogStyle.DEFAULT)
 ## Example:
 ##   tools/capture.sh res://presentation/capture/replay_capture.tscn 330 "" start_tick=600 speed=5
@@ -50,8 +50,10 @@ func _ready() -> void:
 			for label: Node in toast.get_children():
 				label.queue_free()
 	scene.view.camera.recentre()
-	if args["zoom"] != 1:
-		scene.view.camera.zoom_about(float(args["zoom"]), Vector2(get_viewport().get_visible_rect().size) * 0.5)
+	if args["zoom"] != 1.0:
+		scene.view.camera.zoom_about(args["zoom"] / scene.view.camera.zoom.x,
+				get_viewport().get_visible_rect().size * 0.5)
+		scene.view.camera.recentre()  # zooming stops following; follow the ship again
 
 
 ## Parses "key=value" user args. Returns {"args": {replay: String, speed: int,
@@ -60,7 +62,7 @@ func _ready() -> void:
 ## negative or non-integer start_tick.
 static func parse_args(args: PackedStringArray) -> Dictionary:
 	var out: Dictionary = {"replay": DEFAULT_REPLAY, "speed": DEFAULT_SPEED, "start_tick": 0,
-			"fog_style": "", "zoom": 1}
+			"fog_style": "", "zoom": 1.0}
 	for arg: String in args:
 		var parts: PackedStringArray = arg.split("=", true, 1)
 		if parts.size() != 2 or not out.has(parts[0]):
@@ -70,6 +72,14 @@ static func parse_args(args: PackedStringArray) -> Dictionary:
 		if key == "replay":
 			out[key] = value
 			continue
+		if key == "zoom":
+			if not value.is_valid_float() or value.length() > 9:
+				return {"error": "zoom must be a number, got '%s'" % value}
+			var z: float = float(value)
+			if z < CameraClamp.ZOOM_MIN or z > CameraClamp.ZOOM_MAX:
+				return {"error": "zoom must be %s to %s, got '%s'" % [CameraClamp.ZOOM_MIN, CameraClamp.ZOOM_MAX, value]}
+			out[key] = z
+			continue
 		if key == "fog_style":
 			if FogStyle.parse(value) < 0:
 				return {"error": "fog_style must be mist, chart or storm, got '%s'" % value}
@@ -78,8 +88,6 @@ static func parse_args(args: PackedStringArray) -> Dictionary:
 		if not value.is_valid_int() or value.length() > 9:
 			return {"error": "%s must be a whole number, got '%s'" % [key, value]}
 		var number: int = int(value)
-		if key == "zoom" and (number < 1 or number > 4):
-			return {"error": "zoom must be 1 to 4, got %d" % number}
 		if key == "speed" and (number < 1 or number > VoyageRunner.MAX_STEPS_PER_FRAME):
 			return {"error": "speed must be 1 to %d, got %d" % [VoyageRunner.MAX_STEPS_PER_FRAME, number]}
 		if key == "start_tick" and (number < 0 or value.begins_with("+")):

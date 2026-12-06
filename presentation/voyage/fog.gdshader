@@ -17,7 +17,10 @@ uniform float noise_amount : hint_range(0.0, 0.2) = 0.04;  // subtle mist grain
 varying vec4 tint;  // vertex colour incl. modulate (COLOR in fragment() also has the texture)
 
 float hash21(vec2 p) {
-	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+	// Sin-free hash (keeps precision on mobile and web GPUs).
+	vec3 q = fract(vec3(p.xyx) * 0.1031);
+	q += dot(q, q.yzx + 33.33);
+	return fract((q.x + q.y) * q.z);
 }
 
 // Bilinear value noise with smoothstep weights: no visible grid.

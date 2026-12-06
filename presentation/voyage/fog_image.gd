@@ -8,7 +8,7 @@ extends RefCounted
 const FOG_ALPHA: float = 1.0
 
 var margin: int = 0
-## RGB of the fogged pixels (the world fog colours in the shader instead).
+## RGB of the fogged pixels (constructor argument; the world fog is coloured in the shader).
 var tint: Color = Color.BLACK
 var image: Image
 var texture: ImageTexture
@@ -20,7 +20,9 @@ var _height: int = 0
 var _last_fog: PackedByteArray = PackedByteArray()
 
 
-func _init(map_width: int = 1, map_height: int = 1, new_margin: int = 0) -> void:
+func _init(map_width: int = 1, map_height: int = 1, new_margin: int = 0,
+		new_tint: Color = Color.BLACK) -> void:
+	tint = new_tint
 	_width = map_width
 	_height = map_height
 	margin = new_margin

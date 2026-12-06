@@ -2,6 +2,10 @@ extends GutTest
 ## FogStyle: name parsing and the colour of each style.
 
 
+func after_each() -> void:
+	FogStyle.current = FogStyle.DEFAULT
+
+
 func test_parse_reads_each_style_name_in_any_case() -> void:
 	assert_eq(FogStyle.parse("mist"), FogStyle.Kind.MIST)
 	assert_eq(FogStyle.parse("Chart"), FogStyle.Kind.CHART)
@@ -28,6 +32,7 @@ func test_styles_have_distinct_colours() -> void:
 
 
 func test_fog_layer_material_uses_the_current_style_colour() -> void:
+	FogStyle.current = FogStyle.Kind.STORM
 	var layer := FogLayer.new()
 	add_child_autofree(layer)
 	var runner := VoyageRunner.new()
@@ -37,7 +42,8 @@ func test_fog_layer_material_uses_the_current_style_colour() -> void:
 	layer.bind(runner)
 	var mat := layer.sprite().material as ShaderMaterial
 	var c: Color = mat.get_shader_parameter("fog_color")
-	assert_eq(c.to_html(false), FogStyle.color_of(FogStyle.current).to_html(false))
+	assert_eq(c.to_html(false), "2e3b4e")
+	assert_eq(mat.get_shader_parameter("noise_amount"), FogStyle.noise_of(FogStyle.Kind.STORM))
 
 
 func test_hud_buttons_use_the_panel_fill_and_border() -> void:
@@ -49,3 +55,6 @@ func test_hud_buttons_use_the_panel_fill_and_border() -> void:
 	assert_eq(normal.border_color, PanelStyle.BORDER)
 	var hover := button.get_theme_stylebox("hover") as StyleBoxFlat
 	assert_ne(hover.bg_color, PanelStyle.FILL)
+	var pressed := button.get_theme_stylebox("pressed") as StyleBoxFlat
+	assert_lt(pressed.bg_color.get_luminance(), PanelStyle.FILL.get_luminance())
+	assert_true(button.get_theme_stylebox("focus") is StyleBoxEmpty)

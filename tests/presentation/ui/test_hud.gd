@@ -206,7 +206,8 @@ func test_minimap_ignores_emulated_mouse_events() -> void:
 func test_minimap_keeps_the_map_aspect() -> void:
 	var size: Vector2 = _hud.minimap.custom_minimum_size
 	assert_eq(size.x, 220.0)
-	assert_almost_eq(size.x / size.y, 3.0, 0.05)
+	var inner: Vector2 = size - Vector2.ONE * 2.0 * Minimap.FRAME
+	assert_almost_eq(inner.x / inner.y, 3.0, 0.05)
 
 
 func test_toast_layer_shows_a_label_that_frees_itself() -> void:
@@ -410,3 +411,33 @@ func test_a_real_drag_from_the_map_across_the_minimap_leaves_the_camera_alone() 
 	_mouse(sub, false, target)
 	await wait_process_frames(2)
 	assert_gt((s["voyage"] as Voyage).get_state().pending.size(), 0, "a map tap still orders")
+
+
+func after_each() -> void:
+	FogStyle.current = FogStyle.DEFAULT
+
+
+func test_minimap_fog_uses_the_current_style_colour() -> void:
+	FogStyle.current = FogStyle.Kind.CHART
+	var hud := VoyageHud.new()
+	add_child_autofree(hud)
+	hud.setup(_runner, _view)
+	var state: VoyageState = _runner.voyage.get_state()
+	state.get_captain(_runner.player_captain_id).fog.fill(0)
+	hud.minimap._refresh()
+	var px: Color = hud.minimap.fog_image().get_pixel(5, 3)
+	assert_eq(px.to_html(false), "d9c9a3")
+	assert_eq(px.a8, 255)
+
+
+func test_hud_panels_and_buttons_use_the_panel_style() -> void:
+	var recentre := _hud.recentre_button.get_theme_stylebox("normal") as StyleBoxFlat
+	assert_eq(recentre.bg_color, PanelStyle.FILL)
+	assert_eq(recentre.border_color, PanelStyle.BORDER)
+	var found: int = 0
+	for node: Node in _hud.find_children("*", "PanelContainer", true, false):
+		var box := (node as PanelContainer).get_theme_stylebox("panel") as StyleBoxFlat
+		assert_eq(box.bg_color, PanelStyle.FILL)
+		assert_eq(box.border_color, PanelStyle.BORDER)
+		found += 1
+	assert_eq(found, 3)
