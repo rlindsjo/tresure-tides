@@ -12,7 +12,7 @@ const SAND: Color = Color("e0cf8a")
 const GRASS: Color = Color("5a9a45")
 const ROCK: Color = Color("77777a")
 const BACKGROUND: Color = Color(0.03, 0.04, 0.08, 0.9)
-const BORDER: Color = Color(0.85, 0.9, 1.0, 0.6)
+const BORDER: Color = PanelStyle.BORDER
 const VIEW_OUTLINE: Color = Color(1, 1, 1, 0.95)
 const TREASURE: Color = Color("ff3b30")
 
@@ -38,6 +38,7 @@ func setup(new_runner: VoyageRunner, new_camera: VoyageCamera) -> void:
 	_rect = MinimapGeometry.map_rect(_map_tiles, size)
 	_terrain = ImageTexture.create_from_image(_terrain_image(map))
 	_fog = FogImage.new(map.width, map.height, 0)
+	_fog.tint = FogStyle.color_of(FogStyle.current)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	runner.ticked.connect(_on_ticked)

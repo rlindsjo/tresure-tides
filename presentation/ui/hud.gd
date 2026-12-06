@@ -8,10 +8,9 @@ extends CanvasLayer
 
 signal new_voyage_requested
 
-const MARGIN: float = 12.0
+const MARGIN: float = PanelStyle.SCREEN_MARGIN
 const BUTTON_SIZE: Vector2 = Vector2(176.0, 64.0)
 const ICON_SIZE: float = 40.0
-const PANEL_COLOR: Color = Color(0.04, 0.07, 0.14, 0.72)
 const FONT_SIZE: int = 22
 
 var runner: VoyageRunner
@@ -195,11 +194,7 @@ func _show_ranking(rows: Array[Dictionary]) -> void:
 
 func _panel(root: Control) -> PanelContainer:
 	var panel := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = PANEL_COLOR
-	style.set_corner_radius_all(8)
-	style.set_content_margin_all(8)
-	panel.add_theme_stylebox_override("panel", style)
+	panel.add_theme_stylebox_override("panel", PanelStyle.make())
 	root.add_child(panel)
 	return panel
 

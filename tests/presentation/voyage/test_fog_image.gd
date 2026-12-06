@@ -23,6 +23,11 @@ func test_fog_colour_is_black() -> void:
 	assert_eq([b[0], b[1], b[2]], [0, 0, 0])
 
 
+func test_fog_colour_follows_the_given_colour() -> void:
+	var b: PackedByteArray = FogImage.bytes_for(PackedByteArray([0]), 1, 1, 0, Color("8fa3b3"))
+	assert_eq([b[0], b[1], b[2], b[3]], [0x8f, 0xa3, 0xb3, 255])
+
+
 func test_margin_is_fully_fogged_and_offsets_the_map() -> void:
 	var b: PackedByteArray = FogImage.bytes_for(PackedByteArray([1]), 1, 1, 2)
 	assert_eq(b.size(), 5 * 5 * 4)
