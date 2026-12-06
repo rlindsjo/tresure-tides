@@ -25,7 +25,7 @@ func test_shore_party_walks_from_the_boat_to_the_target() -> void:
 	ship.action_total_ticks = 100
 	ship.action_tile = Vector2i(4, 1)
 	ship.action_progress_ticks = 30
-	assert_eq(CrewTrip.shore_offset(state, ship), Vector2(BoatTrip.SHORE_REACH_TILES, 0.0))
+	assert_eq(CrewTrip.shore_offset(state, ship), Vector2(BoatTrip.SAND_EDGE_TILES - BoatTrip.BOW_TILES, 0.0))
 	ship.action_progress_ticks = 50
 	assert_eq(CrewTrip.shore_offset(state, ship), Vector2(2.0, 0.0))
 	ship.action_progress_ticks = 10

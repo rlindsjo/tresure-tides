@@ -44,7 +44,7 @@ func test_offset_points_from_ship_to_the_action_tile() -> void:
 	ship.action_progress_ticks = 20
 	var off: Variant = BoatTrip.offset(state, ship)
 	assert_not_null(off)
-	assert_eq(off, Vector2(BoatTrip.SHORE_REACH_TILES, 0.0))
+	assert_eq(off, Vector2(BoatTrip.SAND_EDGE_TILES - BoatTrip.BOW_TILES, 0.0))
 	ship.action_progress_ticks = 0
 	assert_eq(BoatTrip.offset(state, ship), Vector2.ZERO)
 
@@ -68,3 +68,20 @@ func test_boat_turns_around_on_the_return_leg() -> void:
 	assert_almost_eq(out, 0.0, 0.001)
 	assert_almost_eq(absf(back), PI, 0.001)
 	assert_almost_eq(BoatTrip.heading(Vector2(0, 3), true), -PI / 2.0, 0.001)
+
+
+func test_landing_offset_straight_stops_with_the_bow_at_the_sand_edge() -> void:
+	var off: Vector2 = BoatTrip.landing_offset(Vector2(3.0, 0.0))
+	assert_almost_eq(off.x + BoatTrip.BOW_TILES, BoatTrip.SAND_EDGE_TILES, 0.001)
+	assert_almost_eq(off.y, 0.0, 0.001)
+
+
+func test_landing_offset_diagonal_keeps_direction_and_goes_further() -> void:
+	var off: Vector2 = BoatTrip.landing_offset(Vector2(3.0, 3.0))
+	assert_almost_eq(off.x, off.y, 0.001)
+	assert_gt(off.length(), BoatTrip.landing_offset(Vector2(3.0, 0.0)).length())
+
+
+func test_landing_offset_never_passes_the_target() -> void:
+	assert_eq(BoatTrip.landing_offset(Vector2(0.2, 0.0)), Vector2(0.2, 0.0))
+	assert_eq(BoatTrip.landing_offset(Vector2.ZERO), Vector2.ZERO)
