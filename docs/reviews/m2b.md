@@ -4,3 +4,12 @@ Every task is reviewed by an Opus agent that did not write it. Severity:
 blocker, should-fix, nit. Spec: `docs/specs/m2b.md`.
 
 ## T1 Ship ids and per-ship orders
+### Round 1 (Opus reviewer): approve, no blockers; 769/769; 9 mutation probes, 8 caught
+Per-captain replay results checked unchanged against main (basic loop 25/1, 15/3, 15/3, 18/2; generated 10/3, 19/1, 10/3, 17/2). Narrowed to correctness, determinism and edge cases at the owner's request.
+| # | Severity | Finding | Outcome |
+|---|---|---|---|
+| 1 | should-fix | Unknown-captain test also left a captain shipless, so removing the unknown-captain check went uncaught | Sent back: third ship pointed at captain 77 |
+| 2 | should-fix | `_fleet_is_valid` accepted ids <= 0 and a ship id equal to a captain id | Sent back: start at 0, reject shared ids, tests |
+| 3 | nit | Non-ship rejection's ship_id -1 unasserted | Sent back |
+| 4 | note | Presentation still keyed by captain id (runner smoothing, ship views, toasts, HUD, route, minimap, input) | For T3/T4 |
+### Round 2: all fixed (771/771). Orchestrator checked the fix diff; merged; tools/test.sh passes on main.
