@@ -6,6 +6,7 @@ Newest first. One entry per decision: date, decision, reason, who decided.
 - Vision becomes an octagon of radius 5.5 (flat sides facing up, down, left and right) for both fog and rival visibility. Reason: the owner still saw spikes on the circle's edge and asked for a straighter edge. Decided by: owner.
 - Tapping the minimap moves the camera to that spot on the map (the camera stops following; Recentre brings it back). The whole-map overview opened from the minimap is removed. Reason: the owner expected the tap to go there, not open a "medium map". Decided by: owner.
 - Home islands become proper islands with grass inside them: about 12 to 18 tiles instead of 3 to 5 sand tiles. Reason: a tiny islet as a home port felt wrong; small islands and reefs elsewhere stay. Decided by: owner (size chosen by orchestrator).
+- Home island implementation: docks move to 6-8 tiles from each edge (were 4-6) so the corner side of the dock holds a 12-18 tile island with grass inside; home-island rock chance is 0 so grass is guaranteed (at least 2 tiles, retried up to 30 times per island). Map sizes unchanged. The generated replay was re-recorded with `--generated` (its script follows the new map's sites). Reason: smallest change that fits an island with an interior. Decided by: implementer.
 - All art stays a placeholder that can be swapped later; it lives only in `presentation/`. Decided by: owner.
 
 ## 2026-12-05 Agent scripts must fail closed

@@ -2,7 +2,7 @@ extends GutTest
 
 const SEEDS: Array[int] = [1, 2, 3, 42, 777, 2024]
 ## A seed whose first candidate is rejected (found by scanning seeds).
-const RETRY_SEED: int = 463
+const RETRY_SEED: int = 545
 const RETRY_CAPTAINS: int = 3
 
 
