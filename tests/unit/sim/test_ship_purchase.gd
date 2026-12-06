@@ -85,7 +85,7 @@ func test_valid_purchase_spends_the_price_and_places_the_ship_north_of_the_dock(
 	assert_eq(evs.size(), 1)
 	assert_eq(evs[0].tick, 0)
 	assert_eq(evs[0].data, {"captain_id": 1, "ship_id": 5, "buyer_ship_id": BUYER,
-		"island_id": 1, "price": 10, "cell": Vector2i(5, 7)})
+		"island_id": 1, "price": 10, "cell": [5, 7]})
 	assert_eq(_reasons(events), [])
 
 
@@ -131,7 +131,7 @@ func test_second_purchase_gets_the_next_id_and_cell() -> void:
 	var events: Array[GameEvent] = _buy_now(v)
 	var evs: Array[GameEvent] = SimHelpers.of_type(events, ShipPurchase.EVENT_SHIP_BOUGHT)
 	assert_eq(evs[0].data["ship_id"], 6)
-	assert_eq(evs[0].data["cell"], Vector2i(6, 8), "north is taken, so east")
+	assert_eq(evs[0].data["cell"], [6, 8], "north is taken, so east")
 
 
 # --- placement ---------------------------------------------------------------

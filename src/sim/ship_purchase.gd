@@ -60,7 +60,7 @@ static func buy(state: VoyageState, buyer: Ship, events: Array[GameEvent]) -> St
 	state.ships.append(ship)  # the new id is the largest, so the order holds
 	events.append(GameEvent.make(EVENT_SHIP_BOUGHT, state.tick,
 		{"captain_id": ship.captain_id, "ship_id": ship.id, "buyer_ship_id": buyer.id,
-			"island_id": island_id, "price": FleetRules.SHIP_PRICE, "cell": cell}))
+			"island_id": island_id, "price": FleetRules.SHIP_PRICE, "cell": [cell.x, cell.y]}))
 	return ""
 
 
