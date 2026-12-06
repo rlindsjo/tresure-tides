@@ -3,6 +3,7 @@
 Open questions first. When answered, move the question to "Answered" with the answer, and record the outcome in `decisions.md`.
 
 ## Open
+- Vision shape (owner still sees spikes, 2026-12-06): with a whole-number radius the revealed tiles have a lone tip tile in each straight direction, for a circle or an octagon alike. Options: a) circle radius 5.5 (flat 5-tile sides, vision half a tile larger); b) octagon radius 5.5 (flat 3-tile sides, slightly smaller area); c) keep circle 5.0 and rely on the fog shader. Recommendation: a.
 - Fog ideas, to decide after Playtest 1 (owner wants to see the plain fog first, 2026-12-05):
   - A wider see-through fog edge (1 to 2 tiles of partly transparent fog beyond vision); presentation only.
   - A spyglass pickup that widens vision for a while or reveals one area (simulation rule, like bottles; M4?).
