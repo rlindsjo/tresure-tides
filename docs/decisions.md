@@ -4,6 +4,10 @@ Newest first. One entry per decision: date, decision, reason, who decided.
 
 Implementation choices of finished milestones (M0, M1 tasks) are in `decisions-archive.md`; search it when a detail is needed.
 
+## 2026-12-06 Token-saving workflow (owner)
+- `docs/status.md` is the orchestrator's starting point; finished milestones' implementation choices move to `decisions-archive.md`; the kickoff reads only the needed parts of `design.md`; a fresh session per milestone; findings go back to the same implementer; reports under 40 lines; full reviews with mutation probes for `src/` rules, lightweight blocker-only reviews for presentation, tools and docs. Reason: the orchestrator's context and cold agent starts were the main token costs; reviews and green tests stay mandatory. Decided by: owner (orchestrator's proposal).
+- M2b T4 and T5 run as one task. Reason: closely linked, saves one agent start-up. Decided by: orchestrator.
+
 ## 2026-12-06 Shore loot, new milestone M2c (owner)
 - New milestone M2c Shore loot between M2b and M3. Reason: the AI (M3) must score loot where it really lies, and balance should not be done twice; Playtest 1b then covers fleet and shore loot together. Decided by: owner.
 - Land loot is fetched from the shore: wood crates and wrecks lie on beach sand at the water's edge; the ship stops on the sea beside them while a small boat fetches the loot. Treasure may lie inland; a boat lands the crew on the nearest beach and they walk to the X, dig and walk back, so inland spots take longer. A boat also rows ashore to raise a claim flag. Fish stay as floating crates at sea, collected by sailing over them. Reason: realism, and the sea is left for sailing, fighting and fishing. Decided by: owner.
