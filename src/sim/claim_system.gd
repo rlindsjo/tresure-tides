@@ -27,7 +27,8 @@ static func run(state: VoyageState, events: Array[GameEvent]) -> void:
 		if claim.owner == ship.captain_id:
 			ship.clear_order()
 			ship.clear_action()
-		elif ship.advance_action(Ship.ActionKind.CLAIM, claim.island_id) >= CLAIM_TICKS:
+		elif ship.advance_action(Ship.ActionKind.CLAIM, claim.island_id,
+			CLAIM_TICKS) >= CLAIM_TICKS:
 			var previous: int = claim.owner
 			claim.owner = ship.captain_id
 			claim.next_income_tick = state.tick + IncomeSystem.PERIOD_TICKS

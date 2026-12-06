@@ -10,20 +10,18 @@ func _voyage(points: Array[Vector2i], docks: Array[Vector2i] = [Vector2i(0, 1)] 
 	return Voyage.create(m, 1, 60.0, classes)
 
 
-func test_every_crate_point_starts_with_a_crate_of_a_valid_kind() -> void:
+func test_every_crate_point_starts_with_a_fish_crate() -> void:
 	var pts: Array[Vector2i] = []
 	for x: int in range(2, 12):
 		pts.append(Vector2i(x, 0))
 	var s: VoyageState = _voyage(pts).get_state()
 	assert_eq(s.crates.size(), 10)
-	var kinds: Dictionary = {}
 	for i: int in s.crates.size():
 		assert_eq(s.crates[i].id, i)
 		assert_eq(s.crates[i].tile, pts[i])
+		assert_eq(s.crates[i].landing, pts[i])
 		assert_true(s.crates[i].is_present())
-		assert_true(Cargo.KINDS.has(s.crates[i].kind))
-		kinds[s.crates[i].kind] = true
-	assert_eq(kinds.size(), 2, "both kinds appear among 10 crates for this seed")
+		assert_eq(s.crates[i].kind, "fish")
 
 
 func test_ship_on_a_crate_cell_collects_it() -> void:
@@ -38,6 +36,7 @@ func test_ship_on_a_crate_cell_collects_it() -> void:
 	assert_eq(got[0].tick, 0)
 	assert_eq(got[0].data["crate_id"], 0)
 	assert_eq(got[0].data["kind"], kind)
+	assert_eq(got[0].data["fetched"], false)
 
 
 func test_ship_one_cell_away_does_not_collect() -> void:
@@ -95,17 +94,6 @@ func test_crate_respawning_under_a_ship_is_collected_the_next_tick() -> void:
 	v.step()  # tick 301
 	assert_eq(ship.cargo.size(), 1)
 
-
-func test_respawn_kinds_come_from_the_simulation_rng() -> void:
-	var kinds: Array[String] = []
-	for run: int in 2:
-		var v: Voyage = _voyage([Vector2i(5, 1)] as Array[Vector2i])
-		SimHelpers.put(v, 1, Vector2i(5, 1))
-		v.step()
-		SimHelpers.put(v, 1, Vector2i(0, 1))
-		SimHelpers.step_n(v, 300)
-		kinds.append(v.get_state().crates[0].kind)
-	assert_eq(kinds[0], kinds[1])
 
 
 func test_lower_captain_id_takes_a_contested_crate() -> void:

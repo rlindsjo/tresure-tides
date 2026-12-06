@@ -57,24 +57,37 @@ static func map(rows: Array[String], docks: Array[Vector2i]) -> SeaMap:
 	return m
 
 
+## `landing` defaults to the tile itself (a ship stops on the wreck's tile).
 static func wreck_site(id: int, tile: Vector2i, cargo: Array[String], gold: int = 0,
-		piece: bool = false) -> WreckSite:
+		piece: bool = false, landing: Vector2i = Ship.NO_CELL) -> WreckSite:
 	var w := WreckSite.new()
 	w.id = id
 	w.tile = tile
-	w.landing = tile
+	w.landing = tile if landing == Ship.NO_CELL else landing
 	w.cargo = cargo
 	w.gold = gold
 	w.map_piece = piece
 	return w
 
 
-static func treasure_site(id: int, tile: Vector2i, access: Vector2i) -> TreasureSite:
+## The beach defaults to the tile (walk 0), so the dig takes the base time.
+static func treasure_site(id: int, tile: Vector2i, access: Vector2i,
+		walk_tiles: int = 0) -> TreasureSite:
 	var t := TreasureSite.new()
 	t.id = id
 	t.tile = tile
 	t.access = access
+	t.beach = tile
+	t.walk_tiles = walk_tiles
 	return t
+
+
+static func beach_crate_site(id: int, tile: Vector2i, landing: Vector2i) -> BeachCrateSite:
+	var b := BeachCrateSite.new()
+	b.id = id
+	b.tile = tile
+	b.landing = landing
+	return b
 
 
 static func harbour(id: int, tile: Vector2i, dock: Vector2i) -> IslandSite:

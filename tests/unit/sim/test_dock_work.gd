@@ -4,11 +4,12 @@ extends GutTest
 const SLOOP: int = ShipClass.Kind.SLOOP
 
 
-func _home_beside_wreck() -> Voyage:
+## The wreck's landing is the home dock unless another one is given.
+func _home_beside_wreck(landing: Vector2i = Vector2i(0, 0)) -> Voyage:
 	var m: SeaMap = SimHelpers.map(SimHelpers.empty_sea(8, 4),
 		[Vector2i(0, 0), Vector2i(7, 3)] as Array[Vector2i])
 	m.wrecks = [SimHelpers.wreck_site(1, Vector2i(1, 1),
-		["wood", "wood", "wood", "wood"] as Array[String], 2)] as Array[WreckSite]
+		["wood", "wood", "wood", "wood"] as Array[String], 2, false, landing)] as Array[WreckSite]
 	return Voyage.create(m, 1, 60.0, [SLOOP, SLOOP] as Array[int])
 
 
@@ -56,7 +57,7 @@ func test_salvage_in_progress_yields_when_the_ship_picks_up_something_at_home() 
 
 
 func test_ship_away_from_home_salvages_even_when_carrying_things() -> void:
-	var v: Voyage = _home_beside_wreck()
+	var v: Voyage = _home_beside_wreck(Vector2i(2, 1))
 	var ship: Ship = SimHelpers.put(v, 1, Vector2i(2, 1))
 	ship.purse = 3
 	SimHelpers.step_n(v, 60)
