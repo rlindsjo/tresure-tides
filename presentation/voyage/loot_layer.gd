@@ -9,6 +9,8 @@ extends Node2D
 const CRATE_TILES: float = 0.78
 const WRECK_TILES: float = 1.0
 const TREASURE_TILES: float = 0.8
+## Tilt (radians) of a beached wreck.
+const WRECK_TILT: float = 0.6
 ## Flags are drawn this many tiles tall (pole foot on the cell centre).
 const FLAG_TILES: float = 0.9
 ## Pier under a home dock flag, in tiles.
@@ -78,7 +80,11 @@ func _make(item: Dictionary) -> Node2D:
 					func(c: Crate) -> bool: return c.id == item["id"])[0]
 			return _sprite(art.crate_texture(crate.kind), CRATE_TILES)
 		LootVisibility.WRECK:
-			return _sprite(art.wreck_texture(), WRECK_TILES)
+			# Lying on its side on the sand: tilted and weathered.
+			var wreck: Sprite2D = _sprite(art.wreck_texture(), WRECK_TILES)
+			wreck.rotation = WRECK_TILT
+			wreck.modulate = Color(0.8, 0.75, 0.7)
+			return wreck
 		LootVisibility.TREASURE:
 			return _sprite(art.treasure_texture(), TREASURE_TILES)
 		LootVisibility.CLAIM:
