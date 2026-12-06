@@ -29,3 +29,17 @@ Round 2 (same reviewer): 1-8 resolved. New:
 | 9 | med | T2 moves wrecks onto sand but the `wreck.landing` reveal fix sat in T3, breaking map pieces and `m2b_fleet` between merges | Fixed: reveal fix and its test moved to T2; `m2b_fleet` added to T2's re-record list |
 | 10 | low | Shared-landing fallback mixed a placement rule with sim priority | Fixed: placer never emits shared landings; sim order is defensive only |
 Verified by the orchestrator (grep); approved.
+
+## M2c-T2 Map generation (full-opus, loop round)
+
+Round 1 (Opus). Mutation probes: shared landing, max walk, reveal from landing, home-island crates and crates on site tiles were all killed; tie order and landing order survived.
+
+| # | Sev | Finding | Outcome |
+|---|-----|---------|---------|
+| 1 | major | Tie rule "lowest y then x" only tested on one row; x-before-y mutation survived | Fixed: cross-row tie test in `test_treasure_options.gd` |
+| 2 | major | Landing N,E,S,W order untested (caught only by a pinned retry seed) | Fixed: new `test_beach_scan.gd` |
+| 3 | minor | `beach_scan.gd`, `treasure_options.gd` had no mirrored test files | Fixed: both added |
+| 4 | minor | Treasure beach picked at move time, not re-picked after the climb | Fixed: `_repick_treasure_beaches` after balancing, kept only if layout and fairness hold |
+| 5 | nit | Validator does not reject wreck tiles outside `map.islands` | Skipped (not in spec; generator test covers it) |
+
+Round 2 (Opus): all probes killed, 929 tests green; merge. Nit: re-pick is single-pass in spot order; recorded as the accepted reading in decisions.md.
