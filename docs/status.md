@@ -66,3 +66,4 @@ See `docs/questions.md` (Open). None block M2b.
 - The claim stays 3 s; the boat is drawn only. Details of every M2c look are in `decisions.md` 2026-12-06 (Shore loot).
 - M2c-T8b done (988 tests, Sonnet review approve): `BoatTrip.is_returning/heading` flip the boat by PI on the return leg. Boundary tests skipped (nit).
 - M2c-T8c done (989 tests, Sonnet review approve, 1 nit skipped): fish bob 0.15 tiles, drift 0.2 tiles and tail wiggle (rotation), all from time and key hash (`LootLayer.fish_drift/fish_wiggle`).
+- Stretch idea (owner, 2026-12-06, not scheduled): when a boat unloads at the home mooring, crates appear on the outer pier piece and fade after a while to make room for the next unload. Presentation only, driven by the existing banking/unload event; no `src/` change expected. Ask the owner before scheduling.
