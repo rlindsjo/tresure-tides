@@ -17,7 +17,9 @@ var _path: Array[Vector2i] = []
 func setup(runner: VoyageRunner, ship_id: int) -> void:
 	_runner = runner
 	_ship_id = ship_id
-	z_index = 1
+	# Above the known-treasure X (Z_KNOWN_TREASURE), or the X hides the digger.
+	# Relative to ShipView, which sits at Z_SHIPS + 1.
+	z_index = ViewConstants.Z_KNOWN_TREASURE - ViewConstants.Z_SHIPS
 	visible = false
 
 

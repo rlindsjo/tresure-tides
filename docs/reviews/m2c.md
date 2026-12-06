@@ -112,3 +112,6 @@ Round 1 (Sonnet): presentation only, no `src/` change; 987 tests green; verdict 
 
 ## M2c-T8e (light-sonnet)
 - Round 1: approve. Nits skipped: flag overlaps the pier join (check in T9 capture); pier toward rock/grass is fine; child-count test does not pin rotation.
+
+## M2c-T10 crew dig capture (light-sonnet, inline by orchestrator)
+- Finding (fixed): `CrewView` z (22) sat below the known-treasure X (35), so the digging crew were hidden under the X. Now `Z_KNOWN_TREASURE - Z_SHIPS` relative to ShipView (absolute 36). Presentation only; 999 tests pass.
