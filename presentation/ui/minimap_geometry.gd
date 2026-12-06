@@ -17,10 +17,6 @@ static func tile_to_point(tile: Vector2, map_tiles: Vector2i, rect: Rect2) -> Ve
 	return rect.position + tile / Vector2(map_tiles) * rect.size
 
 
-static func point_to_tile(point: Vector2, map_tiles: Vector2i, rect: Rect2) -> Vector2:
-	return (point - rect.position) / rect.size * Vector2(map_tiles)
-
-
 ## The camera's view rectangle (tile units) on the minimap, cut to the map.
 static func view_rect(view_tiles: Rect2, map_tiles: Vector2i, rect: Rect2) -> Rect2:
 	var a: Vector2 = tile_to_point(view_tiles.position, map_tiles, rect)

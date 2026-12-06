@@ -35,6 +35,7 @@ func setup(new_runner: VoyageRunner, new_camera: VoyageCamera) -> void:
 	_rect = MinimapGeometry.map_rect(_map_tiles, size)
 	_terrain = ImageTexture.create_from_image(_terrain_image(map))
 	_fog = FogImage.new(map.width, map.height, 0)
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	runner.ticked.connect(_on_ticked)
 	_refresh()
@@ -102,14 +103,29 @@ func _draw_item(item: Dictionary) -> void:
 			draw_line(at - Vector2(4, -4), at + Vector2(4, -4), TREASURE, 2.0)
 
 
+## Ships drawn: the player's and rivals within its vision.
+func shown_ships() -> Array[Ship]:
+	return Visibility.visible_ships(runner.voyage.get_state(), runner.player_captain_id)
+
+
+## Loot items drawn (claims, treasure X ...), as LootVisibility gives them.
+func shown_items() -> Array[Dictionary]:
+	return _items
+
+
+## The fog image (alpha 255 where unexplored), drawn over the terrain.
+func fog_image() -> Image:
+	return _fog.image
+
+
 func _draw_ships(state: VoyageState) -> void:
-	for ship: Ship in Visibility.visible_ships(state, runner.player_captain_id):
+	for ship: Ship in shown_ships():
 		var captain: Captain = state.get_captain(ship.captain_id)
 		var color: Color = ViewConstants.slot_color(captain.slot if captain != null else 0)
 		var at: Vector2 = _point(runner.smoothed_position(ship.captain_id))
 		var is_player: bool = ship.captain_id == runner.player_captain_id
-		draw_circle(at, 5.0 if is_player else 4.0, Color.WHITE if is_player else Color.BLACK)
-		draw_circle(at, 3.5 if is_player else 2.5, color)
+		draw_circle(at, 7.0 if is_player else 6.0, Color.WHITE)
+		draw_circle(at, 4.5 if is_player else 3.5, color)
 
 
 func _point(tile: Vector2) -> Vector2:

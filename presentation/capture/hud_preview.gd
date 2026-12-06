@@ -34,10 +34,6 @@ func _ready() -> void:
 	var hud := VoyageHud.new()
 	add_child(hud)
 	hud.setup(_runner, _view)
-	# Preview only: let the player know a treasure spot so the X shows through fog.
-	var player: Captain = state.get_captain(_runner.player_captain_id)
-	if not state.treasure.is_empty():
-		player.known_treasure.append(state.treasure[0].id)
 	_send_sail(_nearest_crate(state))
 	_runner.ticked.connect(_on_ticked)
 

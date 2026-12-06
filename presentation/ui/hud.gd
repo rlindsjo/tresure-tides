@@ -9,7 +9,9 @@ extends CanvasLayer
 signal new_voyage_requested
 
 const MARGIN: float = 12.0
-const BUTTON_SIZE: Vector2 = Vector2(176.0, 56.0)
+const BUTTON_SIZE: Vector2 = Vector2(176.0, 64.0)
+## Pixels the overview keeps free at the top: the ranking panel and its margin.
+const OVERVIEW_INSET_TOP: float = 172.0
 const ICON_SIZE: float = 40.0
 const PANEL_COLOR: Color = Color(0.04, 0.07, 0.14, 0.72)
 const FONT_SIZE: int = 22
@@ -46,6 +48,7 @@ func setup(new_runner: VoyageRunner, new_view: VoyageView) -> void:
 	_build_status(root)
 	_build_buttons(root)
 	_build_minimap(root)
+	view.camera.overview_inset_top = OVERVIEW_INSET_TOP
 	toasts = ToastLayer.new()
 	toasts.name = "Toasts"
 	view.add_child(toasts)
@@ -147,7 +150,7 @@ func _show_cargo(slots: Array[String]) -> void:
 	_cargo_shown = slots
 	for child: Node in _cargo_row.get_children():
 		_cargo_row.remove_child(child)
-		child.queue_free()
+		child.free()
 	for slot: String in slots:
 		_cargo_row.add_child(_slot_icon(slot))
 
@@ -177,7 +180,7 @@ func _show_ranking(rows: Array[Dictionary]) -> void:
 	_ranking_shown = rows
 	for child: Node in _ranking_box.get_children():
 		_ranking_box.remove_child(child)
-		child.queue_free()
+		child.free()
 	for row: Dictionary in rows:
 		var line := HBoxContainer.new()
 		var swatch := ColorRect.new()

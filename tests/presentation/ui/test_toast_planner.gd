@@ -59,18 +59,14 @@ func test_order_rejected_says_cant_sail_there_at_the_ship() -> void:
 
 
 func test_wreck_salvaged_lists_gold_and_cargo() -> void:
-	var w := Wreck.new()
-	w.id = 3
-	w.tile = Vector2i(9, 5)
-	_state.wrecks.append(w)
 	var toasts: Array[Dictionary] = _plan([_event(SalvageSystem.EVENT_WRECK_SALVAGED,
 		{"captain_id": _player, "wreck_id": 3, "gold": 8, "cargo": ["wood", "fish", "wood"],
 			"map_piece": false})] as Array[GameEvent])
 	assert_eq(toasts[0]["text"], "Salvaged: 8 gold, 2 wood, 1 fish")
-	assert_eq(toasts[0]["tile"], Vector2(9.5, 5.5))
+	assert_eq(toasts[0]["tile"], _state.get_ship(_player).position)
 
 
-func test_treasure_dug_and_revealed_sit_on_the_spot() -> void:
+func test_treasure_revealed_sits_on_the_spot_and_dug_at_the_ship() -> void:
 	var spot := TreasureSpot.new()
 	spot.id = 2
 	spot.tile = Vector2i(12, 6)
@@ -82,16 +78,16 @@ func test_treasure_dug_and_revealed_sit_on_the_spot() -> void:
 	assert_eq(toasts.size(), 2)
 	assert_eq(toasts[0]["text"], "Treasure map!")
 	assert_eq(toasts[1]["text"], "Treasure! +50 gold")
-	assert_eq(toasts[1]["tile"], Vector2(12.5, 6.5))
+	assert_eq(toasts[0]["tile"], Vector2(12.5, 6.5))
+	assert_eq(toasts[1]["tile"], _state.get_ship(_player).position)
 
 
 func test_unknown_ids_give_no_toast_instead_of_crashing() -> void:
 	var toasts: Array[Dictionary] = _plan([
 		_event(CrateSystem.EVENT_CRATE_COLLECTED, {"captain_id": _player, "crate_id": 99, "kind": "wood"}),
-		_event(SalvageSystem.EVENT_WRECK_SALVAGED, {"captain_id": _player, "wreck_id": 99, "gold": 1, "cargo": []}),
 		_event(ClaimSystem.EVENT_ISLAND_CLAIMED, {"captain_id": _player, "island_id": 99, "previous_owner": -1}),
 	] as Array[GameEvent])
-	assert_true(toasts.is_empty())
+	assert_eq(toasts.size(), 0)
 
 
 func test_island_claimed_and_income_sit_at_the_dock() -> void:
@@ -151,3 +147,48 @@ func test_banking_done_without_items_gives_no_toast() -> void:
 	var toasts: Array[Dictionary] = _plan([_event(BankingSystem.EVENT_BANKING_DONE,
 		{"captain_id": _player})] as Array[GameEvent])
 	assert_true(toasts.is_empty())
+
+
+func test_voyage_end_shows_a_banking_sum_cut_short() -> void:
+	_state.tick = 10
+	_plan([_event(BankingSystem.EVENT_ITEM_BANKED,
+		{"captain_id": _player, "item": "gold", "amount": 4}, 10)] as Array[GameEvent])
+	var toasts: Array[Dictionary] = _plan([_event(TimerSystem.EVENT_VOYAGE_ENDED, {}, 11)] as Array[GameEvent])
+	assert_eq(toasts.size(), 1)
+	assert_eq(toasts[0]["text"], "Banked 4 gold")
+
+
+func test_voyage_end_without_banking_gives_no_toast() -> void:
+	assert_true(_plan([_event(TimerSystem.EVENT_VOYAGE_ENDED, {})] as Array[GameEvent]).is_empty())
+
+
+func _run_real(v: Voyage, ticks: int) -> Array[Dictionary]:
+	var planner := ToastPlanner.new()
+	var out: Array[Dictionary] = []
+	for i: int in ticks:
+		v.step()
+		out.append_array(planner.plan(v.get_state(), v.drain_events(), 1))
+	return out
+
+
+func test_real_sim_a_wreck_emptied_by_salvage_still_gives_a_toast() -> void:
+	var m: SeaMap = SimHelpers.map(SimHelpers.empty_sea(12, 3), [Vector2i(0, 1)] as Array[Vector2i])
+	m.wrecks = [SimHelpers.wreck_site(1, Vector2i(5, 1), ["wood"] as Array[String], 2)] as Array[WreckSite]
+	var v: Voyage = Voyage.create(m, 1, 60.0, [SLOOP] as Array[int])
+	var ship: Ship = SimHelpers.put(v, 1, Vector2i(6, 2))
+	var toasts: Array[Dictionary] = _run_real(v, 70)
+	assert_eq(v.get_state().wrecks.size(), 0, "the wreck was emptied and removed")
+	assert_eq(toasts.size(), 1)
+	assert_eq(toasts[0]["text"], "Salvaged: 2 gold, 1 wood")
+	assert_eq(toasts[0]["tile"], ship.position)
+
+
+func test_real_sim_a_banking_stop_gives_one_summed_toast() -> void:
+	var v: Voyage = SimHelpers.voyage(SimHelpers.empty_sea(20, 5),
+		[Vector2i(2, 2)] as Array[Vector2i], [SLOOP] as Array[int])
+	var ship: Ship = v.get_state().get_ship(1)
+	ship.cargo.append_array(["wood", "fish", "wood"])
+	ship.purse = 7
+	var toasts: Array[Dictionary] = _run_real(v, 80)
+	assert_eq(toasts.size(), 1)
+	assert_eq(toasts[0]["text"], "Banked 7 gold, 2 wood, 1 fish")

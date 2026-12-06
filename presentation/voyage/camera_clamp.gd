@@ -36,6 +36,17 @@ static func fit_zoom(map_tiles: Vector2i, view_px: Vector2) -> float:
 	return minf(view_px.x / world.x, view_px.y / world.y)
 
 
+## Overview zoom when `inset_top` px at the top of the view are kept free (HUD panels).
+static func overview_zoom(map_tiles: Vector2i, view_px: Vector2, inset_top: float) -> float:
+	return fit_zoom(map_tiles, view_px - Vector2(0.0, inset_top))
+
+
+## Camera centre (world px) that puts the map's middle in the free part of the view.
+static func overview_center(map_tiles: Vector2i, zoom: float, inset_top: float) -> Vector2:
+	var middle: Vector2 = Vector2(map_tiles) * float(ViewConstants.TILE_PX) * 0.5
+	return middle - Vector2(0.0, inset_top * 0.5) / zoom
+
+
 static func clamp_zoom(zoom: float) -> float:
 	return clampf(zoom, ZOOM_MIN, ZOOM_MAX)
 
