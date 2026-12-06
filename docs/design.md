@@ -96,7 +96,7 @@ A sloop crosses the largest map in about 18 seconds, so every trip home to bank 
 
 | Source | Yield | How |
 | --- | --- | --- |
-| Fish crate | 1 fish | Floats at sea; sail over it; respawns |
+| Fish | 1 fish | A patch of 2 to 3 fish bobbing in the water; sail over it; respawns |
 | Wood crate | 1 wood | On a beach; stop beside it while a boat fetches it; respawns |
 | Wreck | 2 to 4 cargo, some gold | Beached; stop beside it for 3 s while a boat salvages it |
 | Treasure spot | 5 gold | Revealed by map pieces and bottles; may lie inland: the crew rows ashore and walks to it, so inland spots take longer |
@@ -284,7 +284,7 @@ flowchart LR
 | M1 Simulation core | Map generation at full size, sailing at set speeds, loot, banking, timer, all headless | Unit, determinism and map-validity tests pass | None |
 | M2 Playable voyage | Map, ships and fog drawn; touch and mouse orders; minimap; HUD | A replayed voyage captures frames showing the ship sailing and collecting | Playtest 1: sailing feel, map size |
 | M2b Fleet | Several ships per captain in the simulation, buying ships at claimed harbour islands, ship selection and the ship strip | Unit, determinism and replay tests pass; a replayed voyage captures frames of a player buying and ordering a second ship | None (Playtest 1b after M2c) |
-| M2c Shore loot | Wood crates and wrecks on beaches, fish at sea, inland treasure reached on foot, boats and crew drawn for fetching, digging and claiming | Unit, map-validity, determinism and replay tests pass; a replayed voyage captures frames of a boat fetching beach loot and crew walking to treasure | Playtest 1b: fleet control and shore loot |
+| M2c Shore loot | Wood crates and wrecks on beaches, bobbing fish at sea, inland treasure reached on foot, boats and crew drawn for fetching, digging and claiming | Unit, map-validity, determinism and replay tests pass; a replayed voyage captures frames of a boat fetching beach loot and crew walking to treasure | Playtest 1b: fleet control and shore loot |
 | M3 Rivals and trade | Paint shots, fouling, merchant ships, port safety, 5 AI personalities, 3 difficulty levels | 200-voyage simulation per mode meets the balance targets | None |
 | M4 Full voyage | Events, catch-up, the three timed modes, end screen, sound | Replays cover every event; balance targets still met | Playtest 2: fun and readability |
 | M5 Harbour | Buildings, production, upgrades, chart choice, save and load | Save round-trip passes; a 20-session economy simulation reaches full upgrade in 5 to 8 hours | None |

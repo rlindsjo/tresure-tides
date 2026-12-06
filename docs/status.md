@@ -25,3 +25,4 @@ See `docs/questions.md` (Open). None block M2b.
 ## Notes for the next session
 - M2c spec must pick starting numbers for beach-crate fetch time and seconds per tile walked to inland treasure; log them as orchestrator choices for Playtest 1b.
 - The boat for claiming (M2c) is drawn only; the claim stays 3 s.
+- M2c: fish drawn in code as 2-3 bobbing fish instead of a crate (no fish in the pirate pack); rule unchanged.

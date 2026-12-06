@@ -11,6 +11,7 @@ Implementation choices of finished milestones (M0, M1 tasks) are in `decisions-a
 ## 2026-12-06 Shore loot, new milestone M2c (owner)
 - New milestone M2c Shore loot between M2b and M3. Reason: the AI (M3) must score loot where it really lies, and balance should not be done twice; Playtest 1b then covers fleet and shore loot together. Decided by: owner.
 - Land loot is fetched from the shore: wood crates and wrecks lie on beach sand at the water's edge; the ship stops on the sea beside them while a small boat fetches the loot. Treasure may lie inland; a boat lands the crew on the nearest beach and they walk to the X, dig and walk back, so inland spots take longer. A boat also rows ashore to raise a claim flag. Fish stay as floating crates at sea, collected by sailing over them. Reason: realism, and the sea is left for sailing, fighting and fishing. Decided by: owner.
+- Fish are drawn as 2 to 3 small fish bobbing and drifting in place (a fish-rich patch of water), not as a crate. The rule is unchanged: sail over the patch to take 1 fish; it respawns. The pirate pack has no fish, so they are drawn in code as placeholders (swappable art). Part of M2c. Decided by: owner (drawing approach: orchestrator).
 - Boats and crew are presentation only; the ship's stop timer is the simulation rule (real crew units no earlier than M7). Reason: much less work, same choices for the player. Decided by: owner (orchestrator's recommendation).
 - Partly salvaged wrecks still keep what did not fit (unchanged). Confirmed by: owner.
 
