@@ -38,6 +38,9 @@ func setup(new_runner: VoyageRunner, art: VoyageArt, new_ship_id: int) -> void:
 	var boat: BoatView = BoatView.new()
 	boat.setup(runner, ship_id)
 	add_child(boat)
+	var crew: CrewView = CrewView.new()
+	crew.setup(runner, ship_id)
+	add_child(crew)
 	refresh()
 
 
