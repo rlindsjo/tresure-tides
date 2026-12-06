@@ -137,6 +137,26 @@ func test_map_piece_reveals_the_sea_nearest_unknown_spot_to_the_salvager_only() 
 	assert_eq(v.get_state().wrecks.size(), 0, "the map piece was the only loot")
 
 
+func test_map_piece_from_beached_wreck_reveals_nearest_spot() -> void:
+	# The wreck lies on sand at (1,1); its landing is the sea cell (1,0). Measured
+	# from the sand tile every spot is unreachable by sea, from the landing the
+	# nearer spot (id 2) is found.
+	var rows: Array[String] = ["............", ".#..........", "............"]
+	var m: SeaMap = SimHelpers.map(rows, [Vector2i(0, 2)] as Array[Vector2i])
+	var wreck: WreckSite = SimHelpers.wreck_site(1, Vector2i(1, 1), [] as Array[String], 0, true)
+	wreck.landing = Vector2i(1, 0)
+	m.wrecks = [wreck] as Array[WreckSite]
+	m.treasure_spots = [SimHelpers.treasure_site(1, Vector2i(10, 1), Vector2i(10, 2)),
+		SimHelpers.treasure_site(2, Vector2i(4, 1), Vector2i(4, 2))] as Array[TreasureSite]
+	var v: Voyage = Voyage.create(m, 1, 60.0, [SLOOP] as Array[int])
+	SimHelpers.put(v, 1, Vector2i(1, 0))
+	var events: Array[GameEvent] = SimHelpers.run_events(v, 60)
+	var rev: Array[GameEvent] = SimHelpers.of_type(events, TreasureReveal.EVENT_TREASURE_REVEALED)
+	assert_eq(rev.size(), 1)
+	assert_eq(rev[0].data["spot_id"], 2)
+	assert_eq(v.get_state().get_captain(1).known_treasure, [2] as Array[int])
+
+
 func test_equally_near_spots_reveal_the_lower_id() -> void:
 	var v: Voyage = _voyage([SimHelpers.wreck_site(1, WRECK_CELL, [] as Array[String], 0, true)] as Array[WreckSite],
 		[SimHelpers.treasure_site(7, Vector2i(3, 0), Vector2i(3, 1)),

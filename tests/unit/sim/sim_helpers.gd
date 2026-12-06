@@ -62,6 +62,7 @@ static func wreck_site(id: int, tile: Vector2i, cargo: Array[String], gold: int 
 	var w := WreckSite.new()
 	w.id = id
 	w.tile = tile
+	w.landing = tile
 	w.cargo = cargo
 	w.gold = gold
 	w.map_piece = piece

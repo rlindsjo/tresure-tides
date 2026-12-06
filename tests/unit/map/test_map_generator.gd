@@ -2,7 +2,7 @@ extends GutTest
 
 const SEEDS: Array[int] = [1, 2, 3, 42, 777, 2024]
 ## A seed whose first candidate is rejected (found by scanning seeds).
-const RETRY_SEED: int = 1102
+const RETRY_SEED: int = 47
 const RETRY_CAPTAINS: int = 3
 
 
@@ -77,7 +77,8 @@ func test_counts_are_within_map_rules() -> void:
 		assert_between(m.islands.size(), MapRules.ISLANDS_MIN, MapRules.ISLANDS_MAX)
 		assert_between(harbours, MapRules.HARBOUR_ISLANDS_MIN, MapRules.HARBOUR_ISLANDS_MAX)
 		assert_between(m.wrecks.size(), MapRules.WRECKS_MIN, MapRules.WRECKS_MAX)
-		assert_between(m.crate_points.size(), MapRules.CRATE_POINTS_MIN, MapRules.CRATE_POINTS_MAX)
+		assert_between(m.crate_points.size(), MapRules.FISH_POINTS_MIN, MapRules.FISH_POINTS_MAX)
+		assert_between(m.beach_crates.size(), MapRules.BEACH_CRATES_MIN, MapRules.BEACH_CRATES_MAX)
 		assert_gte(pieces, 1, "seed %d has a map piece" % s)
 		assert_between(m.treasure_spots.size(), pieces + MapRules.TREASURE_EXTRA_MIN, pieces + MapRules.TREASURE_EXTRA_MAX)
 
@@ -202,14 +203,92 @@ func _has_free_orthogonal_sea(m: SeaMap, isl: IslandSite) -> bool:
 	return false
 
 
-func test_treasure_sits_on_sand_with_sea_access_beside_it() -> void:
+func test_treasure_lies_on_an_island_with_a_sea_landing_beside_its_beach() -> void:
 	for s: int in SEEDS:
 		var m: SeaMap = _gen(s, 3)
 		for t: TreasureSite in m.treasure_spots:
-			assert_eq(m.get_kind(t.tile), TileKind.Kind.SAND)
+			assert_true(m.get_kind(t.tile) in [TileKind.Kind.SAND, TileKind.Kind.GRASS])
+			assert_eq(m.get_kind(t.beach), TileKind.Kind.SAND)
 			assert_true(m.is_sailable(t.access))
-			assert_eq(maxi(absi(t.tile.x - t.access.x), absi(t.tile.y - t.access.y)), 1)
+			assert_eq(absi(t.beach.x - t.access.x) + absi(t.beach.y - t.access.y), 1)
 			assert_ne(_island_of(m, t.tile), -1, "treasure is on an island")
+
+
+func test_wrecks_lie_on_sand_beside_their_landing() -> void:
+	for s: int in SEEDS:
+		var m: SeaMap = _gen(s, 4)
+		for w: WreckSite in m.wrecks:
+			assert_eq(m.get_kind(w.tile), TileKind.Kind.SAND, "seed %d wreck %d" % [s, w.id])
+			assert_true(m.is_sailable(w.landing))
+			assert_eq(absi(w.tile.x - w.landing.x) + absi(w.tile.y - w.landing.y), 1)
+			assert_ne(_island_of(m, w.tile), -1, "wreck is on a listed island")
+
+
+func test_beach_crates_lie_on_sand_with_an_orthogonal_landing() -> void:
+	for s: int in SEEDS:
+		var m: SeaMap = _gen(s, 3)
+		for b: BeachCrateSite in m.beach_crates:
+			assert_eq(m.get_kind(b.tile), TileKind.Kind.SAND)
+			assert_true(m.is_sailable(b.landing))
+			assert_eq(absi(b.tile.x - b.landing.x) + absi(b.tile.y - b.landing.y), 1)
+
+
+func test_no_beach_crate_or_wreck_on_a_home_island() -> void:
+	for s: int in SEEDS:
+		var m: SeaMap = _gen(s, 4)
+		var listed: Dictionary = LandPath.land_tiles(m)
+		for w: WreckSite in m.wrecks:
+			assert_true(listed.has(w.tile), "seed %d wreck %d is on a home island" % [s, w.id])
+		for b: BeachCrateSite in m.beach_crates:
+			assert_true(listed.has(b.tile), "seed %d beach crate %d is on a home island" % [s, b.id])
+
+
+func test_fish_points_are_reachable_sea() -> void:
+	for s: int in SEEDS:
+		var m: SeaMap = _gen(s, 4)
+		var field: DistanceField = DistanceField.from(m, m.home_docks[0])
+		for c: Vector2i in m.crate_points:
+			assert_true(m.is_sailable(c))
+			assert_true(field.is_reachable(c), "seed %d fish %s" % [s, c])
+
+
+func test_treasure_walk_tiles_match_land_path() -> void:
+	for s: int in SEEDS:
+		var m: SeaMap = _gen(s, 4)
+		for t: TreasureSite in m.treasure_spots:
+			assert_eq(t.walk_tiles, LandPath.walk_tiles(m, t.beach, t.tile))
+			assert_eq(t.walk_tiles, LandPath.find(m, t.beach, t.tile).size() - 1)
+
+
+func test_treasure_may_lie_inland_within_max_walk() -> void:
+	var inland: int = 0
+	for s: int in range(1, 41):
+		for t: TreasureSite in _gen(s, 3 + s % 2).treasure_spots:
+			assert_lte(t.walk_tiles, MapRules.TREASURE_MAX_WALK)
+			if t.walk_tiles > 0:
+				inland += 1
+	assert_gt(inland, 0, "some treasure lies inland")
+
+
+func test_generated_landings_are_pairwise_distinct() -> void:
+	for s: int in SEEDS:
+		var m: SeaMap = _gen(s, 4)
+		var seen: Dictionary = {}
+		var cells: Array[Vector2i] = []
+		for w: WreckSite in m.wrecks:
+			cells.append(w.landing)
+		for b: BeachCrateSite in m.beach_crates:
+			cells.append(b.landing)
+		for t: TreasureSite in m.treasure_spots:
+			cells.append(t.access)
+		cells.append_array(m.crate_points)
+		cells.append_array(m.home_docks)
+		for isl: IslandSite in m.islands:
+			if isl.harbour:
+				cells.append(isl.dock)
+		for c: Vector2i in cells:
+			assert_false(seen.has(c), "seed %d: %s used twice" % [s, c])
+			seen[c] = true
 
 
 func test_home_docks_are_in_their_slot_corners() -> void:

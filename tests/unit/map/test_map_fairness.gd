@@ -25,7 +25,7 @@ func _map_with(rows: Array[String], docks: Array[Vector2i], loot: Array[Vector2i
 	for i: int in loot.size():
 		var w := WreckSite.new()
 		w.id = i
-		w.tile = loot[i]
+		w.landing = loot[i]
 		m.wrecks.append(w)
 	return m
 
@@ -85,6 +85,14 @@ func test_loot_sites_lists_wrecks_then_access_then_harbour_docks() -> void:
 	plain.dock = Vector2i(4, 0)
 	m.islands.append(plain)
 	assert_eq(MapFairness.loot_sites(m), [Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0)] as Array[Vector2i])
+
+
+func test_fairness_measures_wreck_landing_not_the_sand_tile() -> void:
+	var m: SeaMap = _map_with(["....#"], [Vector2i(0, 0)], [Vector2i(3, 0)])
+	m.wrecks[0].tile = Vector2i(4, 0)  # the beach tile, one step farther
+	var loot: Array[Vector2i] = MapFairness.loot_sites(m)
+	assert_eq(loot, [Vector2i(3, 0)] as Array[Vector2i])
+	assert_eq(MapFairness.loot_means(m, loot)[0], 3.0)
 
 
 func test_loot_sites_skips_land_cells() -> void:

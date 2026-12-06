@@ -12,8 +12,14 @@ const WRECKS_MAX: int = 10
 ## Treasure spots = wrecks carrying a map piece + this many extra.
 const TREASURE_EXTRA_MIN: int = 1
 const TREASURE_EXTRA_MAX: int = 2
-const CRATE_POINTS_MIN: int = 12
-const CRATE_POINTS_MAX: int = 20
+## Fish patch points at sea.
+const FISH_POINTS_MIN: int = 6
+const FISH_POINTS_MAX: int = 10
+## Wood crates on beaches.
+const BEACH_CRATES_MIN: int = 8
+const BEACH_CRATES_MAX: int = 12
+## Longest land walk (4-neighbour steps) from a treasure's landing beach to its tile.
+const TREASURE_MAX_WALK: int = 8
 
 ## Fairness: each home dock's mean distance to its nearest N loot sites.
 const FAIRNESS_NEAREST_SITES: int = 6
@@ -22,6 +28,7 @@ const FAIRNESS_MAX_RATIO: float = 1.15
 ## Slack for floating point when comparing the ratio.
 const FAIRNESS_EPSILON: float = 1e-9
 
-## Wrecks and treasure access tiles keep at least this Chebyshev distance from
-## every home dock and harbour island dock (2 = never adjacent).
+## Wreck and treasure landing cells keep at least this Chebyshev distance from
+## every home dock and harbour island dock (2 = never adjacent). Beach-crate
+## landings and fish points keep it from home docks.
 const LOOT_DOCK_MIN_CHEBYSHEV: int = 2
