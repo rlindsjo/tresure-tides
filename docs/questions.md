@@ -7,6 +7,7 @@ Open questions first. When answered, move the question to "Answered" with the an
   1. Claiming: a tiny boat rows from the ship to land to raise the flag. Orchestrator: presentation only (the 3 s claim stays), cheap at any time.
   2. Wood crates on beaches, fetched by a tiny boat. Orchestrator: a rule and map change (crate placer, validator, fairness, crate pickup becomes a short stop beside the beach, tap rules, replays); moderate; best before M3 because AI scoring and balance depend on where loot is.
   3. Gold on beaches too, so the sea is for fighting and fishing. Treasure is already dug on land (gets the same boat); wrecks are at sea. Open: do wrecks move to beaches, and do fish stay as floating crates at sea?
+     Owner (2026-12-06): realistically wrecks would be on a beach or close to shore. Orchestrator recommends beached wrecks on sand at the water's edge, salvaged by boat like wood and treasure (alternative: wrecks on sea tiles next to land). Still open: fish stay floating at sea? Boat purely visual (recommended) or a real unit?
 - Fog ideas, to decide after Playtest 1 (owner wants to see the plain fog first, 2026-12-05):
   - A wider see-through fog edge (1 to 2 tiles of partly transparent fog beyond vision); presentation only.
   - A spyglass pickup that widens vision for a while or reveals one area (simulation rule, like bottles; M4?).
