@@ -287,7 +287,7 @@
 	],
 	"duration_seconds": 260.0,
 	"expected": {
-		"final_hash": "261241118c1f145deb477af5a935b805ffb4c5d05d4650ee7423f72eefdac619",
+		"final_hash": "ce43dfd7e57bbf65f6231aab16881ba447dff0544d91ababba3bc0b41110e938",
 		"results": [
 			{
 				"captain_id": 1,
@@ -317,7 +317,7 @@
 		"generator": "v1",
 		"seed": 14
 	},
-	"recorded_because": "T7 review: generated-map replay uses GENERATED_SHIP_CLASSES (map seed 14, sim seed 5)",
+	"recorded_because": "Vision is an octagon of radius 5.5 (owner, Playtest 1)",
 	"recorded_with": {
 		"godot": "4.7.2"
 	},

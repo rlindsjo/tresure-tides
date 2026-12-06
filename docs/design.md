@@ -71,7 +71,7 @@ A voyage is a race for the most value banked when time runs out, in one of three
 
 - Generated from a seed: 48 x 30 tiles for 3 captains up to 64 x 40 for 4, at 64 px per tile. That is about 6 to 11 screens at 1280 x 720.
 - 10 to 16 islands, one home dock per corner.
-- Fog of war, cleared by each ship's vision radius of 5 tiles (the lighthouse adds 1 to 2).
+- Fog of war, cleared by each ship's vision octagon of apothem 5.5 tiles (flat sides facing up, down, left and right; the same shape for fog and rival visibility) (the lighthouse adds 1 to 2).
 - A minimap in one corner; tap it to zoom out to an overview of the whole sea.
 - Every generated map is validated: all islands reachable, and each home dock within 15% of the others' distance to loot.
 

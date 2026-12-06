@@ -3,8 +3,8 @@ shader_type canvas_item;
 // linearly filtered taps, then thresholds the alpha with a narrow smoothstep:
 // lone tiles stop poking out as spikes, the outline becomes a smooth contour,
 // and fully fogged areas stay opaque.
-// Accepted trade-off: the threshold may partly fog the 4 axis-tip tiles of a
-// reveal circle and may show one-tile notches between revealed areas. Rival
+// Accepted trade-off: the threshold may partly soften the corners of the vision
+// octagon and may show one-tile notches between revealed areas. Rival
 // ships are hidden by Visibility and loot by LootVisibility, not by the fog.
 
 uniform float blur_radius : hint_range(0.0, 2.0) = 0.9;   // in tiles (texels)

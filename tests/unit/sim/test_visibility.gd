@@ -14,28 +14,48 @@ func _place(s: VoyageState, captain_id: int, pos: Vector2) -> void:
 	s.get_ship(captain_id).position = pos
 
 
-func test_can_see_a_point_inside_the_radius() -> void:
+func test_can_see_a_point_inside_the_vision() -> void:
 	var s: VoyageState = _state()
 	_place(s, 1, Vector2(10.0, 10.0))
 	assert_true(Visibility.can_see(s, 1, Vector2(12.0, 11.0)))
 
 
-func test_can_see_a_point_exactly_at_the_radius() -> void:
+func test_can_see_a_point_exactly_on_the_flat_side() -> void:
 	var s: VoyageState = _state()
 	_place(s, 1, Vector2(10.0, 10.0))
-	assert_true(Visibility.can_see(s, 1, Vector2(15.0, 10.0)))
-	assert_true(Visibility.can_see(s, 1, Vector2(13.0, 14.0)))
+	assert_true(Visibility.can_see(s, 1, Vector2(15.5, 10.0)))
+	assert_true(Visibility.can_see(s, 1, Vector2(10.0, 15.5)))
+	assert_true(Visibility.can_see(s, 1, Vector2(15.5, 12.0)))
 
 
-func test_cannot_see_a_point_just_beyond_the_radius() -> void:
+func test_cannot_see_a_point_just_beyond_the_flat_side() -> void:
 	var s: VoyageState = _state()
 	_place(s, 1, Vector2(10.0, 10.0))
-	assert_false(Visibility.can_see(s, 1, Vector2(15.01, 10.0)))
-	assert_false(Visibility.can_see(s, 1, Vector2(13.0, 14.1)))
+	assert_false(Visibility.can_see(s, 1, Vector2(15.51, 10.0)))
+	assert_false(Visibility.can_see(s, 1, Vector2(10.0, 15.51)))
 
 
-func test_can_see_matches_the_fog_reveal_radius() -> void:
-	assert_eq(FogSystem.REVEAL_RADIUS, 5.0)
+func test_can_see_along_the_cut_corner_but_not_past_it() -> void:
+	var s: VoyageState = _state()
+	_place(s, 1, Vector2(10.5, 10.5))
+	assert_true(Visibility.can_see(s, 1, Vector2(14.5, 13.5)))
+	assert_false(Visibility.can_see(s, 1, Vector2(14.5, 14.5)))
+	# The square corner of the old bounding box is out of sight.
+	assert_false(Visibility.can_see(s, 1, Vector2(15.5, 15.5)))
+
+
+func test_can_see_agrees_with_the_fog_reveal_for_a_grid_of_offsets() -> void:
+	var s: VoyageState = _state(40, 40)
+	var pos := Vector2(20.3, 19.8)
+	_place(s, 1, pos)
+	s.get_captain(1).fog.fill(0)
+	FogSystem.reveal(s.get_captain(1), s.map, pos)
+	for y: int in 40:
+		for x: int in 40:
+			var cell := Vector2i(x, y)
+			assert_eq(Visibility.is_revealed(s, 1, cell),
+				Visibility.can_see(s, 1, Vector2(cell) + Vector2(0.5, 0.5)),
+				"cell %s" % cell)
 
 
 func test_a_captain_always_sees_its_own_ship() -> void:
@@ -53,7 +73,7 @@ func test_unknown_viewer_sees_nothing() -> void:
 	assert_false(Visibility.is_revealed(s, 999, Vector2i(0, 0)))
 
 
-func test_visible_ships_lists_only_rivals_within_radius() -> void:
+func test_visible_ships_lists_only_rivals_within_vision() -> void:
 	var s: VoyageState = _state()
 	_place(s, 1, Vector2(10.0, 10.0))
 	_place(s, 2, Vector2(14.0, 10.0))
@@ -81,7 +101,7 @@ func test_visible_ships_is_sorted_by_captain_id() -> void:
 func test_rival_at_exact_boundary_is_visible() -> void:
 	var s: VoyageState = _state()
 	_place(s, 1, Vector2(10.0, 10.0))
-	_place(s, 2, Vector2(15.0, 10.0))
+	_place(s, 2, Vector2(15.5, 10.0))
 	_place(s, 3, Vector2(25.0, 10.0))
 	assert_eq(Visibility.visible_ships(s, 1).size(), 2)
 
