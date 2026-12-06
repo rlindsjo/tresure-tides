@@ -106,3 +106,6 @@ Round 1 (Sonnet): presentation only, no `src/` change; 987 tests green; verdict 
 
 ## M2c-T8c (light-sonnet)
 - Round 1: approve. Nit: last wiggle assertion is a trivial same-input check (skipped).
+
+## M2c-T8d (light-sonnet)
+- Round 1: approve. (1) Medium/theoretical: lake loops are dropped so enclosed sea would draw as sand; map generation makes no lakes. Skipped, noted. (2) Grass edge tiles still use old tiles; capture of seed 14 looks continuous. (3) Diagonal pinch loop merging is harmless. (4) CoastLayer has no direct test. Skipped.
