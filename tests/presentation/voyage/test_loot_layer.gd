@@ -107,3 +107,13 @@ func test_home_dock_is_two_pier_pieces_crates_and_a_flag() -> void:
 	var node: Node2D = _layer._home_dock_node(0, cell)
 	assert_eq(node.get_child_count(), 2 + LootLayer.dock_crate_count(cell) + 1)
 	node.free()
+
+
+func test_pier_points_from_dock_towards_adjacent_land() -> void:
+	var map: SeaMap = SeaMap.create(10, 10)
+	var dock := Vector2i(5, 5)
+	assert_eq(LootLayer.pier_direction(map, dock), Vector2i(0, -1), "no land: north")
+	map.set_kind(Vector2i(6, 5), TileKind.Kind.SAND)
+	assert_eq(LootLayer.pier_direction(map, dock), Vector2i(1, 0))
+	map.set_kind(Vector2i(5, 4), TileKind.Kind.SAND)
+	assert_eq(LootLayer.pier_direction(map, dock), Vector2i(0, -1), "north wins ties")

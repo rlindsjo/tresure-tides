@@ -15,8 +15,10 @@ const WRECK_TILT: float = 0.6
 const FLAG_TILES: float = 0.9
 ## Pier under a home dock flag, in tiles.
 const PIER_TILES: float = 0.9
-## The two pier pieces sit this many tiles above and below the dock cell centre.
-const PIER_PIECE_OFFSET: float = 0.2
+## Pier piece centres, in tiles from the dock cell centre towards the land: the
+## land piece spans 0.1-1.0 (sand to water's edge), the sea piece -0.8 to 0.1.
+const PIER_LAND_OFFSET: float = 0.55
+const PIER_SEA_OFFSET: float = -0.35
 const DOCK_CRATE_TILES: float = 0.28
 ## Fish sway up and down this far (tiles), this fast (radians per second).
 const FISH_BOB_TILES: float = 0.15
@@ -134,23 +136,39 @@ func _flag(slot: int) -> Sprite2D:
 	return flag
 
 
-## A pier in two pieces running up the screen onto the beach, a stack of 1-3
-## darker crates on its upper piece, and the owner's flag.
+## One connected pier in two pieces: a land piece from the sand to the water's
+## edge and a sea piece out towards the mooring cell. It points from the dock
+## towards the nearest land (`pier_direction`). A stack of 1-3 darker crates
+## stands on the beach end, and the owner's flag at the mooring.
 func _home_dock_node(slot: int, cell: Vector2i) -> Node2D:
 	var root := Node2D.new()
 	var tile: float = float(ViewConstants.TILE_PX)
-	for offset: float in [PIER_PIECE_OFFSET, -PIER_PIECE_OFFSET]:
+	var dir: Vector2 = Vector2(pier_direction(_runner.voyage.get_state().map, cell))
+	for offset: float in [PIER_LAND_OFFSET, PIER_SEA_OFFSET]:
 		var piece: Sprite2D = _sprite(markers.pier_texture(), PIER_TILES)
-		piece.position.y = offset * tile
+		piece.position = dir * offset * tile
+		piece.rotation = dir.angle()
 		root.add_child(piece)
+	var across: Vector2 = Vector2(-dir.y, dir.x)
 	for i in dock_crate_count(cell):
 		var crate: Sprite2D = _sprite(art.crate_texture("wood"), DOCK_CRATE_TILES)
 		crate.modulate = Color(0.62, 0.55, 0.5)
-		# Side by side along the upper piece, a second row on top for the 3rd.
-		crate.position = Vector2((float(i % 2) - 0.5) * 0.34, -PIER_PIECE_OFFSET - float(i >> 1) * 0.3) * tile
+		# Side by side on the land piece, a second row further inland for the 3rd.
+		var along: float = PIER_LAND_OFFSET + 0.1 + float(i >> 1) * 0.3
+		crate.position = (dir * along + across * (float(i % 2) - 0.5) * 0.34) * tile
 		root.add_child(crate)
 	root.add_child(_flag(slot))
 	return root
+
+
+## Unit step from a dock cell towards the nearest land: an orthogonal land
+## neighbour (north, east, south, west), else north.
+static func pier_direction(map: SeaMap, dock: Vector2i) -> Vector2i:
+	for step: Vector2i in [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]:
+		var next: Vector2i = dock + step
+		if map.in_bounds(next) and not map.is_sailable(next):
+			return step
+	return Vector2i(0, -1)
 
 
 ## How many crates stand on the pier at this dock: 1 to 3, fixed per cell.
