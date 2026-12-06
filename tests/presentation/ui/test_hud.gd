@@ -140,6 +140,36 @@ func test_minimap_ignores_emulated_mouse_motion() -> void:
 	assert_eq(_view.camera.position, Vector2(15, 5) * 64.0)
 
 
+func test_minimap_motion_without_the_left_button_ends_the_drag() -> void:
+	var rect: Rect2 = _hud.minimap._rect
+	_hud.minimap._gui_input(_press_at(rect.get_center()))
+	var motion := InputEventMouseMotion.new()
+	motion.position = rect.position
+	_hud.minimap._gui_input(motion)  # no button held: the release was lost
+	motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+	_hud.minimap._gui_input(motion)
+	assert_eq(_view.camera.position, Vector2(15, 5) * 64.0)
+
+
+func test_minimap_a_new_press_of_the_same_finger_recovers_from_a_lost_release() -> void:
+	var rect: Rect2 = _hud.minimap._rect
+	_hud.minimap._gui_input(_touch(0, true, rect.get_center()))
+	_hud.minimap._gui_input(_touch(0, true, rect.position + rect.size * Vector2(0.4, 0.5)))
+	assert_eq(_view.camera.position, Vector2(12, 5) * 64.0)
+
+
+func test_minimap_focus_out_clears_the_drag_state() -> void:
+	var rect: Rect2 = _hud.minimap._rect
+	_hud.minimap._gui_input(_press_at(rect.get_center()))
+	_hud.minimap._gui_input(_touch(0, true, rect.get_center()))
+	_hud.minimap.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	assert_eq(_hud.minimap._touch_index, -1)
+	assert_false(_hud.minimap._mouse_down)
+	_hud.minimap._mouse_down = true
+	_hud.minimap.notification(NOTIFICATION_WM_WINDOW_FOCUS_OUT)
+	assert_false(_hud.minimap._mouse_down)
+
+
 func test_minimap_motion_without_a_press_on_it_does_not_move_the_view() -> void:
 	var motion := InputEventMouseMotion.new()
 	motion.button_mask = MOUSE_BUTTON_MASK_LEFT

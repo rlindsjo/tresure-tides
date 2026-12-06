@@ -1,7 +1,8 @@
 extends Node2D
 ## Capture scene: the HUD on a generated voyage (seed 14, 4 captains). The
 ## player sails to the nearest crate, goes home and banks, is panned away (the
-## recentre button shows) and finally taps the minimap (a real mouse press into its _gui_input). Check with:
+## recentre button shows) and finally taps the minimap (a real mouse press and
+## release into its _gui_input). Check with:
 ##   tools/capture.sh res://presentation/capture/hud_preview.tscn 240 captures/hud
 
 const SEED: int = 14
@@ -68,3 +69,6 @@ func _tap_minimap_top_left() -> void:
 	press.pressed = true
 	press.position = Vector2(20.0, 20.0)
 	_hud.minimap._gui_input(press)
+	var release := press.duplicate() as InputEventMouseButton
+	release.pressed = false
+	_hud.minimap._gui_input(release)

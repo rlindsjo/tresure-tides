@@ -86,11 +86,15 @@ func _view_point(event: InputEvent) -> Variant:
 		return b.position if b.pressed else null
 	if event is InputEventMouseMotion:
 		var m := event as InputEventMouseMotion
-		if _mouse_down and m.device != InputEvent.DEVICE_ID_EMULATION:
+		if m.device == InputEvent.DEVICE_ID_EMULATION:
+			return null
+		if (m.button_mask & MOUSE_BUTTON_MASK_LEFT) == 0:
+			_mouse_down = false  # the release was lost
+		elif _mouse_down:
 			return m.position
 	elif event is InputEventScreenTouch:
 		var t := event as InputEventScreenTouch
-		if t.pressed and _touch_index < 0:
+		if t.pressed and (_touch_index < 0 or t.index == _touch_index):
 			_touch_index = t.index
 			return t.position
 		if not t.pressed and t.index == _touch_index:
@@ -100,6 +104,13 @@ func _view_point(event: InputEvent) -> Variant:
 		if d.index == _touch_index:
 			return d.position
 	return null
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT \
+			or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_touch_index = -1
+		_mouse_down = false
 
 
 func _draw() -> void:
