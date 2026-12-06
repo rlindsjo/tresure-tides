@@ -1,0 +1,42 @@
+class_name BoatView
+extends Node2D
+## A small rowing boat drawn beside a working ship (claim, fetch, salvage).
+## Child of ShipView, so its position is relative to the ship.
+
+const HULL: Color = Color(0.55, 0.36, 0.18)
+const RIM: Color = Color(0.25, 0.15, 0.07)
+const OAR: Color = Color(0.85, 0.7, 0.45)
+
+var _runner: VoyageRunner
+var _ship_id: int = -1
+
+
+func setup(runner: VoyageRunner, ship_id: int) -> void:
+	_runner = runner
+	_ship_id = ship_id
+	z_index = 1
+	visible = false
+
+
+func _process(_delta: float) -> void:
+	var state: VoyageState = _runner.voyage.get_state()
+	var ship: Ship = state.get_ship(_ship_id)
+	var off: Variant = BoatTrip.offset(state, ship) if ship != null else null
+	visible = off != null
+	if off == null:
+		return
+	var tiles: Vector2 = off
+	position = tiles * float(ViewConstants.TILE_PX)
+	if tiles.length() > 0.01:
+		rotation = tiles.angle()
+
+
+func _draw() -> void:
+	# Pointing along +x: a pointed bow and two oars.
+	var hull: PackedVector2Array = PackedVector2Array([
+		Vector2(-14, -7), Vector2(8, -7), Vector2(16, 0), Vector2(8, 7),
+		Vector2(-14, 7), Vector2(-14, -7)])
+	draw_colored_polygon(hull, HULL)
+	draw_polyline(hull, RIM, 2.0)
+	draw_line(Vector2(-2, -7), Vector2(-6, -16), OAR, 2.0)
+	draw_line(Vector2(-2, 7), Vector2(-6, 16), OAR, 2.0)
