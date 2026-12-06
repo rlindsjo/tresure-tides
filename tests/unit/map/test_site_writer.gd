@@ -8,23 +8,34 @@ func _written(seed: int) -> SeaMap:
 		isl.id = i
 		isl.tiles = [Vector2i(5 + i * 4, 5)] as Array[Vector2i]
 		m.islands.append(isl)
-	var wrecks: Array[Vector2i] = [Vector2i(1, 1), Vector2i(2, 2), Vector2i(3, 3), Vector2i(4, 4), Vector2i(5, 3)]
-	var t_tiles: Array[Vector2i] = [Vector2i(5, 5), Vector2i(9, 5)]
-	var t_access: Array[Vector2i] = [Vector2i(5, 4), Vector2i(9, 4)]
+	var tiles: Array[Vector2i] = [Vector2i(1, 2), Vector2i(2, 3), Vector2i(3, 4), Vector2i(4, 5), Vector2i(5, 6)]
+	var landings: Array[Vector2i] = [Vector2i(1, 1), Vector2i(2, 2), Vector2i(3, 3), Vector2i(4, 4), Vector2i(5, 5)]
+	var treasure: Array[TreasureSite] = [_site(Vector2i(5, 7), Vector2i(5, 4), Vector2i(5, 5), 2),
+		_site(Vector2i(9, 5), Vector2i(9, 4), Vector2i(9, 5), 0)]
 	var h_islands: Array[int] = [2, 0]
 	var h_docks: Array[Vector2i] = [Vector2i(13, 4), Vector2i(5, 6)]
-	SiteWriter.write(m, SeededRandom.new(seed), wrecks, 2, t_tiles, t_access, h_islands, h_docks)
+	SiteWriter.write(m, SeededRandom.new(seed), tiles, landings, 2, treasure, h_islands, h_docks)
 	return m
 
 
-func test_wrecks_get_sequential_ids_tiles_and_bounded_contents() -> void:
+func _site(tile: Vector2i, access: Vector2i, beach: Vector2i, walk: int) -> TreasureSite:
+	var s := TreasureSite.new()
+	s.tile = tile
+	s.access = access
+	s.beach = beach
+	s.walk_tiles = walk
+	return s
+
+
+func test_wrecks_get_sequential_ids_tiles_landings_and_bounded_contents() -> void:
 	var m: SeaMap = _written(1)
 	assert_eq(m.wrecks.size(), 5)
 	for i: int in 5:
 		assert_eq(m.wrecks[i].id, i)
 		assert_between(m.wrecks[i].cargo.size(), SiteWriter.CARGO_MIN, SiteWriter.CARGO_MAX)
 		assert_between(m.wrecks[i].gold, SiteWriter.GOLD_MIN, SiteWriter.GOLD_MAX)
-	assert_eq(m.wrecks[3].tile, Vector2i(4, 4))
+	assert_eq(m.wrecks[3].tile, Vector2i(4, 5))
+	assert_eq(m.wrecks[3].landing, Vector2i(4, 4))
 
 
 func test_exactly_the_requested_number_of_wrecks_carry_map_pieces() -> void:
@@ -35,9 +46,13 @@ func test_exactly_the_requested_number_of_wrecks_carry_map_pieces() -> void:
 		assert_eq(pieces, 2)
 
 
-func test_treasure_spots_copy_tile_and_access() -> void:
+func test_treasure_spots_get_ids_and_keep_tile_access_beach_and_walk() -> void:
 	var m: SeaMap = _written(1)
 	assert_eq(m.treasure_spots.size(), 2)
+	assert_eq(m.treasure_spots[0].id, 0)
+	assert_eq(m.treasure_spots[0].tile, Vector2i(5, 7))
+	assert_eq(m.treasure_spots[0].beach, Vector2i(5, 5))
+	assert_eq(m.treasure_spots[0].walk_tiles, 2)
 	assert_eq(m.treasure_spots[1].id, 1)
 	assert_eq(m.treasure_spots[1].tile, Vector2i(9, 5))
 	assert_eq(m.treasure_spots[1].access, Vector2i(9, 4))

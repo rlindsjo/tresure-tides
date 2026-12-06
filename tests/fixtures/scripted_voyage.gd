@@ -1,5 +1,8 @@
 class_name ScriptedVoyage
 extends RefCounted
+## (M2c T2: wrecks and treasure are worked from their landing cells; the "crates"
+## at (16,2) and (28,16) are beach-crate landings, which the sim ignores until
+## T3, and the other two are fish points.)
 ## A scripted 4-captain voyage on ValidMapBuilder's map, shared by the
 ## determinism test and tools/record_replay.gd. Every captain runs the same
 ## plan mirrored into its own quadrant (slot order = ValidMapBuilder's): crates,
@@ -158,9 +161,9 @@ static func _nearest_wreck(map: SeaMap, home: Vector2i) -> Vector2i:
 	var pieces: Array[Vector2i] = []
 	var all: Array[Vector2i] = []
 	for w: WreckSite in map.wrecks:
-		all.append(w.tile)
+		all.append(w.landing)
 		if w.map_piece:
-			pieces.append(w.tile)
+			pieces.append(w.landing)
 	return _by_distance(pieces if not pieces.is_empty() else all, home)[0]
 
 

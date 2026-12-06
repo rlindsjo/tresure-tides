@@ -5,7 +5,7 @@
 			"ship_id": 5,
 			"target": [
 				3,
-				1
+				8
 			],
 			"tick": 0,
 			"type": "sail_to"
@@ -14,8 +14,8 @@
 			"captain_id": 1,
 			"ship_id": 5,
 			"target": [
-				1,
-				20
+				12,
+				36
 			],
 			"tick": 600,
 			"type": "sail_to"
@@ -24,8 +24,8 @@
 			"captain_id": 1,
 			"ship_id": 5,
 			"target": [
-				11,
-				23
+				12,
+				27
 			],
 			"tick": 1300,
 			"type": "sail_to"
@@ -42,7 +42,7 @@
 		},
 		{
 			"captain_id": 1,
-			"island_id": 6,
+			"island_id": 7,
 			"ship_id": 5,
 			"tick": 2500,
 			"type": "claim"
@@ -51,8 +51,8 @@
 			"captain_id": 1,
 			"ship_id": 5,
 			"target": [
-				30,
-				16
+				15,
+				1
 			],
 			"tick": 3200,
 			"type": "sail_to"
@@ -71,6 +71,26 @@
 				7
 			],
 			"tick": 3600,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				61,
+				13
+			],
+			"tick": 0,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				57,
+				24
+			],
+			"tick": 600,
 			"type": "sail_to"
 		},
 		{
@@ -78,27 +98,7 @@
 			"ship_id": 6,
 			"target": [
 				54,
-				5
-			],
-			"tick": 0,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				52,
-				12
-			],
-			"tick": 600,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				47,
-				26
+				20
 			],
 			"tick": 1300,
 			"type": "sail_to"
@@ -124,8 +124,8 @@
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				58,
-				3
+				47,
+				18
 			],
 			"tick": 3200,
 			"type": "sail_to"
@@ -150,8 +150,8 @@
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				57,
-				31
+				43,
+				28
 			],
 			"tick": 0,
 			"type": "sail_to"
@@ -160,8 +160,8 @@
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				52,
-				12
+				57,
+				24
 			],
 			"tick": 600,
 			"type": "sail_to"
@@ -170,8 +170,8 @@
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				47,
-				26
+				54,
+				20
 			],
 			"tick": 1300,
 			"type": "sail_to"
@@ -188,7 +188,7 @@
 		},
 		{
 			"captain_id": 3,
-			"island_id": 0,
+			"island_id": 9,
 			"ship_id": 7,
 			"tick": 2500,
 			"type": "claim"
@@ -197,8 +197,8 @@
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				61,
-				32
+				47,
+				18
 			],
 			"tick": 3200,
 			"type": "sail_to"
@@ -223,8 +223,8 @@
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				8,
-				33
+				20,
+				14
 			],
 			"tick": 0,
 			"type": "sail_to"
@@ -233,8 +233,8 @@
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				1,
-				20
+				12,
+				36
 			],
 			"tick": 600,
 			"type": "sail_to"
@@ -243,8 +243,8 @@
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				11,
-				23
+				12,
+				27
 			],
 			"tick": 1300,
 			"type": "sail_to"
@@ -261,7 +261,7 @@
 		},
 		{
 			"captain_id": 4,
-			"island_id": 10,
+			"island_id": 1,
 			"ship_id": 8,
 			"tick": 2500,
 			"type": "claim"
@@ -270,8 +270,8 @@
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				22,
-				27
+				3,
+				8
 			],
 			"tick": 3200,
 			"type": "sail_to"
@@ -301,21 +301,21 @@
 		},
 		{
 			"captain_id": 2,
-			"island_id": 0,
+			"island_id": 9,
 			"ship_id": 6,
 			"tick": 4300,
 			"type": "claim"
 		},
 		{
 			"captain_id": 3,
-			"island_id": 10,
+			"island_id": 1,
 			"ship_id": 7,
 			"tick": 4300,
 			"type": "claim"
 		},
 		{
 			"captain_id": 4,
-			"island_id": 6,
+			"island_id": 7,
 			"ship_id": 8,
 			"tick": 4300,
 			"type": "claim"
@@ -323,22 +323,22 @@
 	],
 	"duration_seconds": 260.0,
 	"expected": {
-		"final_hash": "8de7cb5c9508b8788f38baa595ae8fde4c8be63a02fe8e9b866a26febe32410a",
+		"final_hash": "d49be2fc35b4b90d5613c939d538288f9e5c98bfb7c8e4e531fb21c4243c6060",
 		"results": [
 			{
 				"captain_id": 1,
 				"place": 3,
-				"value": 10
+				"value": 14
 			},
 			{
 				"captain_id": 2,
 				"place": 1,
-				"value": 19
+				"value": 18
 			},
 			{
 				"captain_id": 3,
-				"place": 3,
-				"value": 10
+				"place": 4,
+				"value": 6
 			},
 			{
 				"captain_id": 4,
@@ -353,7 +353,7 @@
 		"generator": "v1",
 		"seed": 14
 	},
-	"recorded_because": "M2b T1: commands carry ship_id and ids now include ships (replay format 2); per-captain results unchanged",
+	"recorded_because": "M2c shore loot: beach wrecks and crates, fish patches, inland treasure",
 	"recorded_with": {
 		"godot": "4.7.2"
 	},

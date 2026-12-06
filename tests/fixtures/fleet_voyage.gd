@@ -46,17 +46,18 @@ func commands(map: SeaMap) -> Array[Command]:
 	var wreck_a: WreckSite = _nearest_wreck(map, home, true, [])
 	if wreck_a == null or map.treasure_spots.is_empty():
 		return out
-	var spot: TreasureSite = _revealed_spot(map, wreck_a.tile)
-	var wreck_b: WreckSite = _nearest_wreck(map, spot.access, false, [wreck_a.id])
+	var spot: TreasureSite = _revealed_spot(map, wreck_a.landing)
+	var needed: int = maxi(1, FleetRules.SHIP_PRICE - wreck_a.gold - SalvageSystem.TREASURE_GOLD)
+	var wreck_b: WreckSite = _nearest_wreck(map, spot.access, false, [wreck_a.id], needed)
 	if wreck_b == null:
 		return out
-	var island: IslandSite = _nearest_harbour(map, wreck_b.tile)
+	var island: IslandSite = _nearest_harbour(map, wreck_b.landing)
 	if island == null or _crates_by_distance(map, island.dock).size() < 2:
 		return out
 	var tick: int = 0
 	var at: Vector2i = home
-	for stage: Array in [[wreck_a.tile, WORK_TICKS], [spot.access, WORK_TICKS],
-			[wreck_b.tile, WORK_TICKS]]:
+	for stage: Array in [[wreck_a.landing, WORK_TICKS], [spot.access, WORK_TICKS],
+			[wreck_b.landing, WORK_TICKS]]:
 		out.append(_sail(tick, stage[0]))
 		tick += _travel_ticks(map, at, stage[0]) + int(stage[1]) + STAGE_MARGIN_TICKS
 		at = stage[0]
@@ -87,14 +88,15 @@ func _travel_ticks(map: SeaMap, from: Vector2i, to: Vector2i) -> int:
 	return int(ceilf(field.distance_to(to) * TRAVEL_PADDING / per_tick))
 
 
-## The nearest wreck with gold (and a map piece when `piece`), not in `skip`.
-func _nearest_wreck(map: SeaMap, from: Vector2i, piece: bool, skip: Array[int]) -> WreckSite:
+## The nearest wreck with at least `min_gold` gold (and a map piece when
+## `piece`), not in `skip`.
+func _nearest_wreck(map: SeaMap, from: Vector2i, piece: bool, skip: Array[int], min_gold: int = 1) -> WreckSite:
 	var field: DistanceField = DistanceField.from(map, from)
 	var best: WreckSite = null
 	for w: WreckSite in map.wrecks:
-		if skip.has(w.id) or w.gold <= 0 or (piece and not w.map_piece) or not field.is_reachable(w.tile):
+		if skip.has(w.id) or w.gold < min_gold or (piece and not w.map_piece) or not field.is_reachable(w.landing):
 			continue
-		if best == null or field.distance_to(w.tile) < field.distance_to(best.tile):
+		if best == null or field.distance_to(w.landing) < field.distance_to(best.landing):
 			best = w
 	return best
 

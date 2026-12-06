@@ -4,13 +4,14 @@ extends RefCounted
 ## nearest loot sites. Used by MapValidator and reusable by the generator/AI.
 
 
-## Loot cells: wreck tiles, treasure access tiles and harbour island docks
-## that are sailable, in a stable order.
+## Loot cells: wreck landing cells, treasure landing cells and harbour island
+## docks that are sailable, in a stable order. Beach crates and fish are not
+## counted.
 static func loot_sites(map: SeaMap) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	for w: WreckSite in map.wrecks:
-		if map.is_sailable(w.tile):
-			out.append(w.tile)
+		if map.is_sailable(w.landing):
+			out.append(w.landing)
 	for t: TreasureSite in map.treasure_spots:
 		if map.is_sailable(t.access):
 			out.append(t.access)
