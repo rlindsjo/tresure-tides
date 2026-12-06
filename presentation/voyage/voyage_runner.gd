@@ -24,7 +24,9 @@ var _ended_emitted: bool = false
 ## Commands from the source that voyage.submit refused (a bug in the source).
 var refused_source_commands: int = 0
 var _warned_refused: bool = false
-## captain_id -> {"position": Vector2, "heading": float} before the last step.
+## The player's selected ship (see ShipSelection).
+var selection := ShipSelection.new()
+## ship_id -> {"position": Vector2, "heading": float} before the last step.
 var _previous: Dictionary = {}
 
 
@@ -40,6 +42,7 @@ func setup(new_voyage: Voyage, new_source: CommandSource = null) -> void:
 	var state: VoyageState = voyage.get_state()
 	var player: Captain = state.captain_for_slot(0)
 	player_captain_id = player.id if player != null else -1
+	selection.start(state, player_captain_id)
 	_record_previous()
 
 
@@ -78,6 +81,7 @@ func _step() -> void:
 	_record_previous()
 	voyage.step()
 	var events: Array[GameEvent] = voyage.drain_events()
+	selection.validate(state)
 	ticked.emit(events)
 	if state.ended and not _ended_emitted:
 		_ended_emitted = true
@@ -104,22 +108,29 @@ func alpha() -> float:
 	return float(_accumulator_us) / float(TICK_US)
 
 
-func smoothed_position(captain_id: int) -> Vector2:
-	var ship: Ship = voyage.get_state().first_ship_of(captain_id)
+## The ship the player is commanding (null if the player has none).
+func selected_ship() -> Ship:
+	return voyage.get_state().get_ship(selection.selected_id)
+
+
+## Where ship `ship_id` is drawn: between its previous and current position.
+## A ship with no recorded previous position (just bought) is at its spawn.
+func smoothed_position(ship_id: int) -> Vector2:
+	var ship: Ship = voyage.get_state().get_ship(ship_id)
 	if ship == null:
 		return Vector2.ZERO
-	var prev: Vector2 = _previous.get(captain_id, {}).get("position", ship.position)
+	var prev: Vector2 = _previous.get(ship_id, {}).get("position", ship.position)
 	return prev.lerp(ship.position, alpha())
 
 
-func smoothed_heading(captain_id: int) -> float:
-	var ship: Ship = voyage.get_state().first_ship_of(captain_id)
+func smoothed_heading(ship_id: int) -> float:
+	var ship: Ship = voyage.get_state().get_ship(ship_id)
 	if ship == null:
 		return 0.0
-	var prev: float = _previous.get(captain_id, {}).get("heading", ship.heading)
+	var prev: float = _previous.get(ship_id, {}).get("heading", ship.heading)
 	return lerp_angle(prev, ship.heading, alpha())
 
 
 func _record_previous() -> void:
 	for ship: Ship in voyage.get_state().ships:
-		_previous[ship.captain_id] = {"position": ship.position, "heading": ship.heading}
+		_previous[ship.id] = {"position": ship.position, "heading": ship.heading}

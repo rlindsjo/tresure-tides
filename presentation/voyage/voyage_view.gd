@@ -16,6 +16,9 @@ var art: VoyageArt
 var layers: Array[Node] = []
 var camera: VoyageCamera
 var input: VoyageInput
+var _ships_node: Node2D
+## ship_id -> ShipView
+var ship_views: Dictionary = {}
 
 
 func setup(new_runner: VoyageRunner, new_art: VoyageArt) -> void:
@@ -48,17 +51,34 @@ func _add_loot_layer() -> void:
 
 
 func _add_ships_layer() -> void:
-	var ships := Node2D.new()
-	ships.name = "Ships"
-	ships.z_index = ViewConstants.Z_SHIPS
+	_ships_node = Node2D.new()
+	_ships_node.name = "Ships"
+	_ships_node.z_index = ViewConstants.Z_SHIPS
 	for ship: Ship in runner.voyage.get_state().ships:
-		var ship_view := ShipView.new()
-		ships.add_child(ship_view)
-		# The player's ship is drawn above the rivals.
-		if ship.captain_id == runner.player_captain_id:
-			ship_view.z_index = 1
-		ship_view.setup(runner, art, ship.captain_id)
-	_add_layer(ships)
+		_add_ship_view(ship)
+	_add_layer(_ships_node)
+	runner.ticked.connect(_on_ticked)
+
+
+## One view per ship; later ships (bought ones) are added as their event arrives.
+func _add_ship_view(ship: Ship) -> void:
+	if ship_views.has(ship.id):
+		return
+	var ship_view := ShipView.new()
+	_ships_node.add_child(ship_view)
+	# The player's ships are drawn above the rivals.
+	if ship.captain_id == runner.player_captain_id:
+		ship_view.z_index = 1
+	ship_view.setup(runner, art, ship.id)
+	ship_views[ship.id] = ship_view
+
+
+func _on_ticked(events: Array[GameEvent]) -> void:
+	for e: GameEvent in events:
+		if e.type == ShipPurchase.EVENT_SHIP_BOUGHT:
+			var ship: Ship = runner.voyage.get_state().get_ship(int(e.data["ship_id"]))
+			if ship != null:
+				_add_ship_view(ship)
 
 
 func _add_route_layer() -> void:

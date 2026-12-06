@@ -8,10 +8,13 @@ extends Node2D
 const HEADING_TIME_CONSTANT: float = 0.15
 const BAR_SIZE: Vector2 = Vector2(48.0, 7.0)
 const BAR_OFFSET: Vector2 = Vector2(-24.0, -52.0)
+const RING_RADIUS: float = 40.0
+const RING_OUTLINE: Color = Color(1.0, 1.0, 1.0, 0.9)
 const BAR_BACK: Color = Color(0.0, 0.0, 0.0, 0.6)
 const BAR_FILL: Color = Color(0.98, 0.85, 0.25)
 
 var runner: VoyageRunner
+var ship_id: int = -1
 var captain_id: int = -1
 var _sprite: Sprite2D
 var _fraction: float = 0.0
@@ -21,10 +24,13 @@ var _shown_heading: float = 0.0
 var _snap_heading: bool = true
 
 
-func setup(new_runner: VoyageRunner, art: VoyageArt, new_captain_id: int) -> void:
+func setup(new_runner: VoyageRunner, art: VoyageArt, new_ship_id: int) -> void:
 	runner = new_runner
-	captain_id = new_captain_id
+	ship_id = new_ship_id
+	var own: Ship = runner.voyage.get_state().get_ship(ship_id)
+	captain_id = own.captain_id if own != null else -1
 	var captain: Captain = runner.voyage.get_state().get_captain(captain_id)
+	runner.selection.changed.connect(queue_redraw)
 	_sprite = Sprite2D.new()
 	_sprite.texture = art.ship_texture(captain.slot if captain != null else 0)
 	_sprite.scale = Vector2.ONE * ViewConstants.SHIP_SCALE
@@ -38,13 +44,13 @@ func _process(delta: float) -> void:
 
 ## Moves and rotates to the smoothed values, and sets visibility.
 func refresh(delta: float = 0.0) -> void:
-	var pos: Vector2 = runner.smoothed_position(captain_id)
+	var pos: Vector2 = runner.smoothed_position(ship_id)
 	visible = is_shown(pos)
 	if not visible:
 		_snap_heading = true  # appears pointing the right way, not turning in
 		return
 	position = pos * float(ViewConstants.TILE_PX)
-	var target: float = runner.smoothed_heading(captain_id)
+	var target: float = runner.smoothed_heading(ship_id)
 	_shown_heading = target if _snap_heading \
 			else ease_heading(_shown_heading, target, delta)
 	_snap_heading = false
@@ -76,7 +82,7 @@ func is_shown(pos: Vector2) -> bool:
 
 ## Fraction of the current action done, 0.0 when the ship has no action.
 func progress_fraction() -> float:
-	var ship: Ship = runner.voyage.get_state().first_ship_of(captain_id)
+	var ship: Ship = runner.voyage.get_state().get_ship(ship_id)
 	if ship == null:
 		return 0.0
 	return action_fraction(ship.action_kind, ship.action_progress_ticks)
@@ -102,7 +108,17 @@ static func action_total_ticks(kind: int) -> int:
 	return 0
 
 
+## True while this is the player's selected ship.
+func is_selected() -> bool:
+	return ship_id == runner.selection.selected_id
+
+
 func _draw() -> void:
+	if is_selected():
+		var captain: Captain = runner.voyage.get_state().get_captain(captain_id)
+		var color: Color = ViewConstants.slot_color(captain.slot if captain != null else 0)
+		draw_arc(Vector2.ZERO, RING_RADIUS, 0.0, TAU, 48, RING_OUTLINE, 9.0, true)
+		draw_arc(Vector2.ZERO, RING_RADIUS, 0.0, TAU, 48, color, 5.0, true)
 	if _fraction <= 0.0:
 		return
 	draw_rect(Rect2(BAR_OFFSET - Vector2.ONE, BAR_SIZE + Vector2(2, 2)), BAR_BACK)

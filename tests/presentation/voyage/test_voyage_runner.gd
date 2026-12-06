@@ -126,17 +126,18 @@ func test_smoothing_is_previous_at_alpha_0_and_current_at_alpha_1() -> void:
 	var v: Voyage = _voyage()
 	var r: VoyageRunner = _runner_for(v)
 	var cid: int = r.player_captain_id
+	var sid: int = r.selection.selected_id
 	var start: Vector2 = v.get_state().first_ship_of(cid).position
-	assert_eq(r.smoothed_position(cid), start, "before the first step")
+	assert_eq(r.smoothed_position(sid), start, "before the first step")
 	r.submit_player(SimHelpers.sail(v, cid, 0, Vector2i(10, 1)))
 	r.step_once()
 	var now: Vector2 = v.get_state().first_ship_of(cid).position
 	assert_ne(now, start)
 	assert_eq(r.alpha(), 0.0)
-	assert_eq(r.smoothed_position(cid), start)
+	assert_eq(r.smoothed_position(sid), start)
 	r._process(0.025)
 	assert_almost_eq(r.alpha(), 0.5, 0.0001)
-	assert_almost_eq(r.smoothed_position(cid).x, (start.x + now.x) / 2.0, 0.0001)
+	assert_almost_eq(r.smoothed_position(sid).x, (start.x + now.x) / 2.0, 0.0001)
 	r._process(0.025)  # a full tick later the next step has run, so check the step itself
 	assert_eq(_tick(r), 2)
 
@@ -193,19 +194,21 @@ func test_smoothed_values_equal_final_state_after_the_end() -> void:
 	var v: Voyage = _voyage(1.0)
 	var r: VoyageRunner = _runner_for(v)
 	var cid: int = r.player_captain_id
+	var sid: int = r.selection.selected_id
 	r.submit_player(SimHelpers.sail(v, cid, 0, Vector2i(10, 1)))
 	_frames(r, 30)
 	assert_true(v.get_state().ended)
 	var ship: Ship = v.get_state().first_ship_of(cid)
 	assert_eq(r.alpha(), 1.0)
-	assert_eq(r.smoothed_position(cid), ship.position)
-	assert_almost_eq(r.smoothed_heading(cid), ship.heading, 0.0001)
+	assert_eq(r.smoothed_position(sid), ship.position)
+	assert_almost_eq(r.smoothed_heading(sid), ship.heading, 0.0001)
 
 
 func test_heading_smoothing_follows_the_short_way_across_the_wrap() -> void:
 	var v: Voyage = _voyage()
 	var r: VoyageRunner = _runner_for(v)
 	var cid: int = r.player_captain_id
+	var sid: int = r.selection.selected_id
 	var ship: Ship = SimHelpers.put(v, cid, Vector2i(10, 1))
 	ship.heading = PI - 0.01
 	r._record_previous()
@@ -214,11 +217,11 @@ func test_heading_smoothing_follows_the_short_way_across_the_wrap() -> void:
 	var prev: float = PI - 0.01
 	var now: float = ship.heading
 	assert_lt(now, 0.0, "the ship turned across the wrap")
-	assert_almost_eq(angle_difference(r.smoothed_heading(cid), prev), 0.0, 0.0001, "alpha 0")
+	assert_almost_eq(angle_difference(r.smoothed_heading(sid), prev), 0.0, 0.0001, "alpha 0")
 	r._process(0.025)
 	var expected: float = prev + angle_difference(prev, now) * 0.5
-	assert_almost_eq(angle_difference(r.smoothed_heading(cid), expected), 0.0, 0.0001)
-	assert_gt(absf(r.smoothed_heading(cid)), 2.5, "stays near PI, not near 0")
+	assert_almost_eq(angle_difference(r.smoothed_heading(sid), expected), 0.0, 0.0001)
+	assert_gt(absf(r.smoothed_heading(sid)), 2.5, "stays near PI, not near 0")
 
 
 func test_refused_source_commands_are_counted() -> void:
@@ -231,3 +234,36 @@ func test_refused_source_commands_are_counted() -> void:
 	r.step_once()
 	assert_eq(r.refused_source_commands, 2)
 	assert_push_warning_count(1)
+
+
+func test_a_ship_appearing_mid_voyage_starts_at_its_spawn_not_at_origin() -> void:
+	var v: Voyage = _voyage()
+	var r: VoyageRunner = _runner_for(v)
+	r.step_once()
+	var bought: Ship = SimHelpers.add_ship(v, r.player_captain_id, Vector2i(5, 1))
+	assert_eq(r.smoothed_position(bought.id), bought.position, "no slide in from 0,0")
+	r._process(0.025)
+	assert_eq(r.smoothed_position(bought.id), bought.position)
+	r.step_once()
+	assert_eq(r.smoothed_position(bought.id), bought.position)
+
+
+func test_smoothing_is_per_ship_for_one_captain() -> void:
+	var v: Voyage = _voyage()
+	var r: VoyageRunner = _runner_for(v)
+	var first: int = r.selection.selected_id
+	var second: Ship = SimHelpers.add_ship(v, r.player_captain_id, Vector2i(5, 1))
+	r._record_previous()
+	var cmd: Command = SimHelpers.sail(v, r.player_captain_id, 0, Vector2i(10, 1))
+	(cmd as ShipCommand).ship_id = first
+	r.submit_player(cmd)
+	r.step_once()
+	assert_eq(r.smoothed_position(second.id), second.position, "idle ship does not move")
+	assert_eq(r.smoothed_position(first), Vector2(0.5, 1.5), "moving ship is at alpha 0")
+
+
+func test_selection_starts_on_the_players_first_ship() -> void:
+	var v: Voyage = _voyage()
+	var r: VoyageRunner = _runner_for(v)
+	assert_eq(r.selection.selected_id, v.get_state().first_ship_of(r.player_captain_id).id)
+	assert_eq(r.selected_ship().captain_id, r.player_captain_id)

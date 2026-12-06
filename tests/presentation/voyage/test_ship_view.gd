@@ -29,7 +29,7 @@ func _rival(r: VoyageRunner) -> int:
 func _view(r: VoyageRunner, captain_id: int) -> ShipView:
 	var sv := ShipView.new()
 	add_child_autofree(sv)
-	sv.setup(r, _art, captain_id)
+	sv.setup(r, _art, r.voyage.get_state().first_ship_of(captain_id).id)
 	return sv
 
 
