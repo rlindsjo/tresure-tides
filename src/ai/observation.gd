@@ -18,12 +18,14 @@ var slot: int = 0
 var home_dock: Vector2i = Vector2i.ZERO
 var banked: Dictionary = {}
 ## {id, ship_class, position, cell, cargo, slots, purse, stopped, has_order,
-## action_kind, action_target_id, drenched, speed, has_claim_order}; speed is
-## the effective one, slowed by paint
+## action_kind, action_target_id, drenched, speed, has_claim_order, target_kind,
+## target_id}; speed is the effective one, slowed by paint; target_* is the
+## cannon target ("" and -1 for none)
 var own_ships: Array[Dictionary] = []
-## {id, captain_id, ship_class, position}
+## {id, captain_id, ship_class, position, cargo_count, drenched}
 var other_ships: Array[Dictionary] = []
-## {id, position, port_key}
+## {id, position, port_key, untouchable, cargo_count}; untouchable merchants
+## (fleeing or leaving) cannot be shot
 var merchants: Array[Dictionary] = []
 ## {id, tile, landing, kind, present}
 var crates: Array[Dictionary] = []
@@ -36,8 +38,14 @@ var treasure: Array[Dictionary] = []
 ## {island_id, owner, dock, harbour}: owner -1 is unclaimed; dock is where a ship
 ## claims it; ships can be bought at the dock of a held harbour island
 var claims: Array[Dictionary] = []
-## Own ports: {key, cell, is_home, safety}
+## Own ports: {key, cell, is_home, safety, recent_raid}; recent_raid is true
+## when the port was raided in the last RECENT_RAID_TICKS
 var ports: Array[Dictionary] = []
+## Every captain's home dock (no shooting within HOME_ZONE_TILES of any)
+var home_docks: Array[Vector2i] = []
+
+## 30 s: a raid this recent counts as "just happened".
+const RECENT_RAID_TICKS: int = 600
 
 
 ## Null for an unknown captain.
@@ -57,10 +65,12 @@ static func build(state: VoyageState, captain_id_in: int) -> Observation:
 			o.own_ships.append(_own_ship(ship))
 		else:
 			o.other_ships.append({"id": ship.id, "captain_id": ship.captain_id,
-				"ship_class": ship.ship_class, "position": ship.position})
+				"ship_class": ship.ship_class, "position": ship.position,
+				"cargo_count": ship.cargo.size(), "drenched": ship.drenched_ticks > 0})
 	for m: Merchant in state.merchants:
 		if Visibility.can_see(state, captain.id, m.position):
-			o.merchants.append({"id": m.id, "position": m.position, "port_key": m.port_key})
+			o.merchants.append({"id": m.id, "position": m.position, "port_key": m.port_key,
+				"untouchable": m.is_untouchable(), "cargo_count": m.cargo.size()})
 	for crate: Crate in state.crates:
 		if Visibility.is_revealed(state, captain.id, crate.tile):
 			var in_sight: bool = Visibility.can_see(state, captain.id, _centre(crate.tile))
@@ -86,7 +96,10 @@ static func build(state: VoyageState, captain_id_in: int) -> Observation:
 				"dock": island.dock, "harbour": island.harbour})
 	for port: Ports.Port in Ports.of_captain(state, captain.id):
 		o.ports.append({"key": port.key, "cell": port.cell, "is_home": port.is_home,
-			"safety": Ports.safety(state, port.key)})
+			"safety": Ports.safety(state, port.key),
+			"recent_raid": state.port_last_raid_tick.has(port.key)
+				and state.tick - int(state.port_last_raid_tick[port.key]) < RECENT_RAID_TICKS})
+	o.home_docks = state.map.home_docks.duplicate()
 	return o
 
 
@@ -106,6 +119,7 @@ static func _own_ship(ship: Ship) -> Dictionary:
 		"action_kind": ship.action_kind, "action_target_id": ship.action_target_id,
 		"has_claim_order": ship.order_kind == Ship.OrderKind.CLAIM,
 		"drenched": ship.drenched_ticks > 0,
+		"target_kind": ship.target_kind, "target_id": ship.target_id,
 		"speed": ShipClass.speed(ship.ship_class) * PaintRules.speed_factor(ship.paint_coverage)}
 
 

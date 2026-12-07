@@ -1,0 +1,198 @@
+class_name CombatOptions
+extends RefCounted
+## T8: the raid, chase, guard and grab options of one ship, as unscored
+## AiOptions (value and path length set). AICaptain scores them with
+## OptionScorer. Pure functions over an Observation; the AI only uses what it
+## sees. Numbers are start values (decisions.md).
+
+## The ship sails to within this many tiles of its target, then stops.
+const CLOSE_IN_TILES: float = 4.5
+## A TargetCommand is sent from this distance (cannon range plus a margin).
+const TARGET_RANGE_TILES: float = SimConstants.CANNON_RANGE_TILES + 1.0
+## Flat gold-equivalent of one own port's trade, used to price a raid's effect
+## on port safety: care * (penalty / 100) * this per own port.
+const PORT_TRADE_ESTIMATE: float = 4.0
+## A rival with cargo this close to an own port, or a recent raid, calls for a guard.
+const GUARD_RADIUS_TILES: float = 10.0
+## Guard cell distance from the port (home ports: just outside the home zone,
+## because nobody can shoot from inside it).
+const GUARD_STANDOFF_TILES: float = 3.0
+const GUARD_HOME_STANDOFF_TILES: float = SimConstants.HOME_ZONE_TILES + 1.0
+## Guard value floor when safety is full and a rival is merely near.
+const GUARD_MIN_VALUE: float = 1.0
+const GRAB_VALUE: float = 1.0
+
+
+static func candidates(view: Dictionary, obs: Observation, weights: Dictionary, path: AiPath,
+		taken: Dictionary) -> Array[AiOption]:
+	var out: Array[AiOption] = []
+	_raids(view, obs, weights, path, taken, out)
+	_chases(view, obs, weights, path, taken, out)
+	_guards(view, obs, weights, path, taken, out)
+	_grabs(view, obs, weights, path, taken, out)
+	return out
+
+
+## True if `position` is within HOME_ZONE_TILES of any home dock centre.
+static func in_home_zone(obs: Observation, position: Vector2) -> bool:
+	for dock: Vector2i in obs.home_docks:
+		if (Vector2(dock) + Vector2(0.5, 0.5)).distance_to(position) \
+				<= SimConstants.HOME_ZONE_TILES:
+			return true
+	return false
+
+
+## Own other ships that are not drenched within the risk radius of `centre`.
+static func friends_near(obs: Observation, ship_id: int, centre: Vector2) -> int:
+	var n: int = 0
+	for other: Dictionary in obs.own_ships:
+		if other["id"] != ship_id and not other["drenched"] \
+				and (other["position"] as Vector2).distance_to(centre) <= OptionScorer.RISK_RADIUS_TILES:
+			n += 1
+	return n
+
+
+## What a raid costs in gold-equivalents through port safety: the own-port
+## penalty on every own port, plus the near-raid penalty on own ports close to the merchant.
+static func raid_safety_cost(obs: Observation, weights: Dictionary, merchant_position: Vector2) -> float:
+	var care: float = Personality.weight(weights, "port_safety_care")
+	var own: float = float(SimConstants.RAID_PENALTY_OWN) / float(SimConstants.PORT_SAFETY_MAX)
+	var near: float = float(SimConstants.RAID_PENALTY_NEAR) / float(SimConstants.PORT_SAFETY_MAX)
+	var cost: float = care * own * PORT_TRADE_ESTIMATE * float(obs.ports.size())
+	for port: Dictionary in obs.ports:
+		if (Vector2(port["cell"]) + Vector2(0.5, 0.5)).distance_to(merchant_position) \
+				<= SimConstants.RAID_NEAR_TILES:
+			cost += care * near * PORT_TRADE_ESTIMATE
+	return cost
+
+
+## True when the ship should send its target command now: the target is in
+## cannon range plus margin, outside every home zone, and not already set.
+static func should_target(view: Dictionary, option: AiOption, obs: Observation) -> bool:
+	if option.aim_kind == "" or view["drenched"] or in_home_zone(obs, option.aim_position):
+		return false
+	if (view["position"] as Vector2).distance_to(option.aim_position) > TARGET_RANGE_TILES:
+		return false
+	return view["target_kind"] != option.aim_kind or view["target_id"] != option.aim_id
+
+
+static func _raids(view: Dictionary, obs: Observation, weights: Dictionary, path: AiPath,
+		taken: Dictionary, out: Array[AiOption]) -> void:
+	for m: Dictionary in obs.merchants:
+		var position: Vector2 = m["position"]
+		if m["untouchable"] or m["cargo_count"] <= 0 or in_home_zone(obs, position) \
+				or taken.has("merchant:" + str(m["id"])):
+			continue
+		var value: float = float(m["cargo_count"]) * Personality.weight(weights, "raid_merchant") \
+				- raid_safety_cost(obs, weights, position)
+		if value <= 0.0:
+			continue
+		_add(out, AiOption.Kind.RAID_MERCHANT, view, path, position, m["id"], value,
+				TargetCommand.KIND_MERCHANT)
+
+
+static func _chases(view: Dictionary, obs: Observation, weights: Dictionary, path: AiPath,
+		taken: Dictionary, out: Array[AiOption]) -> void:
+	for r: Dictionary in obs.other_ships:
+		var position: Vector2 = r["position"]
+		if r["cargo_count"] <= 0 or r["drenched"] or in_home_zone(obs, position) \
+				or taken.has("rival:" + str(r["id"])):
+			continue
+		_add(out, AiOption.Kind.CHASE_RIVAL, view, path, position, r["id"],
+				float(r["cargo_count"]) * Personality.weight(weights, "chase_rival"),
+				TargetCommand.KIND_SHIP)
+
+
+static func _guards(view: Dictionary, obs: Observation, weights: Dictionary, path: AiPath,
+		taken: Dictionary, out: Array[AiOption]) -> void:
+	for port: Dictionary in obs.ports:
+		if taken.has("guard:" + port["key"]):
+			continue
+		var centre: Vector2 = Vector2(port["cell"]) + Vector2(0.5, 0.5)
+		var rival: Dictionary = _nearest_rival(obs, centre)
+		if rival.is_empty():
+			continue
+		var cargo_near: bool = false
+		for r: Dictionary in obs.other_ships:
+			if r["cargo_count"] > 0 and (r["position"] as Vector2).distance_to(centre) \
+					<= GUARD_RADIUS_TILES:
+				cargo_near = true
+		if not port["recent_raid"] and not cargo_near:
+			continue
+		var standoff: float = GUARD_HOME_STANDOFF_TILES if port["is_home"] else GUARD_STANDOFF_TILES
+		var toward: Vector2 = (rival["position"] as Vector2) - centre
+		var direction: Vector2 = toward.normalized() if toward.length() > 0.001 else Vector2.RIGHT
+		var cell := Vector2i((centre + direction * standoff).floor())
+		var steps: int = path.length(view["cell"], cell)
+		var value: float = Personality.weight(weights, "guard_port") \
+				* maxf(float(100 - port["safety"]) / 10.0, GUARD_MIN_VALUE)
+		if steps < 0 or value <= 0.0:
+			continue
+		var option := AiOption.make(AiOption.Kind.GUARD_PORT, cell, rival["id"], view["id"])
+		option.port_key = port["key"]
+		option.value = value
+		option.distance = steps
+		option.aim_kind = TargetCommand.KIND_SHIP
+		option.aim_id = rival["id"]
+		option.aim_position = rival["position"]
+		out.append(option)
+
+
+## The closest visible rival within the guard radius of `centre` that can be
+## shot (not drenched, outside every home zone); ties go to the lower id.
+static func _nearest_rival(obs: Observation, centre: Vector2) -> Dictionary:
+	var best: Dictionary = {}
+	var best_distance: float = INF
+	for r: Dictionary in obs.other_ships:
+		var position: Vector2 = r["position"]
+		var d: float = position.distance_to(centre)
+		if d > GUARD_RADIUS_TILES or r["drenched"] or in_home_zone(obs, position):
+			continue
+		if d < best_distance - 1e-6:
+			best = r
+			best_distance = d
+	return best
+
+
+static func _grabs(view: Dictionary, obs: Observation, weights: Dictionary, path: AiPath,
+		taken: Dictionary, out: Array[AiOption]) -> void:
+	if view["slots"] - (view["cargo"] as Array).size() <= 0:
+		return
+	var value: float = GRAB_VALUE * Personality.weight(weights, "grab_dropped")
+	if value <= 0.0:
+		return
+	for drop: Dictionary in obs.dropped:
+		if taken.has("dropped:" + str(drop["id"])):
+			continue
+		var cell := Vector2i((drop["position"] as Vector2).floor())
+		var steps: int = path.length(view["cell"], cell)
+		if steps < 0:
+			continue
+		var travel_ticks: float = float(steps) / maxf(view["speed"], 0.01) \
+				* float(SimConstants.TICKS_PER_SECOND)
+		if obs.tick + travel_ticks >= float(drop["expires_tick"]):
+			continue
+		var option := AiOption.make(AiOption.Kind.GRAB_DROPPED, cell, drop["id"], view["id"])
+		option.value = value
+		option.distance = steps
+		out.append(option)
+
+
+## Adds a raid or chase option: sail to the first route cell within CLOSE_IN_TILES.
+static func _add(out: Array[AiOption], kind: int, view: Dictionary,
+		path: AiPath, position: Vector2, target_id: int, value: float, aim_kind: String) -> void:
+	var route: Array[Vector2i] = path.route(view["cell"], Vector2i(position.floor()))
+	if route.is_empty():
+		return
+	var index: int = route.size() - 1
+	for i: int in route.size():
+		if (Vector2(route[i]) + Vector2(0.5, 0.5)).distance_to(position) <= CLOSE_IN_TILES:
+			index = i
+			break
+	var option := AiOption.make(kind, route[index], target_id, view["id"])
+	option.value = value
+	option.distance = index
+	option.aim_kind = aim_kind
+	option.aim_id = target_id
+	option.aim_position = position
+	out.append(option)

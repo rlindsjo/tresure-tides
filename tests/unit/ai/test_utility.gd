@@ -245,7 +245,7 @@ func test_nearby_rivals_lower_a_loaded_ships_score() -> void:
 	var calm: float = _choose(d).score
 	for i: int in 3:
 		obs.other_ships.append({"id": 50 + i, "captain_id": 77, "ship_class": SLOOP,
-			"position": Vector2(7.5, 1.5)})  # within 8 tiles of home, outside its no-shooting zone
+			"position": Vector2(7.5, 1.5), "cargo_count": 0, "drenched": false})  # within 8 tiles of home, outside its no-shooting zone
 	var threatened: AiOption = _choose(d)
 	assert_lt(threatened.score, calm)
 	assert_eq(threatened.risk, 1.0)
@@ -324,7 +324,7 @@ func test_rivals_inside_the_home_zone_are_no_threat() -> void:
 	var obs: Observation = d["obs"]
 	obs.crates.append(_crate(1, Vector2i(10, 1)))
 	obs.other_ships.append({"id": 50, "captain_id": 77, "ship_class": SLOOP,
-		"position": Vector2(2.5, 1.5)})
+		"position": Vector2(2.5, 1.5), "cargo_count": 0, "drenched": false})
 	assert_eq(_choose(d).risk, 0.0, "a rival in the home zone cannot shoot")
 	obs.other_ships[0]["position"] = Vector2(15.5, 1.5)
 	assert_gt(_choose(d).risk, 0.0)
