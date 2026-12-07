@@ -20,9 +20,14 @@ var captain_id: int = -1
 var rng: SeededRandom
 ## Scoring weights (Personality data); T9 sets them from the five personalities.
 var weights: Dictionary = Personality.DEFAULT.duplicate()
-## Placeholders for T9 (personality name) and T10 (difficulty).
+## Personality name (T9) and difficulty level name (T10, see Difficulty).
 var personality: String = ""
 var difficulty: String = ""
+## Difficulty data in use (Difficulty.NONE until `set_difficulty`).
+var _level: Dictionary = Difficulty.NONE.duplicate()
+## ship id -> AiOption waiting out the reaction delay, and the tick it first won.
+var _pending: Dictionary = {}
+var _pending_since: Dictionary = {}
 ## Decision phase offset.
 var _slot: int = 0
 var _path: AiPath
@@ -37,6 +42,12 @@ func _init(captain_id_in: int, slot: int, sim_seed: int, path: AiPath) -> void:
 	_slot = slot
 	_path = path
 	rng = SeededRandom.new(hash([sim_seed, captain_id_in]))
+
+
+## Sets the difficulty level by name ("" = none: no delay, no error, no second-best).
+func set_difficulty(level: String) -> void:
+	difficulty = level
+	_level = Difficulty.by_name(level)
 
 
 func is_decision_tick(tick: int) -> bool:
@@ -71,6 +82,7 @@ func think(tick: int, observation: Observation) -> Array[Command]:
 		if not view["drenched"] and view["id"] != buyer_id:
 			options_by_ship[view["id"]] = build_options(view, observation, reserved)
 	var plan: Dictionary = FleetPlanner.assign(options_by_ship, reserved)
+	_apply_difficulty(tick, observation, plan, options_by_ship)
 	if buyer_id != -1:
 		out.append(_buy(tick, buyer_id))
 	for view: Dictionary in observation.own_ships:
@@ -105,6 +117,72 @@ func think(tick: int, observation: Observation) -> Array[Command]:
 			else:
 				out.append(_sail(tick, view["id"], option.cell))
 	return out
+
+
+## Difficulty (T10) on the plan, ships in id order. A new best option must keep
+## winning for the reaction delay before the ship's order changes (the old one
+## is kept while it is still a valid, untaken option). When it takes effect, the
+## second-best option is taken instead with the level's probability. Draws come
+## only from this captain's rng. With no level set the plan is left alone.
+func _apply_difficulty(tick: int, observation: Observation, plan: Dictionary,
+		options_by_ship: Dictionary) -> void:
+	var delay: int = _level["reaction_ticks"]
+	var second: float = _level["second_best"]
+	if delay <= 0 and second <= 0.0:
+		return
+	for view: Dictionary in observation.own_ships:
+		var id: int = view["id"]
+		var best: AiOption = plan.get(id, null)
+		var previous: AiOption = _options.get(id, null)
+		if best == null or previous == null or best.same_as(previous):
+			_pending.erase(id)
+			continue
+		if delay > 0 and _still_valid(previous, id, plan, options_by_ship):
+			var waiting: AiOption = _pending.get(id, null)
+			if waiting == null or not waiting.same_as(best):
+				_pending[id] = best
+				_pending_since[id] = tick
+			if tick - int(_pending_since[id]) < delay:
+				plan[id] = previous
+				continue
+		_pending.erase(id)
+		if second > 0.0 and rng.randf() < second:
+			var alt: AiOption = _second_best(id, best, plan, options_by_ship)
+			if alt != null:
+				plan[id] = alt
+
+
+## True if `option` is still one of the ship's options and no other ship's plan
+## entry already holds its target.
+func _still_valid(option: AiOption, ship_id: int, plan: Dictionary,
+		options_by_ship: Dictionary) -> bool:
+	var found: bool = false
+	for o: AiOption in options_by_ship.get(ship_id, []):
+		if o.same_as(option):
+			found = true
+			break
+	return found and not _held_by_other(option.target_key(), ship_id, plan)
+
+
+func _held_by_other(key: String, ship_id: int, plan: Dictionary) -> bool:
+	if key == "":
+		return false
+	for other_id: int in plan:
+		if other_id != ship_id and (plan[other_id] as AiOption).target_key() == key:
+			return true
+	return false
+
+
+## The best-scoring option of the ship other than `best` whose target no other
+## ship's plan entry holds; null if there is none.
+func _second_best(ship_id: int, best: AiOption, plan: Dictionary,
+		options_by_ship: Dictionary) -> AiOption:
+	var alt: AiOption = null
+	for o: AiOption in options_by_ship.get(ship_id, []):
+		if not o.same_as(best) and not _held_by_other(o.target_key(), ship_id, plan) \
+				and AiOption.better(o, alt):
+			alt = o
+	return alt
 
 
 ## Sail toward a combat option's cell (when it is new, changed or the ship is
@@ -303,6 +381,8 @@ func _target(tick: int, ship_id: int, kind: String, target_id: int) -> TargetCom
 	c.tick = tick
 	c.target_kind = kind
 	c.target_id = target_id
+	if _level["aim_error"] > 0.0:
+		c.aim_offset = Difficulty.aim_offset(rng, _level["aim_error"])
 	return c
 
 
