@@ -6,19 +6,21 @@ extends RefCounted
 ## for a ship only when its option changed, or it has no order and no action.
 ## Own SeededRandom from hash([sim seed, captain id]); state.rng is never used.
 ##
-## Baseline (T6): the nearest present crate or wreck with loot by path length;
-## home to bank when the cargo is full, time is nearly up, or nothing is left.
+## T7: every present, reachable target becomes an AiOption scored by
+## OptionScorer with the captain's Personality weights; the best wins (ties:
+## lower kind, target id, ship id). A ship carrying cargo that could not get
+## home in time always banks.
 
 const DECISION_TICKS: int = 10
-## Spare time kept when judging "time nearly up" (3 s).
-const HOME_MARGIN_TICKS: int = 60
 
 var captain_id: int = -1
 var rng: SeededRandom
-## Placeholders for T9 (personality) and T10 (difficulty); unused in the baseline.
+## Scoring weights (Personality data); T9 sets them from the five personalities.
+var weights: Dictionary = Personality.DEFAULT.duplicate()
+## Placeholders for T9 (personality name) and T10 (difficulty).
 var personality: String = ""
 var difficulty: String = ""
-## Decision phase offset; T7 reads it when scoring needs the captain's slot.
+## Decision phase offset.
 var _slot: int = 0
 var _path: AiPath
 ## ship id -> AiOption last chosen.
@@ -62,7 +64,7 @@ func think(tick: int, observation: Observation) -> Array[Command]:
 			continue
 		var option: AiOption = choose(view, observation, taken)
 		if option == null:
-			option = AiOption.make(AiOption.Kind.IDLE, view["cell"])
+			option = AiOption.make(AiOption.Kind.IDLE, view["cell"], -1, view["id"])
 		if option.target_key() != "":
 			taken[option.target_key()] = true
 		var previous: AiOption = _options.get(view["id"], null)
@@ -73,72 +75,123 @@ func think(tick: int, observation: Observation) -> Array[Command]:
 		if changed:
 			_decided_at[view["id"]] = tick
 		if option.kind == AiOption.Kind.IDLE:
-			# A collect order whose target is gone and has nothing else to do: stop.
-			if changed and previous != null and previous.kind == AiOption.Kind.COLLECT \
-					and view["has_order"]:
+			# A target whose goal is gone and nothing else to do: stop.
+			if changed and previous != null and previous.has_target() and view["has_order"]:
 				out.append(_cancel(tick, view["id"]))
 			continue
 		if view["stopped"] and view["cell"] == option.cell:
 			continue  # already there: working, banking or waiting
 		if changed or idle_ship:
-			out.append(_sail(tick, view["id"], option.cell))
+			if option.kind == AiOption.Kind.CLAIM_ISLAND:
+				out.append(_claim(tick, view["id"], option.target_id))
+			else:
+				out.append(_sail(tick, view["id"], option.cell))
 	return out
 
 
-## The hook T7 replaces with scoring. `taken` holds target keys already picked by
-## this captain's other ships on this decision.
+## The best option for one ship, or IDLE. `taken` holds target keys already
+## picked by this captain's other ships on this decision.
 func choose(view: Dictionary, observation: Observation, taken: Dictionary) -> AiOption:
-	var cargo: Array = view["cargo"]
-	var carrying: bool = not cargo.is_empty() or view["purse"] > 0
-	var idle: AiOption = AiOption.make(AiOption.Kind.IDLE, view["cell"])
-	var home: AiOption = AiOption.make(AiOption.Kind.HOME, observation.home_dock)
-	if cargo.size() >= view["slots"] or _time_nearly_up(view, observation):
-		return home if carrying else idle
-	var best: AiOption = _nearest_target(view, observation, taken)
-	if best != null:
-		return best
-	return home if carrying else idle
+	var options: Array[AiOption] = build_options(view, observation, taken)
+	var best: AiOption = null
+	for option: AiOption in options:
+		if AiOption.better(option, best):
+			best = option
+	if best == null:
+		return AiOption.make(AiOption.Kind.IDLE, view["cell"], -1, view["id"])
+	return best
 
 
-func _time_nearly_up(view: Dictionary, observation: Observation) -> bool:
-	# Path steps count a diagonal as one step, so the travel time is slightly
-	# undercounted; HOME_MARGIN_TICKS absorbs that.
-	var steps: int = _path.length(view["cell"], observation.home_dock)
-	if steps < 0:
-		return false
-	var travel: int = ceili(float(steps) / view["speed"] * SimConstants.TICKS_PER_SECOND)
-	return observation.duration_ticks - observation.tick <= travel + HOME_MARGIN_TICKS
-
-
-func _nearest_target(view: Dictionary, observation: Observation, taken: Dictionary) -> AiOption:
-	var free: int = view["slots"] - (view["cargo"] as Array).size()
+## Every present, reachable target as a scored option (unsorted), plus BANK when
+## the ship carries something. A carrying ship that must head home gets only BANK.
+func build_options(view: Dictionary, observation: Observation, taken: Dictionary) -> Array[AiOption]:
+	var out: Array[AiOption] = []
 	var cell: Vector2i = view["cell"]
-	var candidates: Array[AiOption] = []
+	var speed: float = view["speed"]
+	var cargo: Array = view["cargo"]
+	var free: int = view["slots"] - cargo.size()
+	var carried: float = float(cargo.size()) * OptionScorer.ITEM_VALUE + float(view["purse"])
+	var carrying: bool = not cargo.is_empty() or view["purse"] > 0
+	var time_left_s: float = float(observation.duration_ticks - observation.tick) \
+			/ float(SimConstants.TICKS_PER_SECOND)
+	var total_s: float = float(observation.duration_ticks) / float(SimConstants.TICKS_PER_SECOND)
+	var fill: float = float(cargo.size()) / float(maxi(view["slots"], 1))
+	var home_steps: int = _path.length(cell, observation.home_dock)
+
+	if carrying and home_steps >= 0:
+		var forced: bool = OptionScorer.forced_bank(home_steps, speed, time_left_s)
+		var bank: AiOption = _scored(AiOption.Kind.BANK, observation.home_dock, -1, view,
+				carried, home_steps, observation, {"carried_value": carried, "cargo_fill": fill,
+				"time_left_s": time_left_s, "total_s": total_s, "forced": forced})
+		out.append(bank)
+		if forced:
+			return [bank] as Array[AiOption]
+
+	var targets: Array[Dictionary] = []  # {kind, id, cell, value}
 	for crate: Dictionary in observation.crates:
 		if free > 0 and crate["present"]:
-			candidates.append(AiOption.make(AiOption.Kind.COLLECT, crate["landing"], "crate",
-				crate["id"]))
+			targets.append({"kind": AiOption.Kind.CRATE, "id": crate["id"],
+				"cell": crate["landing"], "value": OptionScorer.ITEM_VALUE})
 	for wreck: Dictionary in observation.wrecks:
-		var has_cargo: bool = free > 0 and not (wreck["cargo"] as Array).is_empty()
-		if wreck["gold"] > 0 or wreck["map_piece"] or has_cargo:
-			candidates.append(AiOption.make(AiOption.Kind.COLLECT, wreck["landing"], "wreck",
-				wreck["id"]))
-	var best: Array[AiOption] = []
-	var best_len: int = -1
-	for option: AiOption in candidates:
-		if taken.has(option.target_key()):
+		var value: float = OptionScorer.wreck_value(wreck["gold"], (wreck["cargo"] as Array).size(),
+				free, wreck["map_piece"])
+		if value > 0.0:
+			targets.append({"kind": AiOption.Kind.WRECK, "id": wreck["id"],
+				"cell": wreck["landing"], "value": value})
+	for spot: Dictionary in observation.treasure:
+		targets.append({"kind": AiOption.Kind.TREASURE, "id": spot["id"],
+			"cell": spot["access"], "value": OptionScorer.TREASURE_VALUE})
+	for claim: Dictionary in observation.claims:
+		if claim["owner"] != observation.captain_id:
+			targets.append({"kind": AiOption.Kind.CLAIM_ISLAND, "id": claim["island_id"],
+				"cell": claim["dock"], "value": 0.0})
+
+	for t: Dictionary in targets:
+		var probe := AiOption.make(t["kind"], t["cell"], t["id"], view["id"])
+		if taken.has(probe.target_key()):
 			continue
-		var steps: int = _path.length(cell, option.cell)
+		var steps: int = _path.length(cell, t["cell"])
 		if steps < 0:
 			continue
-		if best_len < 0 or steps < best_len:
-			best_len = steps
-			best = [option] as Array[AiOption]
-		elif steps == best_len:
-			best.append(option)
-	if best.is_empty():
-		return null
-	return best[0] if best.size() == 1 else best[rng.randi_range(0, best.size() - 1)]
+		var value: float = t["value"]
+		if t["kind"] == AiOption.Kind.CLAIM_ISLAND:
+			var travel_s: float = float(steps) / maxf(speed, 0.01)
+			value = OptionScorer.claim_value(time_left_s, travel_s, weights)
+		else:
+			# Picking this up must still leave time to bank it.
+			var back: int = _path.length(t["cell"], observation.home_dock)
+			if back >= 0 and OptionScorer.forced_bank(steps + back, speed, time_left_s):
+				continue
+		out.append(_scored(t["kind"], t["cell"], t["id"], view, value, steps, observation,
+				{"carried_value": carried, "cargo_fill": fill, "time_left_s": time_left_s,
+				"total_s": total_s, "forced": false}))
+	return out
+
+
+func _scored(kind: int, cell: Vector2i, target_id: int, view: Dictionary, value: float,
+		steps: int, observation: Observation, extra: Dictionary) -> AiOption:
+	var option := AiOption.make(kind, cell, target_id, view["id"])
+	option.value = value
+	option.risk = OptionScorer.risk_from_rivals(_rivals_near(cell, observation))
+	var inputs: Dictionary = extra.duplicate()
+	inputs["kind"] = kind
+	inputs["value"] = value
+	inputs["distance"] = float(steps)
+	inputs["risk"] = option.risk
+	option.cost = OptionScorer.risk_term(option.risk, inputs["carried_value"], weights)
+	option.score = OptionScorer.score(inputs, weights)
+	return option
+
+
+## Visible rivals within RISK_RADIUS_TILES of the cell centre.
+func _rivals_near(cell: Vector2i, observation: Observation) -> int:
+	var centre: Vector2 = Vector2(cell) + Vector2(0.5, 0.5)
+	var n: int = 0
+	for other: Dictionary in observation.other_ships:
+		if other["captain_id"] != captain_id \
+				and (other["position"] as Vector2).distance_to(centre) <= OptionScorer.RISK_RADIUS_TILES:
+			n += 1
+	return n
 
 
 func _cancel(tick: int, ship_id: int) -> CancelCommand:
@@ -155,4 +208,13 @@ func _sail(tick: int, ship_id: int, target: Vector2i) -> SailToCommand:
 	c.ship_id = ship_id
 	c.tick = tick
 	c.target = target
+	return c
+
+
+func _claim(tick: int, ship_id: int, island_id: int) -> ClaimCommand:
+	var c := ClaimCommand.new()
+	c.captain_id = captain_id
+	c.ship_id = ship_id
+	c.tick = tick
+	c.island_id = island_id
 	return c

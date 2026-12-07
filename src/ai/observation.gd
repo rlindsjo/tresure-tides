@@ -32,7 +32,7 @@ var wrecks: Array[Dictionary] = []
 var dropped: Array[Dictionary] = []
 ## {id, tile, access, walk_tiles}: known and not yet dug
 var treasure: Array[Dictionary] = []
-## {island_id, owner}
+## {island_id, owner, dock}: owner -1 is unclaimed; dock is where a ship claims it
 var claims: Array[Dictionary] = []
 ## Own ports: {key, cell, is_home, safety}
 var ports: Array[Dictionary] = []
@@ -80,7 +80,8 @@ static func build(state: VoyageState, captain_id_in: int) -> Observation:
 	for claim: IslandClaim in state.claims:
 		var island: IslandSite = state.map.get_island(claim.island_id)
 		if island != null and Visibility.is_revealed(state, captain.id, island.dock):
-			o.claims.append({"island_id": claim.island_id, "owner": claim.owner})
+			o.claims.append({"island_id": claim.island_id, "owner": claim.owner,
+				"dock": island.dock})
 	for port: Ports.Port in Ports.of_captain(state, captain.id):
 		o.ports.append({"key": port.key, "cell": port.cell, "is_home": port.is_home,
 			"safety": Ports.safety(state, port.key)})
