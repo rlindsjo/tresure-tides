@@ -4,6 +4,12 @@ Newest first. One entry per decision: date, decision, reason, who decided.
 
 Implementation choices of finished milestones (M0, M1 tasks) are in `decisions-archive.md`; search it when a detail is needed.
 
+## 2026-12-07 M3-T7b fleet management start values (for owner review)
+- Buying: a ship with purse >= 10 (FleetRules.SHIP_PRICE), stopped on the dock of a held harbour island (never the home dock), fleet under 3, buys when `buy_urge = expansion * (1 - fleet/3) * time_left_fraction` is above 0.25. With expansion 1.0 and one ship the AI stops buying when under 37.5% of the voyage is left. At most one buy per decision; the buyer spends that decision on the purchase.
+- Claim bonus: `expansion * 6` gold-equivalents on a CLAIM_ISLAND option, only while the fleet is under 3 ships and no harbour island is held (before: always).
+- Placeholder `expansion` weights until T9: Trader 1.5, Turtle 1.3, Explorer 1.0, Opportunist 0.8, Bully 0.5 (`Personality.EXPANSION_DEFAULTS`). Trader and Turtle expand early, Bully late.
+- Targets are assigned across ships greedily by descending score (`FleetPlanner`); BANK is per ship. Observation claims now carry `harbour`. Decided by: orchestrator spec, implemented by T7b.
+
 ## 2026-12-07 M3-T7 utility scoring numbers (orchestrator choice, for owner review)
 - Values in gold: wood 1, fish 1, treasure 5, map piece 3, wreck = gold + items that fit + map piece; claim = floor(held seconds / 20) * 1 (after travel and the 3 s claim work) times `claim` weight + expansion bonus 6 times `expansion` weight.
 - Distance: divisor `1 + tiles * 0.1 * distance_k` (10 tiles halve a value). Risk: visible rivals within 8 tiles of the target, 3 or more = 1.0; cost = risk * carried value * `risk` weight.
