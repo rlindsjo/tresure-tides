@@ -243,25 +243,31 @@ func test_losing_the_only_target_while_sailing_cancels_the_order() -> void:
 
 
 func test_ship_carrying_cargo_that_loses_its_only_target_sails_home() -> void:
-	var v: Voyage = _voyage([Vector2i(5, 1)] as Array[Vector2i])
-	v.get_state().ships[0].cargo.append("fish")
+	# Far from home with a crate next door, scoring prefers the crate; a ship
+	# standing on its home dock would just bank, so it starts out at sea.
+	var v: Voyage = _voyage([Vector2i(13, 1)] as Array[Vector2i])
+	var ship: Ship = v.get_state().ships[0]
+	ship.cargo.append("fish")
+	ship.position = Vector2(12.5, 1.5)
+	v.step()  # reveals the fog around the ship
 	var ai: AICaptain = _ai(v)
-	_drive(v, [ai] as Array[AICaptain], 5)
+	var first: Array[Command] = _drive(v, [ai] as Array[AICaptain], 10)
+	assert_eq((first[0] as SailToCommand).target, Vector2i(13, 1), "goes for the crate first")
 	v.get_state().crates.clear()
-	var cmds: Array[Command] = _drive(v, [ai] as Array[AICaptain], 6)
+	var cmds: Array[Command] = _drive(v, [ai] as Array[AICaptain], 10)
 	assert_eq(cmds.size(), 1)
 	assert_eq((cmds[0] as SailToCommand).target, Vector2i(0, 1))
 
 
 func test_ai_draws_do_not_touch_the_simulation_rng() -> void:
-	# Two equally near crates force a tie-break draw.
+	# Two equally near crates: the tie is broken by id, with no draw at all.
 	var v: Voyage = _voyage([Vector2i(4, 0), Vector2i(4, 2)] as Array[Vector2i])
 	var ai: AICaptain = _ai(v)
 	var sim_before: int = v.get_state().rng.get_state()
 	var ai_before: int = ai.rng.get_state()
 	var cmds: Array[Command] = _think(v, ai)
 	assert_eq(cmds.size(), 1)
-	assert_ne(ai.rng.get_state(), ai_before, "the AI drew")
+	assert_eq(ai.rng.get_state(), ai_before, "scoring uses no rng")
 	assert_eq(v.get_state().rng.get_state(), sim_before, "state.rng untouched")
 
 
