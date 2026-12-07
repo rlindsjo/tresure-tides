@@ -6,8 +6,8 @@ const SEED: int = 11
 const SHIP_CELL: Vector2i = Vector2i(20, 1)
 const SHIP_POS: Vector2 = Vector2(20.5, 1.5)
 const NEAR_TARGET: Vector2 = Vector2(15.5, 1.5)
-const BULLY: Dictionary = {"raid_merchant": 1.8}
-const TRADER: Dictionary = {"raid_merchant": 0.0}
+const BULLY: Dictionary = {"raid_merchant": 1.8, "explore": 0.0}
+const TRADER: Dictionary = {"raid_merchant": 0.0, "explore": 0.0}
 
 
 ## One captain, one ship placed at SHIP_CELL on a 40x3 sea with no loot.
