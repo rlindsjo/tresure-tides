@@ -102,6 +102,15 @@ func test_drench_stops_the_ship_and_clears_order_and_action() -> void:
 	assert_false(ship.can_fire())
 
 
+func test_drench_resets_scrub_and_clean_timers() -> void:
+	var ship: Ship = _painted(_voyage(), 75)
+	ship.scrub_ticks = 50
+	ship.clean_ticks = 2
+	_hit(ship)
+	assert_eq(ship.scrub_ticks, 0)
+	assert_eq(ship.clean_ticks, 0)
+
+
 func test_drenched_ship_ignores_hits() -> void:
 	var ship: Ship = _painted(_voyage(), 75)
 	_hit(ship)
