@@ -1,0 +1,92 @@
+extends GutTest
+
+const SLOOP: int = ShipClass.Kind.SLOOP
+## Captain A's ship starts at (0,1) and sees x <= 5; captain B sits at (29,1).
+const FAR: Vector2 = Vector2(20.5, 1.5)
+const NEAR: Vector2 = Vector2(3.5, 1.5)
+
+
+func _voyage(configure: Callable = Callable()) -> Voyage:
+	var docks: Array[Vector2i] = [Vector2i(0, 1), Vector2i(29, 1)] as Array[Vector2i]
+	var m: SeaMap = SimHelpers.map(SimHelpers.empty_sea(30, 3), docks)
+	if configure.is_valid():
+		configure.call(m)
+	return SimHelpers.quiet(Voyage.create(m, 3, 60.0, [SLOOP, SLOOP] as Array[int]))
+
+
+func _obs(v: Voyage) -> Observation:
+	var s: VoyageState = v.get_state()
+	return Observation.build(s, s.captains[0].id)
+
+
+func _merchant(position: Vector2) -> Merchant:
+	var m := Merchant.new()
+	m.id = 1
+	m.position = position
+	return m
+
+
+func test_merchant_out_of_vision_is_hidden_then_seen_in_range() -> void:
+	var v: Voyage = _voyage()
+	var s: VoyageState = v.get_state()
+	var merchant: Merchant = _merchant(FAR)
+	s.merchants.append(merchant)
+	assert_eq(_obs(v).merchants.size(), 0)
+	merchant.position = NEAR
+	assert_eq(_obs(v).merchants.size(), 1)
+	assert_eq(_obs(v).merchants[0]["id"], 1)
+
+
+func test_treasure_is_hidden_until_known() -> void:
+	var v: Voyage = _voyage(func(m: SeaMap) -> void:
+		m.treasure_spots = [SimHelpers.treasure_site(1, Vector2i(20, 0), Vector2i(20, 1))] \
+				as Array[TreasureSite])
+	var s: VoyageState = v.get_state()
+	assert_eq(s.treasure.size(), 1)
+	assert_eq(_obs(v).treasure.size(), 0)
+	s.captains[0].known_treasure.append(1)
+	var obs: Observation = _obs(v)
+	assert_eq(obs.treasure.size(), 1)
+	assert_eq(obs.treasure[0]["access"], Vector2i(20, 1))
+
+
+func test_dropped_crate_on_an_unrevealed_cell_is_absent() -> void:
+	var v: Voyage = _voyage()
+	var s: VoyageState = v.get_state()
+	DroppedCrateSystem.spawn(s, FAR, "wood", DroppedCrate.SOURCE_SHIP, -1)
+	assert_eq(_obs(v).dropped.size(), 0)
+	DroppedCrateSystem.spawn(s, NEAR, "fish", DroppedCrate.SOURCE_SHIP, -1)
+	var obs: Observation = _obs(v)
+	assert_eq(obs.dropped.size(), 1)
+	assert_eq(obs.dropped[0]["kind"], "fish")
+
+
+func test_claim_on_an_island_with_an_unrevealed_dock_is_absent_until_revealed() -> void:
+	var v: Voyage = _voyage(func(m: SeaMap) -> void:
+		m.islands = [SimHelpers.harbour(1, Vector2i(20, 0), Vector2i(20, 1))] \
+				as Array[IslandSite])
+	var s: VoyageState = v.get_state()
+	assert_eq(s.claims.size(), 1)
+	assert_eq(_obs(v).claims.size(), 0)
+	s.captains[0].fog[1 * 30 + 20] = 1
+	assert_eq(_obs(v).claims.size(), 1)
+
+
+func test_rival_port_is_not_in_the_ports_list() -> void:
+	var v: Voyage = _voyage()
+	var s: VoyageState = v.get_state()
+	var obs: Observation = _obs(v)
+	assert_eq(obs.ports.size(), 1)
+	assert_eq(obs.ports[0]["key"], Ports.home_key(s.captains[0].id))
+
+
+func test_respawning_crate_out_of_sight_counts_as_present_and_in_sight_as_absent() -> void:
+	var v: Voyage = _voyage(func(m: SeaMap) -> void:
+		m.crate_points = [Vector2i(3, 1)] as Array[Vector2i])
+	var s: VoyageState = v.get_state()
+	s.crates[0].respawn_at = 500
+	assert_false(s.crates[0].is_present())
+	assert_eq(_obs(v).crates.size(), 1, "revealed at the start")
+	assert_false(_obs(v).crates[0]["present"], "in sight and respawning")
+	s.ships[0].position = Vector2(13.5, 1.5)
+	assert_true(_obs(v).crates[0]["present"], "out of sight: assumed present")
