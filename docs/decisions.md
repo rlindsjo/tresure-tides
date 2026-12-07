@@ -4,6 +4,10 @@ Newest first. One entry per decision: date, decision, reason, who decided.
 
 Implementation choices of finished milestones (M0, M1 tasks) are in `decisions-archive.md`; search it when a detail is needed.
 
+## 2026-12-07 M3-T2 paint coverage
+- Replays `m1_basic_loop`, `m1_generated_map`, `m2b_fleet` re-recorded with reason "M3 paint fields in hash, results unchanged": Ship state gained paint fields, so hashes changed; per-captain values and places are identical (25/14/14/18, 10/18/6/17, 5/0/0/0).
+- Choices: `PaintRules` is its own file; scrub timer freezes (not resets) at the home dock; a hit above 100 is capped before drench; drenched ships reject all commands but cancel with "drenched" (CommandSystem). Decided by: implementer, within spec.
+
 ## 2026-12-06 M3 starting numbers (orchestrator choices in `docs/specs/m3.md`, flagged for owner review; tune in T13)
 - Cannons: range 6 tiles, ball speed 12 tiles/s, hit radius 0.6, aimed at the target's position at fire time (no leading, so moving dodges). Reload sloop 2 s (design), brigantine 2.5 s, galleon 3 s; a volley fires one ball per cannon (galleon's three balls are a plain volley, no broadside geometry yet). Reason: design gives only the sloop's reload; simple rules first.
 - `TargetCommand` only sets a target; it does not steer. The ship fires while the target is visible and in range; the target is dropped after 5 s out of sight. Player taps (T15) and the AI send a sail order too. Reason: keeps commands single-purpose.

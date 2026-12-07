@@ -27,9 +27,10 @@ static func run(state: VoyageState, events: Array[GameEvent]) -> void:
 
 ## Advances one ship by one tick. Returns true if its path emptied this tick.
 static func _move(ship: Ship) -> bool:
-	if ship.path.is_empty():
+	if ship.path.is_empty() or ship.drenched_ticks > 0:
 		return false
-	var speed: float = ShipClass.speed(ship.ship_class)
+	var speed: float = ShipClass.speed(ship.ship_class) \
+		* PaintRules.speed_factor(ship.paint_coverage)
 	var turn_rate: float = ShipClass.turn_rate(ship.ship_class)
 	var time_left: float = TICK_SECONDS
 	var turn_left: float = turn_rate * TICK_SECONDS  # one tick never turns more

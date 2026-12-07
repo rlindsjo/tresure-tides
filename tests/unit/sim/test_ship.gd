@@ -155,3 +155,31 @@ func test_from_dict_rejects_malformed_input() -> void:
 	bad["action"]["kind"] = 9
 	assert_null(Ship.from_dict(bad))
 	assert_null(Ship.from_dict({}))
+
+
+func test_paint_fields_round_trip_through_dict() -> void:
+	var s := _ship()
+	s.paint_coverage = 15
+	s.paint_layers = [2, 3, 2] as Array[int]
+	s.scrub_ticks = 7
+	s.clean_ticks = 2
+	s.drenched_ticks = 11
+	var back: Ship = Ship.from_dict(s.to_dict())
+	assert_not_null(back)
+	assert_eq(back.paint_coverage, 15)
+	assert_eq(back.paint_layers, [2, 3, 2] as Array[int])
+	assert_eq([back.scrub_ticks, back.clean_ticks, back.drenched_ticks], [7, 2, 11])
+
+
+func test_paint_fields_change_the_state_hash() -> void:
+	var a := _ship()
+	var b := _ship()
+	b.drenched_ticks = 1
+	assert_ne(StateHash.of(a.to_dict()), StateHash.of(b.to_dict()))
+
+
+func test_can_fire_is_false_only_while_drenched() -> void:
+	var s := _ship()
+	assert_true(s.can_fire())
+	s.drenched_ticks = 1
+	assert_false(s.can_fire())
