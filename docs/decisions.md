@@ -4,6 +4,9 @@ Newest first. One entry per decision: date, decision, reason, who decided.
 
 Implementation choices of finished milestones (M0, M1 tasks) are in `decisions-archive.md`; search it when a detail is needed.
 
+## 2026-12-07 Treasure digs use the small-boat trip
+- A dig follows the same rule as wood and wrecks: the big ship stops in deep water (the buffer rules of M2d), the small boat rows to the beach, then the pirate continues on foot to the X and back. Dig timing is rowing plus walking. Today the dig has no boat; M2d-T1 (spec, timings) and M2d-T4 (presentation) carry it. Owner, 2026-12-07, after a playtest.
+
 ## 2026-12-07 M3-T8 combat AI start values (for owner review)
 - RAID_MERCHANT value = merchant cargo count * `raid_merchant` - `port_safety_care * 0.25 * 4.0 * own ports` (25 own penalty / 100; 4.0 gold-equivalents of trade per port), minus `port_safety_care * 0.10 * 4.0` for each own port within 8 tiles of the merchant (near-raid penalty 10). Options with value or score <= 0 are not offered, so a weight of 0 never raids.
 - CHASE_RIVAL value = rival cargo count * `chase_rival`; risk = rivals near the rival's standoff cell minus the rival itself minus own non-drenched ships within 8 tiles of it (>= 0). Drenched rivals, empty rivals and anything inside any home zone are skipped.
