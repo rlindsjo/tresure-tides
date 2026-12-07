@@ -390,6 +390,35 @@ func test_port_vanishing_while_trading_makes_the_merchant_leave_unpaid() -> void
 	assert_eq(_gold(v, 2), 0)
 
 
+func test_island_captured_by_a_rival_while_trading_pays_the_new_owner_half() -> void:
+	var v: Voyage = _voyage()
+	var s: VoyageState = v.get_state()
+	_claim_island(v, 2)
+	Ports.ensure_safety(s)
+	_add(v, Vector2(20.5, 5.5), 6)
+	v.step()
+	s.claims[0].owner = 1  # what a rival claim does; the port key survives
+	SimHelpers.step_n(v, 45)
+	assert_eq(_gold(v, 1), 3)
+	assert_eq(_gold(v, 2), 0)
+
+
+func test_merchant_spawns_leaving_and_unpaid_when_every_port_refuses() -> void:
+	var v: Voyage = _voyage()
+	var s: VoyageState = v.get_state()
+	s.port_safety["home:1"] = 0
+	s.port_safety["home:2"] = 0
+	s.next_merchant_tick = 0
+	# It spawns on an edge cell, which is already the nearest edge: it leaves at once.
+	var events: Array[GameEvent] = SimHelpers.run_events(v, 1)
+	assert_eq(SimHelpers.of_type(events, MerchantSystem.EVENT_MERCHANT_SPAWNED).size(), 1)
+	assert_eq(SimHelpers.of_type(events, MerchantSystem.EVENT_MERCHANT_LEFT).size(), 1)
+	assert_eq(SimHelpers.of_type(events, MerchantSystem.EVENT_MERCHANT_TRADED).size(), 0)
+	assert_eq(s.merchants.size(), 0)
+	assert_eq(s.next_merchant_id, 2)
+	assert_eq(_gold(v, 1) + _gold(v, 2), 0)
+
+
 func test_merchants_use_their_own_ids_and_do_not_shift_ship_ids() -> void:
 	var v: Voyage = _voyage()
 	var s: VoyageState = v.get_state()
