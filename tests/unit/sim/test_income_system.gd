@@ -7,6 +7,7 @@ func _owned(owner: int, next_tick: int) -> Voyage:
 	var m: SeaMap = SimHelpers.map(SimHelpers.empty_sea(12, 3), [Vector2i(0, 0)] as Array[Vector2i])
 	m.islands = [SimHelpers.harbour(1, Vector2i(5, 0), Vector2i(5, 1))] as Array[IslandSite]
 	var v: Voyage = Voyage.create(m, 1, 100.0, [SLOOP] as Array[int])
+	v.get_state().next_merchant_tick = 1000000  # these tests count island income only
 	v.get_state().claims[0].owner = owner
 	v.get_state().claims[0].next_income_tick = next_tick
 	return v

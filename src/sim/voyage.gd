@@ -4,7 +4,7 @@ extends RefCounted
 ##
 ## step() runs tick number state.tick: apply commands due, movement, fog,
 ## crates, salvage/dig, claim, island income, banking, paint (drench countdown,
-## cannons and balls in flight, then scrubbing and cleaning), dropped crates, crate
+## cannons and balls in flight, then scrubbing and cleaning), merchants, dropped crates, crate
 ## respawn, then the timer, then advances state.tick. After duration_ticks steps the
 ## voyage has ended and further steps change nothing.
 ## Event tick convention: every event emitted during a step carries the tick
@@ -55,6 +55,8 @@ static func create(map: SeaMap, seed_value: int, duration_seconds: float,
 		FogSystem.reveal(captain, map, ship.position)
 		state.ships.append(ship)
 	_add_loot(state)
+	Ports.ensure_safety(state)
+	state.next_merchant_tick = MerchantSystem.first_spawn_tick(state.rng)
 	return Voyage.from_state(state)
 
 
@@ -143,6 +145,7 @@ func step() -> void:
 	PaintSystem.countdown(_state, _events)
 	CannonSystem.run(_state, _events)
 	PaintSystem.upkeep(_state)
+	MerchantSystem.run(_state, _nav, _events)
 	DroppedCrateSystem.run(_state, _events)
 	CrateSystem.respawn(_state, _events)
 	TimerSystem.run(_state, _events)
