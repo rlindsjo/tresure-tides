@@ -20,6 +20,13 @@ var wrecks: Array[Wreck] = []
 var treasure: Array[TreasureSpot] = []
 ## Sorted by island id; harbour islands only.
 var claims: Array[IslandClaim] = []
+## Paint balls in flight, sorted by id.
+var balls: Array[PaintBall] = []
+## Dropped crates, sorted by id.
+var dropped: Array[DroppedCrate] = []
+## Own counters for balls and dropped crates (not `ids`, so ship ids never shift).
+var next_ball_id: int = 1
+var next_drop_id: int = 1
 ## Submitted commands not yet applied, in submission order.
 var pending: Array[Command] = []
 var ended: bool = false
@@ -108,7 +115,15 @@ func to_dict() -> Dictionary:
 	var claim_out: Array = []
 	for c: IslandClaim in claims:
 		claim_out.append(c.to_dict())
+	var ball_out: Array = []
+	for b: PaintBall in balls:
+		ball_out.append(b.to_dict())
+	var dropped_out: Array = []
+	for c: DroppedCrate in dropped:
+		dropped_out.append(c.to_dict())
 	return {
+		"balls": ball_out, "dropped": dropped_out,
+		"next_ball_id": next_ball_id, "next_drop_id": next_drop_id,
 		"crates": crate_out, "wrecks": wreck_out, "treasure": treasure_out, "claims": claim_out,
 		"tick": tick, "duration_ticks": duration_ticks, "map": map.to_dict(),
 		"rng": rng.to_dict(), "ids": ids.to_dict(), "captains": caps, "ships": shp,
@@ -152,6 +167,8 @@ static func from_dict(d: Dictionary) -> VoyageState:
 		return null
 	if not _load_loot(s, d):
 		return null
+	if not _load_combat(s, d):
+		return null
 	for cmd_d: Variant in d["pending"]:
 		var cmd: Command = Command.from_dict(cmd_d) if cmd_d is Dictionary else null
 		if cmd == null:
@@ -180,6 +197,35 @@ static func _fleet_is_valid(s: VoyageState) -> bool:
 		var n: int = s.ships_of(c.id).size()
 		if n < 1 or n > FleetRules.MAX_SHIPS:
 			return false
+	return true
+
+
+## Parses balls and dropped crates into `s`. Missing keys mean "none yet" (older
+## dictionaries); present ones must be well formed, with strictly increasing ids
+## below their counter. False otherwise.
+static func _load_combat(s: VoyageState, d: Dictionary) -> bool:
+	for key: String in ["next_ball_id", "next_drop_id"]:
+		if d.has(key) and not (SimDict.is_num(d[key]) and int(d[key]) >= 1):
+			return false
+	for key: String in ["balls", "dropped"]:
+		if d.has(key) and not d[key] is Array:
+			return false
+	s.next_ball_id = int(d.get("next_ball_id", 1))
+	s.next_drop_id = int(d.get("next_drop_id", 1))
+	var last: int = 0
+	for v: Variant in d.get("balls", []):
+		var b: PaintBall = PaintBall.from_dict(v) if v is Dictionary else null
+		if b == null or b.id <= last or b.id >= s.next_ball_id:
+			return false
+		last = b.id
+		s.balls.append(b)
+	last = 0
+	for v: Variant in d.get("dropped", []):
+		var c: DroppedCrate = DroppedCrate.from_dict(v) if v is Dictionary else null
+		if c == null or c.id <= last or c.id >= s.next_drop_id:
+			return false
+		last = c.id
+		s.dropped.append(c)
 	return true
 
 

@@ -42,6 +42,15 @@ var scrub_ticks: int = 0
 var clean_ticks: int = 0
 ## Ticks of drench left; 0 = not drenched.
 var drenched_ticks: int = 0
+## The ship's target: "" none, else "ship" or "merchant" (spec M3 T3).
+var target_kind: String = ""
+var target_id: int = -1
+## Ticks until the next volley; 0 = ready.
+var reload_ticks: int = 0
+## Consecutive ticks the target has been out of its captain's sight.
+var target_unseen_ticks: int = 0
+## Aim point shift from the TargetCommand, at most MAX_AIM_OFFSET_TILES long.
+var target_aim_offset: Vector2 = Vector2.ZERO
 
 
 func cell() -> Vector2i:
@@ -92,6 +101,13 @@ func clear_order() -> void:
 	order_island_id = -1
 
 
+func clear_target() -> void:
+	target_kind = ""
+	target_id = -1
+	target_unseen_ticks = 0
+	target_aim_offset = Vector2.ZERO
+
+
 func to_dict() -> Dictionary:
 	var cargo_out: Array = []
 	for item: String in cargo:
@@ -109,6 +125,9 @@ func to_dict() -> Dictionary:
 		"paint": {"coverage": paint_coverage, "layers": paint_layers.duplicate(),
 			"scrub_ticks": scrub_ticks, "clean_ticks": clean_ticks,
 			"drenched_ticks": drenched_ticks},
+		"target": {"kind": target_kind, "id": target_id, "reload_ticks": reload_ticks,
+			"unseen_ticks": target_unseen_ticks,
+			"aim_offset": [target_aim_offset.x, target_aim_offset.y]},
 	}
 
 
@@ -141,7 +160,28 @@ static func from_dict(d: Dictionary) -> Ship:
 	var cells: Variant = SimDict.array_to_cells(d.get("path", null))
 	if cells == null:
 		return null
+	var target: Variant = d.get("target", null)
+	if not target is Dictionary or not target.get("kind", null) is String \
+			or not target.get("aim_offset", null) is Array:
+		return null
+	for key: String in ["id", "reload_ticks", "unseen_ticks"]:
+		if not SimDict.has_num(target, key):
+			return null
+	var aim: Array = target["aim_offset"]
+	if aim.size() != 2 or not SimDict.is_num(aim[0]) or not SimDict.is_num(aim[1]):
+		return null
+	var aim_offset := Vector2(float(aim[0]), float(aim[1]))
+	if not is_finite(aim_offset.x) or not is_finite(aim_offset.y) \
+			or aim_offset.length() > SimConstants.MAX_AIM_OFFSET_TILES \
+			or not ["", TargetCommand.KIND_SHIP, TargetCommand.KIND_MERCHANT].has(target["kind"]) \
+			or int(target["reload_ticks"]) < 0 or int(target["unseen_ticks"]) < 0:
+		return null
 	var s := Ship.new()
+	s.target_kind = target["kind"]
+	s.target_id = int(target["id"])
+	s.reload_ticks = int(target["reload_ticks"])
+	s.target_unseen_ticks = int(target["unseen_ticks"])
+	s.target_aim_offset = aim_offset
 	s.id = int(d["id"])
 	s.captain_id = int(d["captain_id"])
 	s.ship_class = int(d["ship_class"])
