@@ -53,5 +53,16 @@ func test_row_carries_cargo_capacity_purse_and_captain_colour() -> void:
 	assert_eq(ShipStripRows.cargo_text(row), "1/%d" % ShipClass.cargo_slots(SLOOP))
 
 
+func test_rows_carry_paint_coverage_and_drenched() -> void:
+	var state: VoyageState = _state(1)
+	var ship: Ship = state.first_ship_of(1)
+	ship.paint_coverage = 50
+	var row: Dictionary = ShipStripRows.rows(state, 1, -1)[0]
+	assert_eq(row["coverage"], 50)
+	assert_false(row["drenched"])
+	ship.drenched_ticks = 10
+	assert_true(ShipStripRows.rows(state, 1, -1)[0]["drenched"])
+
+
 func test_unknown_captain_has_no_rows() -> void:
 	assert_eq(ShipStripRows.rows(_state(1), 99, -1).size(), 0)

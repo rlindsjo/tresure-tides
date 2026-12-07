@@ -99,9 +99,9 @@ func _order_at(screen: Vector2) -> void:
 	var ship: Ship = runner.selected_ship()
 	if ship == null:
 		return
-	var cmd: Command = OrderPicker.pick(state, runner.player_captain_id, ship.id,
-			camera.screen_to_cell(screen))
-	if cmd == null:
-		return
-	if runner.submit_player(cmd):
+	var sent: bool = false
+	for cmd: Command in OrderPicker.pick_all(state, runner.player_captain_id, ship.id,
+			camera.screen_to_world(screen) / float(ViewConstants.TILE_PX)):
+		sent = runner.submit_player(cmd) or sent
+	if sent:
 		camera.recentre()
