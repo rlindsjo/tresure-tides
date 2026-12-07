@@ -6,6 +6,11 @@ extends SceneTree
 #   godot --headless --path . --script tools/record_replay.gd -- --reason "why" --rerecord <file>
 #   godot --headless --path . --script tools/record_replay.gd -- --reason "why" --generated [out_path]
 #   godot --headless --path . --script tools/record_replay.gd -- --reason "why" --fleet [out_path]
+#   godot --headless --path . --script tools/record_replay.gd -- --reason "why" --ai [out_path]
+#
+# With --ai it runs the M3 AI voyage (AiVoyageScript, tests/fixtures/ai_voyage.gd: three
+# AI captains and an idle human) and records every command they issued; default output
+# tests/replays/m3_ai_voyage.json. The replay plays back without the AI.
 #
 # Without --rerecord it records the scripted voyage (tests/fixtures/scripted_voyage.gd)
 # on the ValidMapBuilder map; default output tests/replays/m1_basic_loop.json.
@@ -24,6 +29,7 @@ extends SceneTree
 const DEFAULT_OUT: String = "res://tests/replays/m1_basic_loop.json"
 const GENERATED_OUT: String = "res://tests/replays/m1_generated_map.json"
 const FLEET_OUT: String = "res://tests/replays/m2b_fleet.json"
+const AI_OUT: String = "res://tests/replays/m3_ai_voyage.json"
 
 
 func _init() -> void:
@@ -32,6 +38,7 @@ func _init() -> void:
 	var out_path: String = DEFAULT_OUT
 	var generated: bool = false
 	var fleet: bool = false
+	var ai_voyage: bool = false
 	var positional: bool = false
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	var i: int = 0
@@ -48,6 +55,10 @@ func _init() -> void:
 		elif args[i] == "--generated":
 			generated = true
 			out_path = GENERATED_OUT
+			i += 1
+		elif args[i] == "--ai":
+			ai_voyage = true
+			out_path = AI_OUT
 			i += 1
 		elif args[i] == "--fleet":
 			fleet = true
@@ -85,6 +96,14 @@ func _init() -> void:
 		source.sim_seed = FleetVoyage.SIM_SEED
 		source.duration_seconds = fleet_voyage.duration_seconds
 		source.ship_classes = FleetVoyage.SHIP_CLASSES
+	elif ai_voyage:
+		old = _read(out_path) if FileAccess.file_exists(out_path) else null
+		source = Replay.new()
+		source.map_source = AiVoyageScript.map_source()
+		source.sim_seed = AiVoyageScript.SIM_SEED
+		source.duration_seconds = AiVoyageScript.DURATION_SECONDS
+		source.ship_classes = AiVoyageScript.SHIP_CLASSES
+		source.commands = AiVoyageScript.run().commands
 	elif generated:
 		old = _read(out_path) if FileAccess.file_exists(out_path) else null
 		source = Replay.new()
