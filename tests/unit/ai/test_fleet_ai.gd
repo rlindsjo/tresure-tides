@@ -232,9 +232,9 @@ func test_expansion_weight_changes_when_the_first_buy_happens() -> void:
 	assert_eq(_buys(ai.think(obs.tick + AICaptain.DECISION_TICKS, obs)), 0)
 
 
-func test_expansion_placeholders_cover_the_five_personalities() -> void:
-	assert_eq(Personality.EXPANSION_DEFAULTS.size(), 5)
-	assert_gt(Personality.EXPANSION_DEFAULTS["trader"], Personality.EXPANSION_DEFAULTS["bully"])
+func test_expansion_weights_cover_the_five_personalities() -> void:
+	assert_eq(Personality.NAMES.size(), 5)
+	assert_gt(Personality.by_name("trader")["expansion"], Personality.by_name("bully")["expansion"])
 
 
 # --- claim bonus ---

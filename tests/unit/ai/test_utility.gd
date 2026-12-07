@@ -94,7 +94,7 @@ func test_personality_weights_are_clamped_to_zero_to_two() -> void:
 	assert_eq(Personality.weight({"value": -1.0}, "value"), 0.0)
 	assert_eq(Personality.weight({}, "value"), 1.0)
 	for n: String in Personality.WEIGHT_NAMES:
-		assert_eq(Personality.weight(Personality.DEFAULT, n), 1.0, n)
+		assert_eq(Personality.weight(Personality.DEFAULT, n), 0.0 if n == "explore" else 1.0, n)
 
 
 # --- option kinds from a crafted observation ---

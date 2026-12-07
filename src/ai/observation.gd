@@ -41,11 +41,17 @@ var claims: Array[Dictionary] = []
 ## Own ports: {key, cell, is_home, safety, recent_raid}; recent_raid is true
 ## when the port was raided in the last RECENT_RAID_TICKS
 var ports: Array[Dictionary] = []
+## T9: {cell, new_cells}: revealed sailable cells on a 4-tile grid next to
+## fog, with the new cells a trip there is expected to reveal (4 per unrevealed
+## probe 4 tiles away in the four directions)
+var frontier: Array[Dictionary] = []
 ## Every captain's home dock (no shooting within HOME_ZONE_TILES of any)
 var home_docks: Array[Vector2i] = []
 
 ## 30 s: a raid this recent counts as "just happened".
 const RECENT_RAID_TICKS: int = 600
+const FRONTIER_STRIDE: int = 4
+const NEW_CELLS_PER_PROBE: int = 4
 
 
 ## Null for an unknown captain.
@@ -100,7 +106,27 @@ static func build(state: VoyageState, captain_id_in: int) -> Observation:
 			"recent_raid": state.port_last_raid_tick.has(port.key)
 				and state.tick - int(state.port_last_raid_tick[port.key]) < RECENT_RAID_TICKS})
 	o.home_docks = state.map.home_docks.duplicate()
+	o.frontier = _frontier(state, captain)
 	return o
+
+
+static func _frontier(state: VoyageState, captain: Captain) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var m: SeaMap = state.map
+	var probes: Array[Vector2i] = [Vector2i(FRONTIER_STRIDE, 0), Vector2i(-FRONTIER_STRIDE, 0),
+		Vector2i(0, FRONTIER_STRIDE), Vector2i(0, -FRONTIER_STRIDE)]
+	for y: int in range(0, m.height, FRONTIER_STRIDE):
+		for x: int in range(0, m.width, FRONTIER_STRIDE):
+			if captain.fog[y * m.width + x] != 1 or not m.is_sailable(Vector2i(x, y)):
+				continue
+			var fresh: int = 0
+			for p: Vector2i in probes:
+				var c := Vector2i(x, y) + p
+				if m.in_bounds(c) and captain.fog[c.y * m.width + c.x] != 1:
+					fresh += 1
+			if fresh > 0:
+				out.append({"cell": Vector2i(x, y), "new_cells": fresh * NEW_CELLS_PER_PROBE})
+	return out
 
 
 ## The own ship's view by id, or an empty dictionary.

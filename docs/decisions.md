@@ -186,3 +186,7 @@ Per-captain value (place) for captains 1 to 4 at 2bff77b (pre-M2c), 5236eab (aft
 - Godot 4, GDScript only, 2D. Reason: one codebase for iOS, Android, web and desktop; GDScript is required for web export. Decided by: owner.
 - Logic in `src/` separate from `presentation/`, command-based and deterministic, so presentation is swappable and networking can be added later. Decided by: owner.
 - Art: Kenney pirate pack (CC0), copied into `assets/kenney_pirate-pack/`. Decided by: owner.
+
+## 2026-12-07 M3-T9 Personalities (start values, for owner review)
+- Weight sets as in docs/specs/m3.md T9, replacing the expansion placeholders. Special rules live in the sets: raid_min_port_distance (Explorer 12), raid_rival_port_bonus (Opportunist 1.5, rival port = rival home dock or rival-held island dock within 8 tiles), chase_richest (Bully).
+- EXPLORE: frontier cells on a 4-tile grid; new cells = 4 per unrevealed probe 4 tiles away; value = new cells / 10 x explore weight. Personality.DEFAULT has explore 0.
