@@ -87,7 +87,7 @@ static func _raids(view: Dictionary, obs: Observation, weights: Dictionary, path
 				- raid_safety_cost(obs, weights, position)
 		if value <= 0.0:
 			continue
-		_add(out, AiOption.Kind.RAID_MERCHANT, view, path, position, m["id"], value,
+		_add(out, obs, AiOption.Kind.RAID_MERCHANT, view, path, position, m["id"], value,
 				TargetCommand.KIND_MERCHANT)
 
 
@@ -98,7 +98,7 @@ static func _chases(view: Dictionary, obs: Observation, weights: Dictionary, pat
 		if r["cargo_count"] <= 0 or r["drenched"] or in_home_zone(obs, position) \
 				or taken.has("rival:" + str(r["id"])):
 			continue
-		_add(out, AiOption.Kind.CHASE_RIVAL, view, path, position, r["id"],
+		_add(out, obs, AiOption.Kind.CHASE_RIVAL, view, path, position, r["id"],
 				float(r["cargo_count"]) * Personality.weight(weights, "chase_rival"),
 				TargetCommand.KIND_SHIP)
 
@@ -178,17 +178,21 @@ static func _grabs(view: Dictionary, obs: Observation, weights: Dictionary, path
 		out.append(option)
 
 
-## Adds a raid or chase option: sail to the first route cell within CLOSE_IN_TILES.
-static func _add(out: Array[AiOption], kind: int, view: Dictionary,
+## Adds a raid or chase option: sail to the first route cell within CLOSE_IN_TILES
+## whose centre is outside every home zone (nobody can shoot from inside one).
+static func _add(out: Array[AiOption], obs: Observation, kind: int, view: Dictionary,
 		path: AiPath, position: Vector2, target_id: int, value: float, aim_kind: String) -> void:
 	var route: Array[Vector2i] = path.route(view["cell"], Vector2i(position.floor()))
 	if route.is_empty():
 		return
-	var index: int = route.size() - 1
+	var index: int = -1
 	for i: int in route.size():
-		if (Vector2(route[i]) + Vector2(0.5, 0.5)).distance_to(position) <= CLOSE_IN_TILES:
+		var centre: Vector2 = Vector2(route[i]) + Vector2(0.5, 0.5)
+		if centre.distance_to(position) <= CLOSE_IN_TILES and not in_home_zone(obs, centre):
 			index = i
 			break
+	if index < 0:
+		return
 	var option := AiOption.make(kind, route[index], target_id, view["id"])
 	option.value = value
 	option.distance = index

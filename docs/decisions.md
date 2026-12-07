@@ -10,6 +10,8 @@ Implementation choices of finished milestones (M0, M1 tasks) are in `decisions-a
 - GUARD_PORT: offered for an own port with a raid in the last 30 s (600 ticks) or a rival carrying cargo within 10 tiles, and only when a shootable rival is within 10 tiles of the port. Value = `guard_port * max((100 - safety)/10, 1.0)`. Guard cell is 3 tiles from the port towards the rival; **for a home port it is 7 tiles (HOME_ZONE_TILES + 1)**, because a ship inside any home zone cannot fire.
 - GRAB_DROPPED: value 1 * `grab_dropped`; skipped without a free slot, or if path length / speed would arrive at or after `expires_tick`.
 - Close-in: the ship sails to the first route cell within 4.5 tiles of the target and stops there; a TargetCommand (zero aim offset) goes out within CANNON_RANGE + 1 = 7.0 tiles (inclusive), when the target is outside every home zone and the ship does not already aim at it. A moved target changes the goal cell, so the ship sails again on the next decision.
+- `recent_raid` is true after any port safety penalty, including the captain's own raid. Grab value is flat (no lifetime discount yet) as a start value.
+- Raid/chase stop cell: first route cell within 4.5 tiles of the target whose centre is outside every home zone; no such cell, no option. Chase risk counts rivals and friends around the rival's position.
 - Observation additions: rival `cargo_count`, `drenched`; merchant `untouchable`, `cargo_count`; port `recent_raid`; own ship `target_kind`, `target_id`; `home_docks`. Code in `src/ai/combat_options.gd`. Replays unchanged.
 
 ## 2026-12-07 M3-T7b fleet management start values (for owner review)
