@@ -96,7 +96,7 @@ while :; do
   rc=$?
 
   # Usage or rate limit: wait and redo the round without spending the row's retry.
-  if on_clean_main && grep -qiE 'usage limit|rate limit|limit reached|limit will reset|quota' "$out" "$LOGDIR/round-$round.err" 2>/dev/null \
+  if on_clean_main && grep -qiE 'usage limit|hit your .*limit|[0-9]-hour limit|rate limit|limit reached|limit will reset|quota' "$out" "$LOGDIR/round-$round.err" 2>/dev/null \
      && [ "$(jq -r '.is_error // false' "$out" 2>/dev/null)" != false ] && [ "$limit_waits" -lt "$LIMIT_WAITS_MAX" ]; then
     limit_waits=$((limit_waits + 1)); round=$((round - 1))
     [ "$(row_field "$task" 1)" = doing ] && set_state "$task" "$prior"
