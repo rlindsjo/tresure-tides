@@ -18,7 +18,8 @@ var slot: int = 0
 var home_dock: Vector2i = Vector2i.ZERO
 var banked: Dictionary = {}
 ## {id, ship_class, position, cell, cargo, slots, purse, stopped, has_order,
-## action_kind, action_target_id, drenched, speed}
+## action_kind, action_target_id, drenched, speed, has_claim_order}; speed is
+## the effective one, slowed by paint
 var own_ships: Array[Dictionary] = []
 ## {id, captain_id, ship_class, position}
 var other_ships: Array[Dictionary] = []
@@ -32,7 +33,7 @@ var wrecks: Array[Dictionary] = []
 var dropped: Array[Dictionary] = []
 ## {id, tile, access, walk_tiles}: known and not yet dug
 var treasure: Array[Dictionary] = []
-## {island_id, owner}
+## {island_id, owner, dock}: owner -1 is unclaimed; dock is where a ship claims it
 var claims: Array[Dictionary] = []
 ## Own ports: {key, cell, is_home, safety}
 var ports: Array[Dictionary] = []
@@ -80,7 +81,8 @@ static func build(state: VoyageState, captain_id_in: int) -> Observation:
 	for claim: IslandClaim in state.claims:
 		var island: IslandSite = state.map.get_island(claim.island_id)
 		if island != null and Visibility.is_revealed(state, captain.id, island.dock):
-			o.claims.append({"island_id": claim.island_id, "owner": claim.owner})
+			o.claims.append({"island_id": claim.island_id, "owner": claim.owner,
+				"dock": island.dock})
 	for port: Ports.Port in Ports.of_captain(state, captain.id):
 		o.ports.append({"key": port.key, "cell": port.cell, "is_home": port.is_home,
 			"safety": Ports.safety(state, port.key)})
@@ -101,7 +103,9 @@ static func _own_ship(ship: Ship) -> Dictionary:
 		"slots": ShipClass.cargo_slots(ship.ship_class), "purse": ship.purse,
 		"stopped": ship.is_stopped(), "has_order": ship.order_kind != Ship.OrderKind.NONE,
 		"action_kind": ship.action_kind, "action_target_id": ship.action_target_id,
-		"drenched": ship.drenched_ticks > 0, "speed": ShipClass.speed(ship.ship_class)}
+		"has_claim_order": ship.order_kind == Ship.OrderKind.CLAIM,
+		"drenched": ship.drenched_ticks > 0,
+		"speed": ShipClass.speed(ship.ship_class) * PaintRules.speed_factor(ship.paint_coverage)}
 
 
 static func _centre(cell: Vector2i) -> Vector2:
