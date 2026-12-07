@@ -9,11 +9,12 @@ var hud: VoyageHud
 
 
 ## Builds and wires the three parts. `source` may be null (no commands).
-func setup(voyage: Voyage, source: CommandSource = null) -> void:
+func setup(voyage: Voyage, source: CommandSource = null, ai: AiVoyage = null) -> void:
 	runner = VoyageRunner.new()
 	runner.name = "Runner"
 	add_child(runner)
 	runner.setup(voyage, source)
+	runner.ai = ai
 	view = VoyageView.new()
 	view.name = "View"
 	add_child(view)
