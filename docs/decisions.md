@@ -4,6 +4,10 @@ Newest first. One entry per decision: date, decision, reason, who decided.
 
 Implementation choices of finished milestones (M0, M1 tasks) are in `decisions-archive.md`; search it when a detail is needed.
 
+## 2026-12-07 M3-T5 merchant hits and port safety
+- Recovery follows the review-fix rule: +5 per 200 ticks, skipped for a port penalised in the last 200 ticks (`port_last_raid_tick`, hashed). This changes merchant port choice, so all three replays were re-recorded ("M3 port safety recovery"): m1_basic_loop and m2b_fleet results unchanged; m1_generated_map captain 3 value 25->28, place 4->3, captain 1 place 3->4. Flagged for the owner.
+- Merchants inside a home zone cannot be shot (same zone rule as ships). A third hit drops all remaining cargo.
+
 ## 2026-12-07 M3-T4 merchant ships
 - Replays re-recorded with reason "M3 merchants trade" (merchants spawn and pay the owner of the nearest port even when nobody shoots). Per-captain value (place) before -> after, captains 1-4: `m1_basic_loop` 25(1)->32(2), 14(3)->19(4), 14(3)->24(3), 18(2)->34(1); `m1_generated_map` 10->26, 18->33, 6->25, 17->31 (places unchanged); `m2b_fleet` 5->13, 0->12, 0->0, 0->14 (places 1,2,2,2 -> 2,3,4,1).
 - Choices: extra merchant mode `LEAVING` (after trading or no port) so `FLEEING` stays for T5; event `merchant_spawned`; waypoint step kept inside `MerchantSystem` (no turn rate, so no shared `PathStep`); spawn draws from `state.rng` in the order edge, cell, cargo count, kinds, next-spawn jitter; `Passability` also used by `dropped_crate_system.gd`.
