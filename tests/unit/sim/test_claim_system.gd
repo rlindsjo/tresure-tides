@@ -12,7 +12,9 @@ func _voyage(seconds: float = 100.0) -> Voyage:
 	plain.id = 2
 	plain.tiles = [Vector2i(9, 0)] as Array[Vector2i]
 	m.islands.append(plain)
-	return Voyage.create(m, 1, seconds, [SLOOP, SLOOP] as Array[int])
+	var v: Voyage = Voyage.create(m, 1, seconds, [SLOOP, SLOOP] as Array[int])
+	v.get_state().next_merchant_tick = 1000000  # these tests count island income only
+	return v
 
 
 func test_only_harbour_islands_get_a_claim_record_starting_unowned() -> void:

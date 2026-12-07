@@ -76,7 +76,7 @@ static func _island_at(state: VoyageState, ship: Ship) -> int:
 static func _free_cell_near(state: VoyageState, dock: Vector2i) -> Vector2i:
 	for offset: Vector2i in PLACEMENT_OFFSETS:
 		var cell: Vector2i = dock + offset
-		if state.map.is_sailable(cell) and not _occupied(state, cell):
+		if Passability.is_open(state.map, cell) and not _occupied(state, cell):
 			return cell
 	return dock
 
