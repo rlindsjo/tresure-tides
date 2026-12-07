@@ -33,6 +33,9 @@ var next_merchant_id: int = 1
 var next_merchant_tick: int = 0
 ## Port key (see Ports) -> safety 0..PORT_SAFETY_MAX.
 var port_safety: Dictionary = {}
+## Port key -> tick of the last raid penalty that hit it (M3 T5). A port recovers
+## only when no penalty hit it in the last PORT_RECOVER_TICKS.
+var port_last_raid_tick: Dictionary = {}
 ## Submitted commands not yet applied, in submission order.
 var pending: Array[Command] = []
 var ended: bool = false
@@ -133,6 +136,7 @@ func to_dict() -> Dictionary:
 	return {
 		"merchants": merchant_out, "next_merchant_id": next_merchant_id,
 		"next_merchant_tick": next_merchant_tick, "port_safety": port_safety.duplicate(),
+		"port_last_raid_tick": port_last_raid_tick.duplicate(),
 		"balls": ball_out, "dropped": dropped_out,
 		"next_ball_id": next_ball_id, "next_drop_id": next_drop_id,
 		"crates": crate_out, "wrecks": wreck_out, "treasure": treasure_out, "claims": claim_out,
@@ -250,7 +254,8 @@ static func _load_trade(s: VoyageState, d: Dictionary) -> bool:
 	if not (SimDict.has_num(d, "next_merchant_id") and int(d["next_merchant_id"]) >= 1
 			and SimDict.has_num(d, "next_merchant_tick") and int(d["next_merchant_tick"]) >= 0):
 		return false
-	if not d.get("merchants", null) is Array or not d.get("port_safety", null) is Dictionary:
+	if not d.get("merchants", null) is Array or not d.get("port_safety", null) is Dictionary \
+			or not d.get("port_last_raid_tick", null) is Dictionary:
 		return false
 	s.next_merchant_id = int(d["next_merchant_id"])
 	s.next_merchant_tick = int(d["next_merchant_tick"])
@@ -273,6 +278,13 @@ static func _load_trade(s: VoyageState, d: Dictionary) -> bool:
 				or int(value) > SimConstants.PORT_SAFETY_MAX:
 			return false
 		s.port_safety[key] = int(value)
+	var raids: Dictionary = d["port_last_raid_tick"]
+	for key: Variant in raids:
+		var value: Variant = raids[key]
+		if not key is String or not Ports.is_possible_key(s, key) or not SimDict.is_num(value) \
+				or float(value) != floorf(float(value)) or int(value) < 0:
+			return false
+		s.port_last_raid_tick[key] = int(value)
 	return true
 
 
