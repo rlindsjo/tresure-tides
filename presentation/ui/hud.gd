@@ -25,6 +25,7 @@ var recentre_button: Button
 var new_voyage_button: Button
 var buy_button: Button
 var strip_box: VBoxContainer
+var paint_bar: PaintBar
 
 var _art := VoyageArt.new()
 var _timer_panel: PanelContainer
@@ -104,6 +105,7 @@ func refresh() -> void:
 	if ship != null:
 		_purse_label.text = "Gold on board: %d" % ship.purse
 		_show_cargo(HudFormat.cargo_slots(ship))
+		paint_bar.set_values(ship.paint_coverage, ship.drenched_ticks > 0)
 	if captain != null:
 		_banked_label.text = "Banked: %s  (total %d)" % [
 			HudFormat.amounts_text(captain.banked_gold, captain.banked_wood, captain.banked_fish),
@@ -146,6 +148,8 @@ func _build_status(root: Control) -> void:
 	box.add_child(_cargo_row)
 	_purse_label = _label(FONT_SIZE)
 	box.add_child(_purse_label)
+	paint_bar = PaintBar.new()
+	box.add_child(paint_bar)
 	_banked_label = _label(FONT_SIZE)
 	box.add_child(_banked_label)
 
@@ -240,6 +244,10 @@ func _strip_button(row: Dictionary) -> Button:
 	text.add_child(top)
 	var bottom: Label = _label(20)
 	bottom.text = "%d gold" % row["purse"]
+	if row["drenched"]:
+		bottom.text += "  drenched"
+	elif row["coverage"] > 0:
+		bottom.text += "  %d%%" % row["coverage"]
 	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	text.add_child(bottom)
 	return button
