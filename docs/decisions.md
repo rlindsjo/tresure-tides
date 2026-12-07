@@ -4,6 +4,17 @@ Newest first. One entry per decision: date, decision, reason, who decided.
 
 Implementation choices of finished milestones (M0, M1 tasks) are in `decisions-archive.md`; search it when a detail is needed.
 
+## 2026-12-07 M3-T6 AI foundation
+- Class is `AICaptain` (file `ai_captain.gd`); helper records `AiOption` (kind, target, cell) and `AiPath` (cached routes over `NavGrid`). Replays unchanged.
+- A revealed crate not in sight now counts as present; only a crate whose cell is in sight and respawning is absent (no hidden info leaks).
+- Ties for the nearest target are broken with the AI's own `SeededRandom`, never `state.rng`.
+- An empty ship with nothing to collect idles (no command); it sails home only when carrying cargo or gold.
+- "Time nearly up" = ticks left <= path to home / ship speed + 60 ticks (3 s).
+- Revealed wrecks show their live contents even out of sight; T7 may freeze them to what was last seen.
+- When a collect option becomes idle (target gone, nothing to carry) the ship gets a `CancelCommand`, once.
+- A drenched ship keeps its target reserved (`taken`) so a sibling does not take it.
+- No command for a ship already stopped on its option's cell, or while drenched (retried next decision).
+
 ## 2026-12-07 M3-T5 merchant hits and port safety
 - Recovery follows the review-fix rule: +5 per 200 ticks, skipped for a port penalised in the last 200 ticks (`port_last_raid_tick`, hashed). This changes merchant port choice, so all three replays were re-recorded ("M3 port safety recovery"): m1_basic_loop and m2b_fleet results unchanged; m1_generated_map captain 3 value 25->28, place 4->3, captain 1 place 3->4. Flagged for the owner.
 - Merchants inside a home zone cannot be shot (same zone rule as ships). A third hit drops all remaining cargo.
