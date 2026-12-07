@@ -15,7 +15,7 @@ func _init(map: SeaMap) -> void:
 	_grid.update()
 	for y: int in map.height:
 		for x: int in map.width:
-			if not map.is_sailable(Vector2i(x, y)):
+			if not Passability.is_open(map, Vector2i(x, y)):
 				_grid.set_point_solid(Vector2i(x, y), true)
 
 

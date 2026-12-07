@@ -15,7 +15,7 @@ func _voyage() -> Voyage:
 	m.treasure_spots = [SimHelpers.treasure_site(1, Vector2i(8, 0), Vector2i(8, 1)),
 		SimHelpers.treasure_site(2, Vector2i(2, 4), Vector2i(2, 3))] as Array[TreasureSite]
 	m.islands = [SimHelpers.harbour(1, Vector2i(10, 4), Vector2i(10, 3))] as Array[IslandSite]
-	return Voyage.create(m, 7, 60.0, [SLOOP, SLOOP] as Array[int])
+	return SimHelpers.quiet(Voyage.create(m, 7, 60.0, [SLOOP, SLOOP] as Array[int]))
 
 
 func _through_json(d: Dictionary) -> Dictionary:

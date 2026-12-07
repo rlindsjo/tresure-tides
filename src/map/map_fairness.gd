@@ -10,13 +10,13 @@ extends RefCounted
 static func loot_sites(map: SeaMap) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	for w: WreckSite in map.wrecks:
-		if map.is_sailable(w.landing):
+		if Passability.is_open(map, w.landing):
 			out.append(w.landing)
 	for t: TreasureSite in map.treasure_spots:
-		if map.is_sailable(t.access):
+		if Passability.is_open(map, t.access):
 			out.append(t.access)
 	for isl: IslandSite in map.islands:
-		if isl.harbour and map.is_sailable(isl.dock):
+		if isl.harbour and Passability.is_open(map, isl.dock):
 			out.append(isl.dock)
 	return out
 

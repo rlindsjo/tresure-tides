@@ -10,7 +10,7 @@ func _voyage(wrecks: Array[WreckSite], spots: Array[TreasureSite] = [] as Array[
 	var m: SeaMap = SimHelpers.map(SimHelpers.empty_sea(12, 3), docks)
 	m.wrecks = wrecks
 	m.treasure_spots = spots
-	return Voyage.create(m, 1, 60.0, classes)
+	return SimHelpers.quiet(Voyage.create(m, 1, 60.0, classes))
 
 
 func _one_wreck(cargo: Array[String], gold: int = 0, piece: bool = false) -> Voyage:
@@ -166,7 +166,7 @@ func test_map_piece_reveals_the_sea_nearest_unknown_spot_to_the_salvager_only() 
 	m.wrecks = [SimHelpers.wreck_site(1, Vector2i(4, 0), [] as Array[String], 0, true)] as Array[WreckSite]
 	m.treasure_spots = [SimHelpers.treasure_site(1, Vector2i(8, 0), Vector2i(8, 0)),
 		SimHelpers.treasure_site(2, Vector2i(0, 1), Vector2i(0, 1))] as Array[TreasureSite]
-	var v: Voyage = Voyage.create(m, 1, 60.0, [SLOOP, SLOOP] as Array[int])
+	var v: Voyage = SimHelpers.quiet(Voyage.create(m, 1, 60.0, [SLOOP, SLOOP] as Array[int]))
 	SimHelpers.put(v, 1, Vector2i(4, 0))
 	var events: Array[GameEvent] = SimHelpers.run_events(v, 60)
 	var rev: Array[GameEvent] = SimHelpers.of_type(events, TreasureReveal.EVENT_TREASURE_REVEALED)
@@ -189,7 +189,7 @@ func test_map_piece_from_beached_wreck_reveals_nearest_spot() -> void:
 	m.wrecks = [wreck] as Array[WreckSite]
 	m.treasure_spots = [SimHelpers.treasure_site(1, Vector2i(10, 1), Vector2i(10, 2)),
 		SimHelpers.treasure_site(2, Vector2i(4, 1), Vector2i(4, 2))] as Array[TreasureSite]
-	var v: Voyage = Voyage.create(m, 1, 60.0, [SLOOP] as Array[int])
+	var v: Voyage = SimHelpers.quiet(Voyage.create(m, 1, 60.0, [SLOOP] as Array[int]))
 	SimHelpers.put(v, 1, Vector2i(1, 0))
 	var events: Array[GameEvent] = SimHelpers.run_events(v, 60)
 	var rev: Array[GameEvent] = SimHelpers.of_type(events, TreasureReveal.EVENT_TREASURE_REVEALED)
@@ -308,7 +308,7 @@ func test_wreck_is_chosen_before_crate_before_treasure() -> void:
 		as Array[BeachCrateSite]
 	m.treasure_spots = [SimHelpers.treasure_site(1, Vector2i(4, 0), WRECK_CELL)] \
 		as Array[TreasureSite]
-	var v: Voyage = Voyage.create(m, 1, 60.0, [SLOOP] as Array[int])
+	var v: Voyage = SimHelpers.quiet(Voyage.create(m, 1, 60.0, [SLOOP] as Array[int]))
 	v.get_state().get_captain(1).known_treasure = [1] as Array[int]
 	var ship: Ship = SimHelpers.put(v, 1, WRECK_CELL)
 	SimHelpers.step_n(v, 1)
@@ -361,7 +361,7 @@ func test_crate_respawning_under_a_ship_mid_salvage_can_fill_its_hold() -> void:
 	m.wrecks = [SimHelpers.wreck_site(1, Vector2i(6, 1), ["fish"] as Array[String], 0, false,
 		Vector2i(5, 1))] as Array[WreckSite]
 	m.crate_points = [Vector2i(5, 1)] as Array[Vector2i]
-	var v: Voyage = Voyage.create(m, 1, 60.0, [SLOOP] as Array[int])
+	var v: Voyage = SimHelpers.quiet(Voyage.create(m, 1, 60.0, [SLOOP] as Array[int]))
 	v.get_state().crates[0].respawn_at = 30
 	var ship: Ship = SimHelpers.put(v, 1, Vector2i(5, 1))
 	ship.cargo = ["wood", "wood"] as Array[String]

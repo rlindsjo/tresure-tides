@@ -323,27 +323,27 @@
 	],
 	"duration_seconds": 260.0,
 	"expected": {
-		"final_hash": "c60f3c7785be9de54481f6c80a8a05e7778e84bd0787b6776bbcab0e5a3bd57f",
+		"final_hash": "b85039d09b60c52ba74dc9f3bcff0e98d16b3acbd4a1b05f995c0d35e77f51fa",
 		"results": [
 			{
 				"captain_id": 1,
 				"place": 3,
-				"value": 10
+				"value": 26
 			},
 			{
 				"captain_id": 2,
 				"place": 1,
-				"value": 18
+				"value": 33
 			},
 			{
 				"captain_id": 3,
 				"place": 4,
-				"value": 6
+				"value": 25
 			},
 			{
 				"captain_id": 4,
 				"place": 2,
-				"value": 17
+				"value": 31
 			}
 		]
 	},
@@ -353,7 +353,7 @@
 		"generator": "v1",
 		"seed": 14
 	},
-	"recorded_because": "M3 paint state in hash (balls, dropped crates), results unchanged",
+	"recorded_because": "M3 merchants trade",
 	"recorded_with": {
 		"godot": "4.7.2"
 	},
