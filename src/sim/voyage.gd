@@ -3,8 +3,8 @@ extends RefCounted
 ## Owns a VoyageState and runs the fixed-order tick loop.
 ##
 ## step() runs tick number state.tick: apply commands due, movement, fog,
-## crates, salvage/dig, claim, island income, banking, paint (cannons and balls
-## in flight, then drench timer, scrubbing, cleaning), dropped crates, crate
+## crates, salvage/dig, claim, island income, banking, paint (drench countdown,
+## cannons and balls in flight, then scrubbing and cleaning), dropped crates, crate
 ## respawn, then the timer, then advances state.tick. After duration_ticks steps the
 ## voyage has ended and further steps change nothing.
 ## Event tick convention: every event emitted during a step carries the tick
@@ -140,8 +140,9 @@ func step() -> void:
 	ClaimSystem.run(_state, _events)
 	IncomeSystem.run(_state, _events)
 	BankingSystem.run(_state, _events)
+	PaintSystem.countdown(_state, _events)
 	CannonSystem.run(_state, _events)
-	PaintSystem.run(_state, _events)
+	PaintSystem.upkeep(_state)
 	DroppedCrateSystem.run(_state, _events)
 	CrateSystem.respawn(_state, _events)
 	TimerSystem.run(_state, _events)

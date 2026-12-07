@@ -2,22 +2,35 @@ class_name PaintSystem
 extends RefCounted
 ## Per-tick paint upkeep (spec M3 T2), run after banking.
 ##
-## Per ship: a drenched ship only counts its drench down (event ship_recovered
-## at 0) and neither scrubs nor cleans. Otherwise a painted ship stopped on its
+## countdown runs first in the paint step, before the cannons, so a drench set
+## by a ball stands still for exactly DRENCH_TICKS ticks: drenched ships count
+## down and emit ship_recovered at 0. upkeep runs after the cannons: a drenched
+## ship neither scrubs nor cleans; otherwise a painted ship stopped on its
 ## own home dock is cleaned (CLEAN_POINTS every CLEAN_TICKS; clean_ticks resets
 ## when it leaves), and any other painted ship scrubs at sea (SCRUB_POINTS every
 ## SCRUB_TICKS). Coverage reached so far stays when cleaning is interrupted.
+## run does both in that order (for callers outside the tick loop).
 
 const EVENT_SHIP_RECOVERED: String = "ship_recovered"
 
 
 static func run(state: VoyageState, events: Array[GameEvent]) -> void:
+	countdown(state, events)
+	upkeep(state)
+
+
+static func countdown(state: VoyageState, events: Array[GameEvent]) -> void:
 	for ship: Ship in state.ships:
 		if ship.drenched_ticks > 0:
 			ship.drenched_ticks -= 1
 			if ship.drenched_ticks == 0:
 				events.append(GameEvent.make(EVENT_SHIP_RECOVERED, state.tick,
 					{"captain_id": ship.captain_id, "ship_id": ship.id}))
+
+
+static func upkeep(state: VoyageState) -> void:
+	for ship: Ship in state.ships:
+		if ship.drenched_ticks > 0:
 			continue
 		if ship.paint_coverage <= 0:
 			ship.scrub_ticks = 0

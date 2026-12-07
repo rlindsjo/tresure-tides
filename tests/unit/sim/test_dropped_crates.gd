@@ -64,6 +64,19 @@ func test_spawn_offset_lands_outside_the_grab_range_and_differs_by_id() -> void:
 
 # --- grabbing ---
 
+func test_spawn_falls_back_to_the_drop_position_when_the_spot_is_off_the_map() -> void:
+	var v: Voyage = _voyage()
+	var corner := Vector2(0.5, 0.5)
+	var fell_back: int = 0
+	for i: int in 8:
+		var crate: DroppedCrate = DroppedCrateSystem.spawn(v.get_state(), corner, "wood",
+			DroppedCrate.SOURCE_SHIP, 1)
+		var cell := Vector2i(floori(crate.position.x), floori(crate.position.y))
+		assert_true(v.get_state().map.in_bounds(cell))
+		if crate.position == corner:
+			fell_back += 1
+	assert_gt(fell_back, 0)
+
 func test_ship_within_range_grabs_a_crate_and_gets_an_event() -> void:
 	var v: Voyage = _voyage()
 	var crate: DroppedCrate = _crate(v, AT + Vector2(0.5, 0.0), "fish")
