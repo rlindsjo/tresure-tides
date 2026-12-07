@@ -22,6 +22,12 @@ var _fraction: float = 0.0
 ## degrees where the grid path turns.
 var _shown_heading: float = 0.0
 var _snap_heading: bool = true
+## Paint over the hull: a second sprite with the hull_paint shader.
+var _paint: Sprite2D
+var _paint_material: ShaderMaterial
+var _paint_signature: Array[int] = []
+var _shown_threshold: float = 0.0
+var _wobble_time: float = 0.0
 
 
 func setup(new_runner: VoyageRunner, art: VoyageArt, new_ship_id: int) -> void:
@@ -35,6 +41,14 @@ func setup(new_runner: VoyageRunner, art: VoyageArt, new_ship_id: int) -> void:
 	_sprite.texture = art.ship_texture(captain.slot if captain != null else 0)
 	_sprite.scale = Vector2.ONE * ViewConstants.SHIP_SCALE
 	add_child(_sprite)
+	_paint = Sprite2D.new()
+	_paint.texture = _sprite.texture
+	_paint.scale = _sprite.scale
+	_paint_material = ShaderMaterial.new()
+	_paint_material.shader = load("res://presentation/voyage/hull_paint.gdshader")
+	_paint.material = _paint_material
+	_paint.visible = false
+	add_child(_paint)
 	var boat: BoatView = BoatView.new()
 	boat.setup(runner, ship_id)
 	add_child(boat)
@@ -61,10 +75,43 @@ func refresh(delta: float = 0.0) -> void:
 			else ease_heading(_shown_heading, target, delta)
 	_snap_heading = false
 	_sprite.rotation = _shown_heading + ViewConstants.SHIP_ROTATION_OFFSET
+	_update_paint(delta)
 	var fraction: float = progress_fraction()
 	if fraction != _fraction:
 		_fraction = fraction
 		queue_redraw()
+
+
+## Hull paint and the drenched look (sails down, drooping, a small wobble).
+func _update_paint(delta: float) -> void:
+	var state: VoyageState = runner.voyage.get_state()
+	var ship: Ship = state.get_ship(ship_id)
+	if ship == null:
+		return
+	if ship.paint_layers != _paint_signature:
+		_paint_signature = ship.paint_layers.duplicate()
+		var img: Image = PaintMask.build_image(ship_id, ship.paint_layers,
+			func(cid: int) -> Color:
+				var c: Captain = state.get_captain(cid)
+				return ViewConstants.slot_color(c.slot if c != null else 0))
+		_paint_material.set_shader_parameter("paint_mask", ImageTexture.create_from_image(img))
+	var target: float = PaintMask.dissolve_threshold(ship.paint_coverage)
+	if delta > 0.0:
+		_shown_threshold = move_toward(_shown_threshold, target, delta * 1.5)
+	else:
+		_shown_threshold = target
+	_paint_material.set_shader_parameter("threshold", _shown_threshold)
+	_paint.visible = _shown_threshold > 0.0
+	if ship.drenched_ticks > 0:
+		_wobble_time += delta
+		_sprite.rotation += sin(_wobble_time * 9.0) * 0.06
+		_sprite.modulate = Color(0.72, 0.72, 0.78)
+		_sprite.scale = Vector2(1.0, 0.92) * ViewConstants.SHIP_SCALE
+	else:
+		_sprite.modulate = Color.WHITE
+		_sprite.scale = Vector2.ONE * ViewConstants.SHIP_SCALE
+	_paint.rotation = _sprite.rotation
+	_paint.scale = _sprite.scale
 
 
 ## The rotation of the sprite right now.
