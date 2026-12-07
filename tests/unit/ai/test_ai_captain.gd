@@ -203,6 +203,56 @@ func test_ai_seed_depends_on_sim_seed_and_captain_id() -> void:
 	assert_ne(a.rng.get_state(), c.rng.get_state())
 
 
+func test_ai_seed_changes_with_the_sim_seed() -> void:
+	var path := AiPath.new(SimHelpers.map(SimHelpers.empty_sea(4, 3), [Vector2i(0, 1)] as Array[Vector2i]))
+	var five := AICaptain.new(1, 0, 5, path)
+	var six := AICaptain.new(1, 0, 6, path)
+	assert_ne(five.rng.get_state(), six.rng.get_state())
+
+
+func test_ship_whose_order_was_cancelled_gets_one_new_order_at_the_next_decision() -> void:
+	var v: Voyage = _voyage([Vector2i(5, 1)] as Array[Vector2i])
+	var ai: AICaptain = _ai(v)
+	_drive(v, [ai] as Array[AICaptain], 5)
+	v.get_state().ships[0].clear_order()
+	var cmds: Array[Command] = _drive(v, [ai] as Array[AICaptain], 6)
+	assert_eq(cmds.size(), 1)
+	assert_eq((cmds[0] as SailToCommand).target, Vector2i(5, 1))
+
+
+func test_drenched_ships_target_stays_reserved_for_its_sibling() -> void:
+	var v: Voyage = _voyage([Vector2i(4, 1)] as Array[Vector2i])
+	var cid: int = v.get_state().captains[0].id
+	SimHelpers.add_ship(v, cid, Vector2i(0, 1))
+	var ai: AICaptain = _ai(v)
+	assert_eq(_think(v, ai).size(), 1, "the first ship takes the only crate")
+	v.get_state().ships[0].drenched_ticks = 30
+	v.get_state().tick = 10
+	assert_eq(_think(v, ai).size(), 0, "the sibling does not take the drenched ship's crate")
+
+
+func test_losing_the_only_target_while_sailing_cancels_the_order() -> void:
+	var v: Voyage = _voyage([Vector2i(5, 1)] as Array[Vector2i])
+	var ai: AICaptain = _ai(v)
+	_drive(v, [ai] as Array[AICaptain], 5)
+	v.get_state().crates.clear()
+	var cmds: Array[Command] = _drive(v, [ai] as Array[AICaptain], 6)
+	assert_eq(cmds.size(), 1)
+	assert_true(cmds[0] is CancelCommand)
+	assert_eq(v.get_state().ships[0].order_kind, Ship.OrderKind.NONE)
+
+
+func test_ship_carrying_cargo_that_loses_its_only_target_sails_home() -> void:
+	var v: Voyage = _voyage([Vector2i(5, 1)] as Array[Vector2i])
+	v.get_state().ships[0].cargo.append("fish")
+	var ai: AICaptain = _ai(v)
+	_drive(v, [ai] as Array[AICaptain], 5)
+	v.get_state().crates.clear()
+	var cmds: Array[Command] = _drive(v, [ai] as Array[AICaptain], 6)
+	assert_eq(cmds.size(), 1)
+	assert_eq((cmds[0] as SailToCommand).target, Vector2i(0, 1))
+
+
 func test_ai_draws_do_not_touch_the_simulation_rng() -> void:
 	# Two equally near crates force a tie-break draw.
 	var v: Voyage = _voyage([Vector2i(4, 0), Vector2i(4, 2)] as Array[Vector2i])
