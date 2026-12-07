@@ -190,3 +190,5 @@ Per-captain value (place) for captains 1 to 4 at 2bff77b (pre-M2c), 5236eab (aft
 ## 2026-12-07 M3-T9 Personalities (start values, for owner review)
 - Weight sets as in docs/specs/m3.md T9, replacing the expansion placeholders. Special rules live in the sets: raid_min_port_distance (Explorer 12), raid_rival_port_bonus (Opportunist 1.5, rival port = rival home dock or rival-held island dock within 8 tiles), chase_richest (Bully).
 - EXPLORE: frontier cells on a 4-tile grid; new cells = 4 per unrevealed probe 4 tiles away; value = new cells / 10 x explore weight. Personality.DEFAULT has explore 0.
+## 2026-12-07 M3-T10 Difficulty (spec values kept)
+- Easy 20 ticks / 1.2 tiles / 25%; Normal 10 / 0.6 / 10%; Hard 4 / 0.2 / 3%. Decisions run every 10 ticks, so Hard (4) and Normal (10) both act at the next decision; Easy waits two. Second-best is drawn only when a new choice takes effect (not every decision) to avoid order flip-flopping. A held order is dropped at once if its target vanished or another ship took it. Aim offset is uniform on a disc, sent in `TargetCommand.aim_offset`.
