@@ -76,7 +76,7 @@
 	],
 	"duration_seconds": 140.35,
 	"expected": {
-		"final_hash": "9c9779bd61bb70ae9f9547815e807a95b2428756caaa10390f660ca93b2d514b",
+		"final_hash": "46c2e80b4243948df176f36a964c953f08f0449ba94c204871022ee92d901bda",
 		"results": [
 			{
 				"captain_id": 1,
@@ -106,7 +106,7 @@
 		"generator": "v1",
 		"seed": 85
 	},
-	"recorded_because": "M3 paint fields in hash, results unchanged",
+	"recorded_because": "M3 paint state in hash (balls, dropped crates), results unchanged",
 	"recorded_with": {
 		"godot": "4.7.2"
 	},

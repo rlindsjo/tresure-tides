@@ -18,6 +18,18 @@ const CLEAN_TICKS: int = 3
 const DRENCH_TICKS: int = 60  # 3 s with the sails down
 const DRENCH_COVERAGE_AFTER: int = 75
 
+## Cannons and dropped crates (spec M3 T3). Distances are in tiles.
+const CANNON_RANGE_TILES: float = 6.0
+const BALL_SPEED_TILES_PER_S: float = 12.0
+const HIT_RADIUS_TILES: float = 0.6
+const HOME_ZONE_TILES: float = 6.0  # no shooting within this of any home dock
+const DROPPED_CRATE_LIFETIME_TICKS: int = 600  # 30 s
+const GRAB_RANGE_TILES: float = 0.7
+const TARGET_LOST_TICKS: int = 100  # 5 s out of the captain's sight
+const BALL_SPREAD_GALLEON: float = 0.3
+const BALL_SPREAD_BRIGANTINE: float = 0.2
+const MAX_AIM_OFFSET_TILES: float = 2.0
+
 
 ## Dig time in ticks for a treasure `walk_tiles` land tiles from its beach
 ## (round trip: the crew walks there and back).
