@@ -30,6 +30,26 @@ const BALL_SPREAD_GALLEON: float = 0.3
 const BALL_SPREAD_BRIGANTINE: float = 0.2
 const MAX_AIM_OFFSET_TILES: float = 2.0
 
+## Merchants and port safety (spec M3 T4, T5).
+const MERCHANT_FIRST_SPAWN_TICKS: int = 200
+const MERCHANT_SPAWN_TICKS: int = 400  # about 20 s
+const MERCHANT_SPAWN_JITTER_TICKS: int = 100
+const MERCHANT_MAX_ALIVE: int = 4
+const MERCHANT_SPEED_TILES_PER_S: float = 2.5
+const MERCHANT_FLEE_SPEED_TILES_PER_S: float = 3.0
+const MERCHANT_TRADE_TICKS: int = 40  # 2 s docked
+const MERCHANT_CARGO_MIN: int = 4
+const MERCHANT_CARGO_MAX: int = 8
+const MERCHANT_MAX_HITS: int = 3
+const PORT_SAFETY_START: int = 70
+const PORT_SAFETY_MAX: int = 100
+const PORT_SAFETY_REFUSE_BELOW: int = 30
+const RAID_PENALTY_OWN: int = 25
+const RAID_PENALTY_NEAR: int = 10
+const RAID_NEAR_TILES: float = 8.0
+const PORT_RECOVER_POINTS: int = 5
+const PORT_RECOVER_TICKS: int = 200  # 10 s
+
 
 ## Dig time in ticks for a treasure `walk_tiles` land tiles from its beach
 ## (round trip: the crew walks there and back).

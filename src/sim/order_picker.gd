@@ -31,7 +31,7 @@ static func pick(state: VoyageState, captain_id: int, ship_id: int, cell: Vector
 			return _sail(state, ship_id, landing)
 	if _is_at_own_port(captain, cell):
 		return _sail(state, ship_id, captain.home_dock)
-	if map.is_sailable(cell):
+	if Passability.is_open(map, cell):
 		return _sail(state, ship_id, cell)
 	if not Visibility.is_revealed(state, captain_id, cell):
 		return _sail_near(state, ship_id, cell)
@@ -70,7 +70,7 @@ static func _sail_near(state: VoyageState, ship_id: int, cell: Vector2i) -> Comm
 	for dy: int in range(-NEAREST_SEA_RANGE, NEAREST_SEA_RANGE + 1):
 		for dx: int in range(-NEAREST_SEA_RANGE, NEAREST_SEA_RANGE + 1):
 			var p := Vector2i(cell.x + dx, cell.y + dy)
-			if not map.is_sailable(p):
+			if not Passability.is_open(map, p):
 				continue
 			var d: int = dx * dx + dy * dy
 			if best_d < 0 or d < best_d:

@@ -27,6 +27,12 @@ var dropped: Array[DroppedCrate] = []
 ## Own counters for balls and dropped crates (not `ids`, so ship ids never shift).
 var next_ball_id: int = 1
 var next_drop_id: int = 1
+## Merchants, sorted by id; own counter (not `ids`), and the tick the next one is due.
+var merchants: Array[Merchant] = []
+var next_merchant_id: int = 1
+var next_merchant_tick: int = 0
+## Port key (see Ports) -> safety 0..PORT_SAFETY_MAX.
+var port_safety: Dictionary = {}
 ## Submitted commands not yet applied, in submission order.
 var pending: Array[Command] = []
 var ended: bool = false
@@ -121,7 +127,12 @@ func to_dict() -> Dictionary:
 	var dropped_out: Array = []
 	for c: DroppedCrate in dropped:
 		dropped_out.append(c.to_dict())
+	var merchant_out: Array = []
+	for m: Merchant in merchants:
+		merchant_out.append(m.to_dict())
 	return {
+		"merchants": merchant_out, "next_merchant_id": next_merchant_id,
+		"next_merchant_tick": next_merchant_tick, "port_safety": port_safety.duplicate(),
 		"balls": ball_out, "dropped": dropped_out,
 		"next_ball_id": next_ball_id, "next_drop_id": next_drop_id,
 		"crates": crate_out, "wrecks": wreck_out, "treasure": treasure_out, "claims": claim_out,
@@ -168,6 +179,8 @@ static func from_dict(d: Dictionary) -> VoyageState:
 	if not _load_loot(s, d):
 		return null
 	if not _load_combat(s, d):
+		return null
+	if not _load_trade(s, d):
 		return null
 	for cmd_d: Variant in d["pending"]:
 		var cmd: Command = Command.from_dict(cmd_d) if cmd_d is Dictionary else null
@@ -226,6 +239,40 @@ static func _load_combat(s: VoyageState, d: Dictionary) -> bool:
 			return false
 		last = c.id
 		s.dropped.append(c)
+	return true
+
+
+## Parses merchants, their counter and due tick, and port safety into `s`. All
+## four keys are required; merchant ids strictly increase below the counter, their
+## positions and path cells lie on the map, and every safety key names a port that
+## can exist with a whole value in 0..PORT_SAFETY_MAX.
+static func _load_trade(s: VoyageState, d: Dictionary) -> bool:
+	if not (SimDict.has_num(d, "next_merchant_id") and int(d["next_merchant_id"]) >= 1
+			and SimDict.has_num(d, "next_merchant_tick") and int(d["next_merchant_tick"]) >= 0):
+		return false
+	if not d.get("merchants", null) is Array or not d.get("port_safety", null) is Dictionary:
+		return false
+	s.next_merchant_id = int(d["next_merchant_id"])
+	s.next_merchant_tick = int(d["next_merchant_tick"])
+	var last: int = 0
+	for v: Variant in d["merchants"]:
+		var m: Merchant = Merchant.from_dict(v) if v is Dictionary else null
+		if m == null or m.id <= last or m.id >= s.next_merchant_id \
+				or not s.map.in_bounds(m.cell()):
+			return false
+		for cell: Vector2i in m.path:
+			if not s.map.in_bounds(cell):
+				return false
+		last = m.id
+		s.merchants.append(m)
+	var safety: Dictionary = d["port_safety"]
+	for key: Variant in safety:
+		var value: Variant = safety[key]
+		if not key is String or not Ports.is_possible_key(s, key) or not SimDict.is_num(value) \
+				or float(value) != floorf(float(value)) or int(value) < 0 \
+				or int(value) > SimConstants.PORT_SAFETY_MAX:
+			return false
+		s.port_safety[key] = int(value)
 	return true
 
 

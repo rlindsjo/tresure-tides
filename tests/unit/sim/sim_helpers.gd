@@ -130,3 +130,9 @@ static func of_type(events: Array[GameEvent], type: String) -> Array[GameEvent]:
 		if e.type == type:
 			out.append(e)
 	return out
+
+
+## Pushes the first merchant spawn out of reach so a test sees no merchant income, events or rng draws.
+static func quiet(v: Voyage) -> Voyage:
+	v.get_state().next_merchant_tick = 1000000
+	return v

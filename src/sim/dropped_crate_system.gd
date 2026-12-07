@@ -40,7 +40,7 @@ static func spawn(state: VoyageState, position: Vector2, kind: String, source: S
 static func _landing(state: VoyageState, position: Vector2, id: int) -> Vector2:
 	var spot: Vector2 = position + SPAWN_OFFSETS[id % SPAWN_OFFSETS.size()]
 	var cell := Vector2i(floori(spot.x), floori(spot.y))
-	if state.map.in_bounds(cell) and state.map.is_sailable(cell):
+	if state.map.in_bounds(cell) and Passability.is_open(state.map, cell):
 		return spot
 	return position
 

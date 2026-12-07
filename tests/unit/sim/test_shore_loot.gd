@@ -12,14 +12,14 @@ func _crate_voyage(docks: Array[Vector2i] = [Vector2i(0, 1)] as Array[Vector2i],
 	var m: SeaMap = SimHelpers.map(SimHelpers.empty_sea(12, 3), docks)
 	m.beach_crates = [SimHelpers.beach_crate_site(0, Vector2i(5, 0), LANDING)] \
 		as Array[BeachCrateSite]
-	return Voyage.create(m, 1, 60.0, classes)
+	return SimHelpers.quiet(Voyage.create(m, 1, 60.0, classes))
 
 
 func _dig_voyage(walk: int) -> Voyage:
 	var m: SeaMap = SimHelpers.map(SimHelpers.empty_sea(12, 3), [Vector2i(0, 1)] as Array[Vector2i])
 	m.treasure_spots = [SimHelpers.treasure_site(1, Vector2i(8, 0), OTHER, walk)] \
 		as Array[TreasureSite]
-	var v: Voyage = Voyage.create(m, 1, 60.0, [SLOOP] as Array[int])
+	var v: Voyage = SimHelpers.quiet(Voyage.create(m, 1, 60.0, [SLOOP] as Array[int]))
 	v.get_state().get_captain(1).known_treasure = [1] as Array[int]
 	return v
 
@@ -237,7 +237,7 @@ func test_dock_work_beats_fetch() -> void:
 	var m: SeaMap = SimHelpers.map(SimHelpers.empty_sea(12, 3), [Vector2i(0, 1)] as Array[Vector2i])
 	m.beach_crates = [SimHelpers.beach_crate_site(0, Vector2i(1, 1), Vector2i(0, 1))] \
 		as Array[BeachCrateSite]
-	var v: Voyage = Voyage.create(m, 1, 60.0, [SLOOP] as Array[int])
+	var v: Voyage = SimHelpers.quiet(Voyage.create(m, 1, 60.0, [SLOOP] as Array[int]))
 	var ship: Ship = v.get_state().ships[0]
 	ship.cargo = ["fish"] as Array[String]
 	SimHelpers.step_n(v, 5)
@@ -250,7 +250,7 @@ func test_dock_work_beats_fetch() -> void:
 func test_fish_is_still_taken_by_sailing_over() -> void:
 	var m: SeaMap = SimHelpers.map(SimHelpers.empty_sea(12, 3), [Vector2i(0, 1)] as Array[Vector2i])
 	m.crate_points = [Vector2i(5, 1)] as Array[Vector2i]
-	var v: Voyage = Voyage.create(m, 1, 60.0, [SLOOP] as Array[int])
+	var v: Voyage = SimHelpers.quiet(Voyage.create(m, 1, 60.0, [SLOOP] as Array[int]))
 	var crate: Crate = v.get_state().crates[0]
 	assert_eq(crate.kind, "fish")
 	assert_false(crate.is_beach())
@@ -263,7 +263,7 @@ func test_fish_is_still_taken_by_sailing_over() -> void:
 func test_fish_kind_is_fixed_and_respawn_draws_no_rng() -> void:
 	var m: SeaMap = SimHelpers.map(SimHelpers.empty_sea(12, 3), [Vector2i(0, 1)] as Array[Vector2i])
 	m.crate_points = [Vector2i(5, 1)] as Array[Vector2i]
-	var v: Voyage = Voyage.create(m, 1, 60.0, [SLOOP] as Array[int])
+	var v: Voyage = SimHelpers.quiet(Voyage.create(m, 1, 60.0, [SLOOP] as Array[int]))
 	var before: Dictionary = v.get_state().rng.to_dict()
 	var ship: Ship = SimHelpers.put(v, 1, Vector2i(5, 1))
 	v.step()
