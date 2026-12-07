@@ -26,13 +26,23 @@ static func spawn(state: VoyageState, position: Vector2, kind: String, source: S
 	var crate := DroppedCrate.new()
 	crate.id = state.next_drop_id
 	state.next_drop_id += 1
-	crate.position = position + SPAWN_OFFSETS[crate.id % SPAWN_OFFSETS.size()]
+	crate.position = _landing(state, position, crate.id)
 	crate.kind = kind
 	crate.expires_tick = state.tick + SimConstants.DROPPED_CRATE_LIFETIME_TICKS
 	crate.source = source
 	crate.source_captain_id = source_captain_id
 	state.dropped.append(crate)
 	return crate
+
+
+## The offset spot for crate `id`, or `position` itself when that spot is off the
+## map or not sailable (a crate never lands on land).
+static func _landing(state: VoyageState, position: Vector2, id: int) -> Vector2:
+	var spot: Vector2 = position + SPAWN_OFFSETS[id % SPAWN_OFFSETS.size()]
+	var cell := Vector2i(floori(spot.x), floori(spot.y))
+	if state.map.in_bounds(cell) and state.map.is_sailable(cell):
+		return spot
+	return position
 
 
 static func run(state: VoyageState, events: Array[GameEvent]) -> void:

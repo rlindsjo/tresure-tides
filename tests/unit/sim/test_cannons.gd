@@ -407,10 +407,37 @@ func test_hit_that_drenches_drops_the_last_item_then_half_of_the_rest() -> void:
 		_b(v).paint_layers.append(2)
 	_b(v).cargo = ["wood", "fish", "fish"] as Array[String]
 	var events: Array[GameEvent] = SimHelpers.run_events(v, 10)
-	assert_eq(v.get_state().dropped.size(), 2)
+	var dropped: Array[DroppedCrate] = v.get_state().dropped
+	assert_eq(dropped.size(), 2)
+	assert_eq([dropped[0].kind, dropped[1].kind], ["fish", "fish"])
+	assert_eq([dropped[0].id, dropped[1].id], [1, 2])
+	assert_ne(dropped[0].position, dropped[1].position)
+	assert_eq(dropped[0].source_captain_id, 2)
 	assert_eq(_b(v).cargo, ["wood"] as Array[String])
 	assert_eq(SimHelpers.of_type(events, PaintRules.EVENT_SHIP_DRENCHED).size(), 1)
+	assert_eq(SimHelpers.of_type(events, CannonSystem.EVENT_SHIP_HIT)[0].data["dropped_count"], 2)
 	assert_gt(_b(v).drenched_ticks, 0)
+
+
+func test_cannon_drench_stands_still_exactly_60_ticks_in_voyage_step() -> void:
+	var v: Voyage = _duel()
+	_aim(v)
+	_b(v).paint_coverage = 75
+	for i: int in 15:
+		_b(v).paint_layers.append(2)
+	var events: Array[GameEvent] = SimHelpers.run_events(v, 10)  # ticks 0..9, hit at 9
+	assert_eq(SimHelpers.of_type(events, PaintRules.EVENT_SHIP_DRENCHED)[0].tick, 9)
+	assert_eq(_b(v).drenched_ticks, SimConstants.DRENCH_TICKS)
+	_b(v).path = [Vector2i(30, 2)] as Array[Vector2i]
+	var start: Vector2 = _b(v).position
+	events = SimHelpers.run_events(v, 60)  # ticks 10..69
+	assert_eq(_b(v).position, start)
+	assert_eq(_b(v).drenched_ticks, 0)
+	var recovered: Array[GameEvent] = SimHelpers.of_type(events, PaintSystem.EVENT_SHIP_RECOVERED)
+	assert_eq(recovered.size(), 1)
+	assert_eq(recovered[0].tick, 69)
+	v.step()
+	assert_ne(_b(v).position, start)
 
 
 func test_drenched_target_is_a_miss_and_is_not_fired_at() -> void:
@@ -557,6 +584,16 @@ func test_state_from_dict_rejects_bad_balls_and_crates() -> void:
 	assert_null(VoyageState.from_dict(bad))
 	bad = good.duplicate(true)
 	bad["balls"] = "none"
+	assert_null(VoyageState.from_dict(bad))
+	for key: String in ["balls", "dropped", "next_ball_id", "next_drop_id"]:
+		bad = good.duplicate(true)
+		bad.erase(key)
+		assert_null(VoyageState.from_dict(bad), "missing " + key)
+	bad = good.duplicate(true)
+	bad["dropped"][0]["position"] = [-3.0, 1.0]
+	assert_null(VoyageState.from_dict(bad))
+	bad = good.duplicate(true)
+	bad["dropped"][0]["position"] = [10.5, 99.0]
 	assert_null(VoyageState.from_dict(bad))
 
 

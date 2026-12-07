@@ -200,29 +200,29 @@ static func _fleet_is_valid(s: VoyageState) -> bool:
 	return true
 
 
-## Parses balls and dropped crates into `s`. Missing keys mean "none yet" (older
-## dictionaries); present ones must be well formed, with strictly increasing ids
-## below their counter. False otherwise.
+## Parses balls and dropped crates into `s`. All four keys are required; ids must
+## strictly increase and stay below their counter, crates must lie on the map.
 static func _load_combat(s: VoyageState, d: Dictionary) -> bool:
 	for key: String in ["next_ball_id", "next_drop_id"]:
-		if d.has(key) and not (SimDict.is_num(d[key]) and int(d[key]) >= 1):
+		if not (SimDict.has_num(d, key) and int(d[key]) >= 1):
 			return false
 	for key: String in ["balls", "dropped"]:
-		if d.has(key) and not d[key] is Array:
+		if not d.get(key, null) is Array:
 			return false
-	s.next_ball_id = int(d.get("next_ball_id", 1))
-	s.next_drop_id = int(d.get("next_drop_id", 1))
+	s.next_ball_id = int(d["next_ball_id"])
+	s.next_drop_id = int(d["next_drop_id"])
 	var last: int = 0
-	for v: Variant in d.get("balls", []):
+	for v: Variant in d["balls"]:
 		var b: PaintBall = PaintBall.from_dict(v) if v is Dictionary else null
 		if b == null or b.id <= last or b.id >= s.next_ball_id:
 			return false
 		last = b.id
 		s.balls.append(b)
 	last = 0
-	for v: Variant in d.get("dropped", []):
+	for v: Variant in d["dropped"]:
 		var c: DroppedCrate = DroppedCrate.from_dict(v) if v is Dictionary else null
-		if c == null or c.id <= last or c.id >= s.next_drop_id:
+		if c == null or c.id <= last or c.id >= s.next_drop_id \
+				or not s.map.in_bounds(Vector2i(floori(c.position.x), floori(c.position.y))):
 			return false
 		last = c.id
 		s.dropped.append(c)
