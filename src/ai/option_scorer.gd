@@ -29,6 +29,21 @@ const INCOME_PERIOD_S: float = float(IncomeSystem.PERIOD_TICKS) / float(SimConst
 const CLAIM_WORK_S: float = float(ClaimSystem.CLAIM_TICKS) / float(SimConstants.TICKS_PER_SECOND)
 
 
+## Seconds a ship works at a target before it can sail home.
+const SALVAGE_WORK_S: float = 3.0
+const FETCH_WORK_S: float = float(SimConstants.BEACH_CRATE_FETCH_TICKS) \
+		/ float(SimConstants.TICKS_PER_SECOND)
+
+
+## Wood crates on a beach take a fetch; fish is taken by sailing over it.
+static func crate_work_s(kind: String) -> float:
+	return FETCH_WORK_S if kind == "wood" else 0.0
+
+
+static func dig_work_s(walk_tiles: int) -> float:
+	return float(SimConstants.dig_ticks(walk_tiles)) / float(SimConstants.TICKS_PER_SECOND)
+
+
 ## Value divided by distance: value * weight_value / (1 + tiles * k * weight_distance_k).
 static func value_term(value: float, distance: float, weights: Dictionary) -> float:
 	var divisor: float = 1.0 + distance * DISTANCE_PER_TILE \

@@ -66,6 +66,10 @@ func test_forced_bank_check_uses_travel_time_plus_ten_seconds() -> void:
 	assert_false(OptionScorer.forced_bank(20.0, 2.0, 20.1))
 
 
+func test_forced_bank_is_false_at_exactly_the_limit() -> void:
+	assert_false(OptionScorer.forced_bank(20.0, 2.0, 20.0))
+
+
 func test_wreck_value_counts_gold_items_that_fit_and_map_piece() -> void:
 	assert_eq(OptionScorer.wreck_value(4, 3, 2, false), 6.0)
 	assert_eq(OptionScorer.wreck_value(0, 3, 0, false), 0.0)
@@ -241,7 +245,7 @@ func test_nearby_rivals_lower_a_loaded_ships_score() -> void:
 	var calm: float = _choose(d).score
 	for i: int in 3:
 		obs.other_ships.append({"id": 50 + i, "captain_id": 77, "ship_class": SLOOP,
-			"position": Vector2(1.5, 1.5)})
+			"position": Vector2(7.5, 1.5)})  # within 8 tiles of home, outside its no-shooting zone
 	var threatened: AiOption = _choose(d)
 	assert_lt(threatened.score, calm)
 	assert_eq(threatened.risk, 1.0)
@@ -257,3 +261,111 @@ func test_think_issues_a_claim_command_for_a_claim_option() -> void:
 	assert_eq(cmds.size(), 1)
 	assert_true(cmds[0] is ClaimCommand)
 	assert_eq((cmds[0] as ClaimCommand).island_id, 6)
+
+
+func test_ship_stopped_on_an_unclaimed_dock_without_an_order_gets_a_claim_command() -> void:
+	var d: Dictionary = _setup()
+	var obs: Observation = d["obs"]
+	obs.claims.append({"island_id": 6, "owner": -1, "dock": Vector2i(7, 1)})
+	obs.own_ships[0]["cell"] = Vector2i(7, 1)
+	obs.own_ships[0]["stopped"] = true
+	var cmds: Array[Command] = (d["ai"] as AICaptain).think(obs.tick, obs)
+	assert_eq(cmds.size(), 1)
+	assert_true(cmds[0] is ClaimCommand)
+
+
+func test_ship_already_holding_a_claim_order_on_the_dock_gets_no_new_command() -> void:
+	var d: Dictionary = _setup()
+	var obs: Observation = d["obs"]
+	obs.claims.append({"island_id": 6, "owner": -1, "dock": Vector2i(7, 1)})
+	obs.own_ships[0]["cell"] = Vector2i(7, 1)
+	obs.own_ships[0]["stopped"] = true
+	var ai: AICaptain = d["ai"]
+	assert_eq(ai.think(obs.tick, obs).size(), 1)
+	obs.own_ships[0]["has_order"] = true
+	obs.own_ships[0]["has_claim_order"] = true
+	obs.tick += AICaptain.DECISION_TICKS
+	assert_eq(ai.think(obs.tick, obs).size(), 0)
+
+
+func test_claim_is_skipped_when_travel_and_claim_work_exceed_the_time_left() -> void:
+	var d: Dictionary = _setup()
+	var obs: Observation = d["obs"]
+	obs.claims.append({"island_id": 6, "owner": -1, "dock": Vector2i(20, 1)})
+	assert_eq(_choose(d).kind, AiOption.Kind.CLAIM_ISLAND)
+	obs.tick = obs.duration_ticks - 4 * SimConstants.TICKS_PER_SECOND
+	assert_eq(_choose(d).kind, AiOption.Kind.IDLE)
+
+
+func test_observed_speed_is_slowed_by_paint() -> void:
+	var d: Dictionary = _setup()
+	var v: Voyage = d["voyage"]
+	var s: VoyageState = v.get_state()
+	var clean: float = Observation.build(s, s.captains[0].id).own_ships[0]["speed"]
+	s.ships[0].paint_coverage = 75
+	var painted: float = Observation.build(s, s.captains[0].id).own_ships[0]["speed"]
+	assert_almost_eq(painted, clean * 0.7, 0.0001)
+
+
+func test_slow_painted_ship_must_bank_sooner() -> void:
+	var d: Dictionary = _setup()
+	var obs: Observation = d["obs"]
+	obs.own_ships[0]["cargo"] = ["fish"]
+	obs.own_ships[0]["cell"] = Vector2i(20, 1)
+	var speed: float = obs.own_ships[0]["speed"]
+	obs.tick = obs.duration_ticks - ceili((20.0 / speed + 10.0 + 1.0) * 20.0)
+	assert_ne(_choose(d).score, OptionScorer.FORCED_BANK_SCORE, "clean ship has time")
+	obs.own_ships[0]["speed"] = speed * 0.7
+	assert_eq(_choose(d).score, OptionScorer.FORCED_BANK_SCORE, "painted ship does not")
+
+
+func test_rivals_inside_the_home_zone_are_no_threat() -> void:
+	var d: Dictionary = _setup()
+	var obs: Observation = d["obs"]
+	obs.crates.append(_crate(1, Vector2i(10, 1)))
+	obs.other_ships.append({"id": 50, "captain_id": 77, "ship_class": SLOOP,
+		"position": Vector2(2.5, 1.5)})
+	assert_eq(_choose(d).risk, 0.0, "a rival in the home zone cannot shoot")
+	obs.other_ships[0]["position"] = Vector2(15.5, 1.5)
+	assert_gt(_choose(d).risk, 0.0)
+
+
+func _time_left_for_near_crate(obs: Observation, extra_s: float) -> void:
+	# Ship at (10,1): near crate 1 step out, 11 back; far crate (25,1).
+	var speed: float = obs.own_ships[0]["speed"]
+	obs.own_ships[0]["cell"] = Vector2i(10, 1)
+	var left_s: float = 12.0 / speed + 10.0 + extra_s
+	obs.tick = obs.duration_ticks - ceili(left_s * 20.0)
+
+
+func test_pickup_filter_takes_the_near_crate_and_ignores_the_far_one() -> void:
+	var d: Dictionary = _setup()
+	var obs: Observation = d["obs"]
+	obs.crates.append(_crate(1, Vector2i(11, 1)))
+	obs.crates.append(_crate(2, Vector2i(25, 1)))
+	_time_left_for_near_crate(obs, 1.0)
+	var options: Array[AiOption] = (d["ai"] as AICaptain).build_options(_view(d), obs, {})
+	assert_eq(options.size(), 1)
+	assert_eq(options[0].target_id, 1)
+	obs.crates.remove_at(0)
+	assert_eq(_choose(d).kind, AiOption.Kind.IDLE, "only the far crate is left: no time")
+
+
+func test_pickup_filter_counts_the_work_time_of_a_wood_crate() -> void:
+	var d: Dictionary = _setup()
+	var obs: Observation = d["obs"]
+	var wood: Dictionary = _crate(1, Vector2i(11, 1))
+	wood["kind"] = "wood"
+	obs.crates.append(wood)
+	_time_left_for_near_crate(obs, 1.0)  # fish would fit; the 2 s fetch does not
+	assert_eq(_choose(d).kind, AiOption.Kind.IDLE)
+
+
+func test_full_ship_gets_no_wreck_option_for_a_wreck_holding_only_items() -> void:
+	var d: Dictionary = _setup()
+	var obs: Observation = d["obs"]
+	obs.own_ships[0]["cargo"] = ["wood", "wood", "wood"]
+	obs.wrecks.append({"id": 1, "tile": Vector2i(6, 1), "landing": Vector2i(6, 1),
+		"cargo": ["fish", "fish"], "gold": 0, "map_piece": false})
+	for o: AiOption in (d["ai"] as AICaptain).build_options(_view(d), obs, {}):
+		assert_ne(o.kind, AiOption.Kind.WRECK)

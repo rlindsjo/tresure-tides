@@ -79,9 +79,12 @@ func think(tick: int, observation: Observation) -> Array[Command]:
 			if changed and previous != null and previous.has_target() and view["has_order"]:
 				out.append(_cancel(tick, view["id"]))
 			continue
-		if view["stopped"] and view["cell"] == option.cell:
+		var is_claim: bool = option.kind == AiOption.Kind.CLAIM_ISLAND
+		var there: bool = view["stopped"] and view["cell"] == option.cell
+		# Standing on a dock is not claiming: only a CLAIM order starts the work.
+		if there and (not is_claim or view["has_claim_order"]):
 			continue  # already there: working, banking or waiting
-		if changed or idle_ship:
+		if changed or idle_ship or (is_claim and there):
 			if option.kind == AiOption.Kind.CLAIM_ISLAND:
 				out.append(_claim(tick, view["id"], option.target_id))
 			else:
@@ -131,20 +134,23 @@ func build_options(view: Dictionary, observation: Observation, taken: Dictionary
 	for crate: Dictionary in observation.crates:
 		if free > 0 and crate["present"]:
 			targets.append({"kind": AiOption.Kind.CRATE, "id": crate["id"],
-				"cell": crate["landing"], "value": OptionScorer.ITEM_VALUE})
+				"cell": crate["landing"], "value": OptionScorer.ITEM_VALUE,
+				"work_s": OptionScorer.crate_work_s(crate["kind"])})
 	for wreck: Dictionary in observation.wrecks:
 		var value: float = OptionScorer.wreck_value(wreck["gold"], (wreck["cargo"] as Array).size(),
 				free, wreck["map_piece"])
 		if value > 0.0:
 			targets.append({"kind": AiOption.Kind.WRECK, "id": wreck["id"],
-				"cell": wreck["landing"], "value": value})
+				"cell": wreck["landing"], "value": value,
+				"work_s": OptionScorer.SALVAGE_WORK_S})
 	for spot: Dictionary in observation.treasure:
 		targets.append({"kind": AiOption.Kind.TREASURE, "id": spot["id"],
-			"cell": spot["access"], "value": OptionScorer.TREASURE_VALUE})
+			"cell": spot["access"], "value": OptionScorer.TREASURE_VALUE,
+			"work_s": OptionScorer.dig_work_s(spot["walk_tiles"])})
 	for claim: Dictionary in observation.claims:
 		if claim["owner"] != observation.captain_id:
 			targets.append({"kind": AiOption.Kind.CLAIM_ISLAND, "id": claim["island_id"],
-				"cell": claim["dock"], "value": 0.0})
+				"cell": claim["dock"], "value": 0.0, "work_s": OptionScorer.CLAIM_WORK_S})
 
 	for t: Dictionary in targets:
 		var probe := AiOption.make(t["kind"], t["cell"], t["id"], view["id"])
@@ -156,11 +162,14 @@ func build_options(view: Dictionary, observation: Observation, taken: Dictionary
 		var value: float = t["value"]
 		if t["kind"] == AiOption.Kind.CLAIM_ISLAND:
 			var travel_s: float = float(steps) / maxf(speed, 0.01)
+			if travel_s + OptionScorer.CLAIM_WORK_S > time_left_s:
+				continue  # the flag would not go up before the voyage ends
 			value = OptionScorer.claim_value(time_left_s, travel_s, weights)
 		else:
 			# Picking this up must still leave time to bank it.
 			var back: int = _path.length(t["cell"], observation.home_dock)
-			if back >= 0 and OptionScorer.forced_bank(steps + back, speed, time_left_s):
+			if back >= 0 and OptionScorer.forced_bank(steps + back, speed,
+					time_left_s - t["work_s"]):
 				continue
 		out.append(_scored(t["kind"], t["cell"], t["id"], view, value, steps, observation,
 				{"carried_value": carried, "cargo_fill": fill, "time_left_s": time_left_s,
@@ -186,10 +195,14 @@ func _scored(kind: int, cell: Vector2i, target_id: int, view: Dictionary, value:
 ## Visible rivals within RISK_RADIUS_TILES of the cell centre.
 func _rivals_near(cell: Vector2i, observation: Observation) -> int:
 	var centre: Vector2 = Vector2(cell) + Vector2(0.5, 0.5)
+	var home_centre: Vector2 = Vector2(observation.home_dock) + Vector2(0.5, 0.5)
 	var n: int = 0
 	for other: Dictionary in observation.other_ships:
+		var at: Vector2 = other["position"]
+		# Nobody can shoot inside the home zone, so a rival there is no threat.
 		if other["captain_id"] != captain_id \
-				and (other["position"] as Vector2).distance_to(centre) <= OptionScorer.RISK_RADIUS_TILES:
+				and at.distance_to(centre) <= OptionScorer.RISK_RADIUS_TILES \
+				and at.distance_to(home_centre) > SimConstants.HOME_ZONE_TILES:
 			n += 1
 	return n
 
