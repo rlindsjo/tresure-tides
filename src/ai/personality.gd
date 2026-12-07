@@ -16,6 +16,12 @@ const DEFAULT: Dictionary = {
 	"explore": 1.0, "claim": 1.0, "expansion": 1.0, "port_safety_care": 1.0,
 }
 
+## Placeholder `expansion` weight per personality until T9 builds the real ones
+## (start values, logged in decisions.md). Higher buys and claims sooner.
+const EXPANSION_DEFAULTS: Dictionary = {
+	"trader": 1.5, "turtle": 1.3, "explorer": 1.0, "opportunist": 0.8, "bully": 0.5,
+}
+
 
 ## The weight `name` in `weights`, clamped to 0..2; 1.0 if missing.
 static func weight(weights: Dictionary, name: String) -> float:

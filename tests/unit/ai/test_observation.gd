@@ -90,3 +90,15 @@ func test_respawning_crate_out_of_sight_counts_as_present_and_in_sight_as_absent
 	assert_false(_obs(v).crates[0]["present"], "in sight and respawning")
 	s.ships[0].position = Vector2(13.5, 1.5)
 	assert_true(_obs(v).crates[0]["present"], "out of sight: assumed present")
+
+
+func test_owned_harbour_island_claim_carries_the_harbour_flag() -> void:
+	var v: Voyage = _voyage(func(m: SeaMap) -> void:
+		m.islands = [SimHelpers.harbour(1, Vector2i(2, 0), Vector2i(2, 1))] \
+				as Array[IslandSite])
+	var s: VoyageState = v.get_state()
+	s.get_claim(1).owner = s.captains[0].id
+	var obs: Observation = _obs(v)
+	assert_eq(obs.claims.size(), 1)
+	assert_eq(obs.claims[0]["owner"], s.captains[0].id)
+	assert_eq(obs.claims[0]["harbour"], true)

@@ -11,7 +11,8 @@ extends RefCounted
 const ITEM_VALUE: float = 1.0
 const TREASURE_VALUE: float = 5.0
 const MAP_PIECE_VALUE: float = 3.0
-## Extra value of owning one more island on top of its income.
+## Extra value of owning one more island on top of its income (start value).
+## Counted only while the fleet is under FleetRules.MAX_SHIPS and no harbour is held.
 const EXPANSION_BONUS: float = 6.0
 ## A tile of path costs this much of the "distance_k" weight in the divisor.
 const DISTANCE_PER_TILE: float = 0.1
@@ -80,12 +81,16 @@ static func wreck_value(gold: int, item_count: int, free_slots: int, map_piece: 
 			+ (MAP_PIECE_VALUE if map_piece else 0.0)
 
 
-## Expected income of an island claimed after `travel_s` seconds, plus the expansion bonus.
-static func claim_value(time_left_s: float, travel_s: float, weights: Dictionary) -> float:
+## Expected income of an island claimed after `travel_s` seconds, plus the expansion
+## bonus when `with_bonus` (fleet not full and no harbour island held).
+static func claim_value(time_left_s: float, travel_s: float, weights: Dictionary,
+		with_bonus: bool = true) -> float:
 	var held_s: float = maxf(0.0, time_left_s - travel_s - CLAIM_WORK_S)
 	var income: float = floorf(held_s / INCOME_PERIOD_S) * INCOME_GOLD
-	return income * Personality.weight(weights, "claim") \
-			+ EXPANSION_BONUS * Personality.weight(weights, "expansion")
+	var bonus: float = 0.0
+	if with_bonus:
+		bonus = EXPANSION_BONUS * Personality.weight(weights, "expansion")
+	return income * Personality.weight(weights, "claim") + bonus
 
 
 ## The score of an option. `inputs` keys: kind, value, distance, risk,
