@@ -245,7 +245,7 @@ func test_merchant_trades_at_safety_30_but_refuses_at_29() -> void:
 		_ready_safety(v)
 		v.get_state().port_safety["home:2"] = safety
 		_sailing_to_home2(v)
-		# Raise home:1 out of the way so a refused merchant does not trade there.
+		# Zero home:1 so a refused merchant has no port to trade at.
 		v.get_state().port_safety["home:1"] = 0
 		var traded: Array[GameEvent] = _trade_events(v, 100)
 		trades.append(traded.size())
@@ -428,3 +428,36 @@ func test_raid_voyage_is_deterministic() -> void:
 		SimHelpers.step_n(v, 450)
 		hashes.append(StateHash.of(v.get_state().to_dict()))
 	assert_eq(hashes[0], hashes[1])
+
+
+# --- review round 1 ---
+
+func test_near_only_raid_blocks_recovery() -> void:
+	var v: Voyage = _voyage()
+	_ready_safety(v)
+	v.get_state().port_safety["home:2"] = 50
+	SimHelpers.step_n(v, 1)
+	_hit(v, _add(v, Vector2(35.5, 5.5)), 1)  # tick 1: home:2 -10 (near)
+	SimHelpers.step_n(v, 200)
+	assert_eq(_safety(v, "home:2"), 40, "blocked at tick 200")
+
+
+func test_raid_199_ticks_before_recovery_still_blocks_and_a_clamped_port_is_blocked() -> void:
+	var v: Voyage = _voyage()
+	_ready_safety(v)
+	v.get_state().port_safety["home:1"] = 0
+	SimHelpers.step_n(v, 1)
+	_hit(v, _add(v, MID), 1)  # tick 1, home:1 stays 0 (clamped)
+	SimHelpers.step_n(v, 200)  # tick 200 ran
+	assert_eq(_safety(v, "home:1"), 0)
+
+
+func test_claiming_an_island_clears_the_old_raid_block() -> void:
+	var v: Voyage = _voyage()
+	v.get_state().port_last_raid_tick["island:1"] = 0
+	var ship: Ship = SimHelpers.put(v, 1, Vector2i(20, 5))
+	assert_not_null(ship)
+	assert_true(v.submit(SimHelpers.claim(v, 1, 0, 1)))
+	SimHelpers.step_n(v, 100)
+	assert_eq(v.get_state().claims[0].owner, 1)
+	assert_false(v.get_state().port_last_raid_tick.has("island:1"))
