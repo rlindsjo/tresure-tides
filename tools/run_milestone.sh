@@ -111,7 +111,7 @@ run_args=(--output-format json --permission-mode acceptEdits)
 if [ "$DRY" = 1 ]; then
   t="$(next_task)"
   echo "next task: ${t:-<none>}"
-  printf 'command: %q -p %q' "$CLAUDE_BIN" "$(make_prompt "${t:-<none>}")"; printf ' %q' "${run_args[@]}"; echo
+  printf 'command: %q -p %q' "$CLAUDE_BIN" "$(make_prompt "${t:-<none>}" "$(branch_of "${t:-none}")")"; printf ' %q' "${run_args[@]}"; echo
   exit 0
 fi
 
