@@ -42,6 +42,8 @@ func _apply(state: VoyageState, cmd: Command, events: Array[GameEvent]) -> void:
 	var ship: Ship = state.get_ship((cmd as ShipCommand).ship_id)
 	if ship == null or ship.captain_id != cmd.captain_id:
 		_reject(state, cmd, "not_your_ship", events)
+	elif ship.drenched_ticks > 0 and not cmd is CancelCommand:
+		_reject(state, cmd, "drenched", events)
 	elif cmd is SailToCommand:
 		_sail_to(state, ship, (cmd as SailToCommand).target, events, cmd)
 	elif cmd is ClaimCommand:

@@ -4,6 +4,21 @@ extends GutTest
 const SLOOP: int = ShipClass.Kind.SLOOP
 
 
+func test_at_home_dock_needs_a_stopped_ship_on_its_own_dock_even_when_empty() -> void:
+	var v: Voyage = _home_beside_wreck()
+	var state: VoyageState = v.get_state()
+	var ship: Ship = state.ships[0]
+	assert_true(DockWork.at_home_dock(state, ship))
+	assert_false(DockWork.can_bank(state, ship), "empty hold: nothing to bank")
+	ship.path = [Vector2i(1, 0)] as Array[Vector2i]
+	assert_false(DockWork.at_home_dock(state, ship), "sailing")
+	ship.path.clear()
+	ship.position = Vector2(3.5, 0.5)
+	assert_false(DockWork.at_home_dock(state, ship), "elsewhere")
+	ship.position = Vector2(7.5, 3.5)
+	assert_false(DockWork.at_home_dock(state, ship), "another captain's dock")
+
+
 ## The wreck's landing is the home dock unless another one is given.
 func _home_beside_wreck(landing: Vector2i = Vector2i(0, 0)) -> Voyage:
 	var m: SeaMap = SimHelpers.map(SimHelpers.empty_sea(8, 4),

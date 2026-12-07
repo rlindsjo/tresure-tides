@@ -423,7 +423,7 @@
 	],
 	"duration_seconds": 200.0,
 	"expected": {
-		"final_hash": "b88296485b578f9318d9fa07c486d985fa3d8baff0da7f5fc941fe81b40d3061",
+		"final_hash": "ae0f8a116913aff8f085e365bef177ca71cac12f30746ea2fd43316dfce5b47a",
 		"results": [
 			{
 				"captain_id": 1,
@@ -1172,7 +1172,7 @@
 			}
 		]
 	},
-	"recorded_because": "M2c-T3 shore-loot rules: ships work only on landing cells, beach crates are fetched (40 ticks), digs take 60 + 20 per walked tile, fish stay sailed-over, crate kinds fixed; action state (total, landing, tile) is in the hash",
+	"recorded_because": "M3 paint fields in hash, results unchanged",
 	"recorded_with": {
 		"godot": "4.7.2"
 	},
