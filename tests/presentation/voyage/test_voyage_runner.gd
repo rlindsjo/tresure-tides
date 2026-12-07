@@ -267,3 +267,23 @@ func test_selection_starts_on_the_players_first_ship() -> void:
 	var r: VoyageRunner = _runner_for(v)
 	assert_eq(r.selection.selected_id, v.get_state().first_ship_of(r.player_captain_id).id)
 	assert_eq(r.selected_ship().captain_id, r.player_captain_id)
+
+
+func test_ai_voyage_drives_rivals_each_step_before_the_sim() -> void:
+	var classes: Array[int] = [SLOOP, SLOOP, SLOOP]
+	var av: AiVoyage = AiVoyage.create_from_seed(85, 5, 3, 120.0, classes,
+			VoyageSetup.default_setup(3))
+	var r: VoyageRunner = _runner_for(av.voyage)
+	r.ai = av
+	for i: int in 40:
+		r.step_once()
+	assert_gt(av.commands.size(), 0, "the AI was driven by the runner")
+	var state: VoyageState = av.voyage.get_state()
+	assert_eq(state.tick, 40)
+	for cmd: Command in av.commands:
+		assert_lt(cmd.tick, 40)
+	var moved: bool = false
+	for ship: Ship in state.ships:
+		if ship.captain_id != r.player_captain_id and not ship.is_stopped():
+			moved = true
+	assert_true(moved, "an AI order already took effect in its own tick")

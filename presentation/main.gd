@@ -1,7 +1,7 @@
 class_name Main
 extends Node
 ## Playtest entry: debug start panel -> voyage -> end overlay -> start panel.
-## Rivals sit at home with no commands (M2); the real mode picker is M4.
+## Rivals are AI captains (M3-T11); the real mode picker is M4.
 
 var start_panel: StartPanel
 var voyage_scene: VoyageScene
@@ -26,9 +26,10 @@ func start_voyage(captain_count: int, minutes: int, seed_value: int) -> void:
 	var sloops: Array[int] = []
 	for i: int in captain_count:
 		sloops.append(ShipClass.Kind.SLOOP)
-	var voyage: Voyage = Voyage.create_from_seed(seed_value, seed_value, captain_count,
-			float(minutes * 60), sloops)
-	if voyage == null:
+	var ai_voyage: AiVoyage = AiVoyage.create_from_seed(seed_value, seed_value,
+			captain_count, float(minutes * 60), sloops,
+			VoyageSetup.default_setup(captain_count))
+	if ai_voyage == null:
 		start_panel.show_error("No map for seed %d. Try another seed." % seed_value)
 		return
 	start_panel.queue_free()
@@ -36,7 +37,7 @@ func start_voyage(captain_count: int, minutes: int, seed_value: int) -> void:
 	voyage_scene = VoyageScene.new()
 	voyage_scene.name = "VoyageScene"
 	add_child(voyage_scene)
-	voyage_scene.setup(voyage, null)
+	voyage_scene.setup(ai_voyage.voyage, null, ai_voyage)
 	voyage_scene.hud.new_voyage_requested.connect(show_start)
 	voyage_scene.runner.ended.connect(_on_ended)
 
