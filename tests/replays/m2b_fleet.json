@@ -76,7 +76,7 @@
 	],
 	"duration_seconds": 140.35,
 	"expected": {
-		"final_hash": "1d76f25aabb05fa897e4bf2831c946b3e3be116764007634f3ee7e0117d6ede7",
+		"final_hash": "9c9779bd61bb70ae9f9547815e807a95b2428756caaa10390f660ca93b2d514b",
 		"results": [
 			{
 				"captain_id": 1,
@@ -106,7 +106,7 @@
 		"generator": "v1",
 		"seed": 85
 	},
-	"recorded_because": "M2c-T3 shore-loot rules: the dig stage waits dig_ticks(walk); action state is in the hash",
+	"recorded_because": "M3 paint fields in hash, results unchanged",
 	"recorded_with": {
 		"godot": "4.7.2"
 	},

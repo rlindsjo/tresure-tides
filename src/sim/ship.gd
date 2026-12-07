@@ -33,6 +33,15 @@ var action_landing: Vector2i = NO_CELL
 ## The land tile the boat or crew goes to (crate, wreck or treasure tile);
 ## NO_CELL for claim, bank and none.
 var action_tile: Vector2i = NO_CELL
+## Paint coverage 0..PAINT_MAX in multiples of 5; one entry in paint_layers
+## (the shooter's captain id, oldest first) per 5 points.
+var paint_coverage: int = 0
+var paint_layers: Array[int] = []
+## Ticks counted toward the next scrub (at sea) or clean (home dock) step.
+var scrub_ticks: int = 0
+var clean_ticks: int = 0
+## Ticks of drench left; 0 = not drenched.
+var drenched_ticks: int = 0
 
 
 func cell() -> Vector2i:
@@ -41,6 +50,11 @@ func cell() -> Vector2i:
 
 func is_stopped() -> bool:
 	return path.is_empty()
+
+
+## False while drenched (sails down).
+func can_fire() -> bool:
+	return drenched_ticks <= 0
 
 
 ## True if the ship has no action, or one of the given kinds.
@@ -92,6 +106,9 @@ func to_dict() -> Dictionary:
 			"progress_ticks": action_progress_ticks, "total_ticks": action_total_ticks,
 			"landing": [action_landing.x, action_landing.y],
 			"tile": [action_tile.x, action_tile.y]},
+		"paint": {"coverage": paint_coverage, "layers": paint_layers.duplicate(),
+			"scrub_ticks": scrub_ticks, "clean_ticks": clean_ticks,
+			"drenched_ticks": drenched_ticks},
 	}
 
 
@@ -115,6 +132,12 @@ static func from_dict(d: Dictionary) -> Ship:
 	if not CellCodec.is_cell(action.get("landing", null)) \
 			or not CellCodec.is_cell(action.get("tile", null)):
 		return null
+	var paint: Variant = d.get("paint", null)
+	if not paint is Dictionary or not paint.get("layers", null) is Array:
+		return null
+	for key: String in ["coverage", "scrub_ticks", "clean_ticks", "drenched_ticks"]:
+		if not SimDict.has_num(paint, key):
+			return null
 	var cells: Variant = SimDict.array_to_cells(d.get("path", null))
 	if cells == null:
 		return null
@@ -152,4 +175,16 @@ static func from_dict(d: Dictionary) -> Ship:
 	for c: Vector2i in [s.action_landing, s.action_tile]:
 		if c != NO_CELL and (c.x < 0 or c.y < 0):
 			return null
+	s.paint_coverage = int(paint["coverage"])
+	s.scrub_ticks = int(paint["scrub_ticks"])
+	s.clean_ticks = int(paint["clean_ticks"])
+	s.drenched_ticks = int(paint["drenched_ticks"])
+	if s.paint_coverage < 0 or s.paint_coverage > SimConstants.PAINT_MAX \
+			or s.paint_coverage % 5 != 0 or s.scrub_ticks < 0 or s.clean_ticks < 0 \
+			or s.drenched_ticks < 0 or paint["layers"].size() != s.paint_coverage / 5:
+		return null
+	for layer: Variant in paint["layers"]:
+		if not layer is int and not (layer is float and layer == floorf(layer)):
+			return null
+		s.paint_layers.append(int(layer))
 	return s
