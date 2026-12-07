@@ -7,8 +7,8 @@ extends RefCounted
 ## a merchant spawns when one is due, then every merchant (id order) advances.
 ## Draws from state.rng in a fixed order: spawn edge, edge cell, cargo count,
 ## one kind per item (then, after the spawn, the next-spawn jitter). A due spawn
-## that finds no edge cell reaching a port, or no port that accepts merchants,
-## spawns nothing and is rescheduled like a normal spawn. Merchants move along their
+## that finds no edge cell reaching a port spawns nothing and is rescheduled like
+## a normal spawn; with no port accepting merchants it spawns one that just leaves. Merchants move along their
 ## path at a constant speed (no turn rate), so the waypoint step is its own few
 ## lines here rather than the ship's MovementSystem.
 
@@ -51,13 +51,17 @@ static func _spawn(state: VoyageState, nav: NavGrid, events: Array[GameEvent]) -
 		for i: int in count:
 			m.cargo.append(Cargo.KINDS[state.rng.randi_range(0, Cargo.KINDS.size() - 1)])
 		var choice: Dictionary = Ports.choose(state, nav, m.position)
-		if not choice.is_empty():
-			state.next_merchant_id += 1
+		state.next_merchant_id += 1
+		if choice.is_empty():
+			# No port accepts merchants: it crosses the map and leaves unpaid.
+			m.cargo.clear()
+			_start_leaving(state, nav, m)
+		else:
 			m.port_key = choice["port"].key
 			m.path = choice["path"]
-			state.merchants.append(m)
-			events.append(GameEvent.make(EVENT_MERCHANT_SPAWNED, state.tick,
-				{"merchant_id": m.id, "port_key": m.port_key, "cell": [cell.x, cell.y]}))
+		state.merchants.append(m)
+		events.append(GameEvent.make(EVENT_MERCHANT_SPAWNED, state.tick,
+			{"merchant_id": m.id, "port_key": m.port_key, "cell": [cell.x, cell.y]}))
 	var jitter: int = SimConstants.MERCHANT_SPAWN_JITTER_TICKS
 	state.next_merchant_tick = state.tick + SimConstants.MERCHANT_SPAWN_TICKS \
 		+ state.rng.randi_range(-jitter, jitter)
