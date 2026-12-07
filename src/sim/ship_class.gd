@@ -39,6 +39,7 @@ static func turn_rate(kind: int) -> float:
 	return 4.0
 
 
+## Cannons fire one ball each per volley (spec M3 T3).
 static func cannons(kind: int) -> int:
 	match kind:
 		Kind.BRIGANTINE:
@@ -46,3 +47,23 @@ static func cannons(kind: int) -> int:
 		Kind.GALLEON:
 			return 3
 	return 1
+
+
+## Ticks between volleys.
+static func reload_ticks(kind: int) -> int:
+	match kind:
+		Kind.BRIGANTINE:
+			return 50
+		Kind.GALLEON:
+			return 60
+	return 40
+
+
+## Sideways distance between neighbouring balls of one volley, in tiles.
+static func ball_spread(kind: int) -> float:
+	match kind:
+		Kind.BRIGANTINE:
+			return SimConstants.BALL_SPREAD_BRIGANTINE
+		Kind.GALLEON:
+			return SimConstants.BALL_SPREAD_GALLEON
+	return 0.0

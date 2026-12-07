@@ -50,12 +50,36 @@ func _apply(state: VoyageState, cmd: Command, events: Array[GameEvent]) -> void:
 		_claim(state, ship, cmd as ClaimCommand, events)
 	elif cmd is CancelCommand:
 		ship.clear_order()
+		ship.clear_target()
+	elif cmd is TargetCommand:
+		var target_reason: String = _target(state, ship, cmd as TargetCommand)
+		if target_reason != "":
+			_reject(state, cmd, target_reason, events)
 	elif cmd is BuyShipCommand:
 		var reason: String = ShipPurchase.buy(state, ship, events)
 		if reason != "":
 			_reject(state, cmd, reason, events)
 	else:
 		_reject(state, cmd, "unsupported_command", events)
+
+
+## Sets the ship's target. "" on success, else the rejection reason. Merchants
+## do not exist in the state yet, so a merchant id is always unknown.
+static func _target(state: VoyageState, ship: Ship, cmd: TargetCommand) -> String:
+	if cmd.target_kind != TargetCommand.KIND_SHIP:
+		return "no_target"
+	var target: Ship = state.get_ship(cmd.target_id)
+	if target == null:
+		return "no_target"
+	if target.captain_id == ship.captain_id:
+		return "own_ship"
+	if not Visibility.can_see(state, ship.captain_id, target.position):
+		return "not_visible"
+	ship.target_kind = cmd.target_kind
+	ship.target_id = cmd.target_id
+	ship.target_unseen_ticks = 0
+	ship.target_aim_offset = cmd.aim_offset
+	return ""
 
 
 func _sail_to(state: VoyageState, ship: Ship, target: Vector2i, events: Array[GameEvent],

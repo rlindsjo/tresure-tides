@@ -12,6 +12,16 @@ static func has_num(d: Dictionary, key: String) -> bool:
 	return d.has(key) and is_num(d[key])
 
 
+## A finite Vector2 from a two-number array, else null.
+static func to_vec2(v: Variant) -> Variant:
+	if not v is Array or v.size() != 2 or not is_num(v[0]) or not is_num(v[1]):
+		return null
+	var out := Vector2(float(v[0]), float(v[1]))
+	if not is_finite(out.x) or not is_finite(out.y):
+		return null
+	return out
+
+
 ## Cells as an Array of [x, y] arrays.
 static func cells_to_array(cells: Array[Vector2i]) -> Array:
 	var out: Array = []

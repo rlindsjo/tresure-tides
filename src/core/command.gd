@@ -43,6 +43,8 @@ static func from_dict(d: Dictionary) -> Command:
 			cmd = CancelCommand.new()
 		"buy_ship":
 			cmd = BuyShipCommand.new()
+		"target":
+			cmd = TargetCommand.new()
 		_:
 			return null
 	if not _is_number(d.get("captain_id", 0)) or not _is_number(d.get("tick", 0)):
