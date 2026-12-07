@@ -28,6 +28,7 @@ func setup(new_runner: VoyageRunner, new_art: VoyageArt) -> void:
 	_add_loot_layer()
 	_add_ships_layer()
 	_add_route_layer()
+	_add_merchant_layer()
 	_add_battle_layer()
 	_add_fog_layer()
 	_add_camera()
@@ -88,6 +89,13 @@ func _add_route_layer() -> void:
 	route.z_index = ViewConstants.Z_ROUTE
 	route.setup(runner)
 	_add_layer(route)
+
+
+func _add_merchant_layer() -> void:
+	var layer := MerchantLayer.new()
+	layer.name = "Merchants"
+	_add_layer(layer)
+	layer.bind(runner, art)
 
 
 func _add_battle_layer() -> void:
