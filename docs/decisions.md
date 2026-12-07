@@ -4,6 +4,13 @@ Newest first. One entry per decision: date, decision, reason, who decided.
 
 Implementation choices of finished milestones (M0, M1 tasks) are in `decisions-archive.md`; search it when a detail is needed.
 
+## 2026-12-07 M3-T7 utility scoring numbers (orchestrator choice, for owner review)
+- Values in gold: wood 1, fish 1, treasure 5, map piece 3, wreck = gold + items that fit + map piece; claim = floor(held seconds / 20) * 1 (after travel and the 3 s claim work) times `claim` weight + expansion bonus 6 times `expansion` weight.
+- Distance: divisor `1 + tiles * 0.1 * distance_k` (10 tiles halve a value). Risk: visible rivals within 8 tiles of the target, 3 or more = 1.0; cost = risk * carried value * `risk` weight.
+- Bank urgency: `2.0 * bank_urgency * (cargo fill + share of voyage used) / 2`. Forced bank (score 1000): path / speed + 10 s > time left; pickups that would not leave that time to bank are not offered.
+- Ties: lower kind, then target id, then ship id; scoring draws no rng. `treasure` uses only the value weight (`explore` is unused until T8/T9).
+- Kinds COLLECT and HOME are replaced by CRATE, WRECK, TREASURE, CLAIM_ISLAND, BANK. Observation claims now carry `dock`.
+
 ## 2026-12-07 M3-T6 AI foundation
 - Class is `AICaptain` (file `ai_captain.gd`); helper records `AiOption` (kind, target, cell) and `AiPath` (cached routes over `NavGrid`). Replays unchanged.
 - A revealed crate not in sight now counts as present; only a crate whose cell is in sight and respawning is absent (no hidden info leaks).
