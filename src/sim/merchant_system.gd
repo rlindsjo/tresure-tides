@@ -15,6 +15,8 @@ extends RefCounted
 const EVENT_MERCHANT_SPAWNED: String = "merchant_spawned"
 const EVENT_MERCHANT_TRADED: String = "merchant_traded"
 const EVENT_MERCHANT_LEFT: String = "merchant_left"
+const EVENT_MERCHANT_HIT: String = "merchant_hit"
+const EVENT_MERCHANT_DRENCHED: String = "merchant_drenched"
 const TICK_SECONDS: float = 1.0 / float(SimConstants.TICKS_PER_SECOND)
 const REACHED_EPSILON: float = 0.0001
 
@@ -232,3 +234,32 @@ static func _move(m: Merchant, speed: float) -> bool:
 			m.position += to_target / dist * budget
 			budget = 0.0
 	return m.path.is_empty()
+
+
+# --- paint hits (spec M3 T5) ---
+
+## A paint ball hit `m`: it drops up to MERCHANT_HIT_CARGO_DROP items as crates,
+## the raid penalties apply, and on the third hit it drops everything left and
+## flees to the nearest edge. Does nothing for a fleeing or leaving merchant.
+static func hit(state: VoyageState, nav: NavGrid, m: Merchant, shooter_captain_id: int,
+		events: Array[GameEvent]) -> void:
+	if m.is_untouchable():
+		return
+	m.hits += 1
+	var drenched: bool = m.hits >= SimConstants.MERCHANT_MAX_HITS
+	var count: int = m.cargo.size() if drenched \
+		else mini(SimConstants.MERCHANT_HIT_CARGO_DROP, m.cargo.size())
+	for i: int in count:
+		var kind: String = m.cargo.pop_front()
+		DroppedCrateSystem.spawn(state, m.position, kind, DroppedCrate.SOURCE_MERCHANT, -1)
+	events.append(GameEvent.make(EVENT_MERCHANT_HIT, state.tick,
+		{"merchant_id": m.id, "captain_id": shooter_captain_id, "hits": m.hits,
+			"dropped": count}))
+	PortSafety.on_merchant_hit(state, m, shooter_captain_id, events)
+	if drenched:
+		m.mode = Merchant.Mode.FLEEING
+		m.trade_ticks = 0
+		m.port_key = ""
+		m.path = _exit_path(state, nav, m.position)
+		events.append(GameEvent.make(EVENT_MERCHANT_DRENCHED, state.tick,
+			{"merchant_id": m.id, "captain_id": shooter_captain_id}))

@@ -61,6 +61,15 @@ static func all(state: VoyageState) -> Array[Port]:
 	return out
 
 
+## The current ports owned by a captain, sorted by key.
+static func of_captain(state: VoyageState, captain_id: int) -> Array[Port]:
+	var out: Array[Port] = []
+	for p: Port in all(state):
+		if p.owner_id == captain_id:
+			out.append(p)
+	return out
+
+
 ## The current port with this key, or null.
 static func find(state: VoyageState, key: String) -> Port:
 	for p: Port in all(state):

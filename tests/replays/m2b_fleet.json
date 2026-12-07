@@ -76,7 +76,7 @@
 	],
 	"duration_seconds": 140.35,
 	"expected": {
-		"final_hash": "6daaf9f9c37b23c9745230876c4ee4d8dde2d6b7d022336f4ba1a99ba9466d06",
+		"final_hash": "c81d707b2d68d32c753e355ed2037d8c8280b005747559c903badc7587513994",
 		"results": [
 			{
 				"captain_id": 1,
@@ -106,7 +106,7 @@
 		"generator": "v1",
 		"seed": 85
 	},
-	"recorded_because": "M3 merchants trade",
+	"recorded_because": "M3 port safety recovery and port_last_raid_tick in hash",
 	"recorded_with": {
 		"godot": "4.7.2"
 	},

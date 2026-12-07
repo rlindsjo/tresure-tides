@@ -17,6 +17,15 @@ func _one_wreck(cargo: Array[String], gold: int = 0, piece: bool = false) -> Voy
 	return _voyage([SimHelpers.wreck_site(1, WRECK_CELL, cargo, gold, piece)] as Array[WreckSite])
 
 
+## Events other than the port-safety recovery that every long run now includes.
+func _without_port_safety(events: Array[GameEvent]) -> Array[GameEvent]:
+	var out: Array[GameEvent] = []
+	for e: GameEvent in events:
+		if e.type != PortSafety.EVENT_PORT_SAFETY_CHANGED:
+			out.append(e)
+	return out
+
+
 func test_state_starts_with_every_wreck_and_treasure_spot_intact() -> void:
 	var v: Voyage = _voyage([SimHelpers.wreck_site(3, WRECK_CELL, ["wood"] as Array[String], 2),
 		SimHelpers.wreck_site(1, Vector2i(8, 1), [] as Array[String], 1)] as Array[WreckSite],
@@ -137,7 +146,7 @@ func test_wreck_with_unfittable_cargo_only_gives_no_progress_and_no_events() -> 
 	var ship: Ship = SimHelpers.put(v, 1, WRECK_CELL)
 	ship.cargo = ["fish", "fish", "fish"] as Array[String]
 	var events: Array[GameEvent] = SimHelpers.run_events(v, 200)
-	assert_eq(events.size(), 0)
+	assert_eq(_without_port_safety(events).size(), 0)
 	assert_eq(ship.action_kind, Ship.ActionKind.NONE)
 	assert_eq(ship.action_progress_ticks, 0)
 	assert_eq(v.get_state().wrecks[0].cargo.size(), 1)
@@ -155,7 +164,7 @@ func test_wreck_left_with_only_unfittable_cargo_is_not_salvaged_again() -> void:
 	SimHelpers.run_events(v, 60)  # takes gold and 1 wood
 	assert_eq(ship.cargo.size(), 3)
 	var events: Array[GameEvent] = SimHelpers.run_events(v, 200)
-	assert_eq(events.size(), 0)
+	assert_eq(_without_port_safety(events).size(), 0)
 	assert_eq(v.get_state().wrecks[0].cargo.size(), 1)
 
 

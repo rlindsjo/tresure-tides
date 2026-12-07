@@ -63,23 +63,36 @@ func _apply(state: VoyageState, cmd: Command, events: Array[GameEvent]) -> void:
 		_reject(state, cmd, "unsupported_command", events)
 
 
-## Sets the ship's target. "" on success, else the rejection reason. Merchants
-## do not exist in the state yet, so a merchant id is always unknown.
+## Sets the ship's target. "" on success, else the rejection reason. A merchant
+## that is fleeing or leaving cannot be targeted ("no_target").
 static func _target(state: VoyageState, ship: Ship, cmd: TargetCommand) -> String:
-	if cmd.target_kind != TargetCommand.KIND_SHIP:
-		return "no_target"
-	var target: Ship = state.get_ship(cmd.target_id)
-	if target == null:
-		return "no_target"
-	if target.captain_id == ship.captain_id:
-		return "own_ship"
-	if not Visibility.can_see(state, ship.captain_id, target.position):
+	var position: Vector2
+	if cmd.target_kind == TargetCommand.KIND_MERCHANT:
+		var merchant: Merchant = _merchant(state, cmd.target_id)
+		if merchant == null or merchant.is_untouchable():
+			return "no_target"
+		position = merchant.position
+	else:
+		var target: Ship = state.get_ship(cmd.target_id)
+		if target == null:
+			return "no_target"
+		if target.captain_id == ship.captain_id:
+			return "own_ship"
+		position = target.position
+	if not Visibility.can_see(state, ship.captain_id, position):
 		return "not_visible"
 	ship.target_kind = cmd.target_kind
 	ship.target_id = cmd.target_id
 	ship.target_unseen_ticks = 0
 	ship.target_aim_offset = cmd.aim_offset
 	return ""
+
+
+static func _merchant(state: VoyageState, id: int) -> Merchant:
+	for m: Merchant in state.merchants:
+		if m.id == id:
+			return m
+	return null
 
 
 func _sail_to(state: VoyageState, ship: Ship, target: Vector2i, events: Array[GameEvent],
