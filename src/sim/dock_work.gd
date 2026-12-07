@@ -14,9 +14,13 @@ static func pending(state: VoyageState, ship: Ship) -> bool:
 
 ## Stopped on its own captain's home dock and carrying something.
 static func can_bank(state: VoyageState, ship: Ship) -> bool:
+	return at_home_dock(state, ship) and (not ship.cargo.is_empty() or ship.purse > 0)
+
+
+## Stopped on its own captain's home dock tile (carrying anything or not).
+static func at_home_dock(state: VoyageState, ship: Ship) -> bool:
 	var captain: Captain = state.get_captain(ship.captain_id)
-	return captain != null and ship.is_stopped() and ship.cell() == captain.home_dock \
-		and (not ship.cargo.is_empty() or ship.purse > 0)
+	return captain != null and ship.is_stopped() and ship.cell() == captain.home_dock
 
 
 ## CLAIM order, stopped on that island's dock tile.

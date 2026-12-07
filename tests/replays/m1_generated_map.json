@@ -323,7 +323,7 @@
 	],
 	"duration_seconds": 260.0,
 	"expected": {
-		"final_hash": "73c6abe427bd21678b64bb57249c7342c86448e0b0f3568ef96853cc1b16b902",
+		"final_hash": "e7d0d7a495a3de81e7f9217440f022ba4139513bfa80ddfe51095c34957abce5",
 		"results": [
 			{
 				"captain_id": 1,
@@ -353,7 +353,7 @@
 		"generator": "v1",
 		"seed": 14
 	},
-	"recorded_because": "M2c-T3 shore-loot rules: ships work only on exact landing cells; captain 1 loses 4 (14 to 10) because from fish point (15,1) it was Chebyshev-1 from wreck 7 and salvaged it at tick 3348 (+3 gold, +2 fish), which the exact-landing rule removes; the beach-crate retarget is value-neutral; action state is in the hash",
+	"recorded_because": "M3 paint fields in hash, results unchanged",
 	"recorded_with": {
 		"godot": "4.7.2"
 	},
