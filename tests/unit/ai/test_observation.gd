@@ -102,3 +102,49 @@ func test_owned_harbour_island_claim_carries_the_harbour_flag() -> void:
 	assert_eq(obs.claims.size(), 1)
 	assert_eq(obs.claims[0]["owner"], s.captains[0].id)
 	assert_eq(obs.claims[0]["harbour"], true)
+
+
+func test_rival_ship_view_shows_cargo_count_and_drenched() -> void:
+	var v: Voyage = _voyage()
+	var s: VoyageState = v.get_state()
+	s.ships[1].position = NEAR
+	s.ships[1].cargo = ["wood", "fish"] as Array[String]
+	s.ships[1].drenched_ticks = 5
+	var rival: Dictionary = _obs(v).other_ships[0]
+	assert_eq(rival["cargo_count"], 2)
+	assert_true(rival["drenched"])
+
+
+func test_merchant_view_shows_untouchable_and_cargo_count() -> void:
+	var v: Voyage = _voyage()
+	var merchant: Merchant = _merchant(NEAR)
+	merchant.cargo = ["wood", "wood", "fish"] as Array[String]
+	v.get_state().merchants.append(merchant)
+	var view: Dictionary = _obs(v).merchants[0]
+	assert_eq(view["cargo_count"], 3)
+	assert_false(view["untouchable"])
+	merchant.mode = Merchant.Mode.FLEEING
+	assert_true(_obs(v).merchants[0]["untouchable"])
+
+
+func test_port_recent_raid_is_true_for_under_thirty_seconds() -> void:
+	var v: Voyage = _voyage()
+	var s: VoyageState = v.get_state()
+	var key: String = Ports.home_key(s.captains[0].id)
+	assert_false(_obs(v).ports[0]["recent_raid"], "never raided")
+	s.tick = 1000
+	s.port_last_raid_tick[key] = 401  # 599 ticks ago
+	assert_true(_obs(v).ports[0]["recent_raid"])
+	s.port_last_raid_tick[key] = 400  # 600 ticks ago
+	assert_false(_obs(v).ports[0]["recent_raid"])
+
+
+func test_observation_lists_every_home_dock_and_the_ship_target() -> void:
+	var v: Voyage = _voyage()
+	var s: VoyageState = v.get_state()
+	s.ships[0].target_kind = "ship"
+	s.ships[0].target_id = 9
+	var obs: Observation = _obs(v)
+	assert_eq(obs.home_docks, [Vector2i(0, 1), Vector2i(29, 1)] as Array[Vector2i])
+	assert_eq(obs.own_ships[0]["target_kind"], "ship")
+	assert_eq(obs.own_ships[0]["target_id"], 9)

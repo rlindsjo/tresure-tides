@@ -1,13 +1,15 @@
 class_name AiOption
 extends RefCounted
 ## One thing a ship can do: where it goes and why. Compared by kind and target.
-## Kind values double as the tie-break order (lower first); T8 adds more kinds
-## after BANK.
+## Kind values double as the tie-break order (lower first); the T8 combat kinds
+## (RAID_MERCHANT to GRAB_DROPPED) come after BANK.
 
-enum Kind { IDLE, CRATE, WRECK, TREASURE, CLAIM_ISLAND, BANK }
+enum Kind { IDLE, CRATE, WRECK, TREASURE, CLAIM_ISLAND, BANK, RAID_MERCHANT,
+	CHASE_RIVAL, GUARD_PORT, GRAB_DROPPED }
 
 var kind: int = Kind.IDLE
-## Crate id, wreck id, treasure id or island id; -1 for IDLE and BANK.
+## Crate, wreck, treasure, island, merchant, rival ship or dropped crate id; -1
+## for IDLE and BANK (GUARD_PORT: the rival it shoots at).
 var target_id: int = -1
 ## Where the ship sails to.
 var cell: Vector2i = Vector2i.ZERO
@@ -17,6 +19,13 @@ var score: float = 0.0
 var value: float = 0.0
 var cost: float = 0.0
 var risk: float = 0.0
+## Combat options: the TargetCommand to send ("" for none), where the target
+## was seen, the port a GUARD_PORT option protects, and the path length (tiles).
+var aim_kind: String = ""
+var aim_id: int = -1
+var aim_position: Vector2 = Vector2.ZERO
+var port_key: String = ""
+var distance: int = 0
 
 
 static func make(kind_in: int, cell_in: Vector2i, target_id_in: int = -1,
@@ -35,6 +44,11 @@ func same_as(other: AiOption) -> bool:
 			and cell == other.cell
 
 
+## True for the T8 options (raid, chase, guard, grab).
+func is_combat() -> bool:
+	return kind >= Kind.RAID_MERCHANT
+
+
 ## True for options that go for a thing out at sea or on an island.
 func has_target() -> bool:
 	return kind != Kind.IDLE and kind != Kind.BANK
@@ -51,6 +65,14 @@ func target_key() -> String:
 			return "treasure:" + str(target_id)
 		Kind.CLAIM_ISLAND:
 			return "island:" + str(target_id)
+		Kind.RAID_MERCHANT:
+			return "merchant:" + str(target_id)
+		Kind.CHASE_RIVAL:
+			return "rival:" + str(target_id)
+		Kind.GUARD_PORT:
+			return "guard:" + port_key
+		Kind.GRAB_DROPPED:
+			return "dropped:" + str(target_id)
 	return ""
 
 

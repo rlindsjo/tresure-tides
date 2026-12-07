@@ -4,6 +4,16 @@ Newest first. One entry per decision: date, decision, reason, who decided.
 
 Implementation choices of finished milestones (M0, M1 tasks) are in `decisions-archive.md`; search it when a detail is needed.
 
+## 2026-12-07 M3-T8 combat AI start values (for owner review)
+- RAID_MERCHANT value = merchant cargo count * `raid_merchant` - `port_safety_care * 0.25 * 4.0 * own ports` (25 own penalty / 100; 4.0 gold-equivalents of trade per port), minus `port_safety_care * 0.10 * 4.0` for each own port within 8 tiles of the merchant (near-raid penalty 10). Options with value or score <= 0 are not offered, so a weight of 0 never raids.
+- CHASE_RIVAL value = rival cargo count * `chase_rival`; risk = rivals near the rival's standoff cell minus the rival itself minus own non-drenched ships within 8 tiles of it (>= 0). Drenched rivals, empty rivals and anything inside any home zone are skipped.
+- GUARD_PORT: offered for an own port with a raid in the last 30 s (600 ticks) or a rival carrying cargo within 10 tiles, and only when a shootable rival is within 10 tiles of the port. Value = `guard_port * max((100 - safety)/10, 1.0)`. Guard cell is 3 tiles from the port towards the rival; **for a home port it is 7 tiles (HOME_ZONE_TILES + 1)**, because a ship inside any home zone cannot fire.
+- GRAB_DROPPED: value 1 * `grab_dropped`; skipped without a free slot, or if path length / speed would arrive at or after `expires_tick`.
+- Close-in: the ship sails to the first route cell within 4.5 tiles of the target and stops there; a TargetCommand (zero aim offset) goes out within CANNON_RANGE + 1 = 7.0 tiles (inclusive), when the target is outside every home zone and the ship does not already aim at it. A moved target changes the goal cell, so the ship sails again on the next decision.
+- `recent_raid` is true after any port safety penalty, including the captain's own raid. Grab value is flat (no lifetime discount yet) as a start value.
+- Raid/chase stop cell: first route cell within 4.5 tiles of the target whose centre is outside every home zone; no such cell, no option. Chase risk counts rivals and friends around the rival's position.
+- Observation additions: rival `cargo_count`, `drenched`; merchant `untouchable`, `cargo_count`; port `recent_raid`; own ship `target_kind`, `target_id`; `home_docks`. Code in `src/ai/combat_options.gd`. Replays unchanged.
+
 ## 2026-12-07 M3-T7b fleet management start values (for owner review)
 - Buying: a ship with purse >= 10 (FleetRules.SHIP_PRICE), stopped on the dock of a held harbour island (never the home dock), fleet under 3, buys when `buy_urge = expansion * (1 - fleet/3) * time_left_fraction` is above 0.25. With expansion 1.0 and one ship the AI stops buying when under 37.5% of the voyage is left. At most one buy per decision; the buyer spends that decision on the purchase.
 - Claim bonus: `expansion * 6` gold-equivalents on a CLAIM_ISLAND option, only while the fleet is under 3 ships and no harbour island is held (before: always).
