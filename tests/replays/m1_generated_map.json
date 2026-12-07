@@ -323,11 +323,11 @@
 	],
 	"duration_seconds": 260.0,
 	"expected": {
-		"final_hash": "b85039d09b60c52ba74dc9f3bcff0e98d16b3acbd4a1b05f995c0d35e77f51fa",
+		"final_hash": "79046227ef9d5f008bb60f3775d61316e8a05548582adf1270c22b25f5c66e2f",
 		"results": [
 			{
 				"captain_id": 1,
-				"place": 3,
+				"place": 4,
 				"value": 26
 			},
 			{
@@ -337,8 +337,8 @@
 			},
 			{
 				"captain_id": 3,
-				"place": 4,
-				"value": 25
+				"place": 3,
+				"value": 28
 			},
 			{
 				"captain_id": 4,
@@ -353,7 +353,7 @@
 		"generator": "v1",
 		"seed": 14
 	},
-	"recorded_because": "M3 merchants trade",
+	"recorded_because": "M3 port safety recovery and port_last_raid_tick in hash",
 	"recorded_with": {
 		"godot": "4.7.2"
 	},

@@ -41,6 +41,7 @@ const MERCHANT_TRADE_TICKS: int = 40  # 2 s docked
 const MERCHANT_CARGO_MIN: int = 4
 const MERCHANT_CARGO_MAX: int = 8
 const MERCHANT_MAX_HITS: int = 3
+const MERCHANT_HIT_CARGO_DROP: int = 2
 const PORT_SAFETY_START: int = 70
 const PORT_SAFETY_MAX: int = 100
 const PORT_SAFETY_REFUSE_BELOW: int = 30
