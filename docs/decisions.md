@@ -9,6 +9,8 @@ Implementation choices of finished milestones (M0, M1 tasks) are in `decisions-a
 - Distance: divisor `1 + tiles * 0.1 * distance_k` (10 tiles halve a value). Risk: visible rivals within 8 tiles of the target, 3 or more = 1.0; cost = risk * carried value * `risk` weight.
 - Bank urgency: `2.0 * bank_urgency * (cargo fill + share of voyage used) / 2`. Forced bank (score 1000): path / speed + 10 s > time left; pickups that would not leave that time to bank are not offered.
 - Ties: lower kind, then target id, then ship id; scoring draws no rng. `treasure` uses only the value weight (`explore` is unused until T8/T9).
+- Claim value is weighted by both `claim` and `value`, and travel time counts in the held time and again in the distance divisor (intentional for now). The `port_safety_effect` input arrives in T8.
+- Speed in scoring is the effective one (paint slows it); pickups must leave time for their work (fetch 2 s, salvage 3 s, dig, claim 3 s) plus the trip home; rivals inside the own home zone are no risk.
 - Kinds COLLECT and HOME are replaced by CRATE, WRECK, TREASURE, CLAIM_ISLAND, BANK. Observation claims now carry `dock`.
 
 ## 2026-12-07 M3-T6 AI foundation

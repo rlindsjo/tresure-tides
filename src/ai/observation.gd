@@ -18,7 +18,8 @@ var slot: int = 0
 var home_dock: Vector2i = Vector2i.ZERO
 var banked: Dictionary = {}
 ## {id, ship_class, position, cell, cargo, slots, purse, stopped, has_order,
-## action_kind, action_target_id, drenched, speed}
+## action_kind, action_target_id, drenched, speed, has_claim_order}; speed is
+## the effective one, slowed by paint
 var own_ships: Array[Dictionary] = []
 ## {id, captain_id, ship_class, position}
 var other_ships: Array[Dictionary] = []
@@ -102,7 +103,9 @@ static func _own_ship(ship: Ship) -> Dictionary:
 		"slots": ShipClass.cargo_slots(ship.ship_class), "purse": ship.purse,
 		"stopped": ship.is_stopped(), "has_order": ship.order_kind != Ship.OrderKind.NONE,
 		"action_kind": ship.action_kind, "action_target_id": ship.action_target_id,
-		"drenched": ship.drenched_ticks > 0, "speed": ShipClass.speed(ship.ship_class)}
+		"has_claim_order": ship.order_kind == Ship.OrderKind.CLAIM,
+		"drenched": ship.drenched_ticks > 0,
+		"speed": ShipClass.speed(ship.ship_class) * PaintRules.speed_factor(ship.paint_coverage)}
 
 
 static func _centre(cell: Vector2i) -> Vector2:
