@@ -72,13 +72,15 @@ static func _target(state: VoyageState, ship: Ship, cmd: TargetCommand) -> Strin
 		if merchant == null or merchant.is_untouchable():
 			return "no_target"
 		position = merchant.position
-	else:
+	elif cmd.target_kind == TargetCommand.KIND_SHIP:
 		var target: Ship = state.get_ship(cmd.target_id)
 		if target == null:
 			return "no_target"
 		if target.captain_id == ship.captain_id:
 			return "own_ship"
 		position = target.position
+	else:
+		return "no_target"
 	if not Visibility.can_see(state, ship.captain_id, position):
 		return "not_visible"
 	ship.target_kind = cmd.target_kind

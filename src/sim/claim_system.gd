@@ -32,6 +32,7 @@ static func run(state: VoyageState, events: Array[GameEvent]) -> void:
 			var previous: int = claim.owner
 			claim.owner = ship.captain_id
 			state.port_safety[Ports.island_key(claim.island_id)] = SimConstants.PORT_SAFETY_START
+			state.port_last_raid_tick.erase(Ports.island_key(claim.island_id))
 			claim.next_income_tick = state.tick + IncomeSystem.PERIOD_TICKS
 			ship.clear_order()
 			ship.clear_action()

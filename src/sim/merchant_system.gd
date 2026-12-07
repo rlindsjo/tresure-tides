@@ -1,7 +1,7 @@
 class_name MerchantSystem
 extends RefCounted
 ## Merchants (spec M3 T4): spawning at the map edge, port choice, sailing,
-## trading and leaving. Port-safety changes from hits are T5.
+## trading and leaving. Hits and raid penalties are at the end (T5).
 ##
 ## Per tick, in this order: port safety entries are created for new ports,
 ## a merchant spawns when one is due, then every merchant (id order) advances.
