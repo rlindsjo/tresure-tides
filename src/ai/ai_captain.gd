@@ -6,6 +6,9 @@ extends RefCounted
 ## for a ship only when its option changed, or it has no order and no action.
 ## Own SeededRandom from hash([sim seed, captain id]); state.rng is never used.
 ##
+## T7b: all ships are planned together (FleetPlanner: no two ships share a
+## target) and at most one ship buys another ship per decision.
+##
 ## T7: every present, reachable target becomes an AiOption scored by
 ## OptionScorer with the captain's Personality weights; the best wins (ties:
 ## lower kind, target id, ship id). A ship carrying cargo that could not get
@@ -53,20 +56,29 @@ func think(tick: int, observation: Observation) -> Array[Command]:
 	var out: Array[Command] = []
 	if observation == null or not is_decision_tick(tick):
 		return out
-	var taken: Dictionary = {}
+	var buyer_id: int = FleetPlanner.buyer(observation, weights)
+	var reserved: Dictionary = {}
 	for view: Dictionary in observation.own_ships:
-		if view["drenched"]:
+		if view["drenched"] or view["id"] == buyer_id:
 			# The sim rejects orders while drenched; decide again next time. Its
-			# target stays reserved so a sibling does not take it.
+			# target stays reserved so a sibling does not take it. The buyer
+			# spends this decision on the purchase.
 			var held: AiOption = _options.get(view["id"], null)
 			if held != null and held.target_key() != "":
-				taken[held.target_key()] = true
+				reserved[held.target_key()] = true
+	var options_by_ship: Dictionary = {}
+	for view: Dictionary in observation.own_ships:
+		if not view["drenched"] and view["id"] != buyer_id:
+			options_by_ship[view["id"]] = build_options(view, observation, reserved)
+	var plan: Dictionary = FleetPlanner.assign(options_by_ship, reserved)
+	if buyer_id != -1:
+		out.append(_buy(tick, buyer_id))
+	for view: Dictionary in observation.own_ships:
+		if view["drenched"] or view["id"] == buyer_id:
 			continue
-		var option: AiOption = choose(view, observation, taken)
+		var option: AiOption = plan.get(view["id"], null)
 		if option == null:
 			option = AiOption.make(AiOption.Kind.IDLE, view["cell"], -1, view["id"])
-		if option.target_key() != "":
-			taken[option.target_key()] = true
 		var previous: AiOption = _options.get(view["id"], null)
 		var changed: bool = not option.same_as(previous)
 		var idle_ship: bool = not view["has_order"] \
@@ -120,6 +132,9 @@ func build_options(view: Dictionary, observation: Observation, taken: Dictionary
 	var total_s: float = float(observation.duration_ticks) / float(SimConstants.TICKS_PER_SECOND)
 	var fill: float = float(cargo.size()) / float(maxi(view["slots"], 1))
 	var home_steps: int = _path.length(cell, observation.home_dock)
+	# The expansion bonus only helps while another ship could still be bought.
+	var wants_harbour: bool = observation.own_ships.size() < FleetRules.MAX_SHIPS \
+			and not FleetPlanner.holds_harbour(observation)
 
 	if carrying and home_steps >= 0:
 		var forced: bool = OptionScorer.forced_bank(home_steps, speed, time_left_s)
@@ -164,7 +179,8 @@ func build_options(view: Dictionary, observation: Observation, taken: Dictionary
 			var travel_s: float = float(steps) / maxf(speed, 0.01)
 			if travel_s + OptionScorer.CLAIM_WORK_S > time_left_s:
 				continue  # the flag would not go up before the voyage ends
-			value = OptionScorer.claim_value(time_left_s, travel_s, weights)
+			value = OptionScorer.claim_value(time_left_s, travel_s, weights,
+					wants_harbour)
 		else:
 			# Picking this up must still leave time to bank it.
 			var back: int = _path.length(t["cell"], observation.home_dock)
@@ -221,6 +237,14 @@ func _sail(tick: int, ship_id: int, target: Vector2i) -> SailToCommand:
 	c.ship_id = ship_id
 	c.tick = tick
 	c.target = target
+	return c
+
+
+func _buy(tick: int, ship_id: int) -> BuyShipCommand:
+	var c := BuyShipCommand.new()
+	c.captain_id = captain_id
+	c.ship_id = ship_id
+	c.tick = tick
 	return c
 
 
