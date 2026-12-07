@@ -14,6 +14,8 @@ const MAP_PIECE_VALUE: float = 3.0
 ## Extra value of owning one more island on top of its income (start value).
 ## Counted only while the fleet is under FleetRules.MAX_SHIPS and no harbour is held.
 const EXPANSION_BONUS: float = 6.0
+## Exploring is worth 1 gold-equivalent per this many new cells expected (T9).
+const EXPLORE_CELLS_PER_GOLD: float = 10.0
 ## A tile of path costs this much of the "distance_k" weight in the divisor.
 const DISTANCE_PER_TILE: float = 0.1
 const BANK_URGENCY_SCALE: float = 2.0

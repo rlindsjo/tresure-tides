@@ -4,7 +4,7 @@ extends RefCounted
 ## Kind values double as the tie-break order (lower first); the T8 combat kinds
 ## (RAID_MERCHANT to GRAB_DROPPED) come after BANK.
 
-enum Kind { IDLE, CRATE, WRECK, TREASURE, CLAIM_ISLAND, BANK, RAID_MERCHANT,
+enum Kind { IDLE, CRATE, WRECK, TREASURE, CLAIM_ISLAND, BANK, EXPLORE, RAID_MERCHANT,
 	CHASE_RIVAL, GUARD_PORT, GRAB_DROPPED }
 
 var kind: int = Kind.IDLE
@@ -73,6 +73,8 @@ func target_key() -> String:
 			return "guard:" + port_key
 		Kind.GRAB_DROPPED:
 			return "dropped:" + str(target_id)
+		Kind.EXPLORE:
+			return "explore:%d,%d" % [cell.x, cell.y]
 	return ""
 
 

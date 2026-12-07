@@ -204,6 +204,20 @@ func build_options(view: Dictionary, observation: Observation, taken: Dictionary
 		out.append(_scored(t["kind"], t["cell"], t["id"], view, value, steps, observation,
 				{"carried_value": carried, "cargo_fill": fill, "time_left_s": time_left_s,
 				"total_s": total_s, "forced": false}))
+	var explore_weight: float = Personality.weight(weights, "explore")
+	for f: Dictionary in observation.frontier:
+		var key := AiOption.make(AiOption.Kind.EXPLORE, f["cell"], -1, view["id"])
+		var steps: int = _path.length(cell, f["cell"])
+		if explore_weight <= 0.0 or taken.has(key.target_key()) or steps <= 0:
+			continue
+		# Exploring is no use when there is no time to bank what it finds.
+		var back_steps: int = _path.length(f["cell"], observation.home_dock)
+		if back_steps >= 0 and OptionScorer.forced_bank(steps + back_steps, speed, time_left_s):
+			continue
+		out.append(_scored(AiOption.Kind.EXPLORE, f["cell"], -1, view,
+				float(f["new_cells"]) / OptionScorer.EXPLORE_CELLS_PER_GOLD * explore_weight,
+				steps, observation, {"carried_value": carried, "cargo_fill": fill,
+				"time_left_s": time_left_s, "total_s": total_s, "forced": false}))
 	for option: AiOption in CombatOptions.candidates(view, observation, weights, _path, taken):
 		_score_combat(option, view, observation, {"carried_value": carried,
 			"cargo_fill": fill, "time_left_s": time_left_s, "total_s": total_s, "forced": false})

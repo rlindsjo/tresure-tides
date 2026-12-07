@@ -83,20 +83,55 @@ static func _raids(view: Dictionary, obs: Observation, weights: Dictionary, path
 		if m["untouchable"] or m["cargo_count"] <= 0 or in_home_zone(obs, position) \
 				or taken.has("merchant:" + str(m["id"])):
 			continue
-		var value: float = float(m["cargo_count"]) * Personality.weight(weights, "raid_merchant") \
-				- raid_safety_cost(obs, weights, position)
+		var min_distance: float = float(Personality.rule(weights, "raid_min_port_distance", 0.0))
+		if min_distance > 0.0 and _near_own_port(obs, position, min_distance):
+			continue
+		var gross: float = float(m["cargo_count"]) * Personality.weight(weights, "raid_merchant")
+		if _near_rival_port(obs, position, Personality.RIVAL_PORT_TILES):
+			gross *= float(Personality.rule(weights, "raid_rival_port_bonus", 1.0))
+		var value: float = gross - raid_safety_cost(obs, weights, position)
 		if value <= 0.0:
 			continue
 		_add(out, obs, AiOption.Kind.RAID_MERCHANT, view, path, position, m["id"], value,
 				TargetCommand.KIND_MERCHANT)
 
 
+## True if `position` is within `radius` tiles of any own port.
+static func _near_own_port(obs: Observation, position: Vector2, radius: float) -> bool:
+	for port: Dictionary in obs.ports:
+		if (Vector2(port["cell"]) + Vector2(0.5, 0.5)).distance_to(position) <= radius:
+			return true
+	return false
+
+
+## True if `position` is within `radius` tiles of a rival's home dock or of a
+## dock of an island a rival holds (the only rival ports the AI can know).
+static func _near_rival_port(obs: Observation, position: Vector2, radius: float) -> bool:
+	var docks: Array[Vector2i] = []
+	for dock: Vector2i in obs.home_docks:
+		if dock != obs.home_dock:
+			docks.append(dock)
+	for claim: Dictionary in obs.claims:
+		if claim["owner"] != -1 and claim["owner"] != obs.captain_id:
+			docks.append(claim["dock"])
+	for dock: Vector2i in docks:
+		if (Vector2(dock) + Vector2(0.5, 0.5)).distance_to(position) <= radius:
+			return true
+	return false
+
+
 static func _chases(view: Dictionary, obs: Observation, weights: Dictionary, path: AiPath,
 		taken: Dictionary, out: Array[AiOption]) -> void:
+	var richest: int = 0
+	if bool(Personality.rule(weights, "chase_richest", false)):
+		for r: Dictionary in obs.other_ships:
+			if not r["drenched"] and not in_home_zone(obs, r["position"]) \
+					and not taken.has("rival:" + str(r["id"])):
+				richest = maxi(richest, r["cargo_count"])
 	for r: Dictionary in obs.other_ships:
 		var position: Vector2 = r["position"]
 		if r["cargo_count"] <= 0 or r["drenched"] or in_home_zone(obs, position) \
-				or taken.has("rival:" + str(r["id"])):
+				or taken.has("rival:" + str(r["id"])) or r["cargo_count"] < richest:
 			continue
 		_add(out, obs, AiOption.Kind.CHASE_RIVAL, view, path, position, r["id"],
 				float(r["cargo_count"]) * Personality.weight(weights, "chase_rival"),
