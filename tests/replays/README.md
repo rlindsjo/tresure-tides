@@ -40,3 +40,5 @@ The first form rewrites `m1_basic_loop.json` from
 `tests/fixtures/scripted_voyage.gd`; the second re-runs a file's own map and
 commands. Both print the old and new results per captain before writing.
 Files are written with tab indent and sorted keys so diffs are readable.
+
+`m3_ai_voyage.json` (three AI captains and an idle human, M3-T11) is regenerated with `... -- --reason "why" --ai`; the commands are the ones the AI issued (`AiVoyageScript`, tests/fixtures/ai_voyage.gd), so an AI change makes a re-record necessary only if you want the file to show the new AI; the replay itself plays back without any AI.

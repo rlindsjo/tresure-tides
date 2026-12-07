@@ -15,6 +15,8 @@ const TICK_US: int = 1_000_000 / SimConstants.TICKS_PER_SECOND
 
 var voyage: Voyage
 var source: CommandSource
+## AI captains of the voyage (null: every captain is driven by `source` or idle).
+var ai: AiVoyage
 var player_captain_id: int = -1
 var speed: float = 1.0
 var paused: bool = false
@@ -78,6 +80,8 @@ func _step() -> void:
 				if not _warned_refused:
 					_warned_refused = true
 					push_warning("VoyageRunner: command source gave a command the voyage refused (tick %d)." % state.tick)
+	if ai != null:
+		ai.drive()
 	_record_previous()
 	voyage.step()
 	var events: Array[GameEvent] = voyage.drain_events()
@@ -97,6 +101,8 @@ func submit_player(cmd: Command) -> bool:
 		return false
 	cmd.captain_id = player_captain_id
 	cmd.tick = voyage.get_state().tick
+	if ai != null:
+		return ai.submit_human(cmd)  # also logs it, so the voyage can be replayed
 	return voyage.submit(cmd)
 
 
