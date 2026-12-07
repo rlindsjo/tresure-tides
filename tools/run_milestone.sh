@@ -2,7 +2,7 @@
 # Auto-loop: one fresh headless `claude -p` session per task row in docs/status.md.
 # Usage: tools/run_milestone.sh [--max-rounds N] [--dry-run]
 # Env: CLAUDE (default claude), LOOP_MODEL (default sonnet; retry rounds use opus), GODOT (used by test.sh), LOOP_LOG_DIR, LOOP_BUDGET_USD,
-#      LOOP_MAX_ROUNDS (default 40), LOOP_LIMIT_WAIT_S (default 1800), LOOP_LIMIT_WAITS (default 12).
+#      LOOP_MAX_ROUNDS (default 40), LOOP_LIMIT_WAIT_S (default 1800), LOOP_LIMIT_WAITS (default 30); a limit waits until the reset time in the message.
 # Rows: a row whose task text starts with `[needs: ID,ID]` runs only when every listed row is done.
 # A row that failed twice is left `failed` and a row that needs the owner is set `paused`; the loop continues with
 # the other rows and reports both at the end. Red tests, a dirty main or a bad setup still stop the loop.
@@ -17,7 +17,7 @@ STATUS=docs/status.md
 LOOPLOG=docs/loop-log.md
 MAX_ROUNDS="${LOOP_MAX_ROUNDS:-40}"
 LIMIT_WAIT_S="${LOOP_LIMIT_WAIT_S:-1800}"
-LIMIT_WAITS_MAX="${LOOP_LIMIT_WAITS:-12}"
+LIMIT_WAITS_MAX="${LOOP_LIMIT_WAITS:-30}"
 limit_waits=0
 TEST_CMD="${TEST_CMD:-timeout 900 tools/test.sh}"
 DRY=0
@@ -32,13 +32,13 @@ while [ $# -gt 0 ]; do
 done
 mkdir -p "$LOGDIR"
 
-make_prompt() { echo "You are a loop orchestrator round for Treasure Tides. Read CLAUDE.md (Loop rules) and docs/status.md. Do exactly one task: the row $1 in the Tasks table (the supervisor script chose it; ignore other todo rows). Follow the Loop rules, then end your final message with one line \`LOOP_RESULT: done|failed|needs_owner\`."; }
+make_prompt() { echo "You are a loop orchestrator round for Treasure Tides. Your working directory is a git worktree on branch $2, created from main; the supervisor script already set row $1 to doing. Read CLAUDE.md (Loop rules) and docs/status.md. Do exactly one task: the row $1 in the Tasks table (the script chose it; ignore other todo rows). Work and commit only in this worktree: never cd to the repo folder, never check out or merge into main, never create worktrees; the script merges your branch into main when you report done. If your branch is behind main, run git merge main first. Commit everything on this branch: code, tests, review log, notes, and the row set to done in docs/status.md. Run tests in this directory. On failure or NEEDS_OWNER, commit what you have, set the row as the Loop rules say, and end. Follow the Loop rules otherwise, then end your final message with one line \`LOOP_RESULT: done|failed|needs_owner\`."; }
 
 finish() { echo "LOOP_EXIT: $1 $2"; exit "$1"; }
 
 # Rows of the Tasks (loop) table: lines starting with '|' inside that section, header excluded.
 task_rows() {
-  awk '/^## /{s=($0 ~ /^## Tasks \(loop\)/)} s && /^\|/' "$STATUS" |
+  awk '/^## /{s=($0 ~ /^## Tasks \(loop\)/)} s && /^\|/' "${STATUS_SRC:-$STATUS}" |
     awk -F'|' '{id=$2; gsub(/^ +| +$/,"",id); if (id!="id" && id !~ /^-+$/ && id !~ /^:?-+:?$/) print}'
 }
 # field N (1=id, 2=state ...) of the row with the given id
@@ -64,6 +64,46 @@ set_state() { # id state
   awk -F'|' -v OFS='|' -v id="$1" -v st="$2" '{k=$2; gsub(/^ +| +$/,"",k); if ($0 ~ /^\|/ && k==id) $3=" " st " "; print}' "$STATUS" > "$STATUS.tmp" && mv "$STATUS.tmp" "$STATUS"
 }
 on_clean_main() { [ "$(git rev-parse --abbrev-ref HEAD)" = main ] && [ -z "$(git status --porcelain)" ]; }
+
+# A round that ended on a usage, rate or weekly limit (the CLI reports it as an api_error result).
+limit_hit() { # out err
+  [ "$(jq -r '.is_error // false' "$1" 2>/dev/null)" != false ] || return 1
+  grep -qiE 'usage limit|hit your .*limit|[0-9]-hour limit|weekly limit|rate limit|limit reached|limit will reset|quota' "$1" "$2" 2>/dev/null
+}
+# Seconds to sleep: until the "resets 10:30pm" / "resets 2pm" time in the message (local time) plus 2 minutes;
+# the next day if that time has passed; LIMIT_WAIT_S when the message has no time.
+limit_wait_seconds() { # out err
+  local txt hm fmt target now
+  txt="$(jq -r '.result // empty' "$1" 2>/dev/null) $(cat "$2" 2>/dev/null)"
+  hm="$(printf '%s' "$txt" | grep -oiE 'resets [0-9]{1,2}(:[0-9]{2})? ?[ap]m' | head -1 | sed -E 's/^resets //I; s/ //g')"
+  if [ -z "$hm" ]; then echo "$LIMIT_WAIT_S"; return; fi
+  case "$hm" in *:*) ;; *) hm="$(printf '%s' "$hm" | sed -E 's/^([0-9]+)/\1:00/')" ;; esac   # 2pm -> 2:00pm
+  hm="$(printf '%s' "$hm" | sed -E 's/^([0-9]+:[0-9]{2})/\1:00/')"                              # 2:00pm -> 2:00:00pm
+  target="$(date -j -f "%I:%M:%S%p" "$hm" +%s 2>/dev/null)" || { echo "$LIMIT_WAIT_S"; return; }
+  now="$(date +%s)"; target=$((target + 120))
+  [ "$target" -le "$now" ] && target=$((target + 86400))
+  echo $((target - now))
+}
+
+branch_of() { printf '%s' "$1" | tr 'A-Z' 'a-z'; }
+# Create the round's worktree under $LOGDIR/wt on the task branch (new from main, or the existing one on a retry).
+make_worktree() { # task -> sets BR, WT
+  BR="$(branch_of "$1")"; WT="$LOGDIR/wt/$BR"
+  mkdir -p "$LOGDIR/wt"
+  [ -e "$WT" ] && { git worktree remove --force "$WT" 2>/dev/null; rm -rf "$WT"; }
+  git worktree prune
+  if git rev-parse -q --verify "refs/heads/$BR" >/dev/null; then git worktree add -q -f "$WT" "$BR" || return 1
+  else git worktree add -q "$WT" -b "$BR" main || return 1; fi
+  git -C "$WT" merge -q --no-edit main >/dev/null 2>&1 || git -C "$WT" merge --abort >/dev/null 2>&1
+  [ -f .claude/settings.local.json ] && { mkdir -p "$WT/.claude"; cp .claude/settings.local.json "$WT/.claude/"; }   # git-ignored, so not in the checkout
+  return 0
+}
+# Commit whatever the round left in the worktree (Godot rewrites project.godot during test runs: restore it first).
+commit_leftovers() { # message
+  git -C "$WT" checkout -q -- project.godot 2>/dev/null
+  if [ -n "$(git -C "$WT" status --porcelain)" ]; then git -C "$WT" add -A && git -C "$WT" commit -q -m "$1"; fi
+}
+drop_worktree() { git worktree remove --force "$WT" 2>/dev/null || rm -rf "$WT"; git worktree prune; }
 
 run_args=(--output-format json --permission-mode acceptEdits)
 [ -n "${LOOP_BUDGET_USD:-}" ] && run_args+=(--max-budget-usd "$LOOP_BUDGET_USD")
@@ -91,18 +131,28 @@ while :; do
   [ "$prior" = doing ] && prior=retry   # a leftover doing row counts as a retry
   out="$LOGDIR/round-$round.json"
   model="${LOOP_MODEL:-sonnet}"; [ "$prior" = retry ] && model=opus   # a retried task gets the stronger orchestrator
-  echo "round $round: $task ($prior, $model) started $(date +%H:%M:%S)"
-  "$CLAUDE_BIN" -p "$(make_prompt "$task")" "${run_args[@]}" --model "$model" > "$out" 2> "$LOGDIR/round-$round.err"
+  set_state "$task" doing; git add "$STATUS"; git commit -q -m "Loop: $task doing" || true
+  make_worktree "$task" || { set_state "$task" "$prior"; git add "$STATUS"; git commit -q -m "Loop: $task back to $prior (no worktree)"; finish 3 "could not create the worktree for $task"; }
+  echo "round $round: $task ($prior, $model) started $(date +%H:%M:%S) in $WT"
+  ( cd "$WT" && "$CLAUDE_BIN" -p "$(make_prompt "$task" "$BR")" "${run_args[@]}" --model "$model" ) > "$out" 2> "$LOGDIR/round-$round.err"
   rc=$?
 
-  # Usage or rate limit: wait and redo the round without spending the row's retry.
-  if on_clean_main && grep -qiE 'usage limit|hit your .*limit|[0-9]-hour limit|rate limit|limit reached|limit will reset|quota' "$out" "$LOGDIR/round-$round.err" 2>/dev/null \
-     && [ "$(jq -r '.is_error // false' "$out" 2>/dev/null)" != false ] && [ "$limit_waits" -lt "$LIMIT_WAITS_MAX" ]; then
+  # Usage or rate limit (also when it hit mid-round): park the work on the task branch, wait for the reset, redo the round.
+  if limit_hit "$out" "$LOGDIR/round-$round.err" && [ "$limit_waits" -lt "$LIMIT_WAITS_MAX" ]; then
     limit_waits=$((limit_waits + 1)); round=$((round - 1))
-    [ "$(row_field "$task" 1)" = doing ] && set_state "$task" "$prior"
-    git add "$STATUS"; git commit -q -m "Loop: $task back to $prior after a usage limit" || true
-    echo "round: usage limit hit ($limit_waits/$LIMIT_WAITS_MAX), waiting ${LIMIT_WAIT_S}s"
-    sleep "$LIMIT_WAIT_S"; continue
+    wip=0
+    commit_leftovers "WIP: $task interrupted by a usage limit"
+    [ "$(git rev-list --count "main..$BR")" -gt 0 ] && wip=1   # the branch holds work: the retry continues it
+    drop_worktree
+    if [ -n "$(git status --porcelain)" ]; then git stash push -u -q -m "loop: $task interrupted by a usage limit"; fi   # main should be clean; free it if not
+    on_clean_main || finish 3 "main not clean after a usage limit recovery (task $task)"
+    if [ "$(row_field "$task" 1)" = doing ]; then
+      if [ "$wip" = 1 ]; then set_state "$task" retry; else set_state "$task" "$prior"; fi   # retry reuses the task branch
+    fi
+    git add "$STATUS"; git commit -q -m "Loop: $task back to $(row_field "$task" 1) after a usage limit" || true
+    wait_s="$(limit_wait_seconds "$out" "$LOGDIR/round-$round.err")"
+    echo "round: usage limit hit ($limit_waits/$LIMIT_WAITS_MAX), waiting ${wait_s}s until $(date -v+"${wait_s}"S +%H:%M)"
+    sleep "$wait_s"; continue
   fi
 
   if ! on_clean_main; then
@@ -118,9 +168,28 @@ while :; do
   turns="$(jq -r '.num_turns // 0' "$out" 2>/dev/null || echo 0)"
   mins="$(jq -r '((.duration_ms // 0) / 60000 * 10 | floor) / 10' "$out" 2>/dev/null || echo 0)"
 
-  # Claimed done but the row says otherwise: failed.
-  if [ "$result" = done ] && [ "$(row_field "$task" 1)" != done ]; then
+  # Claimed done but the row in the branch says otherwise: failed.
+  if [ "$result" = done ] && [ "$(STATUS_SRC="$WT/$STATUS" row_field "$task" 1)" != done ]; then
     echo "round $round: result done but row $task is not done"; result=failed
+  fi
+  # Done: test the branch in its worktree, then merge it into main. Anything else: keep the work on the branch
+  # and bring only the notes (status, questions, reviews) to main.
+  commit_leftovers "$task: leftover changes from the round"
+  if [ "$result" = done ]; then
+    (cd "$WT" && $TEST_CMD > "$LOGDIR/test-$round.log" 2>&1); trc=$?
+    git -C "$WT" checkout -q -- project.godot 2>/dev/null
+    if [ "$trc" -ne 0 ]; then
+      echo "round $round: tests red on $BR (exit $trc), not merging"; grep -E 'Passing Tests|Failing|ALL CHECKS|FAIL|ERROR' "$LOGDIR/test-$round.log" | tail -10
+      result=failed
+    elif ! git merge -q --no-ff -m "Merge $BR ($task)" "$BR"; then
+      git merge --abort 2>/dev/null; echo "round $round: merge of $BR conflicts, not merging"; result=failed
+    else
+      drop_worktree; git branch -q -d "$BR"
+    fi
+  fi
+  if [ "$result" != done ]; then
+    for f in docs/status.md docs/questions.md docs/reviews; do git checkout -q "$BR" -- "$f" 2>/dev/null; done
+    drop_worktree
   fi
   # needs_owner: pause the row (the question is in questions.md), drop the NEEDS_OWNER line, carry on with other rows.
   if [ "$result" = needs_owner ] && [ "$(row_field "$task" 1)" != done ]; then
@@ -133,7 +202,7 @@ while :; do
   if [ "$result" = failed ]; then
     cur="$(row_field "$task" 1)"
     if [ "$prior" = retry ]; then new=failed; else new=retry; fi
-    case "$cur" in doing|todo|retry) set_state "$task" "$new" ;; esac
+    case "$cur" in doing|todo|retry|done) set_state "$task" "$new" ;; esac   # done: the branch said so, but it was not merged
   fi
 
   if [ ! -f "$LOOPLOG" ]; then
@@ -143,13 +212,6 @@ while :; do
   git add "$LOOPLOG" "$STATUS"
   git commit -q -m "Loop log: $task $result" || true
   echo "round $round: $task -> $result, \$$cost, tokens $tokens, $turns turns, $mins min"
-
-  $TEST_CMD > "$LOGDIR/test-$round.log" 2>&1
-  trc=$?
-  if [ "$trc" -ne 0 ]; then
-    grep -E 'Passing Tests|Failing|ALL CHECKS|FAIL|ERROR' "$LOGDIR/test-$round.log" | tail -20
-    finish 4 "tests red after round $round (exit $trc)"
-  fi
 
   if [ -n "$(git status --porcelain)" ]; then
     git status --short | head
