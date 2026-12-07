@@ -91,6 +91,9 @@ func think(tick: int, observation: Observation) -> Array[Command]:
 			if changed and previous != null and previous.has_target() and view["has_order"]:
 				out.append(_cancel(tick, view["id"]))
 			continue
+		if option.is_combat():
+			_combat_commands(tick, view, option, observation, changed or idle_ship, out)
+			continue
 		var is_claim: bool = option.kind == AiOption.Kind.CLAIM_ISLAND
 		var there: bool = view["stopped"] and view["cell"] == option.cell
 		# Standing on a dock is not claiming: only a CLAIM order starts the work.
@@ -102,6 +105,17 @@ func think(tick: int, observation: Observation) -> Array[Command]:
 			else:
 				out.append(_sail(tick, view["id"], option.cell))
 	return out
+
+
+## Sail toward a combat option's cell (when it is new, changed or the ship is
+## idle and not there yet) and aim when the target is in range.
+func _combat_commands(tick: int, view: Dictionary, option: AiOption, observation: Observation,
+		resail: bool, out: Array[Command]) -> void:
+	var there: bool = view["stopped"] and view["cell"] == option.cell
+	if resail and not there:
+		out.append(_sail(tick, view["id"], option.cell))
+	if CombatOptions.should_target(view, option, observation):
+		out.append(_target(tick, view["id"], option.aim_kind, option.aim_id))
 
 
 ## The best option for one ship, or IDLE. `taken` holds target keys already
@@ -190,6 +204,12 @@ func build_options(view: Dictionary, observation: Observation, taken: Dictionary
 		out.append(_scored(t["kind"], t["cell"], t["id"], view, value, steps, observation,
 				{"carried_value": carried, "cargo_fill": fill, "time_left_s": time_left_s,
 				"total_s": total_s, "forced": false}))
+	for option: AiOption in CombatOptions.candidates(view, observation, weights, _path, taken):
+		_score_combat(option, view, observation, {"carried_value": carried,
+			"cargo_fill": fill, "time_left_s": time_left_s, "total_s": total_s, "forced": false})
+		# A fight that does not pay (value after risk) is not worth a trip.
+		if option.score > 0.0:
+			out.append(option)
 	return out
 
 
@@ -197,7 +217,26 @@ func _scored(kind: int, cell: Vector2i, target_id: int, view: Dictionary, value:
 		steps: int, observation: Observation, extra: Dictionary) -> AiOption:
 	var option := AiOption.make(kind, cell, target_id, view["id"])
 	option.value = value
-	option.risk = OptionScorer.risk_from_rivals(_rivals_near(cell, observation))
+	_finish(option, steps, _rivals_near(cell, observation), extra)
+	return option
+
+
+## Scores a combat option from CombatOptions (value and distance already set).
+## A chased rival does not count as a threat to itself, and friendly ships near
+## it cancel threats.
+func _score_combat(option: AiOption, view: Dictionary, observation: Observation,
+		extra: Dictionary) -> void:
+	var rivals: int = _rivals_near(option.cell, observation)
+	if option.kind == AiOption.Kind.CHASE_RIVAL:
+		rivals = maxi(rivals - 1 - CombatOptions.friends_near(observation, view["id"],
+			option.aim_position), 0)
+	_finish(option, option.distance, rivals, extra)
+
+
+func _finish(option: AiOption, steps: int, rivals: int, extra: Dictionary) -> void:
+	var kind: int = option.kind
+	var value: float = option.value
+	option.risk = OptionScorer.risk_from_rivals(rivals)
 	var inputs: Dictionary = extra.duplicate()
 	inputs["kind"] = kind
 	inputs["value"] = value
@@ -205,7 +244,6 @@ func _scored(kind: int, cell: Vector2i, target_id: int, view: Dictionary, value:
 	inputs["risk"] = option.risk
 	option.cost = OptionScorer.risk_term(option.risk, inputs["carried_value"], weights)
 	option.score = OptionScorer.score(inputs, weights)
-	return option
 
 
 ## Visible rivals within RISK_RADIUS_TILES of the cell centre.
@@ -237,6 +275,16 @@ func _sail(tick: int, ship_id: int, target: Vector2i) -> SailToCommand:
 	c.ship_id = ship_id
 	c.tick = tick
 	c.target = target
+	return c
+
+
+func _target(tick: int, ship_id: int, kind: String, target_id: int) -> TargetCommand:
+	var c := TargetCommand.new()
+	c.captain_id = captain_id
+	c.ship_id = ship_id
+	c.tick = tick
+	c.target_kind = kind
+	c.target_id = target_id
 	return c
 
 
