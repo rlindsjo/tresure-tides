@@ -15,8 +15,10 @@ const HOME_MARGIN_TICKS: int = 60
 
 var captain_id: int = -1
 var rng: SeededRandom
+## Placeholders for T9 (personality) and T10 (difficulty); unused in the baseline.
 var personality: String = ""
 var difficulty: String = ""
+## Decision phase offset; T7 reads it when scoring needs the captain's slot.
 var _slot: int = 0
 var _path: AiPath
 ## ship id -> AiOption last chosen.
@@ -52,7 +54,12 @@ func think(tick: int, observation: Observation) -> Array[Command]:
 	var taken: Dictionary = {}
 	for view: Dictionary in observation.own_ships:
 		if view["drenched"]:
-			continue  # the sim rejects orders while drenched; decide again next time
+			# The sim rejects orders while drenched; decide again next time. Its
+			# target stays reserved so a sibling does not take it.
+			var held: AiOption = _options.get(view["id"], null)
+			if held != null and held.target_key() != "":
+				taken[held.target_key()] = true
+			continue
 		var option: AiOption = choose(view, observation, taken)
 		if option == null:
 			option = AiOption.make(AiOption.Kind.IDLE, view["cell"])
@@ -66,6 +73,10 @@ func think(tick: int, observation: Observation) -> Array[Command]:
 		if changed:
 			_decided_at[view["id"]] = tick
 		if option.kind == AiOption.Kind.IDLE:
+			# A collect order whose target is gone and has nothing else to do: stop.
+			if changed and previous != null and previous.kind == AiOption.Kind.COLLECT \
+					and view["has_order"]:
+				out.append(_cancel(tick, view["id"]))
 			continue
 		if view["stopped"] and view["cell"] == option.cell:
 			continue  # already there: working, banking or waiting
@@ -90,6 +101,8 @@ func choose(view: Dictionary, observation: Observation, taken: Dictionary) -> Ai
 
 
 func _time_nearly_up(view: Dictionary, observation: Observation) -> bool:
+	# Path steps count a diagonal as one step, so the travel time is slightly
+	# undercounted; HOME_MARGIN_TICKS absorbs that.
 	var steps: int = _path.length(view["cell"], observation.home_dock)
 	if steps < 0:
 		return false
@@ -126,6 +139,14 @@ func _nearest_target(view: Dictionary, observation: Observation, taken: Dictiona
 	if best.is_empty():
 		return null
 	return best[0] if best.size() == 1 else best[rng.randi_range(0, best.size() - 1)]
+
+
+func _cancel(tick: int, ship_id: int) -> CancelCommand:
+	var c := CancelCommand.new()
+	c.captain_id = captain_id
+	c.ship_id = ship_id
+	c.tick = tick
+	return c
 
 
 func _sail(tick: int, ship_id: int, target: Vector2i) -> SailToCommand:

@@ -10,6 +10,9 @@ Implementation choices of finished milestones (M0, M1 tasks) are in `decisions-a
 - Ties for the nearest target are broken with the AI's own `SeededRandom`, never `state.rng`.
 - An empty ship with nothing to collect idles (no command); it sails home only when carrying cargo or gold.
 - "Time nearly up" = ticks left <= path to home / ship speed + 60 ticks (3 s).
+- Revealed wrecks show their live contents even out of sight; T7 may freeze them to what was last seen.
+- When a collect option becomes idle (target gone, nothing to carry) the ship gets a `CancelCommand`, once.
+- A drenched ship keeps its target reserved (`taken`) so a sibling does not take it.
 - No command for a ship already stopped on its option's cell, or while drenched (retried next decision).
 
 ## 2026-12-07 M3-T5 merchant hits and port safety
