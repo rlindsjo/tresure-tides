@@ -38,3 +38,4 @@ One row per headless round of `tools/run_milestone.sh`. Tokens: input/output/cac
 | 2026-12-06 | M5-T1 | failed | 0 | 0/0/0/0 | 1 | 0 |
 | 2026-12-06 | PLAN-1 | failed | 0 | 0/0/0/0 | 1 | 0 |
 | 2026-12-06 | PLAN-1 | failed | 0 | 0/0/0/0 | 1 | 0 |
+| 2026-12-07 | M3-T2 | done | 1.4293339 | 12/1919/361625/5447 | 6 | 1.7 |
