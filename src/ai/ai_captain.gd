@@ -228,8 +228,8 @@ func _score_combat(option: AiOption, view: Dictionary, observation: Observation,
 		extra: Dictionary) -> void:
 	var rivals: int = _rivals_near(option.cell, observation)
 	if option.kind == AiOption.Kind.CHASE_RIVAL:
-		rivals = maxi(rivals - 1 - CombatOptions.friends_near(observation, view["id"],
-			option.aim_position), 0)
+		rivals = maxi(_rivals_around(option.aim_position, observation) - 1
+			- CombatOptions.friends_near(observation, view["id"], option.aim_position), 0)
 	_finish(option, option.distance, rivals, extra)
 
 
@@ -248,7 +248,11 @@ func _finish(option: AiOption, steps: int, rivals: int, extra: Dictionary) -> vo
 
 ## Visible rivals within RISK_RADIUS_TILES of the cell centre.
 func _rivals_near(cell: Vector2i, observation: Observation) -> int:
-	var centre: Vector2 = Vector2(cell) + Vector2(0.5, 0.5)
+	return _rivals_around(Vector2(cell) + Vector2(0.5, 0.5), observation)
+
+
+## Visible rivals within RISK_RADIUS_TILES of `centre`.
+func _rivals_around(centre: Vector2, observation: Observation) -> int:
 	var home_centre: Vector2 = Vector2(observation.home_dock) + Vector2(0.5, 0.5)
 	var n: int = 0
 	for other: Dictionary in observation.other_ships:

@@ -1,8 +1,8 @@
 class_name AiOption
 extends RefCounted
 ## One thing a ship can do: where it goes and why. Compared by kind and target.
-## Kind values double as the tie-break order (lower first); T8 adds more kinds
-## after BANK.
+## Kind values double as the tie-break order (lower first); the T8 combat kinds
+## (RAID_MERCHANT to GRAB_DROPPED) come after BANK.
 
 enum Kind { IDLE, CRATE, WRECK, TREASURE, CLAIM_ISLAND, BANK, RAID_MERCHANT,
 	CHASE_RIVAL, GUARD_PORT, GRAB_DROPPED }

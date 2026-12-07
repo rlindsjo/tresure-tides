@@ -394,3 +394,90 @@ func test_commands_are_accepted_by_a_real_voyage() -> void:
 	assert_gt(sent, 0)
 	assert_eq(ship.target_kind, TargetCommand.KIND_MERCHANT)
 	assert_eq(ship.target_id, 1)
+
+
+# --- review fixes ---
+
+func _kinds_taken(d: Dictionary, taken: Dictionary) -> Array[int]:
+	var obs: Observation = d["obs"]
+	var out: Array[int] = []
+	for o: AiOption in (d["ai"] as AICaptain).build_options(obs.own_ships[0], obs, taken):
+		out.append(o.kind)
+	return out
+
+
+func test_raid_stop_cell_is_outside_the_home_zone() -> void:
+	var d: Dictionary = _setup()
+	var obs: Observation = d["obs"]
+	obs.own_ships[0]["cell"] = Vector2i(2, 1)
+	obs.own_ships[0]["position"] = Vector2(2.5, 1.5)
+	obs.merchants.append(_merchant(1, Vector2(10.5, 1.5)))
+	var raid: AiOption = _first(d, AiOption.Kind.RAID_MERCHANT)
+	assert_not_null(raid)
+	assert_ne(raid.cell, Vector2i(6, 1), "x = 6 is inside the home zone")
+	assert_eq(raid.cell, Vector2i(7, 1))
+	assert_false(CombatOptions.in_home_zone(obs, Vector2(raid.cell) + Vector2(0.5, 0.5)))
+
+
+func test_guard_cell_for_a_home_port_is_seven_tiles_out() -> void:
+	var d: Dictionary = _setup()
+	var obs: Observation = d["obs"]
+	obs.ports[0]["recent_raid"] = true
+	obs.other_ships.append(_rival(50, Vector2(8.5, 1.5), 0))
+	assert_eq(_first(d, AiOption.Kind.GUARD_PORT).cell, Vector2i(7, 1))
+
+
+func test_grab_is_offered_one_tick_before_expiry_and_not_at_expiry() -> void:
+	var d: Dictionary = _setup()
+	var obs: Observation = d["obs"]
+	obs.own_ships[0]["speed"] = 1.0  # 4 steps to the crate = 80 ticks
+	obs.dropped.append(_drop(3, Vector2(16.5, 1.5), obs.tick + 80))
+	assert_does_not_have(_kinds(d), AiOption.Kind.GRAB_DROPPED)
+	obs.dropped[0]["expires_tick"] = obs.tick + 81
+	assert_has(_kinds(d), AiOption.Kind.GRAB_DROPPED)
+
+
+func test_taken_rival_key_suppresses_the_chase_option() -> void:
+	var d: Dictionary = _setup()
+	(d["obs"] as Observation).other_ships.append(_rival(50, NEAR_TARGET))
+	assert_has(_kinds_taken(d, {}), AiOption.Kind.CHASE_RIVAL)
+	assert_does_not_have(_kinds_taken(d, {"rival:50": true}), AiOption.Kind.CHASE_RIVAL)
+
+
+func test_taken_guard_key_suppresses_the_guard_option() -> void:
+	var d: Dictionary = _setup()
+	var obs: Observation = d["obs"]
+	obs.ports[0]["recent_raid"] = true
+	obs.other_ships.append(_rival(50, Vector2(8.5, 1.5), 0))
+	assert_has(_kinds_taken(d, {}), AiOption.Kind.GUARD_PORT)
+	var taken: Dictionary = {}
+	taken["guard:" + obs.ports[0]["key"]] = true
+	assert_does_not_have(_kinds_taken(d, taken), AiOption.Kind.GUARD_PORT)
+
+
+func test_taken_dropped_key_suppresses_the_grab_option() -> void:
+	var d: Dictionary = _setup()
+	var obs: Observation = d["obs"]
+	obs.dropped.append(_drop(3, Vector2(16.5, 1.5), obs.tick + 600))
+	assert_has(_kinds_taken(d, {}), AiOption.Kind.GRAB_DROPPED)
+	assert_does_not_have(_kinds_taken(d, {"dropped:3": true}), AiOption.Kind.GRAB_DROPPED)
+
+
+func test_guard_ignores_a_drenched_rival_and_picks_the_next_one() -> void:
+	var d: Dictionary = _setup()
+	var obs: Observation = d["obs"]
+	obs.ports[0]["recent_raid"] = true
+	obs.other_ships.append(_rival(50, Vector2(7.5, 1.5), 0, true))
+	assert_does_not_have(_kinds(d), AiOption.Kind.GUARD_PORT)
+	obs.other_ships.append(_rival(51, Vector2(9.5, 1.5), 0))
+	assert_eq(_first(d, AiOption.Kind.GUARD_PORT).aim_id, 51)
+
+
+func test_guard_ignores_a_rival_inside_a_home_zone() -> void:
+	var d: Dictionary = _setup()
+	var obs: Observation = d["obs"]
+	obs.ports[0]["recent_raid"] = true
+	obs.other_ships.append(_rival(50, Vector2(3.5, 1.5), 0))
+	assert_does_not_have(_kinds(d), AiOption.Kind.GUARD_PORT)
+	obs.other_ships.append(_rival(51, Vector2(9.5, 1.5), 0))
+	assert_eq(_first(d, AiOption.Kind.GUARD_PORT).aim_id, 51)
