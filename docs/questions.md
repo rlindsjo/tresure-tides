@@ -39,3 +39,6 @@ Open questions first. When answered, move the question to "Answered" with the an
 - How is home dock fairness measured? **Mean sea-path distance to the nearest 6 loot sites, within 15%** (owner, 2026-12-05).
 - Layering: may `persistence` use `harbour`? **Yes, keep persistence → harbour allowed** (owner, 2026-12-05).
 - Which Godot 4 version to pin? **Godot 4.7.2 stable**, installed in /Applications with a `godot` link in ~/.local/bin (owner, 2026-12-05).
+
+## 2026-12-08 M3-T13 Balance: targets cannot be met with constants alone
+Baseline: `docs/reviews/m3-balance-baseline.md`. Misses: explorer wins 42-48% (limit 40%); raid income about 1 gold vs 28-145 trade; banks per 5 min 16-20 vs 3-6; fleets stay at 1 ship. Question: may AI behaviour changes (minimum load before banking, raids that outscore loot, earlier ship buying) become new tasks, or should the targets or raid/bank rules in the design change?
