@@ -103,5 +103,6 @@ func _order_at(screen: Vector2) -> void:
 	for cmd: Command in OrderPicker.pick_all(state, runner.player_captain_id, ship.id,
 			camera.screen_to_world(screen) / float(ViewConstants.TILE_PX)):
 		sent = runner.submit_player(cmd) or sent
-	if sent:
+	if sent and CameraFollowRule.recentre_on_order(
+			state.ships_of(runner.player_captain_id).size()):
 		camera.recentre()
