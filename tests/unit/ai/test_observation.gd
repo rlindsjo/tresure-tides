@@ -148,3 +148,43 @@ func test_observation_lists_every_home_dock_and_the_ship_target() -> void:
 	assert_eq(obs.home_docks, [Vector2i(0, 1), Vector2i(29, 1)] as Array[Vector2i])
 	assert_eq(obs.own_ships[0]["target_kind"], "ship")
 	assert_eq(obs.own_ships[0]["target_id"], 9)
+
+
+func _wreck_state(v: Voyage, cargo: Array[String], gold: int) -> Wreck:
+	var s: VoyageState = v.get_state()
+	var w: Wreck = Wreck.from_site(SimHelpers.wreck_site(7, Vector2i(3, 0), cargo, gold, false,
+		Vector2i(3, 1)))
+	s.wrecks.append(w)
+	return w
+
+
+func test_wreck_contents_freeze_at_last_seen_out_of_sight() -> void:
+	var v: Voyage = _voyage()
+	var s: VoyageState = v.get_state()
+	var w: Wreck = _wreck_state(v, ["wood", "fish"] as Array[String], 4)
+	var memory: Dictionary = {}
+	var seen: Observation = Observation.build(s, s.captains[0].id, memory)
+	assert_eq(seen.wrecks[0]["gold"], 4)
+	# The ship sails out of sight; the cell stays revealed. The contents change.
+	s.ships[0].position = Vector2(15.5, 1.5)
+	w.gold = 1
+	w.cargo.clear()
+	var away: Observation = Observation.build(s, s.captains[0].id, memory)
+	assert_eq(away.wrecks.size(), 1, "still revealed")
+	assert_eq(away.wrecks[0]["gold"], 4, "frozen gold")
+	assert_eq(away.wrecks[0]["cargo"], ["wood", "fish"], "frozen cargo")
+	# Back in sight: live again.
+	s.ships[0].position = Vector2(2.5, 1.5)
+	var back: Observation = Observation.build(s, s.captains[0].id, memory)
+	assert_eq(back.wrecks[0]["gold"], 1)
+	assert_eq(back.wrecks[0]["cargo"], [])
+
+
+func test_without_a_memory_wreck_contents_are_live() -> void:
+	var v: Voyage = _voyage()
+	var s: VoyageState = v.get_state()
+	var w: Wreck = _wreck_state(v, [] as Array[String], 4)
+	Observation.build(s, s.captains[0].id)
+	s.ships[0].position = Vector2(15.5, 1.5)
+	w.gold = 2
+	assert_eq(Observation.build(s, s.captains[0].id).wrecks[0]["gold"], 2)

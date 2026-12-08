@@ -17,6 +17,8 @@ var refused_ai_commands: int = 0
 
 ## captain id -> AICaptain
 var _captains: Dictionary = {}
+## captain id -> {wreck id: last seen contents} (see Observation)
+var _wreck_memory: Dictionary = {}
 
 
 ## `ai_seed` is the voyage's sim seed (each AI derives hash([ai_seed, captain id])).
@@ -86,7 +88,7 @@ func drive() -> int:
 	var accepted: int = 0
 	for id: int in ai_captain_ids():
 		var ai: AICaptain = _captains[id]
-		var obs: Observation = Observation.build(state, id)
+		var obs: Observation = Observation.build(state, id, _wreck_memory.get_or_add(id, {}))
 		for cmd: Command in ai.think(state.tick, obs):
 			if voyage.submit(cmd):
 				commands.append(Command.from_dict(cmd.to_dict()))
