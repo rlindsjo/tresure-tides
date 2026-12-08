@@ -44,6 +44,8 @@ var next_bottle_tick: int = 0
 var bottle_rng: SeededRandom = SeededRandom.new()
 ## Captain ids, sorted. `leaders` get the gold glint; `trailing` are the catch-up
 ## recipients (see CatchUp).
+## The one planned event of the voyage (M4 T4), or null.
+var event: VoyageEvent = null
 var leaders: Array[int] = []
 var trailing: Array[int] = []
 ## Submitted commands not yet applied, in submission order.
@@ -147,6 +149,7 @@ func to_dict() -> Dictionary:
 	for b: Bottle in bottles:
 		bottle_out.append(b.to_dict())
 	return {
+		"event": event.to_dict() if event != null else null,
 		"bottles": bottle_out, "next_bottle_id": next_bottle_id,
 		"next_bottle_tick": next_bottle_tick, "bottle_rng": bottle_rng.to_dict(),
 		"leaders": leaders.duplicate(), "trailing": trailing.duplicate(),
@@ -203,6 +206,8 @@ static func from_dict(d: Dictionary) -> VoyageState:
 	if not _load_trade(s, d):
 		return null
 	if not _load_catchup(s, d):
+		return null
+	if not _load_event(s, d):
 		return null
 	for cmd_d: Variant in d["pending"]:
 		var cmd: Command = Command.from_dict(cmd_d) if cmd_d is Dictionary else null
@@ -276,6 +281,34 @@ static func _load_catchup(s: VoyageState, d: Dictionary) -> bool:
 			s.leaders = out
 		else:
 			s.trailing = out
+	return true
+
+
+## Parses the event (the key is required, null means none). The start tick must lie
+## inside the voyage, the phase must fit the tick and a fog bank cell must be on the map.
+static func _load_event(s: VoyageState, d: Dictionary) -> bool:
+	if not d.has("event"):
+		return false
+	if d["event"] == null:
+		return true
+	if not d["event"] is Dictionary:
+		return false
+	var e: VoyageEvent = VoyageEvent.from_dict(d["event"])
+	if e == null or e.start_tick >= s.duration_ticks:
+		return false
+	if e.params.has("cell") and not s.map.in_bounds(e.params["cell"]):
+		return false
+	match e.phase:
+		VoyageEvent.PHASE_PLANNED:
+			if s.tick > e.start_tick:
+				return false
+		VoyageEvent.PHASE_ACTIVE:
+			if s.tick <= e.start_tick or s.tick >= e.end_tick:
+				return false
+		VoyageEvent.PHASE_DONE:
+			if s.tick < e.end_tick:
+				return false
+	s.event = e
 	return true
 
 
