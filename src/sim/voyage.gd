@@ -3,9 +3,9 @@ extends RefCounted
 ## Owns a VoyageState and runs the fixed-order tick loop.
 ##
 ## step() runs tick number state.tick: apply commands due, movement, fog,
-## crates, salvage/dig, claim, island income, banking, paint (drench countdown,
-## cannons and balls in flight, then scrubbing and cleaning), merchants, dropped crates, crate
-## respawn, then the timer, then advances state.tick. After duration_ticks steps the
+## crates, bottles, salvage/dig, claim, island income, banking, paint (drench countdown,
+## cannons and balls in flight, then scrubbing and cleaning), merchants, dropped crates,
+## catch-up ranking and bottle spawn, crate respawn, then the timer, then advances state.tick. After duration_ticks steps the
 ## voyage has ended and further steps change nothing.
 ## Event tick convention: every event emitted during a step carries the tick
 ## being run (state.tick before the increment), including voyage_ended, which
@@ -57,6 +57,8 @@ static func create(map: SeaMap, seed_value: int, duration_seconds: float,
 	_add_loot(state)
 	Ports.ensure_safety(state)
 	state.next_merchant_tick = MerchantSystem.first_spawn_tick(state.rng)
+	state.bottle_rng = SeededRandom.new(seed_value ^ SimConstants.BOTTLE_SALT)
+	state.next_bottle_tick = SimConstants.BOTTLE_FIRST_TICK + BottleSystem.jitter(state)
 	return Voyage.from_state(state)
 
 
@@ -138,6 +140,7 @@ func step() -> void:
 	MovementSystem.run(_state, _events)
 	FogSystem.run(_state, _events)
 	CrateSystem.collect(_state, _events)
+	BottleSystem.collect(_state, _events)
 	SalvageSystem.run(_state, _events)
 	ClaimSystem.run(_state, _events)
 	IncomeSystem.run(_state, _events)
@@ -148,6 +151,8 @@ func step() -> void:
 	MerchantSystem.run(_state, _nav, _events)
 	PortSafety.recover(_state, _events)
 	DroppedCrateSystem.run(_state, _events)
+	CatchUp.update(_state, _events)
+	BottleSystem.spawn(_state, _events)
 	CrateSystem.respawn(_state, _events)
 	TimerSystem.run(_state, _events)
 	_state.tick += 1

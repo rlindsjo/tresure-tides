@@ -36,6 +36,16 @@ var port_safety: Dictionary = {}
 ## Port key -> tick of the last raid penalty that hit it (M3 T5). A port recovers
 ## only when no penalty hit it in the last PORT_RECOVER_TICKS.
 var port_last_raid_tick: Dictionary = {}
+## Message-in-a-bottle pickups (M4 T3), sorted by id; own counter and due tick; own
+## random stream so merchant timing and every other stream stay as they were.
+var bottles: Array[Bottle] = []
+var next_bottle_id: int = 1
+var next_bottle_tick: int = 0
+var bottle_rng: SeededRandom = SeededRandom.new()
+## Captain ids, sorted. `leaders` get the gold glint; `trailing` are the catch-up
+## recipients (see CatchUp).
+var leaders: Array[int] = []
+var trailing: Array[int] = []
 ## Submitted commands not yet applied, in submission order.
 var pending: Array[Command] = []
 var ended: bool = false
@@ -133,7 +143,13 @@ func to_dict() -> Dictionary:
 	var merchant_out: Array = []
 	for m: Merchant in merchants:
 		merchant_out.append(m.to_dict())
+	var bottle_out: Array = []
+	for b: Bottle in bottles:
+		bottle_out.append(b.to_dict())
 	return {
+		"bottles": bottle_out, "next_bottle_id": next_bottle_id,
+		"next_bottle_tick": next_bottle_tick, "bottle_rng": bottle_rng.to_dict(),
+		"leaders": leaders.duplicate(), "trailing": trailing.duplicate(),
 		"merchants": merchant_out, "next_merchant_id": next_merchant_id,
 		"next_merchant_tick": next_merchant_tick, "port_safety": port_safety.duplicate(),
 		"port_last_raid_tick": port_last_raid_tick.duplicate(),
@@ -186,6 +202,8 @@ static func from_dict(d: Dictionary) -> VoyageState:
 		return null
 	if not _load_trade(s, d):
 		return null
+	if not _load_catchup(s, d):
+		return null
 	for cmd_d: Variant in d["pending"]:
 		var cmd: Command = Command.from_dict(cmd_d) if cmd_d is Dictionary else null
 		if cmd == null:
@@ -214,6 +232,50 @@ static func _fleet_is_valid(s: VoyageState) -> bool:
 		var n: int = s.ships_of(c.id).size()
 		if n < 1 or n > FleetRules.MAX_SHIPS:
 			return false
+	return true
+
+
+## Parses bottles, their counter, due tick and stream, and the leader and trailing
+## lists. All keys are required; bottle ids strictly increase below the counter,
+## tiles lie on the map, and the lists hold sorted unique known captain ids.
+static func _load_catchup(s: VoyageState, d: Dictionary) -> bool:
+	if not (SimDict.has_num(d, "next_bottle_id") and int(d["next_bottle_id"]) >= 1
+			and SimDict.has_num(d, "next_bottle_tick") and int(d["next_bottle_tick"]) >= 0):
+		return false
+	for key: String in ["bottles", "leaders", "trailing"]:
+		if not d.get(key, null) is Array:
+			return false
+	if not d.get("bottle_rng", null) is Dictionary:
+		return false
+	var rng: SeededRandom = SeededRandom.from_dict(d["bottle_rng"])
+	if rng == null:
+		return false
+	s.bottle_rng = rng
+	s.next_bottle_id = int(d["next_bottle_id"])
+	s.next_bottle_tick = int(d["next_bottle_tick"])
+	var last: int = 0
+	for v: Variant in d["bottles"]:
+		var b: Bottle = Bottle.from_dict(v) if v is Dictionary else null
+		if b == null or b.id <= last or b.id >= s.next_bottle_id or not s.map.in_bounds(b.tile) \
+				or (b.for_captain_id != -1 and s.get_captain(b.for_captain_id) == null):
+			return false
+		last = b.id
+		s.bottles.append(b)
+	for key: String in ["leaders", "trailing"]:
+		var out: Array[int] = []
+		var prev: int = 0
+		for v: Variant in d[key]:
+			if not SimDict.is_num(v) or float(v) != floorf(float(v)):
+				return false
+			var id: int = int(v)
+			if id <= prev or s.get_captain(id) == null:
+				return false
+			prev = id
+			out.append(id)
+		if key == "leaders":
+			s.leaders = out
+		else:
+			s.trailing = out
 	return true
 
 
