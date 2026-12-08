@@ -15,7 +15,7 @@
 			"ship_id": 5,
 			"target": [
 				6,
-				10
+				9
 			],
 			"tick": 120,
 			"type": "sail_to"
@@ -35,7 +35,7 @@
 			"ship_id": 5,
 			"target": [
 				16,
-				2
+				1
 			],
 			"tick": 500,
 			"type": "sail_to"
@@ -68,7 +68,7 @@
 			"captain_id": 1,
 			"ship_id": 5,
 			"target": [
-				29,
+				28,
 				3
 			],
 			"tick": 1500,
@@ -99,7 +99,7 @@
 			"ship_id": 6,
 			"target": [
 				57,
-				10
+				9
 			],
 			"tick": 120,
 			"type": "sail_to"
@@ -119,7 +119,7 @@
 			"ship_id": 6,
 			"target": [
 				47,
-				2
+				1
 			],
 			"tick": 500,
 			"type": "sail_to"
@@ -173,7 +173,7 @@
 			"ship_id": 7,
 			"target": [
 				57,
-				29
+				30
 			],
 			"tick": 120,
 			"type": "sail_to"
@@ -193,7 +193,7 @@
 			"ship_id": 7,
 			"target": [
 				47,
-				37
+				38
 			],
 			"tick": 500,
 			"type": "sail_to"
@@ -226,7 +226,7 @@
 			"ship_id": 7,
 			"target": [
 				35,
-				23
+				24
 			],
 			"tick": 1000,
 			"type": "sail_to"
@@ -263,7 +263,7 @@
 			"ship_id": 8,
 			"target": [
 				6,
-				29
+				30
 			],
 			"tick": 10,
 			"type": "sail_to"
@@ -273,7 +273,7 @@
 			"ship_id": 8,
 			"target": [
 				6,
-				29
+				30
 			],
 			"tick": 120,
 			"type": "sail_to"
@@ -293,7 +293,7 @@
 			"ship_id": 8,
 			"target": [
 				16,
-				37
+				38
 			],
 			"tick": 500,
 			"type": "sail_to"
@@ -423,7 +423,7 @@
 	],
 	"duration_seconds": 200.0,
 	"expected": {
-		"final_hash": "c085230290f3415a52e7aab2f19aad7f8c834081b97e1232f6a46575b0abd3ff",
+		"final_hash": "f44cfa5d81d787fcdc6c1d5df59168dfdeb75663f634f78e2d48300057852337",
 		"results": [
 			{
 				"captain_id": 1,
@@ -433,7 +433,7 @@
 			{
 				"captain_id": 2,
 				"place": 4,
-				"value": 19
+				"value": 20
 			},
 			{
 				"captain_id": 3,
@@ -443,7 +443,7 @@
 			{
 				"captain_id": 4,
 				"place": 1,
-				"value": 34
+				"value": 33
 			}
 		]
 	},
@@ -451,92 +451,140 @@
 	"map": {
 		"beach_crates": [
 			{
+				"beach": [
+					16,
+					3
+				],
+				"boat_tiles": 1,
 				"id": 0,
 				"landing": [
 					16,
-					2
+					1
 				],
 				"tile": [
 					16,
 					3
-				]
+				],
+				"walk_tiles": 0
 			},
 			{
+				"beach": [
+					28,
+					17
+				],
+				"boat_tiles": 1,
 				"id": 1,
 				"landing": [
 					28,
-					16
+					15
 				],
 				"tile": [
 					28,
 					17
-				]
+				],
+				"walk_tiles": 0
 			},
 			{
+				"beach": [
+					47,
+					3
+				],
+				"boat_tiles": 1,
 				"id": 2,
 				"landing": [
 					47,
-					2
+					1
 				],
 				"tile": [
 					47,
 					3
-				]
+				],
+				"walk_tiles": 0
 			},
 			{
+				"beach": [
+					35,
+					17
+				],
+				"boat_tiles": 1,
 				"id": 3,
 				"landing": [
 					35,
-					16
+					15
 				],
 				"tile": [
 					35,
 					17
-				]
+				],
+				"walk_tiles": 0
 			},
 			{
+				"beach": [
+					47,
+					36
+				],
+				"boat_tiles": 1,
 				"id": 4,
 				"landing": [
 					47,
-					37
+					38
 				],
 				"tile": [
 					47,
 					36
-				]
+				],
+				"walk_tiles": 0
 			},
 			{
+				"beach": [
+					35,
+					22
+				],
+				"boat_tiles": 1,
 				"id": 5,
 				"landing": [
 					35,
-					23
+					24
 				],
 				"tile": [
 					35,
 					22
-				]
+				],
+				"walk_tiles": 0
 			},
 			{
+				"beach": [
+					16,
+					36
+				],
+				"boat_tiles": 1,
 				"id": 6,
 				"landing": [
 					16,
-					37
+					38
 				],
 				"tile": [
 					16,
 					36
-				]
+				],
+				"walk_tiles": 0
 			},
 			{
+				"beach": [
+					28,
+					22
+				],
+				"boat_tiles": 1,
 				"id": 7,
 				"landing": [
 					28,
-					23
+					24
 				],
 				"tile": [
 					28,
 					22
-				]
+				],
+				"walk_tiles": 0
 			}
 		],
 		"captain_count": 4,
@@ -593,6 +641,7 @@
 				38
 			]
 		],
+		"home_piers": [],
 		"islands": [
 			{
 				"dock": [
@@ -601,6 +650,7 @@
 				],
 				"harbour": true,
 				"id": 0,
+				"pier": [],
 				"tiles": [
 					[
 						10,
@@ -619,6 +669,7 @@
 				],
 				"harbour": true,
 				"id": 1,
+				"pier": [],
 				"tiles": [
 					[
 						20,
@@ -633,6 +684,7 @@
 				],
 				"harbour": false,
 				"id": 2,
+				"pier": [],
 				"tiles": [
 					[
 						14,
@@ -651,6 +703,7 @@
 				],
 				"harbour": true,
 				"id": 3,
+				"pier": [],
 				"tiles": [
 					[
 						53,
@@ -669,6 +722,7 @@
 				],
 				"harbour": true,
 				"id": 4,
+				"pier": [],
 				"tiles": [
 					[
 						43,
@@ -683,6 +737,7 @@
 				],
 				"harbour": false,
 				"id": 5,
+				"pier": [],
 				"tiles": [
 					[
 						49,
@@ -701,6 +756,7 @@
 				],
 				"harbour": true,
 				"id": 6,
+				"pier": [],
 				"tiles": [
 					[
 						53,
@@ -719,6 +775,7 @@
 				],
 				"harbour": true,
 				"id": 7,
+				"pier": [],
 				"tiles": [
 					[
 						43,
@@ -733,6 +790,7 @@
 				],
 				"harbour": false,
 				"id": 8,
+				"pier": [],
 				"tiles": [
 					[
 						49,
@@ -751,6 +809,7 @@
 				],
 				"harbour": true,
 				"id": 9,
+				"pier": [],
 				"tiles": [
 					[
 						10,
@@ -769,6 +828,7 @@
 				],
 				"harbour": true,
 				"id": 10,
+				"pier": [],
 				"tiles": [
 					[
 						20,
@@ -783,6 +843,7 @@
 				],
 				"harbour": false,
 				"id": 11,
+				"pier": [],
 				"tiles": [
 					[
 						14,
@@ -801,6 +862,7 @@
 				],
 				"harbour": false,
 				"id": 12,
+				"pier": [],
 				"tiles": [
 					[
 						6,
@@ -839,6 +901,7 @@
 				],
 				"harbour": false,
 				"id": 13,
+				"pier": [],
 				"tiles": [
 					[
 						57,
@@ -877,6 +940,7 @@
 				],
 				"harbour": false,
 				"id": 14,
+				"pier": [],
 				"tiles": [
 					[
 						57,
@@ -915,6 +979,7 @@
 				],
 				"harbour": false,
 				"id": 15,
+				"pier": [],
 				"tiles": [
 					[
 						6,
@@ -993,13 +1058,14 @@
 		"treasure_spots": [
 			{
 				"access": [
-					29,
+					28,
 					3
 				],
 				"beach": [
 					30,
 					3
 				],
+				"boat_tiles": 1,
 				"id": 0,
 				"tile": [
 					30,
@@ -1009,13 +1075,14 @@
 			},
 			{
 				"access": [
-					34,
+					35,
 					3
 				],
 				"beach": [
 					33,
 					3
 				],
+				"boat_tiles": 1,
 				"id": 1,
 				"tile": [
 					33,
@@ -1025,13 +1092,14 @@
 			},
 			{
 				"access": [
-					34,
+					35,
 					36
 				],
 				"beach": [
 					33,
 					36
 				],
+				"boat_tiles": 1,
 				"id": 2,
 				"tile": [
 					33,
@@ -1041,13 +1109,14 @@
 			},
 			{
 				"access": [
-					29,
+					28,
 					36
 				],
 				"beach": [
 					30,
 					36
 				],
+				"boat_tiles": 1,
 				"id": 3,
 				"tile": [
 					30,
@@ -1059,12 +1128,13 @@
 		"width": 64,
 		"wrecks": [
 			{
+				"boat_tiles": 1,
 				"cargo": [],
 				"gold": 0,
 				"id": 0,
 				"landing": [
 					6,
-					10
+					9
 				],
 				"map_piece": true,
 				"tile": [
@@ -1073,11 +1143,12 @@
 				]
 			},
 			{
+				"boat_tiles": 1,
 				"cargo": [],
 				"gold": 0,
 				"id": 1,
 				"landing": [
-					24,
+					23,
 					6
 				],
 				"map_piece": true,
@@ -1087,12 +1158,13 @@
 				]
 			},
 			{
+				"boat_tiles": 1,
 				"cargo": [],
 				"gold": 0,
 				"id": 2,
 				"landing": [
 					57,
-					10
+					9
 				],
 				"map_piece": true,
 				"tile": [
@@ -1101,11 +1173,12 @@
 				]
 			},
 			{
+				"boat_tiles": 1,
 				"cargo": [],
 				"gold": 0,
 				"id": 3,
 				"landing": [
-					39,
+					40,
 					6
 				],
 				"map_piece": false,
@@ -1115,12 +1188,13 @@
 				]
 			},
 			{
+				"boat_tiles": 1,
 				"cargo": [],
 				"gold": 0,
 				"id": 4,
 				"landing": [
 					57,
-					29
+					30
 				],
 				"map_piece": false,
 				"tile": [
@@ -1129,11 +1203,12 @@
 				]
 			},
 			{
+				"boat_tiles": 1,
 				"cargo": [],
 				"gold": 0,
 				"id": 5,
 				"landing": [
-					39,
+					40,
 					33
 				],
 				"map_piece": false,
@@ -1143,12 +1218,13 @@
 				]
 			},
 			{
+				"boat_tiles": 1,
 				"cargo": [],
 				"gold": 0,
 				"id": 6,
 				"landing": [
 					6,
-					29
+					30
 				],
 				"map_piece": false,
 				"tile": [
@@ -1157,11 +1233,12 @@
 				]
 			},
 			{
+				"boat_tiles": 1,
 				"cargo": [],
 				"gold": 0,
 				"id": 7,
 				"landing": [
-					24,
+					23,
 					33
 				],
 				"map_piece": false,
@@ -1172,7 +1249,7 @@
 			}
 		]
 	},
-	"recorded_because": "M3 port safety recovery and port_last_raid_tick in hash",
+	"recorded_because": "M2d shore buffer: ships keep one water tile from land, new stop cells and maps",
 	"recorded_with": {
 		"godot": "4.7.2"
 	},
