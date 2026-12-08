@@ -4,6 +4,16 @@ Newest first. One entry per decision: date, decision, reason, who decided.
 
 Implementation choices of finished milestones (M0, M1 tasks) are in `decisions-archive.md`; search it when a detail is needed.
 
+## 2026-12-08 M4 starting numbers (orchestrator choices, for owner review)
+Spec: `docs/specs/m4.md`. All are start values; tune after Playtest 2 and the M3-T13 balance pass.
+- Modes: Sprint 300 s, Standard 600 s, Long haul 900 s (the duration is the mode). Placement bonus 50/25/10 % of banked value, ranked on banked value; ties share the better place and rate (unchanged from M1).
+- Result rows gain `bonus_percent` and `unbanked` (items left on board, lost) for the end screen.
+- Bottles (message in a bottle): public floating pickups, no cargo slot, reveal the taker's nearest unknown treasure spot. First spawn not before 30 s; every about 25 s (about 15 s while someone trails); at most 3 alive; 60 s life; own RNG (`bottle_rng`) so merchant streams are not shifted.
+- Catch-up: leader(s) flagged only if banked value > 0 and above someone else; trailing captains only when the gap to the leader is at least 5. A trailing captain's bottle is placed 3 to 8 tiles from their nearest ship, on fog they have seen, outside every rival's vision.
+- Events: at most one, plan drawn at voyage creation from a salted seed: none 1, fog bank 2, treasure reveal 2, tailwind 2, serpent 2 (1/9 no event with all four), start at 25 to 60 % of the voyage.
+- Fog bank 30 s, radius 5, vision apothem 2.5 inside (normal 5.5), hides ships and loot inside from outsiders. Treasure reveal: one spot to every captain at once. Tailwind: 2 lanes of 12 x 3 tiles for 40 s, x1.3 speed when heading within 60 degrees of the lane. Serpent: 40 s, 2 tiles/s, swallows one floating fish crate or dropped crate per 2 s within 1 tile (crates respawn as usual; beach crates, cargo and ships are never touched).
+- Left out of M4 (see spec): AI use of bottles and events, balance re-run, sound.
+
 ## 2026-12-08 M2d shore rules (orchestrator choices, for owner review)
 Spec: `docs/specs/m2d.md`. All numbers are start values; tune after Playtest.
 - Shore buffer: a ship cell is open when it and its 8 neighbours are sea (map edge counts as sea); dock cells are always open. So channels need 3 water tiles across; one rule for every ship class and merchants (`Passability.is_open`).
