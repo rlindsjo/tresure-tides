@@ -10,9 +10,15 @@ extends RefCounted
 ## a cell pass Vector2(cell) + Vector2(0.5, 0.5).
 ## False for an unknown viewer.
 static func can_see(state: VoyageState, viewer_id: int, position: Vector2) -> bool:
+	var in_bank: bool = FogBank.contains(state, position)
 	for ship: Ship in state.ships_of(viewer_id):
-		if FogSystem.in_vision(position - ship.position):
-			return true
+		var offset: Vector2 = position - ship.position
+		if not FogSystem.in_vision(offset, FogBank.apothem_for(state, ship.position)):
+			continue
+		# A target inside a fog bank is seen only from close by (M4 T4).
+		if in_bank and not FogSystem.in_vision(offset, SimConstants.FOG_BANK_VISION):
+			continue
+		return true
 	return false
 
 
