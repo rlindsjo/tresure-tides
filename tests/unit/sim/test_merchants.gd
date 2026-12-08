@@ -42,6 +42,20 @@ func _gold(v: Voyage, captain_id: int) -> int:
 	return v.get_state().get_captain(captain_id).banked_gold
 
 
+## M3-T18 mutation probe: the order of dropped items was unpinned (pop_back survived).
+func test_a_hit_drops_the_first_two_cargo_items_in_order() -> void:
+	var v: Voyage = _voyage()
+	var s: VoyageState = v.get_state()
+	var m: Merchant = _add(v, Vector2(10.5, 5.5), 0)
+	m.cargo = ["fish", "wood", "wood", "fish"] as Array[String]
+	MerchantSystem.hit(s, NavGrid.new(s.map), m, 1, [] as Array[GameEvent])
+	assert_eq(m.cargo, ["wood", "fish"] as Array[String], "the first two items left")
+	var kinds: Array[String] = []
+	for d: DroppedCrate in s.dropped:
+		kinds.append(d.kind)
+	assert_eq(kinds, ["fish", "wood"] as Array[String])
+
+
 # --- spawn timing ---
 
 func test_first_spawn_is_scheduled_at_create_within_jitter_of_200() -> void:
