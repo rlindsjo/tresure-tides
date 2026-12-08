@@ -108,7 +108,7 @@ Pure helpers in `SimConstants` (all round trip, rowing counted both ways):
 
 Examples: wreck at boat distance 1 takes 76 ticks (3.8 s), at 4 takes 124
 (6.2 s). Wood crate at walk 2, boat 1: 96 (4.8 s); longest allowed (walk 3,
-boat 4): 164 (8.2 s). Dig at walk 4, boat 1: 116 (5.8 s); longest allowed
+boat 4): 164 (8.2 s). Dig at walk 4, boat 1: 156 (7.8 s); longest allowed
 (`TREASURE_MAX_WALK = 8`, boat 4): 284 (14.2 s). The whole trip is one
 simulated timer on the stopped ship, as in M2c: the boat and crew are
 presentation. A dig is the same trip as wood: ship stops in deep water, the
@@ -167,9 +167,9 @@ replaces the direct `map.is_sailable` uses in `distance_field.gd`,
 `site_placer.gd`, `crate_placer.gd`, `map_validator.gd` and
 `map_generator.gd` that mean "a ship can be here" with `Passability.is_open`.
 `Passability` needs the dock set: it reads `map.home_docks` and the islands'
-docks. For speed `SeaMap` keeps a lazily built open mask (`PackedByteArray`)
-cleared by every tile or dock edit (`invalidate_open()`); the generator calls
-it after changing tiles or docks.
+docks. No cache: `is_open` checks at most 9 cells, and `NavGrid` and `DistanceField`
+build their grids once (tests and code assign `tiles`, `home_docks` and
+`isl.dock` directly, so a cached mask would go stale).
 
 ## Data changes (all in `to_dict`/`from_dict`, null on malformed, old maps not migrated)
 
@@ -218,8 +218,8 @@ compiling and the scripts passing.
   every replay T2 breaks (expected: `m1_generated_map`, `m2b_fleet`,
   `m3_ai_voyage`, and `m1_basic_loop` through its fixture map) with the reason
   text "M2d shore buffer: ships keep one water tile from land, new stop cells and
-  maps". The sim timings are still the M2c ones in T2 (the sim reads
-  `landing` only), so the new `boat_tiles` do not change a replay until T3.
+  maps". All four replays embed or generate a map, and the new required `boat_tiles`
+  and the buffer change them, so all four are re-recorded in T2.
 
 Tests (`tests/unit/map`: `test_passability`, `test_boat_path`, `test_dock_fit`,
 `test_beach_scan`, `test_site_placer`, `test_crate_placer`, `test_map_validator`,
@@ -337,13 +337,89 @@ Reads state only; no `src/` change except pure helpers already named here.
 | Replay | T2 | T3 | Reason |
 |---|---|---|---|
 | `m1_generated_map` | yes | yes | new generator output (buffer, stop cells), then rowing time |
-| `m1_basic_loop` | yes if the fixture map or script changes it | yes if timings change a result | fixture map rebuilt for the buffer |
+| `m1_basic_loop` | yes | yes | embedded map changes; new state fields change the hash even if no result moves |
 | `m2b_fleet` | yes | yes | generated map seed 85 changes; waits change |
 | `m3_ai_voyage` | yes | yes | generated map, AI stop cells, then option times |
 
 A replay that does not change keeps its file. Every re-record has a logged
 reason and the per-captain before and after, as in the M2c-T5 entry of
 `decisions.md`. T4 re-records nothing (presentation only).
+
+## Amendments from the Opus review (binding; they override the text above)
+
+1. **Distance fields.** `DistanceField` builds its sea mask from
+   `Passability.is_open`, not from the SEA tile kind; fairness, `SitePlacer`
+   and validator reachability inherit it. Test
+   `test_distance_field_does_not_cross_a_two_tile_channel`. `MapFairness` only
+   filters cells; it does not measure distance itself. Ignore the spec text
+   about an `invalidate_open()` mask and `SeaMap` open-mask tests.
+2. **Harbour dock candidates.** A dock is not yet in the map when
+   `SitePlacer._collect_harbour_options` runs, so candidates are SEA cells
+   beside the island that have an orthogonal neighbour open under rule 2 and
+   reachable from dock 0 (the dock cell itself touches land). `DockFit`
+   (moving up to `DOCK_MAX_SHIFT`, with a pier) runs inside the option
+   collection, before layout and balancing, so a harbour island is only offered
+   with a fitted dock; fairness and balancing see the final dock.
+3. **T2 scope.** The `Passability` switch is T2 (maps cannot validate without
+   it) and it reaches `src/sim` and `src/ai`. T2 therefore also updates
+   `tests/unit/sim/sim_helpers.gd` (`SimHelpers.map`/`voyage`: spaced islands,
+   approach cells), every unit and presentation test whose hand-built map
+   breaks, and `tests/unit/sim/test_replays.gd`, and keeps `tools/test.sh`
+   green. T3 adds the sim timings only; the status row text (T3 owns
+   Passability) is superseded, T3 still adds the per-consumer tests.
+4. **Constants and layering.** `SimConstants` gets `SALVAGE_WORK_TICKS = 60`
+   (used by `SalvageSystem` and `OptionScorer`, which today hardcodes 3.0 s),
+   `ROW_TICKS_PER_TILE` and all helpers already in **T2** (needed for the
+   treasure beach choice); the sim keeps its M2c totals until T3 switches them
+   to the helpers. `src/core` never references `src/sim`.
+5. **Validator rules retired or replaced.** Remove the "tile orthogonally beside
+   its landing" checks (`_orthogonal`) for wreck, crate and treasure; replace by
+   `BoatPath.tiles(landing, beach) == boat_tiles`, 1..max. A wood crate `tile`
+   may be SAND or GRASS; its `beach` must be SAND and `walk_tiles ==
+   LandPath.walk_tiles(beach, tile)`. `_touches_reachable_sea` for plain islands
+   is replaced by "Reachability" rule 2 (a legal stop cell exists).
+   `_check_adjacency` becomes: the dock touches the island or its pier does
+   (`pier` ends orthogonally beside an island tile).
+6. **Piers.** `Passability` treats home and harbour pier cells (except the dock
+   cell) as closed, reading `map.home_piers` and `IslandSite.pier`. `DockFit`
+   candidates lie on a straight orthogonal line of SEA cells starting beside an
+   island tile (the pier), length <= `DOCK_MAX_SHIFT`; the dock is the far end.
+   Reachability is proven after piers exist.
+7. **A dock must not open a closed channel.** A dock cell is open, but `NavGrid`
+   treats a dock as a path end: entered from and left to its approach cell only
+   (no routing across a dock). Test
+   `test_dock_in_a_two_tile_gap_does_not_join_two_areas`.
+8. **Stop-cell capacity and choice.** Many beach tiles share a stop cell, so
+   `BeachScan` counts distinct stop cells and capacity checks use them. A beach
+   may use its next-best legal stop cell (order: `boat_tiles`, y, x) if the best
+   is taken. The validator requires only that the stored stop cell is legal and
+   `boat_tiles` correct, not that it is the best. Stop cells exclude dock and
+   pier cells. Treasure beach: lowest `dig_ticks` among beaches with a free
+   legal stop cell; wood crate beach: lowest `fetch_ticks`, same tie rule.
+   Crate candidate tiles are land tiles within `CRATE_MAX_WALK` of a beach tile
+   with a free legal stop cell (not beach tiles only).
+9. **Island spacing and removal.** `IslandPlacer` raises the keepout between
+   islands from 1 to `MapRules.ISLAND_GAP = 3` water tiles so the buffer does not
+   close gaps; T2 reports generator attempt counts over the 1,000 validity seeds
+   (target: mean under 5, none at 200). Islands failing "Reachability" 2 are
+   removed after all islands exist and before sites are placed: repaint to SEA,
+   renumber ids, recheck `ISLANDS_MIN`.
+10. **Home dock order.** `DockFit` for a home dock runs right after the home
+    island is painted, and the home-waters keepout is rebuilt from the moved dock
+    (the code's Euclidean metric, radius `HOME_RADIUS`) before `IslandPlacer`.
+11. **AI.** `Observation` explore frontier (`observation.gd:120`) uses
+    `Passability.is_open`; `CombatOptions._guards` snaps the guard cell to the
+    nearest open cell (no option if none within 3 tiles); tests for both.
+12. **Orders.** `OrderPicker._sail_near` snaps to a nearby open cell and
+    `CommandSystem` rejects an unreachable target; the T3 test is
+    `test_order_to_a_non_open_cell_snaps_or_is_rejected_unreachable`;
+    `NEAREST_SEA_RANGE` is raised to 5 and tested near a wide coast.
+13. **Names.** A treasure stores its stop cell as `access`; read "landing" for
+    treasure as `access` everywhere above.
+14. **T4.** Extend `presentation/voyage/boat_trip.gd` and `crew_trip.gd` (pure
+    leg timing with a unit test per boundary) instead of a new `TripPhases`. The
+    beach comes from `Crate.beach`, `TreasureSpot.beach` or `Wreck.tile` via the
+    action's target id, because `action_tile` is the inland tile.
 
 ## Out of scope
 
