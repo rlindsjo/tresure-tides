@@ -60,7 +60,7 @@ func commands(map: SeaMap) -> Array[Command]:
 	var tick: int = 0
 	var at: Vector2i = home
 	for stage: Array in [[wreck_a.landing, WORK_TICKS],
-			[spot.access, SimConstants.dig_ticks(spot.walk_tiles)],
+			[spot.access, SimConstants.dig_ticks(spot.walk_tiles, 0)],
 			[wreck_b.landing, WORK_TICKS]]:
 		out.append(_sail(tick, stage[0]))
 		tick += _travel_ticks(map, at, stage[0]) + int(stage[1]) + STAGE_MARGIN_TICKS
