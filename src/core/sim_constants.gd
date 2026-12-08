@@ -3,6 +3,12 @@ extends RefCounted
 ## Fixed simulation constants shared by every system.
 
 const TICKS_PER_SECOND: int = 20
+
+## Voyage mode durations in seconds.
+const MODE_SPRINT_SECONDS: float = 300.0
+const MODE_STANDARD_SECONDS: float = 600.0
+const MODE_LONG_HAUL_SECONDS: float = 900.0
+
 const BEACH_CRATE_FETCH_TICKS: int = 40  # 2.0 s
 const DIG_BASE_TICKS: int = 60  # 3.0 s
 const WALK_TICKS_PER_TILE: int = 10  # 0.5 s per land tile, charged each way
