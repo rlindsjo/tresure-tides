@@ -4,6 +4,16 @@ Newest first. One entry per decision: date, decision, reason, who decided.
 
 Implementation choices of finished milestones (M0, M1 tasks) are in `decisions-archive.md`; search it when a detail is needed.
 
+## 2026-12-08 M2d shore rules (orchestrator choices, for owner review)
+Spec: `docs/specs/m2d.md`. All numbers are start values; tune after Playtest.
+- Shore buffer: a ship cell is open when it and its 8 neighbours are sea (map edge counts as sea); dock cells are always open. So channels need 3 water tiles across; one rule for every ship class and merchants (`Passability.is_open`).
+- Dock approach: every dock needs an open orthogonal neighbour; the generator moves a dock up to 3 tiles outward (pier lengthened, stored as pier cells) or drops the harbour status.
+- Boat distance: BFS steps over sea from the stop cell to the shore cell beside the beach tile; the stop cell is the open cell with the fewest steps (ties lowest y, then x). `MAX_BOAT_TILES = 4`; sites needing more are illegal (validator rejects, generator never makes them).
+- Rowing `ROW_TICKS_PER_TILE = 8` (0.4 s), charged both ways. Wreck 60 + rowing (76 to 124 ticks); wood fetch 40 + 20 per walk tile + rowing (longest 164, 8.2 s); dig 60 + 20 per walk tile + rowing (longest 284, 14.2 s).
+- Wood crates may lie up to `CRATE_MAX_WALK = 3` land steps inland; fish unchanged (sail over).
+- Treasure beach choice: lowest total dig ticks, ties lowest y then x.
+- Replays to re-record: T2 (generated maps, stop cells) and T3 (timings), with logged reasons; list in the spec.
+
 ## 2026-12-07 Treasure digs use the small-boat trip
 - A dig follows the same rule as wood and wrecks: the big ship stops in deep water (the buffer rules of M2d), the small boat rows to the beach, then the pirate continues on foot to the X and back. Dig timing is rowing plus walking. Today the dig has no boat; M2d-T1 (spec, timings) and M2d-T4 (presentation) carry it. Owner, 2026-12-07, after a playtest.
 
