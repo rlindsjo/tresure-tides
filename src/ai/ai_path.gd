@@ -5,11 +5,13 @@ extends RefCounted
 ## a SailToCommand. Routes are cached per instance (one per voyage).
 
 var _nav: NavGrid
+var _map: SeaMap
 var _cache: Dictionary = {}
 
 
 func _init(map: SeaMap) -> void:
 	_nav = NavGrid.new(map)
+	_map = map
 
 
 ## Cells from `from_cell` to `to_cell`, both included; empty if unreachable.
@@ -28,3 +30,9 @@ func length(from_cell: Vector2i, to_cell: Vector2i) -> int:
 
 func is_reachable(from_cell: Vector2i, to_cell: Vector2i) -> bool:
 	return length(from_cell, to_cell) >= 0
+
+
+## The open cell nearest to `cell` within `reach` tiles (Passability.nearest_open),
+## or Passability.NO_CELL if none.
+func nearest_open(cell: Vector2i, reach: int) -> Vector2i:
+	return Passability.nearest_open(_map, cell, reach)

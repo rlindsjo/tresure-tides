@@ -26,7 +26,7 @@ class Fit extends RefCounted:
 static func fit(map: SeaMap, tiles: Array[Vector2i], first: Vector2i,
 		forbidden: Dictionary = {}, reach: DistanceField = null) -> Fit:
 	var best: Fit = null
-	var pool: Array[Fit] = _direct(map, tiles, forbidden, reach, true)
+	var pool: Array[Fit] = _direct(map, tiles, forbidden, reach)
 	pool.append_array(_piered(map, tiles, forbidden, reach))
 	for f: Fit in pool:
 		if _chebyshev(f.dock, first) > MapRules.DOCK_MAX_SHIFT:
@@ -42,7 +42,7 @@ static func fit(map: SeaMap, tiles: Array[Vector2i], first: Vector2i,
 ## a stable order (pier length, then y, then x).
 static func options(map: SeaMap, tiles: Array[Vector2i], forbidden: Dictionary = {},
 		reach: DistanceField = null) -> Array[Fit]:
-	var direct: Array[Fit] = _direct(map, tiles, forbidden, reach, false)
+	var direct: Array[Fit] = _direct(map, tiles, forbidden, reach)
 	if not direct.is_empty():
 		return direct
 	var piers: Array[Fit] = _piered(map, tiles, forbidden, reach)
@@ -69,10 +69,10 @@ static func has_approach(map: SeaMap, dock: Vector2i, pier: Array[Vector2i], rea
 	return false
 
 
-## Water cells touching the island (8 neighbours) that have an approach cell.
-## `any_contact` keeps diagonal contacts even when orthogonal ones exist.
+## Water cells touching the island that have an approach cell: the orthogonal
+## contacts, or the diagonal ones if there is no orthogonal contact.
 static func _direct(map: SeaMap, tiles: Array[Vector2i], forbidden: Dictionary,
-		reach: DistanceField, any_contact: bool) -> Array[Fit]:
+		reach: DistanceField) -> Array[Fit]:
 	var members: Dictionary = {}
 	for t: Vector2i in tiles:
 		members[t] = true
@@ -90,7 +90,7 @@ static func _direct(map: SeaMap, tiles: Array[Vector2i], forbidden: Dictionary,
 					diag[n] = true
 	var out: Array[Fit] = []
 	var cells: Array = ortho.keys()
-	if any_contact or ortho.is_empty():
+	if ortho.is_empty():
 		for c: Variant in diag.keys():
 			if not ortho.has(c):
 				cells.append(c)

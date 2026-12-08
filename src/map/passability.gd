@@ -9,6 +9,8 @@ extends RefCounted
 ## There is no cache: tests and code assign tiles and docks directly.
 
 const _ORTHO: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
+## Returned by `nearest_open` when no open cell lies in range.
+const NO_CELL: Vector2i = Vector2i(-1, -1)
 
 
 ## True if a ship may be on `cell`.
@@ -106,3 +108,23 @@ static func approach_cells(map: SeaMap, dock: Vector2i, extra_pier: Array = []) 
 				and not is_pier(map, n) and not is_dock(map, n):
 			out.append(n)
 	return out
+
+
+
+
+## The open cell nearest to `cell` (squared distance) within `reach` cells
+## (Chebyshev); `cell` itself if it is open. Ties go to the lower y, then the
+## lower x. `NO_CELL` if none.
+static func nearest_open(map: SeaMap, cell: Vector2i, reach: int) -> Vector2i:
+	var best: Vector2i = NO_CELL
+	var best_d: int = -1
+	for dy: int in range(-reach, reach + 1):
+		for dx: int in range(-reach, reach + 1):
+			var p := Vector2i(cell.x + dx, cell.y + dy)
+			if not is_open(map, p):
+				continue
+			var d: int = dx * dx + dy * dy
+			if best_d < 0 or d < best_d:
+				best_d = d
+				best = p
+	return best

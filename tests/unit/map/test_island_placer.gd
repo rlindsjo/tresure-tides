@@ -47,3 +47,57 @@ func test_block_around_marks_a_chebyshev_ring() -> void:
 	assert_eq(blocked[7 * W + 5], 0)
 	IslandPlacer.block_around(blocked, W, H, [Vector2i(0, 0)] as Array[Vector2i], 1)  # edge: no overflow
 	assert_eq(blocked[1 * W + 1], 1)
+
+
+func test_islands_keep_the_island_gap_between_them() -> void:
+	for s: int in 5:
+		var m: SeaMap = SeaMap.create(W, H)
+		IslandPlacer.place(m, SeededRandom.new(s), _open_mask())
+		var gap: int = MapRules.ISLAND_GAP
+		for a: IslandSite in m.islands:
+			for b: IslandSite in m.islands:
+				if a.id >= b.id:
+					continue
+				for ta: Vector2i in a.tiles:
+					for tb: Vector2i in b.tiles:
+						assert_gt(maxi(absi(ta.x - tb.x), absi(ta.y - tb.y)), gap, "seed %d islands %d and %d" % [s, a.id, b.id])
+
+
+func _island(m: SeaMap, cell: Vector2i) -> void:
+	var isl := IslandSite.new()
+	isl.id = m.islands.size()
+	isl.tiles = [cell] as Array[Vector2i]
+	m.set_kind(cell, TileKind.Kind.SAND)
+	m.islands.append(isl)
+
+
+func test_island_with_no_legal_stop_cell_is_removed() -> void:
+	var m: SeaMap = SeaMap.create(W, H)
+	m.home_docks = [Vector2i(5, 5)] as Array[Vector2i]
+	for i: int in 11:
+		_island(m, Vector2i(10 + i * 3, 12))
+	# Island 5 sits in a closed rock pocket: nothing around it is open or reachable.
+	var pocket: Vector2i = m.islands[5].tiles[0]
+	for dy: int in range(-2, 3):
+		for dx: int in range(-2, 3):
+			if maxi(absi(dx), absi(dy)) == 2 and m.get_kind(pocket + Vector2i(dx, dy)) == TileKind.Kind.SEA:
+				m.set_kind(pocket + Vector2i(dx, dy), TileKind.Kind.ROCK)
+	var field: DistanceField = DistanceField.from(m, m.home_docks[0])
+	assert_true(IslandPlacer.remove_without_stop(m, field))
+	assert_eq(m.islands.size(), 10)
+	for i: int in m.islands.size():
+		assert_eq(m.islands[i].id, i, "ids are renumbered")
+	assert_eq(m.get_kind(pocket), TileKind.Kind.SEA, "the island is repainted as sea")
+
+
+func test_removing_islands_below_the_minimum_fails() -> void:
+	var m: SeaMap = SeaMap.create(W, H)
+	m.home_docks = [Vector2i(5, 5)] as Array[Vector2i]
+	for i: int in MapRules.ISLANDS_MIN:
+		_island(m, Vector2i(10 + i * 3, 12))
+	var pocket: Vector2i = m.islands[0].tiles[0]
+	for dy: int in range(-2, 3):
+		for dx: int in range(-2, 3):
+			if maxi(absi(dx), absi(dy)) == 2:
+				m.set_kind(pocket + Vector2i(dx, dy), TileKind.Kind.ROCK)
+	assert_false(IslandPlacer.remove_without_stop(m, DistanceField.from(m, m.home_docks[0])))

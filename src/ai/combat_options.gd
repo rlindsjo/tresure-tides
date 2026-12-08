@@ -20,6 +20,8 @@ const GUARD_STANDOFF_TILES: float = 3.0
 const GUARD_HOME_STANDOFF_TILES: float = SimConstants.HOME_ZONE_TILES + 1.0
 ## Guard value floor when safety is full and a rival is merely near.
 const GUARD_MIN_VALUE: float = 1.0
+## The guard spot snaps to the nearest open cell within this many tiles (shore buffer).
+const GUARD_SNAP_RANGE: int = 3
 const GRAB_VALUE: float = 1.0
 
 
@@ -157,7 +159,10 @@ static func _guards(view: Dictionary, obs: Observation, weights: Dictionary, pat
 		var standoff: float = GUARD_HOME_STANDOFF_TILES if port["is_home"] else GUARD_STANDOFF_TILES
 		var toward: Vector2 = (rival["position"] as Vector2) - centre
 		var direction: Vector2 = toward.normalized() if toward.length() > 0.001 else Vector2.RIGHT
-		var cell := Vector2i((centre + direction * standoff).floor())
+		var cell: Vector2i = path.nearest_open(Vector2i((centre + direction * standoff).floor()),
+				GUARD_SNAP_RANGE)
+		if cell == Passability.NO_CELL:
+			continue  # no open water within reach of the guard spot
 		var steps: int = path.length(view["cell"], cell)
 		var value: float = Personality.weight(weights, "guard_port") \
 				* maxf(float(100 - port["safety"]) / 10.0, GUARD_MIN_VALUE)
