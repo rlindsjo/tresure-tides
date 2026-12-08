@@ -15,13 +15,38 @@ extends RefCounted
 
 var tiles: Array[Vector2i] = []
 var landings: Array[Vector2i] = []
+## Id of the island each beach tile belongs to.
+var island_ids: Array[int] = []
 var boats: Array[int] = []
 ## Per beach: every legal stop cell, best first, and its boat steps.
 var stops: Array[Array] = []
 var stop_boats: Array[Array] = []
 
 
-## `open` is a Dictionary whose keys are the open cells a ship may stop on.
+## The cells a ship may stop on to work loot: open cells inside the map edge
+## ring, reachable through `reach` (a field from home dock 0), outside home
+## waters, and not docks. A Dictionary whose keys are the cells.
+static func legal_stops(map: SeaMap, reach: DistanceField) -> Dictionary:
+	var out: Dictionary = {}
+	var mask: PackedByteArray = Passability.open_mask(map)
+	var limit: int = HomePlacer.HOME_RADIUS * HomePlacer.HOME_RADIUS
+	var docks: Array[Vector2i] = Passability.all_docks(map)
+	for y: int in range(1, map.height - 1):
+		for x: int in range(1, map.width - 1):
+			var c := Vector2i(x, y)
+			if mask[y * map.width + x] == 0 or docks.has(c) or not reach.is_reachable(c):
+				continue
+			var home: bool = false
+			for dock: Vector2i in map.home_docks:
+				if (c - dock).length_squared() <= limit:
+					home = true
+			if not home:
+				out[c] = true
+	return out
+
+
+## `open` is a Dictionary whose keys are the open cells a ship may stop on
+## (see `legal_stops`).
 static func scan(map: SeaMap, open: Dictionary) -> BeachScan:
 	var out := BeachScan.new()
 	var banned: Dictionary = {}
@@ -40,6 +65,7 @@ static func scan(map: SeaMap, open: Dictionary) -> BeachScan:
 				cells.append(e[1])
 				steps.append(e[0])
 			out.tiles.append(t)
+			out.island_ids.append(isl.id)
 			out.landings.append(cells[0])
 			out.boats.append(steps[0])
 			out.stops.append(cells)
@@ -86,3 +112,21 @@ func distinct_stops() -> int:
 		for c: Vector2i in list:
 			seen[c] = true
 	return seen.size()
+
+
+## Position in `stops[beach]` of the best stop cell that is not in `taken` (a
+## Dictionary keyed by cell), keeps MapRules.LOOT_DOCK_MIN_CHEBYSHEV from every
+## cell of `docks` and, if `legal` is not empty, is a key of `legal`. -1 if none.
+func free_index(beach: int, taken: Dictionary, docks: Array[Vector2i], legal: Dictionary = {}) -> int:
+	var cells: Array = stops[beach]
+	for k: int in cells.size():
+		var c: Vector2i = cells[k]
+		if taken.has(c) or (not legal.is_empty() and not legal.has(c)):
+			continue
+		var clear: bool = true
+		for d: Vector2i in docks:
+			if maxi(absi(c.x - d.x), absi(c.y - d.y)) < MapRules.LOOT_DOCK_MIN_CHEBYSHEV:
+				clear = false
+		if clear:
+			return k
+	return -1
