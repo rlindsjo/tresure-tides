@@ -56,6 +56,19 @@ const RAID_PENALTY_NEAR: int = 10
 const RAID_NEAR_TILES: float = 8.0
 const PORT_RECOVER_POINTS: int = 5
 const PORT_RECOVER_TICKS: int = 200  # 10 s
+## M4 bottles and catch-up (spec docs/specs/m4.md T3).
+const EVENT_SALT: int = 0x45564E54
+const BOTTLE_SALT: int = 0x424F5454
+const BOTTLE_FIRST_TICK: int = 600  # no bottle before 30 s
+const BOTTLE_INTERVAL_TICKS: int = 500  # about 25 s
+const BOTTLE_CATCHUP_INTERVAL_TICKS: int = 300  # 15 s while someone trails
+const BOTTLE_JITTER_TICKS: int = 60  # plus or minus
+const BOTTLE_LIFETIME_TICKS: int = 1200  # 60 s
+const BOTTLE_MAX_ALIVE: int = 3
+const BOTTLE_DOCK_CLEAR_TILES: float = 6.0
+const CATCHUP_MIN_GAP: int = 5
+const CATCHUP_MIN_TILES: float = 3.0
+const CATCHUP_MAX_TILES: float = 8.0
 
 
 ## Dig time in ticks for a treasure `walk_tiles` land tiles from its beach
