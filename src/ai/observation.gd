@@ -117,7 +117,7 @@ static func _frontier(state: VoyageState, captain: Captain) -> Array[Dictionary]
 		Vector2i(0, FRONTIER_STRIDE), Vector2i(0, -FRONTIER_STRIDE)]
 	for y: int in range(0, m.height, FRONTIER_STRIDE):
 		for x: int in range(0, m.width, FRONTIER_STRIDE):
-			if captain.fog[y * m.width + x] != 1 or not m.is_sailable(Vector2i(x, y)):
+			if captain.fog[y * m.width + x] != 1 or not Passability.is_open(m, Vector2i(x, y)):
 				continue
 			var fresh: int = 0
 			for p: Vector2i in probes:

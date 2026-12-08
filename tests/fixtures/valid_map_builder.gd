@@ -8,10 +8,11 @@ extends RefCounted
 
 const WIDTH: int = 64
 const HEIGHT: int = 40
-## Quadrant-0 sea cells. Wreck 0's beach tile lies south of its landing, wreck
-## 1's east of it; beach crates lie south of theirs.
-const WRECK_LANDINGS: Array[Vector2i] = [Vector2i(6, 10), Vector2i(24, 6)]
-const CRATE_LANDINGS: Array[Vector2i] = [Vector2i(16, 2), Vector2i(28, 16)]
+## Quadrant-0 stop cells (open sea, one boat step from the shore cell beside the beach tile).
+## Wreck 0's beach tile lies two south of its stop cell, wreck
+## 1's two east of it; beach crates lie two south of theirs.
+const WRECK_LANDINGS: Array[Vector2i] = [Vector2i(6, 9), Vector2i(23, 6)]
+const CRATE_LANDINGS: Array[Vector2i] = [Vector2i(16, 1), Vector2i(28, 15)]
 const FISH_POINTS: Array[Vector2i] = [Vector2i(4, 8), Vector2i(12, 18)]
 
 
@@ -29,14 +30,16 @@ static func build() -> SeaMap:
 			var w := WreckSite.new()
 			w.id = q * 2 + k
 			w.landing = _mirror(WRECK_LANDINGS[k], q)
-			w.tile = _mirror(WRECK_LANDINGS[k] + Vector2i(0, 1) if k == 0 else WRECK_LANDINGS[k] + Vector2i(1, 0), q)
+			w.tile = _mirror(WRECK_LANDINGS[k] + Vector2i(0, 2) if k == 0 else WRECK_LANDINGS[k] + Vector2i(2, 0), q)
+			w.boat_tiles = 1
 			w.map_piece = w.id < 3
 			m.wrecks.append(w)
-		# Treasure: landing (29,3), beach (30,3), buried 2 steps inland at (30,5).
+		# Treasure: stop cell (28,3), beach (30,3), buried 2 steps inland at (30,5).
 		var t := TreasureSite.new()
 		t.id = q
 		t.tile = _mirror(Vector2i(30, 5), q)
-		t.access = _mirror(Vector2i(29, 3), q)
+		t.access = _mirror(Vector2i(28, 3), q)
+		t.boat_tiles = 1
 		t.beach = _mirror(Vector2i(30, 3), q)
 		t.walk_tiles = 2
 		m.treasure_spots.append(t)
@@ -44,7 +47,10 @@ static func build() -> SeaMap:
 			var b := BeachCrateSite.new()
 			b.id = q * 2 + k
 			b.landing = _mirror(CRATE_LANDINGS[k], q)
-			b.tile = _mirror(CRATE_LANDINGS[k] + Vector2i(0, 1), q)
+			b.tile = _mirror(CRATE_LANDINGS[k] + Vector2i(0, 2), q)
+			b.beach = b.tile
+			b.walk_tiles = 0
+			b.boat_tiles = 1
 			m.beach_crates.append(b)
 		for c: Vector2i in FISH_POINTS:
 			m.crate_points.append(_mirror(c, q))
