@@ -136,3 +136,24 @@ static func of_type(events: Array[GameEvent], type: String) -> Array[GameEvent]:
 static func quiet(v: Voyage) -> Voyage:
 	v.get_state().next_merchant_tick = 1000000
 	return v
+
+
+## A fog bank event at `cell` starting at `start` (phase planned).
+static func fog_event(cell: Vector2i, start: int) -> VoyageEvent:
+	var e := VoyageEvent.new()
+	e.kind = VoyageEvent.KIND_FOG_BANK
+	e.start_tick = start
+	e.end_tick = start + SimConstants.FOG_BANK_TICKS
+	e.seed = 7
+	e.params = {"cell": cell, "radius": SimConstants.FOG_BANK_RADIUS_TILES}
+	return e
+
+
+## A sudden treasure reveal starting at `start` (phase planned).
+static func reveal_event(start: int) -> VoyageEvent:
+	var e := VoyageEvent.new()
+	e.kind = VoyageEvent.KIND_TREASURE_REVEAL
+	e.start_tick = start
+	e.end_tick = start + 1
+	e.seed = 7
+	return e
