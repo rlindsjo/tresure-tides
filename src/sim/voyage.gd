@@ -153,6 +153,13 @@ func step() -> void:
 	_state.tick += 1
 
 
+## The final standings once the voyage has ended, else null.
+func result() -> VoyageResult:
+	if not _state.ended:
+		return null
+	return VoyageResult.from_state(_state)
+
+
 func drain_events() -> Array[GameEvent]:
 	var out: Array[GameEvent] = _events
 	_events = []
