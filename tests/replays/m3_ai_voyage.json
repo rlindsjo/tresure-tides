@@ -5770,7 +5770,7 @@
 	],
 	"duration_seconds": 600.0,
 	"expected": {
-		"final_hash": "fae32027ba5921203829a83b8145bf67ae063ee27c5a963ac075969a1c042394",
+		"final_hash": "755363bf47fa6df6a59058dca187cfb9fd43028cf312a6ec28cae2dea8b0b5ea",
 		"results": [
 			{
 				"captain_id": 1,
@@ -5800,7 +5800,7 @@
 		"generator": "v1",
 		"seed": 85
 	},
-	"recorded_because": "M3-T11 new: 3 AI captains (Trader, Bully, Turtle, Normal) and an idle human, recorded from AiVoyage",
+	"recorded_because": "M4 bottles and catch-up in hash",
 	"recorded_with": {
 		"godot": "4.7.2"
 	},
