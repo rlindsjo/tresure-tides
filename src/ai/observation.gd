@@ -10,6 +10,11 @@ extends RefCounted
 ## unless its cell is in sight right now and it is respawning. Treasure only if
 ## known; claims only on islands whose dock the captain has seen. Rival port
 ## safety is not included.
+##
+## Wreck contents are not on the player's screen, so out of sight they are frozen
+## at what the captain last saw (`wreck_memory`, kept by the caller, e.g.
+## AiVoyage). Claims and known undug treasure are live on revealed cells, as for
+## the player (owner, 2026-12-05: explored tiles show claims live).
 
 var tick: int = 0
 var duration_ticks: int = 0
@@ -54,8 +59,11 @@ const FRONTIER_STRIDE: int = 4
 const NEW_CELLS_PER_PROBE: int = 4
 
 
-## Null for an unknown captain.
-static func build(state: VoyageState, captain_id_in: int) -> Observation:
+## Null for an unknown captain. `wreck_memory` ({wreck id: {cargo, gold, map_piece}})
+## is updated for every wreck in sight and read for the others; pass the same
+## dictionary every tick. Without a memory entry the live contents are used.
+static func build(state: VoyageState, captain_id_in: int,
+		wreck_memory: Dictionary = {}) -> Observation:
 	var captain: Captain = state.get_captain(captain_id_in)
 	if captain == null:
 		return null
@@ -84,9 +92,14 @@ static func build(state: VoyageState, captain_id_in: int) -> Observation:
 				"kind": crate.kind, "present": crate.is_present() or not in_sight})
 	for wreck: Wreck in state.wrecks:
 		if Visibility.is_revealed(state, captain.id, wreck.tile):
+			if Visibility.can_see(state, captain.id, _centre(wreck.tile)) \
+					or not wreck_memory.has(wreck.id):
+				wreck_memory[wreck.id] = {"cargo": wreck.cargo.duplicate(), "gold": wreck.gold,
+					"map_piece": wreck.map_piece}
+			var seen: Dictionary = wreck_memory[wreck.id]
 			o.wrecks.append({"id": wreck.id, "tile": wreck.tile, "landing": wreck.landing,
-				"cargo": wreck.cargo.duplicate(), "gold": wreck.gold,
-				"map_piece": wreck.map_piece})
+				"cargo": seen["cargo"].duplicate(), "gold": seen["gold"],
+				"map_piece": seen["map_piece"]})
 	for drop: DroppedCrate in state.dropped:
 		if Visibility.is_revealed(state, captain.id, Vector2i(drop.position.floor())):
 			o.dropped.append({"id": drop.id, "position": drop.position, "kind": drop.kind,
