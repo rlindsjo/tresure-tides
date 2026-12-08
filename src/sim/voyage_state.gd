@@ -42,10 +42,10 @@ var bottles: Array[Bottle] = []
 var next_bottle_id: int = 1
 var next_bottle_tick: int = 0
 var bottle_rng: SeededRandom = SeededRandom.new()
-## Captain ids, sorted. `leaders` get the gold glint; `trailing` are the catch-up
-## recipients (see CatchUp).
 ## The one planned event of the voyage (M4 T4), or null.
 var event: VoyageEvent = null
+## Captain ids, sorted. `leaders` get the gold glint; `trailing` are the catch-up
+## recipients (see CatchUp).
 var leaders: Array[int] = []
 var trailing: Array[int] = []
 ## Submitted commands not yet applied, in submission order.
