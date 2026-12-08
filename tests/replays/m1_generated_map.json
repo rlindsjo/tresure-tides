@@ -323,7 +323,7 @@
 	],
 	"duration_seconds": 260.0,
 	"expected": {
-		"final_hash": "79046227ef9d5f008bb60f3775d61316e8a05548582adf1270c22b25f5c66e2f",
+		"final_hash": "1762147f47925ea4257e271b71e3650985c3a878ab264c17c797b334a7f29964",
 		"results": [
 			{
 				"captain_id": 1,
@@ -353,7 +353,7 @@
 		"generator": "v1",
 		"seed": 14
 	},
-	"recorded_because": "M3 port safety recovery and port_last_raid_tick in hash",
+	"recorded_because": "M4 bottles and catch-up in hash",
 	"recorded_with": {
 		"godot": "4.7.2"
 	},
