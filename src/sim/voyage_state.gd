@@ -296,7 +296,7 @@ static func _load_event(s: VoyageState, d: Dictionary) -> bool:
 	var e: VoyageEvent = VoyageEvent.from_dict(d["event"])
 	if e == null or e.start_tick >= s.duration_ticks:
 		return false
-	if e.params.has("cell") and not s.map.in_bounds(e.params["cell"]):
+	if e.params.has("cell") and not s.map.is_sailable(e.params["cell"]):
 		return false
 	match e.phase:
 		VoyageEvent.PHASE_PLANNED:

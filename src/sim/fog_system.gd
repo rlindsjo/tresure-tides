@@ -20,7 +20,7 @@ static func run(state: VoyageState, _events: Array[GameEvent]) -> void:
 			reveal(captain, state.map, ship.position)
 		else:
 			reveal(captain, state.map, ship.position, FogBank.apothem_for(state, ship.position),
-				FogBank.centre_of(bank), float(bank.params["radius"]))
+				FogBank.centre_of(bank), SimConstants.FOG_BANK_RADIUS_TILES)
 
 
 ## True if a point at `offset` (point minus ship position, tile units) is inside the

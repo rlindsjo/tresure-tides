@@ -17,7 +17,7 @@ static func contains(state: VoyageState, position: Vector2) -> bool:
 	var e: VoyageEvent = active(state)
 	if e == null:
 		return false
-	return position.distance_to(centre_of(e)) <= float(e.params["radius"])
+	return position.distance_to(centre_of(e)) <= SimConstants.FOG_BANK_RADIUS_TILES
 
 
 static func centre_of(e: VoyageEvent) -> Vector2:

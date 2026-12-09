@@ -184,7 +184,7 @@ func test_json_round_trip_keeps_the_state_hash_in_every_phase() -> void:
 	for event: VoyageEvent in [SimHelpers.fog_event(Vector2i(25, 12), 100),
 			SimHelpers.reveal_event(100)]:
 		var v: Voyage = _voyage(event)
-		for at: int in [50, 100, 300, 700]:  # planned, started, active or done, done
+		for at: int in [50, 100, 300, 700]:  # planned, planned (start_tick not run yet), active or done, done
 			SimHelpers.step_n(v, at - v.get_state().tick)
 			var back: VoyageState = _roundtrip(v)
 			assert_not_null(back, "tick %d" % at)

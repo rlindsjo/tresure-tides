@@ -64,7 +64,30 @@ func test_in_vision_scales_the_octagon_with_the_apothem() -> void:
 	assert_false(FogSystem.in_vision(Vector2(1.8, 1.8), 2.5))  # sum 3.6 > 2.5 * sqrt(2)
 
 
+## Steps until state.tick == tick, clears captain 1's fog, runs that one step and
+## returns how many tiles it revealed.
+func _revealed_on_step(v: Voyage, tick: int) -> int:
+	while v.get_state().tick < tick:
+		v.step()
+	v.get_state().get_captain(1).fog.fill(0)
+	v.step()
+	return _revealed_count(v.get_state(), 1)
+
+
 # --- reveal ---
+
+func test_stepped_effect_window_is_start_plus_one_to_end_minus_one() -> void:
+	var v: Voyage = _voyage(100)
+	_place(v, 1, CENTRE)
+	var end_tick: int = v.get_state().event.end_tick
+	var normal: int = _revealed_on_step(v, 99)
+	assert_eq(_revealed_on_step(v, 100), normal, "start_tick: fog runs before the event starts")
+	assert_eq(_revealed_on_step(v, 101), 21, "start_tick + 1: shrunk")
+	assert_eq(_revealed_on_step(v, end_tick - 1), 21, "end_tick - 1: still shrunk")
+	assert_eq(v.get_state().event.phase, VoyageEvent.PHASE_DONE)
+	assert_eq(_revealed_on_step(v, end_tick), normal, "end_tick: normal again")
+	assert_gt(normal, 21)
+
 
 func test_reveal_shrinks_while_inside_the_bank_and_reverts_after() -> void:
 	var v: Voyage = _active()

@@ -59,8 +59,11 @@ static func create(map: SeaMap, seed_value: int, duration_seconds: float,
 	state.next_merchant_tick = MerchantSystem.first_spawn_tick(state.rng)
 	state.bottle_rng = SeededRandom.new(seed_value ^ SimConstants.BOTTLE_SALT)
 	state.next_bottle_tick = SimConstants.BOTTLE_FIRST_TICK + BottleSystem.jitter(state)
-	state.event = event_override if event_override != null \
-		else EventPlanner.plan(map, seed_value, duration_ticks)
+	if event_override != null:
+		event_override.phase = VoyageEvent.PHASE_PLANNED
+		state.event = event_override
+	else:
+		state.event = EventPlanner.plan(map, seed_value, duration_ticks)
 	return Voyage.from_state(state)
 
 
