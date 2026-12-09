@@ -13,6 +13,13 @@ static func is_cell(v: Variant) -> bool:
 	return true
 
 
+## True if v is a whole number of at least 0 (int, or a float without a fraction).
+static func is_count(v: Variant) -> bool:
+	if typeof(v) == TYPE_INT:
+		return v >= 0
+	return typeof(v) == TYPE_FLOAT and v >= 0.0 and v == floorf(v)
+
+
 ## Call only after is_cell(v).
 static func to_cell(v: Array) -> Vector2i:
 	return Vector2i(int(v[0]), int(v[1]))

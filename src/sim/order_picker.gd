@@ -3,8 +3,9 @@ extends RefCounted
 ## Turns a tap on a map cell into the command it most plausibly means.
 ## Reachability is not checked here: the sim rejects unreachable targets.
 
-## How far (Chebyshev) to look for sea beside a tapped piece of land.
-const NEAREST_SEA_RANGE: int = 3
+## How far (Chebyshev) to look for open sea beside a tapped piece of land (the
+## shore buffer keeps open cells at least two tiles from land).
+const NEAREST_SEA_RANGE: int = 5
 ## A tap on the captain's home dock or within this Chebyshev distance of it
 ## (land or sea) sails home. Elsewhere on the home island is ordinary land.
 const HOME_PORT_TAP_SLOP: int = 1
@@ -150,23 +151,10 @@ static func _sail(state: VoyageState, ship_id: int, target: Vector2i) -> SailToC
 	return c
 
 
-## SailTo the nearest sailable cell to `cell`, or null if none is close enough.
+## SailTo the nearest open cell to `cell` (Passability.nearest_open), or null if none is close enough.
 static func _sail_near(state: VoyageState, ship_id: int, cell: Vector2i) -> Command:
-	var map: SeaMap = state.map
-	var best: Vector2i = cell
-	var best_d: int = -1
-	# Scan order is y then x, so with a strict "<" the first found among equal
-	# distances is the one with the lower y, then the lower x.
-	for dy: int in range(-NEAREST_SEA_RANGE, NEAREST_SEA_RANGE + 1):
-		for dx: int in range(-NEAREST_SEA_RANGE, NEAREST_SEA_RANGE + 1):
-			var p := Vector2i(cell.x + dx, cell.y + dy)
-			if not Passability.is_open(map, p):
-				continue
-			var d: int = dx * dx + dy * dy
-			if best_d < 0 or d < best_d:
-				best_d = d
-				best = p
-	if best_d < 0:
+	var best: Vector2i = Passability.nearest_open(state.map, cell, NEAREST_SEA_RANGE)
+	if best == Passability.NO_CELL:
 		return null
 	return _sail(state, ship_id, best)
 

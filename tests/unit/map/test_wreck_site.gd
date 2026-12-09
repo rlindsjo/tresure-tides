@@ -31,3 +31,20 @@ func test_wreck_json_round_trip_keeps_hash() -> void:
 func test_malformed_cell_gives_null() -> void:
 	assert_null(WreckSite.from_dict({"tile": [1, 2, 3]}))
 	assert_null(WreckSite.from_dict({"tile": [1, 2], "landing": "x"}))
+
+
+func test_wreck_keeps_boat_tiles_through_dict_and_json() -> void:
+	var w: WreckSite = _make()
+	w.boat_tiles = 3
+	assert_eq(WreckSite.from_dict(w.to_dict()).boat_tiles, 3)
+	var parsed: Dictionary = JSON.parse_string(JSON.stringify(w.to_dict(), "", true, true))
+	assert_eq(WreckSite.from_dict(parsed).boat_tiles, 3)
+
+
+func test_missing_or_bad_boat_tiles_gives_null() -> void:
+	var d: Dictionary = _make().to_dict()
+	d.erase("boat_tiles")
+	assert_null(WreckSite.from_dict(d), "old maps are not migrated")
+	for bad: Variant in [-1, 1.5, "2", null, [1]]:
+		d["boat_tiles"] = bad
+		assert_null(WreckSite.from_dict(d), "boat_tiles %s" % [bad])

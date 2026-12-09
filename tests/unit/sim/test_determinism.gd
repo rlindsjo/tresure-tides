@@ -134,7 +134,7 @@ func test_snapshot_mid_dig_through_json_resumes_to_the_same_final_hash() -> void
 const CUTS: Dictionary = {
 	1: [0, Ship.ActionKind.NONE],
 	150: [0, Ship.ActionKind.SALVAGE],
-	375: [0, Ship.ActionKind.BANK],
+	366: [0, Ship.ActionKind.BANK],
 	750: [0, Ship.ActionKind.CLAIM],
 	1600: [0, Ship.ActionKind.DIG],
 	3380: [0, Ship.ActionKind.CLAIM],

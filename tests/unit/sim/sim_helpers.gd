@@ -87,6 +87,7 @@ static func beach_crate_site(id: int, tile: Vector2i, landing: Vector2i) -> Beac
 	b.id = id
 	b.tile = tile
 	b.landing = landing
+	b.beach = tile
 	return b
 
 

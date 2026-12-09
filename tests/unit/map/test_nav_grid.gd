@@ -1,6 +1,10 @@
 extends GutTest
 
 
+func _sea(w: int, h: int) -> SeaMap:
+	return SeaMap.create(w, h)
+
+
 func _nav(rows: Array[String]) -> NavGrid:
 	var m: SeaMap = MapFixtures.from_rows(rows)
 	assert_not_null(m)
@@ -21,37 +25,31 @@ func test_same_cell_gives_single_cell_path() -> void:
 
 
 func test_path_goes_around_island() -> void:
-	var nav: NavGrid = _nav([
-		".....",
-		"..#..",
-		"..#..",
-		"..#..",
-		".....",
-	])
-	var p: Array[Vector2i] = nav.find_path(Vector2i(0, 2), Vector2i(4, 2))
+	var m: SeaMap = _sea(11, 9)
+	for y: int in range(2, 7):
+		m.set_kind(Vector2i(5, y), TileKind.Kind.ROCK)
+	var nav := NavGrid.new(m)
+	var p: Array[Vector2i] = nav.find_path(Vector2i(1, 4), Vector2i(9, 4))
 	assert_false(p.is_empty())
 	for c: Vector2i in p:
 		assert_true(nav.is_sailable(c))
-	assert_eq(p[0], Vector2i(0, 2))
-	assert_eq(p[p.size() - 1], Vector2i(4, 2))
+		assert_true(Passability.is_open(m, c))
+	assert_eq(p[0], Vector2i(1, 4))
+	assert_eq(p[p.size() - 1], Vector2i(9, 4))
 
 
-func test_path_does_not_cut_corners_past_land() -> void:
-	# Diagonal (0,0)->(1,1) would squeeze between two land tiles.
-	var nav: NavGrid = _nav([
-		".#",
-		"#.",
-	])
-	assert_true(nav.find_path(Vector2i(0, 0), Vector2i(1, 1)).is_empty())
-
-
-func test_no_diagonal_when_one_neighbour_is_land() -> void:
-	var nav: NavGrid = _nav([
-		"..",
-		"#.",
-	])
-	var p: Array[Vector2i] = nav.find_path(Vector2i(0, 0), Vector2i(1, 1))
-	assert_eq(p, [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1)] as Array[Vector2i])
+func test_diagonal_between_open_cells_needs_both_orthogonals_open() -> void:
+	# Rock at (4,2) closes (3,3) but leaves (2,3) and (3,4) open; the diagonal
+	# between them would cut the closed corner.
+	var m: SeaMap = _sea(9, 9)
+	m.set_kind(Vector2i(4, 2), TileKind.Kind.ROCK)
+	assert_false(Passability.is_open(m, Vector2i(3, 3)))
+	assert_true(Passability.is_open(m, Vector2i(2, 3)))
+	assert_true(Passability.is_open(m, Vector2i(3, 4)))
+	var nav := NavGrid.new(m)
+	var p: Array[Vector2i] = nav.find_path(Vector2i(2, 3), Vector2i(3, 4))
+	assert_eq(p.size(), 3, "a detour, not the diagonal")
+	assert_false(p.has(Vector2i(3, 3)))
 
 
 func test_open_water_uses_diagonals() -> void:
@@ -60,14 +58,13 @@ func test_open_water_uses_diagonals() -> void:
 
 
 func test_enclosed_lagoon_is_unreachable() -> void:
-	var nav: NavGrid = _nav([
-		".....",
-		".###.",
-		".#.#.",
-		".###.",
-		".....",
-	])
-	assert_true(nav.find_path(Vector2i(0, 0), Vector2i(2, 2)).is_empty())
+	var m: SeaMap = _sea(11, 11)
+	for i: int in range(2, 9):
+		for edge: Vector2i in [Vector2i(i, 2), Vector2i(i, 8), Vector2i(2, i), Vector2i(8, i)]:
+			m.set_kind(edge, TileKind.Kind.ROCK)
+	assert_true(Passability.is_open(m, Vector2i(5, 5)), "the lagoon centre is open")
+	var nav := NavGrid.new(m)
+	assert_true(nav.find_path(Vector2i(0, 0), Vector2i(5, 5)).is_empty())
 
 
 func test_land_endpoints_give_empty_path() -> void:
@@ -83,11 +80,46 @@ func test_out_of_bounds_input_gives_empty_path() -> void:
 	assert_true(nav.find_path(Vector2i(0, 0), Vector2i(0, 5)).is_empty())
 
 
-func test_is_sailable_matches_map() -> void:
-	var nav: NavGrid = _nav([".#g", "r.."])
+func test_is_sailable_matches_open_cells_and_docks() -> void:
+	var m: SeaMap = _sea(9, 9)
+	m.set_kind(Vector2i(4, 4), TileKind.Kind.SAND)
+	m.home_docks = [Vector2i(4, 5)] as Array[Vector2i]
+	var nav := NavGrid.new(m)
 	assert_true(nav.is_sailable(Vector2i(0, 0)))
-	assert_false(nav.is_sailable(Vector2i(1, 0)))
-	assert_false(nav.is_sailable(Vector2i(2, 0)))
-	assert_false(nav.is_sailable(Vector2i(0, 1)))
+	assert_false(nav.is_sailable(Vector2i(4, 4)), "land")
+	assert_false(nav.is_sailable(Vector2i(3, 4)), "beside land")
+	assert_true(nav.is_sailable(Vector2i(4, 5)), "a dock beside land")
 	assert_false(nav.is_sailable(Vector2i(-1, 0)))
 	assert_false(nav.is_sailable(Vector2i(9, 9)))
+
+
+func test_a_path_to_a_dock_ends_with_its_approach_cell_then_the_dock() -> void:
+	var m: SeaMap = _sea(9, 9)
+	m.set_kind(Vector2i(4, 4), TileKind.Kind.SAND)
+	m.home_docks = [Vector2i(4, 5)] as Array[Vector2i]
+	var nav := NavGrid.new(m)
+	var p: Array[Vector2i] = nav.find_path(Vector2i(0, 8), Vector2i(4, 5))
+	assert_eq(p[p.size() - 1], Vector2i(4, 5))
+	assert_eq(p[p.size() - 2], Vector2i(4, 6), "entered orthogonally from the approach cell")
+	var back: Array[Vector2i] = nav.find_path(Vector2i(4, 5), Vector2i(0, 8))
+	assert_eq(back[0], Vector2i(4, 5))
+	assert_eq(back[1], Vector2i(4, 6), "leaves orthogonally through the approach cell")
+
+
+func test_dock_in_a_two_tile_gap_does_not_join_two_areas() -> void:
+	# A wall at x = 7 with a 2 tile gap (rows 4 and 5): the gap is closed, and a
+	# dock inside it must not make a route from the left sea to the right sea.
+	var m: SeaMap = _sea(15, 10)
+	for y: int in 10:
+		if y != 4 and y != 5:
+			m.set_kind(Vector2i(7, y), TileKind.Kind.ROCK)
+	assert_false(Passability.is_open(m, Vector2i(7, 4)))
+	assert_false(Passability.is_open(m, Vector2i(7, 5)))
+	var shut := NavGrid.new(m)
+	assert_true(shut.find_path(Vector2i(2, 4), Vector2i(12, 4)).is_empty(), "closed gap")
+	m.home_docks = [Vector2i(7, 4)] as Array[Vector2i]
+	var nav := NavGrid.new(m)
+	assert_true(nav.is_sailable(Vector2i(7, 4)))
+	assert_true(nav.find_path(Vector2i(2, 4), Vector2i(12, 4)).is_empty(), "no routing across a dock")
+	var field: DistanceField = DistanceField.from(m, Vector2i(2, 4))
+	assert_false(field.is_reachable(Vector2i(12, 4)))

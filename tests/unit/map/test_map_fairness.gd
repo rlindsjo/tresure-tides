@@ -88,8 +88,8 @@ func test_loot_sites_lists_wrecks_then_access_then_harbour_docks() -> void:
 
 
 func test_fairness_measures_wreck_landing_not_the_sand_tile() -> void:
-	var m: SeaMap = _map_with(["....#"], [Vector2i(0, 0)], [Vector2i(3, 0)])
-	m.wrecks[0].tile = Vector2i(4, 0)  # the beach tile, one step farther
+	var m: SeaMap = _map_with(["......#"], [Vector2i(0, 0)], [Vector2i(3, 0)])
+	m.wrecks[0].tile = Vector2i(6, 0)  # the beach tile, farther along
 	var loot: Array[Vector2i] = MapFairness.loot_sites(m)
 	assert_eq(loot, [Vector2i(3, 0)] as Array[Vector2i])
 	assert_eq(MapFairness.loot_means(m, loot)[0], 3.0)
@@ -113,3 +113,22 @@ func test_problems_reports_infinite_dock_and_ignores_it_in_ratio() -> void:
 func test_problems_ratio_at_limit_passes_and_just_over_fails() -> void:
 	assert_true(MapFairness.problems([200.0, 230.0] as Array[float]).is_empty())
 	assert_eq(MapFairness.problems([200.0, 231.0] as Array[float]).size(), 1)
+
+
+func test_fairness_uses_open_cell_distance() -> void:
+	# A wall at x = 7 with a 2 tile gap (rows 4 and 5, closed to ships) and a
+	# 3 tile gap at rows 0 to 2 (the middle lane at row 1 is open): the loot on
+	# the far side counts the way round through the open gap.
+	var m: SeaMap = SeaMap.create(15, 12)
+	for y: int in range(3, 12):
+		if y != 6 and y != 7:
+			m.set_kind(Vector2i(7, y), TileKind.Kind.ROCK)
+	m.captain_count = 2
+	m.home_docks = [Vector2i(1, 6), Vector2i(13, 6)] as Array[Vector2i]
+	var loot: Array[Vector2i] = [Vector2i(10, 6)]
+	var field: DistanceField = DistanceField.from(m, m.home_docks[0])
+	var through_gap: float = 9.0  # straight along row 6 if the gap were open
+	assert_false(Passability.is_open(m, Vector2i(7, 6)))
+	assert_gt(field.distance_to(loot[0]), through_gap, "the closed gap is not used")
+	assert_ne(field.distance_to(loot[0]), INF, "the open lane above still connects")
+	assert_eq(MapFairness.mean_nearest(field, loot), field.distance_to(loot[0]))

@@ -12,6 +12,9 @@ var captain_count: int = 0
 var tiles: PackedByteArray = PackedByteArray()
 ## Index = captain slot.
 var home_docks: Array[Vector2i] = []
+## Per home dock slot: the straight run of water cells from the home island to
+## the dock (the dock excluded; empty when the dock touches land).
+var home_piers: Array = []
 var islands: Array[IslandSite] = []
 var wrecks: Array[WreckSite] = []
 var treasure_spots: Array[TreasureSite] = []
@@ -80,6 +83,12 @@ func to_dict() -> Dictionary:
 	var docks: Array = []
 	for c: Vector2i in home_docks:
 		docks.append([c.x, c.y])
+	var piers: Array = []
+	for pier: Variant in home_piers:
+		var pier_cells: Array = []
+		for c: Vector2i in pier:
+			pier_cells.append([c.x, c.y])
+		piers.append(pier_cells)
 	var isl: Array = []
 	for i: IslandSite in islands:
 		isl.append(i.to_dict())
@@ -97,7 +106,7 @@ func to_dict() -> Dictionary:
 		crates.append([c.x, c.y])
 	return {
 		"width": width, "height": height, "seed": str(seed), "captain_count": captain_count,
-		"tiles": rows, "home_docks": docks, "islands": isl, "wrecks": wr,
+		"tiles": rows, "home_docks": docks, "home_piers": piers, "islands": isl, "wrecks": wr,
 		"treasure_spots": tr, "beach_crates": beach, "crate_points": crates,
 	}
 
@@ -126,6 +135,18 @@ static func from_dict(d: Dictionary) -> SeaMap:
 		if not CellCodec.is_cell(c):
 			return null
 		m.home_docks.append(CellCodec.to_cell(c))
+	var piers: Variant = d.get("home_piers", [])
+	if typeof(piers) != TYPE_ARRAY:
+		return null
+	for pier: Variant in piers:
+		if typeof(pier) != TYPE_ARRAY:
+			return null
+		var pier_cells: Array[Vector2i] = []
+		for c: Variant in pier:
+			if not CellCodec.is_cell(c):
+				return null
+			pier_cells.append(CellCodec.to_cell(c))
+		m.home_piers.append(pier_cells)
 	for i: Variant in d.get("islands", []):
 		var isl: IslandSite = IslandSite.from_dict(i)
 		if isl == null:

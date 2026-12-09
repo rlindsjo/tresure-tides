@@ -4,8 +4,8 @@
 			"captain_id": 1,
 			"ship_id": 5,
 			"target": [
-				11,
-				15
+				15,
+				12
 			],
 			"tick": 0,
 			"type": "sail_to"
@@ -14,89 +14,93 @@
 			"captain_id": 1,
 			"ship_id": 5,
 			"target": [
-				13,
-				8
+				31,
+				13
 			],
-			"tick": 214,
+			"tick": 193,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 1,
 			"ship_id": 5,
 			"target": [
-				60,
-				22
+				15,
+				11
 			],
-			"tick": 385,
+			"tick": 423,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 1,
-			"island_id": 1,
+			"island_id": 8,
 			"ship_id": 5,
-			"tick": 894,
+			"tick": 656,
 			"type": "claim"
 		},
 		{
 			"captain_id": 1,
 			"ship_id": 5,
-			"tick": 1144,
+			"tick": 793,
 			"type": "buy_ship"
 		},
 		{
 			"captain_id": 1,
 			"ship_id": 9,
 			"target": [
-				40,
-				24
+				3,
+				14
 			],
-			"tick": 1149,
+			"tick": 798,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 1,
 			"ship_id": 5,
 			"target": [
-				61,
-				23
+				14,
+				5
 			],
-			"tick": 1150,
+			"tick": 799,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 1,
 			"ship_id": 9,
 			"target": [
-				6,
-				6
+				7,
+				5
 			],
-			"tick": 1287,
+			"tick": 913,
 			"type": "sail_to"
 		}
 	],
-	"duration_seconds": 140.35,
+	"duration_seconds": 110.55,
 	"expected": {
+<<<<<<< HEAD
 		"final_hash": "37af563fd06882575fc184623d5742e83a0636ee91bee8e29c906e9623270edb",
+=======
+		"final_hash": "97dc8b0f2efe45be124b13ce1fcda4467f848b3a50e7b84f6b269122c89168bb",
+>>>>>>> m2d-t2
 		"results": [
 			{
 				"captain_id": 1,
 				"place": 2,
-				"value": 13
+				"value": 8
 			},
 			{
 				"captain_id": 2,
-				"place": 3,
+				"place": 1,
 				"value": 12
 			},
 			{
 				"captain_id": 3,
-				"place": 4,
-				"value": 0
+				"place": 2,
+				"value": 8
 			},
 			{
 				"captain_id": 4,
-				"place": 1,
-				"value": 14
+				"place": 2,
+				"value": 8
 			}
 		]
 	},
@@ -106,7 +110,11 @@
 		"generator": "v1",
 		"seed": 85
 	},
+<<<<<<< HEAD
 	"recorded_because": "M4 bottles and catch-up in hash",
+=======
+	"recorded_because": "M2d shore buffer: ships keep one water tile from land, new stop cells and maps",
+>>>>>>> m2d-t2
 	"recorded_with": {
 		"godot": "4.7.2"
 	},

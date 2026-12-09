@@ -52,6 +52,9 @@ static func _candidate(seed: int, captain_count: int, attempt_seed: int) -> SeaM
 	var blocked: PackedByteArray = HomePlacer.place(map, rng)
 	if blocked.is_empty() or not IslandPlacer.place(map, rng, blocked):
 		return null
+	var first: DistanceField = DistanceField.from(map, map.home_docks[0])
+	if not IslandPlacer.remove_without_stop(map, first):
+		return null
 	var fields: Array[DistanceField] = []
 	for dock: Vector2i in map.home_docks:
 		fields.append(DistanceField.from(map, dock))
