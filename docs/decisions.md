@@ -4,6 +4,15 @@ Newest first. One entry per decision: date, decision, reason, who decided.
 
 Implementation choices of finished milestones (M0, M1 tasks) are in `decisions-archive.md`; search it when a detail is needed.
 
+## 2026-12-08 M5 starting numbers (orchestrator choices, for owner review)
+Spec: `docs/specs/m5.md`. All are start values; T6 (economy simulation) checks and may tune them. The costs were scaled by hand to the 5 to 8 h target and NOT run through a model in the spec round (the script tool was unavailable); T6 must prove them.
+- Harbour: 9 plots (7 building, 2 decoration), one of each building, Dock level 1 pre-built. 19 levels, 510 gold, 327 wood, 48 fish in total; builds 0 to 300 s, several at once. Start stock 20 gold, 10 wood, 0 fish.
+- Production in seconds per unit: Lumber 150/100/70, Fishery 180/120/85; 8 h storage cap, overflow lost.
+- Effects: Dock trade fee 100/125/150 %, home clean 60/40/20 ticks; Shipyard unlocks Brigantine (25 gold purse) and Galleon (45) as in-voyage buys; Lighthouse +1/+2 vision for the player only; Map maker third chart, level 2 also 1 start map piece; Tavern reload 90/80/70 %, salvage and claim time 85/70/55 %, only if the crew is fed (2/4/6 fish for Sprint/Standard/Long haul).
+- The voyage placement bonus is paid entirely as gold. Cosmetics are a gold sink outside "full upgrade".
+- Player model for the economy sim: 20 sessions, about 20 min gaps; rewards 14/5/5, 29/10/10, 44/15/15 (gold/wood/fish) for Sprint/Standard/Long. Guesses until the M3 balance pass.
+Decided by: orchestrator, owner review pending.
+
 ## 2026-12-08 M4 starting numbers (orchestrator choices, for owner review)
 Spec: `docs/specs/m4.md`. All are start values; tune after Playtest 2 and the M3-T13 balance pass.
 - Modes: Sprint 300 s, Standard 600 s, Long haul 900 s (the duration is the mode). Placement bonus 50/25/10 % of banked value, ranked on banked value; ties share the better place and rate (unchanged from M1).
