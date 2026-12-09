@@ -69,3 +69,28 @@ func test_listed_islands_become_harbours_with_their_docks() -> void:
 
 func test_same_seed_gives_same_contents() -> void:
 	assert_eq(StateHash.of(_written(7).to_dict()), StateHash.of(_written(7).to_dict()))
+
+
+func test_wreck_boat_tiles_are_the_boat_path_between_stop_cell_and_beach() -> void:
+	var m: SeaMap = SeaMap.create(12, 12)
+	m.set_kind(Vector2i(5, 5), TileKind.Kind.SAND)
+	var tiles: Array[Vector2i] = [Vector2i(5, 5)]
+	var stops: Array[Vector2i] = [Vector2i(5, 2)]
+	SiteWriter.write(m, SeededRandom.new(1), tiles, stops, 1, [] as Array[TreasureSite], [] as Array[int],
+			[] as Array[Vector2i])
+	assert_eq(m.wrecks[0].boat_tiles, 2)
+
+
+func test_harbour_pier_is_stored_on_the_island() -> void:
+	var m: SeaMap = SeaMap.create(12, 12)
+	var isl := IslandSite.new()
+	isl.tiles = [Vector2i(5, 5)] as Array[Vector2i]
+	m.islands.append(isl)
+	var islands: Array[int] = [0]
+	var docks: Array[Vector2i] = [Vector2i(5, 2)]
+	var piers: Array = [[Vector2i(5, 4), Vector2i(5, 3)]]
+	SiteWriter.write(m, SeededRandom.new(1), [] as Array[Vector2i], [] as Array[Vector2i], 0,
+			[] as Array[TreasureSite], islands, docks, piers)
+	assert_true(isl.harbour)
+	assert_eq(isl.dock, Vector2i(5, 2))
+	assert_eq(isl.pier, [Vector2i(5, 4), Vector2i(5, 3)] as Array[Vector2i])

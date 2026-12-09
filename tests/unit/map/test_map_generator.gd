@@ -2,8 +2,8 @@ extends GutTest
 
 const SEEDS: Array[int] = [1, 2, 3, 42, 777, 2024]
 ## A seed whose first candidate is rejected (found by scanning seeds).
-const RETRY_SEED: int = 47
-const RETRY_CAPTAINS: int = 3
+const RETRY_SEED: int = 824
+const RETRY_CAPTAINS: int = 4
 
 
 func _gen(seed: int, captains: int) -> SeaMap:
@@ -107,28 +107,33 @@ func test_home_waters_are_free_of_other_islands_and_loot() -> void:
 func test_each_home_dock_has_a_home_island_beside_it_that_is_not_an_island() -> void:
 	for s: int in SEEDS:
 		var m: SeaMap = _gen(s, 3)
-		for dock: Vector2i in m.home_docks:
+		for slot: int in m.home_docks.size():
+			var dock: Vector2i = m.home_docks[slot]
+			var pier: Array = m.home_piers[slot]
 			var land: int = 0
 			for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-				var n: Vector2i = dock + d
+				var n: Vector2i = (pier[0] if not pier.is_empty() else dock) + d  # a moved dock sits at the end of its pier
 				if not m.is_sailable(n) and m.in_bounds(n):
 					land += 1
 					assert_eq(_island_of(m, n), -1, "seed %d home island %s is in islands" % [s, n])
 			assert_gt(land, 0, "seed %d dock %s has no home island" % [s, dock])
 
 
-func test_islands_are_separated_by_at_least_one_sea_tile() -> void:
+func test_islands_are_separated_by_the_island_gap() -> void:
 	for s: int in SEEDS:
 		var m: SeaMap = _gen(s, 4)
+		var gap: int = MapRules.ISLAND_GAP
 		for y: int in m.height:
 			for x: int in m.width:
 				var a := Vector2i(x, y)
 				if m.is_sailable(a):
 					continue
-				for d: Vector2i in [Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(1, -1)]:
-					var b: Vector2i = a + d
-					if m.in_bounds(b) and not m.is_sailable(b):
-						assert_eq(_body_of(m, a), _body_of(m, b), "seed %d: land %s and %s touch across bodies" % [s, a, b])
+				for dy: int in range(-gap, gap + 1):
+					for dx: int in range(-gap, gap + 1):
+						var b: Vector2i = a + Vector2i(dx, dy)
+						if m.in_bounds(b) and not m.is_sailable(b):
+							assert_eq(_body_of(m, a), _body_of(m, b),
+									"seed %d: land %s and %s are within %d tiles across bodies" % [s, a, b, gap])
 
 
 ## Island id for island tiles, 1000 + nearest dock slot for home island tiles.
@@ -203,34 +208,39 @@ func _has_free_orthogonal_sea(m: SeaMap, isl: IslandSite) -> bool:
 	return false
 
 
-func test_treasure_lies_on_an_island_with_a_sea_landing_beside_its_beach() -> void:
+func test_treasure_lies_on_an_island_with_an_open_stop_cell_and_a_boat_path() -> void:
 	for s: int in SEEDS:
 		var m: SeaMap = _gen(s, 3)
 		for t: TreasureSite in m.treasure_spots:
 			assert_true(m.get_kind(t.tile) in [TileKind.Kind.SAND, TileKind.Kind.GRASS])
 			assert_eq(m.get_kind(t.beach), TileKind.Kind.SAND)
-			assert_true(m.is_sailable(t.access))
-			assert_eq(absi(t.beach.x - t.access.x) + absi(t.beach.y - t.access.y), 1)
+			assert_true(Passability.is_open(m, t.access))
+			assert_between(t.boat_tiles, 1, MapRules.MAX_BOAT_TILES)
+			assert_eq(t.boat_tiles, BoatPath.tiles(m, t.access, t.beach))
 			assert_ne(_island_of(m, t.tile), -1, "treasure is on an island")
 
 
-func test_wrecks_lie_on_sand_beside_their_landing() -> void:
+func test_wrecks_lie_on_sand_with_an_open_stop_cell() -> void:
 	for s: int in SEEDS:
 		var m: SeaMap = _gen(s, 4)
 		for w: WreckSite in m.wrecks:
 			assert_eq(m.get_kind(w.tile), TileKind.Kind.SAND, "seed %d wreck %d" % [s, w.id])
-			assert_true(m.is_sailable(w.landing))
-			assert_eq(absi(w.tile.x - w.landing.x) + absi(w.tile.y - w.landing.y), 1)
+			assert_true(Passability.is_open(m, w.landing))
+			assert_between(w.boat_tiles, 1, MapRules.MAX_BOAT_TILES)
+			assert_eq(w.boat_tiles, BoatPath.tiles(m, w.landing, w.tile))
 			assert_ne(_island_of(m, w.tile), -1, "wreck is on a listed island")
 
 
-func test_beach_crates_lie_on_sand_with_an_orthogonal_landing() -> void:
+func test_wood_crates_lie_on_land_with_an_open_stop_cell() -> void:
 	for s: int in SEEDS:
 		var m: SeaMap = _gen(s, 3)
 		for b: BeachCrateSite in m.beach_crates:
-			assert_eq(m.get_kind(b.tile), TileKind.Kind.SAND)
-			assert_true(m.is_sailable(b.landing))
-			assert_eq(absi(b.tile.x - b.landing.x) + absi(b.tile.y - b.landing.y), 1)
+			assert_true(m.get_kind(b.tile) in [TileKind.Kind.SAND, TileKind.Kind.GRASS])
+			assert_eq(m.get_kind(b.beach), TileKind.Kind.SAND)
+			assert_true(Passability.is_open(m, b.landing))
+			assert_between(b.boat_tiles, 1, MapRules.MAX_BOAT_TILES)
+			assert_eq(b.boat_tiles, BoatPath.tiles(m, b.landing, b.beach))
+			assert_lte(b.walk_tiles, MapRules.CRATE_MAX_WALK)
 
 
 func test_no_beach_crate_or_wreck_on_a_home_island() -> void:
@@ -323,3 +333,29 @@ func test_retry_result_is_deterministic() -> void:
 	var a: Dictionary = _gen(RETRY_SEED, RETRY_CAPTAINS).to_dict()
 	var b: Dictionary = _gen(RETRY_SEED, RETRY_CAPTAINS).to_dict()
 	assert_eq(StateHash.of(a), StateHash.of(b))
+
+
+func test_home_dock_keeps_its_approach_cell_in_generated_maps() -> void:
+	var moved: int = 0
+	for s: int in SEEDS:
+		var m: SeaMap = _gen(s, 4)
+		for slot: int in m.home_docks.size():
+			var pier: Array[Vector2i] = []
+			pier.assign(m.home_piers[slot])
+			assert_true(DockFit.has_approach(m, m.home_docks[slot], pier), "seed %d slot %d" % [s, slot])
+			assert_lte(pier.size(), MapRules.DOCK_MAX_SHIFT)
+			if not pier.is_empty():
+				moved += 1
+	gut.p("home docks on a pier in %d of %d" % [moved, SEEDS.size() * 4])
+
+
+func test_every_island_has_a_beach_with_a_legal_stop_cell() -> void:
+	for s: int in SEEDS:
+		var m: SeaMap = _gen(s, 3)
+		var field: DistanceField = DistanceField.from(m, m.home_docks[0])
+		var scan: BeachScan = BeachScan.scan(m, BeachScan.legal_stops(m, field))
+		for isl: IslandSite in m.islands:
+			assert_true(scan.island_ids.has(isl.id), "seed %d island %d" % [s, isl.id])
+		assert_gte(m.islands.size(), MapRules.ISLANDS_MIN)
+		for i: int in m.islands.size():
+			assert_eq(m.islands[i].id, i, "ids are renumbered from 0")

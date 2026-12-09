@@ -19,7 +19,7 @@ extends RefCounted
 const EVENT_WRECK_SALVAGED: String = "wreck_salvaged"
 const EVENT_WRECK_EMPTIED: String = "wreck_emptied"
 const EVENT_TREASURE_DUG: String = "treasure_dug"
-const WORK_TICKS: int = 3 * SimConstants.TICKS_PER_SECOND
+const WORK_TICKS: int = SimConstants.SALVAGE_WORK_TICKS
 const TREASURE_GOLD: int = 5
 const OWN_ACTIONS: Array[int] = [Ship.ActionKind.SALVAGE, Ship.ActionKind.DIG,
 	Ship.ActionKind.FETCH]
@@ -51,7 +51,7 @@ static func run(state: VoyageState, events: Array[GameEvent]) -> void:
 			continue
 		var spot: TreasureSpot = _find_spot(state, ship, captain)
 		if spot != null:
-			var dig_ticks: int = SimConstants.dig_ticks(spot.walk_tiles)
+			var dig_ticks: int = SimConstants.dig_ticks(spot.walk_tiles, 0)
 			if ship.advance_action(Ship.ActionKind.DIG, spot.id, dig_ticks,
 					spot.tile) >= dig_ticks:
 				_finish_dig(state, ship, spot, events)

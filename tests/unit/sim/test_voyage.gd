@@ -1,6 +1,9 @@
 extends GutTest
 
 const SLOOP: int = ShipClass.Kind.SLOOP
+## A rock pair at (4,2),(5,2) with a harbour dock at (6,2), approached from (7,2).
+const CLAIM_ROWS: Array[String] = [".........", ".........", "....##...", ".........", "........."]
+const CLAIM_DOCK: Vector2i = Vector2i(6, 2)
 
 
 func _line(classes: Array[int] = [SLOOP], seconds: float = 60.0) -> Voyage:
@@ -103,24 +106,28 @@ func test_turning_slows_the_ship() -> void:
 
 
 func test_ship_never_enters_land_on_a_winding_path() -> void:
+	# Walls one tile thick between lanes three tiles wide (the shore buffer leaves
+	# the middle row of each lane open): a serpentine route to the far corner.
 	var rows: Array[String] = [
-		"..........",
-		".########.",
-		".#......#.",
-		".#.####.#.",
-		".#.#..#.#.",
-		"...#.##.#.",
-		".###....#.",
-		".....####.",
+		"..............",
+		"..............",
+		"##########....",
+		"..............",
+		"..............",
+		"..............",
+		"....##########",
+		"..............",
+		"..............",
+		"..............",
 	]
-	var v: Voyage = SimHelpers.voyage(rows, [Vector2i(0, 0)] as Array[Vector2i], [2] as Array[int], 120.0)
+	var v: Voyage = SimHelpers.voyage(rows, [Vector2i(0, 0)] as Array[Vector2i], [2] as Array[int], 600.0)
 	var s: VoyageState = v.get_state()
 	var nav := NavGrid.new(s.map)
-	var target := Vector2i(9, 7)
+	var target := Vector2i(13, 8)
 	assert_false(nav.find_path(Vector2i(0, 0), target).is_empty())
 	v.submit(SimHelpers.sail(v, 1, 0, target))
 	var moved: int = 0
-	while not v.get_state().ended and moved < 600:
+	while not v.get_state().ended and moved < 3000 and s.ships[0].cell() != target:
 		v.step()
 		moved += 1
 		assert_true(nav.is_sailable(s.ships[0].cell()), "on land at tick %d" % moved)
@@ -216,12 +223,12 @@ func test_rejected_order_keeps_the_previous_order() -> void:
 
 
 func test_claim_of_a_harbour_island_paths_to_its_dock() -> void:
-	var m: SeaMap = MapFixtures.from_rows(["......", ".##...", "......"] as Array[String])
+	var m: SeaMap = MapFixtures.from_rows(CLAIM_ROWS)
 	m.home_docks = [Vector2i(0, 0)] as Array[Vector2i]
 	var harbour := IslandSite.new()
 	harbour.id = 3
 	harbour.harbour = true
-	harbour.dock = Vector2i(3, 1)
+	harbour.dock = CLAIM_DOCK
 	var plain := IslandSite.new()
 	plain.id = 4
 	m.islands = [harbour, plain] as Array[IslandSite]
@@ -241,7 +248,7 @@ func test_claim_of_a_harbour_island_paths_to_its_dock() -> void:
 	var s: Ship = v.get_state().ships[0]
 	assert_eq(s.order_kind, Ship.OrderKind.CLAIM)
 	assert_eq(s.order_island_id, 3)
-	assert_eq(s.path[s.path.size() - 1], Vector2i(3, 1))
+	assert_eq(s.path[s.path.size() - 1], CLAIM_DOCK)
 	v.step()
 	var events: Array[GameEvent] = v.drain_events()
 	assert_eq(events.size(), 1)
@@ -369,14 +376,14 @@ func test_reordering_mid_cell_never_reverses_progress() -> void:
 
 func test_reordering_to_a_diagonal_neighbour_stays_on_sea() -> void:
 	var rows: Array[String] = ["....", "....", "...."]
-	var v: Voyage = SimHelpers.voyage(rows, [Vector2i(0, 0)] as Array[Vector2i], [0] as Array[int])
+	var v: Voyage = SimHelpers.voyage(rows, [Vector2i(3, 2)] as Array[Vector2i], [0] as Array[int])
 	v.get_state().ships[0].position = Vector2(0.9, 0.9)
 	v.submit(SimHelpers.sail(v, 1, 0, Vector2i(1, 1)))
 	var ship: Ship = v.get_state().ships[0]
 	v.step()
 	assert_gt(ship.position.x, 0.9)
 	assert_gt(ship.position.y, 0.9)
-	SimHelpers.step_n(v, 10)
+	SimHelpers.step_n(v, 20)
 	assert_eq(ship.position, Vector2(1.5, 1.5))
 
 
@@ -410,12 +417,12 @@ func test_cancel_clears_a_claim_order() -> void:
 
 
 func _claim_voyage() -> Voyage:
-	var m: SeaMap = MapFixtures.from_rows(["......", ".##...", "......"] as Array[String])
+	var m: SeaMap = MapFixtures.from_rows(CLAIM_ROWS)
 	m.home_docks = [Vector2i(0, 0)] as Array[Vector2i]
 	var harbour := IslandSite.new()
 	harbour.id = 3
 	harbour.harbour = true
-	harbour.dock = Vector2i(3, 1)
+	harbour.dock = CLAIM_DOCK
 	m.islands = [harbour] as Array[IslandSite]
 	var v: Voyage = Voyage.create(m, 1, 20.0, [0] as Array[int])
 	var claim := ClaimCommand.new()

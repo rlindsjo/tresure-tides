@@ -1,9 +1,9 @@
 class_name ScriptedVoyage
 extends RefCounted
-## (M2c: wrecks and treasure are worked from their landing cells; the "crates"
-## at (16,2) and (28,16) are beach-crate landings, fetched in 40 ticks while the
-## ship waits there, and the other two are fish points, taken by sailing over.
-## The dig at (29,3) is 2 land tiles inland: 100 ticks.)
+## (M2d: wrecks and treasure are worked from their stop cells, open sea one boat
+## step from the shore; the "crates" at (16,1) and (28,15) are beach-crate stop
+## cells, fetched while the ship waits there, and the other two are fish points,
+## taken by sailing over. The dig from (28,3) is 2 land tiles inland.)
 ## A scripted 4-captain voyage on ValidMapBuilder's map, shared by the
 ## determinism test and tools/record_replay.gd. Every captain runs the same
 ## plan mirrored into its own quadrant (slot order = ValidMapBuilder's): crates,
@@ -34,18 +34,18 @@ static func commands() -> Array[Command]:
 		out.append(_sail(id, 0, _mirror(Vector2i(4, 8), q)))      # crate
 		# Re-order before arriving at the first crate? Slot 3 changes its mind.
 		if q == 3:
-			out.append(_sail(id, 10, _mirror(Vector2i(6, 10), q)))
-		out.append(_sail(id, 120, _mirror(Vector2i(6, 10), q)))   # wreck, then salvage
+			out.append(_sail(id, 10, _mirror(Vector2i(6, 9), q)))
+		out.append(_sail(id, 120, _mirror(Vector2i(6, 9), q)))    # wreck, then salvage
 		out.append(_sail(id, 300, home))                          # bank
-		out.append(_sail(id, 500, _mirror(Vector2i(16, 2), q)))   # crate
+		out.append(_sail(id, 500, _mirror(Vector2i(16, 1), q)))   # crate
 		out.append(_claim(id, 650, q * 3))                        # own harbour island
 		out.append(_sail(id, 900, _mirror(Vector2i(12, 18), q)))  # crate far away
 		if q == 2:
 			out.append(_cancel(id, 940))                          # stop mid-sea
-			out.append(_sail(id, 1000, _mirror(Vector2i(28, 16), q)))
+			out.append(_sail(id, 1000, _mirror(Vector2i(28, 15), q)))
 		out.append(_claim(id, 1100, q * 3 + 1))                   # second island
 		if q == 0:
-			out.append(_sail(id, 1500, _mirror(Vector2i(29, 3), q)))  # treasure, then dig
+			out.append(_sail(id, 1500, _mirror(Vector2i(28, 3), q)))  # treasure, then dig
 		out.append(_sail(id, 1800, home))                         # bank again
 	# Contention: both sloops park on one crate point (collected, then contested
 	# when it respawns), then both claim captain 2's island together.

@@ -292,17 +292,17 @@ func test_voyage_creates_fish_ids_first_then_beach_crates_in_map_order() -> void
 
 
 func test_dig_ticks_is_base_plus_round_trip_walk() -> void:
-	assert_eq(SimConstants.dig_ticks(0), 60)
-	assert_eq(SimConstants.dig_ticks(1), 80)
-	assert_eq(SimConstants.dig_ticks(4), 140)
-	assert_eq(SimConstants.dig_ticks(8), 220)
+	assert_eq(SimConstants.dig_ticks(0, 0), 60)
+	assert_eq(SimConstants.dig_ticks(1, 0), 80)
+	assert_eq(SimConstants.dig_ticks(4, 0), 140)
+	assert_eq(SimConstants.dig_ticks(8, 0), 220)
 
 
 func test_inland_dig_completes_after_dig_ticks_for_its_walk() -> void:
 	for walk: int in [0, 1, 4, 8]:
 		var v: Voyage = _dig_voyage(walk)
 		var ship: Ship = SimHelpers.put(v, 1, OTHER)
-		var total: int = SimConstants.dig_ticks(walk)
+		var total: int = SimConstants.dig_ticks(walk, 0)
 		SimHelpers.step_n(v, total - 1)
 		assert_false(v.get_state().treasure[0].dug, "walk %d not done at %d" % [walk, total - 1])
 		assert_eq(ship.action_total_ticks, total)
@@ -320,7 +320,7 @@ func test_leaving_mid_dig_loses_the_progress() -> void:
 	SimHelpers.step_n(v, 1)
 	assert_eq(ship.action_progress_ticks, 0)
 	SimHelpers.put(v, 1, OTHER)
-	SimHelpers.step_n(v, SimConstants.dig_ticks(2) - 1)
+	SimHelpers.step_n(v, SimConstants.dig_ticks(2, 0) - 1)
 	assert_false(v.get_state().treasure[0].dug)
 	SimHelpers.step_n(v, 1)
 	assert_true(v.get_state().treasure[0].dug)

@@ -35,19 +35,31 @@ static func place(map: SeaMap, rng: SeededRandom) -> PackedByteArray:
 		for x: int in w:
 			if x < EDGE_MARGIN or y < EDGE_MARGIN or x >= w - EDGE_MARGIN or y >= h - EDGE_MARGIN:
 				blocked[y * w + x] = 1
+	var islands: Array[Array] = []
 	for slot: int in map.captain_count:
-		var dock: Vector2i = _dock_for_slot(slot, w, h, rng)
-		map.home_docks.append(dock)
+		map.home_docks.append(_dock_for_slot(slot, w, h, rng))
+	for slot: int in map.captain_count:
+		var island: Array[Vector2i] = _place_home_island(map, rng, map.home_docks[slot], slot)
+		if island.is_empty():
+			return PackedByteArray()
+		# The dock needs an approach cell under the shore buffer: DockFit moves
+		# it out over a pier if not. Its home waters are marked from the final cell.
+		var fit: DockFit.Fit = DockFit.fit(map, island, map.home_docks[slot])
+		if fit == null:
+			return PackedByteArray()
+		map.home_docks[slot] = fit.dock
+		map.home_piers.append(fit.pier)
+		islands.append(island)
+	for dock: Vector2i in map.home_docks:
 		for y: int in range(dock.y - ISLAND_KEEPOUT, dock.y + ISLAND_KEEPOUT + 1):
 			for x: int in range(dock.x - ISLAND_KEEPOUT, dock.x + ISLAND_KEEPOUT + 1):
 				var near: bool = Vector2i(x - dock.x, y - dock.y).length_squared() <= ISLAND_KEEPOUT * ISLAND_KEEPOUT
 				if near and x >= 0 and y >= 0 and x < w and y < h:
 					blocked[y * w + x] = 1
-	for slot: int in map.captain_count:
-		var island: Array[Vector2i] = _place_home_island(map, rng, map.home_docks[slot], slot)
-		if island.is_empty():
-			return PackedByteArray()
-		IslandPlacer.block_around(blocked, w, h, island, 1)
+	for island: Array in islands:
+		var cells: Array[Vector2i] = []
+		cells.assign(island)
+		IslandPlacer.block_around(blocked, w, h, cells, MapRules.ISLAND_GAP)
 	return blocked
 
 
