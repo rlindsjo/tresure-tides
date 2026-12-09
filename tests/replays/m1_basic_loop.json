@@ -423,11 +423,7 @@
 	],
 	"duration_seconds": 200.0,
 	"expected": {
-<<<<<<< HEAD
-		"final_hash": "17c20f8937bdc0aef363dc85414b7c15c64392f08f9914ec847f947893c3fbdb",
-=======
 		"final_hash": "f44cfa5d81d787fcdc6c1d5df59168dfdeb75663f634f78e2d48300057852337",
->>>>>>> m2d-t2
 		"results": [
 			{
 				"captain_id": 1,
@@ -1253,11 +1249,7 @@
 			}
 		]
 	},
-<<<<<<< HEAD
-	"recorded_because": "M4 bottles and catch-up in hash",
-=======
 	"recorded_because": "M2d shore buffer: ships keep one water tile from land, new stop cells and maps",
->>>>>>> m2d-t2
 	"recorded_with": {
 		"godot": "4.7.2"
 	},
