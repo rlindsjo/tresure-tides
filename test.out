@@ -1,0 +1,177 @@
+== layer check (tools/check_layers.sh)
+PASS bad_api
+PASS bad_dep_class
+PASS bad_dep_path
+PASS bad_extends
+PASS bad_layout
+PASS bad_paths
+PASS bad_presentation
+PASS bad_random
+PASS clean
+PASS ds_store_ignored
+PASS no_src
+PASS nonexistent_root
+PASS all 30 area pairs (class and path references)
+All layer-check self-tests passed
+Layer check passed
+== import (godot --import)
+== script parse check (tools/check_scripts.gd)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Checked 157 scripts, 0 failed
+== GUT unit tests
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+---  GUT  ---
+[1m[INFO]:  [0musing [/Users/roger/Library/Application Support/Godot/app_userdata/Treasure Tides] for temporary output.
+Godot version:  4.7.2
+GUT version:  9.7.1
+[4m
+
+res://tests/presentation/input/test_gesture_tracker.gd
+[0m* test_quick_press_and_release_is_a_tap
+* test_release_after_a_small_wobble_is_still_a_tap
+* test_long_press_fires_once_and_suppresses_the_tap
+* test_long_press_can_fire_from_a_move_within_the_slop
+* test_slow_release_without_update_is_a_long_press_not_a_tap
+* test_moving_past_the_slop_starts_a_drag_with_deltas
+* test_a_drag_never_becomes_a_long_press
+* test_pinch_out_gives_a_zoom_factor_about_the_centre
+* test_pinch_in_gives_a_factor_below_one
+* test_a_pinch_never_yields_a_tap_or_long_press
+* test_the_finger_left_after_a_pinch_does_not_drag_or_tap
+* test_a_new_single_touch_after_a_pinch_taps_normally
+* test_mouse_left_click_is_a_tap
+* test_mouse_left_drag_pans
+* test_mouse_motion_without_a_button_does_nothing
+* test_right_click_is_an_immediate_long_press
+* test_wheel_up_zooms_in_and_down_zooms_out_about_the_cursor
+* test_exactly_the_slop_distance_is_still_a_tap
+* test_just_past_the_slop_is_a_drag_not_a_tap
+* test_499_ms_is_a_tap_and_500_ms_is_a_long_press
+* test_drag_then_pinch_then_lifting_one_finger_gives_no_more_drag
+* test_a_cancelled_touch_makes_no_gesture_and_is_forgotten
+* test_cancelling_one_finger_of_a_pinch_ends_the_pinch
+* test_a_click_while_a_finger_is_down_is_its_own_tap_not_a_pinch
+* test_two_fingers_still_pinch_while_the_mouse_button_is_down
+* test_release_at_exactly_500_ms_is_a_long_press
+* test_trackpad_magnify_zooms_about_its_position
+* test_trackpad_pan_is_a_drag_against_the_scroll_direction
+[1m28/28 passed.
+[0m[4m
+
+res://tests/presentation/input/test_ship_hit_test.gd
+[0m* test_a_tap_on_a_ship_hits_it
+* test_exactly_at_the_radius_hits
+* test_just_beyond_the_radius_misses
+* test_the_nearest_of_two_wins
+* test_an_exact_tie_goes_to_the_lower_id
+* test_no_ships_gives_none
+[1m6/6 passed.
+[0m[4m
+
+res://tests/presentation/input/test_voyage_input.gd
+[0m* test_tap_sails_to_the_cell_at_zoom_half
+* test_tap_sails_to_the_cell_at_zoom_one
+* test_tap_sails_to_the_cell_at_zoom_two
+* test_an_order_makes_the_camera_follow_again
+* test_mouse_click_also_orders
+* test_a_tap_that_picks_nothing_does_nothing
+* test_right_click_cancels_the_order
+* test_long_press_cancels_the_order
+* test_a_tap_with_a_replay_source_does_nothing
+* test_emulated_mouse_events_are_ignored
+* test_a_cancelled_touch_makes_no_order
+* test_dragging_pans_and_stops_following
+* test_wheel_zooms_the_camera
+* test_trackpad_magnify_zooms_and_pan_moves
+* test_a_tap_on_an_own_ship_selects_it_and_sends_no_order
+* test_a_tap_within_the_select_radius_selects
+* test_a_tap_elsewhere_orders_the_selected_ship_by_its_id
+* test_a_long_press_cancels_only_the_selected_ships_order
+[1m18/18 passed.
+[0m[4m
+
+res://tests/presentation/test_end_overlay.gd
+[0m* test_rows_are_ordered_by_place_then_captain
+* test_values_bonus_and_total_are_shown_with_ties_and_rounding_down
+* test_only_the_player_is_called_you
+* test_new_voyage_button_emits_the_signal
+[1m4/4 passed.
+[0m[4m
+
+res://tests/presentation/test_main.gd
+[0m* test_starts_on_the_start_panel
+* test_start_builds_a_voyage_and_removes_the_panel
+* test_new_voyage_cycle_leaves_no_extra_nodes
+* test_end_overlay_appears_when_the_voyage_ends_and_new_voyage_returns
+* test_every_ship_started_from_the_panel_is_a_sloop
+* test_panel_choices_and_touch_targets
+[1m6/6 passed.
+[0m[4m
+
+res://tests/presentation/test_replay_capture_args.gd
+[0m* test_defaults_when_no_args
+* test_valid_args_are_read
+* test_unknown_key_and_malformed_args_are_rejected
+* test_speed_must_be_an_integer_from_1_to_8
+* test_start_tick_must_be_a_non_negative_integer
+* test_fog_style_arg_is_read
+* test_unknown_fog_style_is_an_error
+* test_zoom_arg_accepts_whole_and_decimal_numbers
+* test_zoom_outside_the_camera_range_or_not_a_number_is_an_error
+* test_empty_fog_style_is_an_error_and_case_is_ignored
+[1m10/10 passed.
+[0m[4m
+
+res://tests/presentation/test_start_panel.gd
+[0m* test_parse_seed_accepts_only_plain_digits_in_range
+* test_start_with_a_bad_seed_shows_a_message_and_does_not_start
+* test_start_with_a_valid_seed_plays_exactly_the_shown_seed
+* test_random_button_gives_a_valid_seed
+[1m4/4 passed.
+[0m[4m
+
+res://tests/presentation/test_voyage_smoke.gd
+[0m* test_full_replay_through_the_view_matches_the_expected_hash_and_results
+[31m    [Failed]:  [0m["500880c3720c845c8f15f43e7e0cb9d4e27207d4de9128d73964991c210eaabf"] expected to equal ["1762147f47925ea4257e271b71e3650985c3a878ab264c17c797b334a7f29964"]:  
+      at line 28
+* test_hud_shows_zero_time_and_the_ranking_matches_the_places_at_the_end
+[1m1/2 passed.
+[0m[4m
+
+res://tests/presentation/ui/test_buy_button_state.gd
+[0m* test_text_comes_from_the_fleet_rules
+* test_hidden_away_from_an_own_harbour
+* test_hidden_at_a_rivals_or_unclaimed_island
+* test_hidden_for_an_unknown_ship
+* test_enabled_with_enough_gold_and_no_caption
+* test_disabled_with_a_caption_when_gold_is_short
+* test_disabled_when_the_fleet_is_full
+* test_disabled_while_the_ship_is_moving
+* test_unknown_reason_gets_a_generic_caption
+[1m9/9 passed.
+[0m[4m
+
+res://tests/presentation/ui/test_hud.gd
+[0m* test_new_voyage_button_emits_the_signal
+* test_recentre_is_visible_only_while_the_camera_is_not_following
+* test_buttons_are_at_least_48_px
+* test_minimap_tap_moves_the_camera_there_and_stops_following
+* test_minimap_tap_near_the_corner_is_clamped
+* test_minimap_touch_press_moves_the_camera_and_release_does_not
+* test_minimap_screen_drag_moves_the_camera
+* test_minimap_follows_only_the_first_finger
+* test_minimap_mouse_release_does_not_move_the_camera
+* test_minimap_ignores_emulated_mouse_motion
+* test_minimap_motion_without_the_left_button_ends_the_drag
+* test_minimap_a_new_press_of_the_same_finger_recovers_from_a_lost_release
+* test_minimap_focus_out_clears_the_drag_state
+* test_minimap_motion_without_a_press_on_it_does_not_move_the_view
+* test_minimap_drag_keeps_moving_the_view
+* test_minimap_hover_without_a_button_does_not_move_the_view
+* test_minimap_ignores_emulated_mouse_events
+* test_minimap_keeps_the_map_aspect
+* test_toast_layer_shows_a_label_that_frees_itself
+[33m    --- Awaiting 1.9 seconds  ---
+[0m
