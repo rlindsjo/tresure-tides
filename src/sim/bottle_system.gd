@@ -146,7 +146,7 @@ static func _catchup_cells(state: VoyageState, captain_id: int) -> Array[Vector2
 				continue
 			var watched: bool = false
 			for ship: Ship in watchers:
-				if FogSystem.in_vision(centre - ship.position):
+				if Visibility.ship_sees(state, ship, centre):
 					watched = true
 					break
 			if watched:
