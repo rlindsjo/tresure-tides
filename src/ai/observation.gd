@@ -24,7 +24,7 @@ var home_dock: Vector2i = Vector2i.ZERO
 var banked: Dictionary = {}
 ## {id, ship_class, position, cell, cargo, slots, purse, stopped, has_order,
 ## action_kind, action_target_id, drenched, speed, has_claim_order, target_kind,
-## target_id}; speed is the effective one, slowed by paint; target_* is the
+## target_id}; speed is the effective one, slowed by paint and raised by a tailwind lane; target_* is the
 ## cannon target ("" and -1 for none)
 var own_ships: Array[Dictionary] = []
 ## {id, captain_id, ship_class, position, cargo_count, drenched}
@@ -76,7 +76,7 @@ static func build(state: VoyageState, captain_id_in: int,
 	o.banked = captain.banked_dict()
 	for ship: Ship in Visibility.visible_ships(state, captain.id):
 		if ship.captain_id == captain.id:
-			o.own_ships.append(_own_ship(ship))
+			o.own_ships.append(_own_ship(ship, Tailwind.factor(state, ship.position, ship.heading)))
 		else:
 			o.other_ships.append({"id": ship.id, "captain_id": ship.captain_id,
 				"ship_class": ship.ship_class, "position": ship.position,
@@ -153,7 +153,7 @@ func own_ship(ship_id: int) -> Dictionary:
 	return {}
 
 
-static func _own_ship(ship: Ship) -> Dictionary:
+static func _own_ship(ship: Ship, lane_factor: float) -> Dictionary:
 	return {"id": ship.id, "ship_class": ship.ship_class, "position": ship.position,
 		"cell": ship.cell(), "cargo": ship.cargo.duplicate(),
 		"slots": ShipClass.cargo_slots(ship.ship_class), "purse": ship.purse,
@@ -162,7 +162,8 @@ static func _own_ship(ship: Ship) -> Dictionary:
 		"has_claim_order": ship.order_kind == Ship.OrderKind.CLAIM,
 		"drenched": ship.drenched_ticks > 0,
 		"target_kind": ship.target_kind, "target_id": ship.target_id,
-		"speed": ShipClass.speed(ship.ship_class) * PaintRules.speed_factor(ship.paint_coverage)}
+		"speed": ShipClass.speed(ship.ship_class) * PaintRules.speed_factor(ship.paint_coverage) \
+			* lane_factor}
 
 
 static func _centre(cell: Vector2i) -> Vector2:
