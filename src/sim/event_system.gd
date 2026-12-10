@@ -5,7 +5,8 @@ extends RefCounted
 ## (state.tick + 1 == end_tick). The active branch runs right after begin, so the
 ## instant reveal starts and ends on the same tick. Movement and fog run earlier in
 ## the tick, so effects read "active" on start_tick + 1 through end_tick - 1.
-## Fog bank has no per-tick work: its effect is read through FogBank.
+## Fog bank and tailwind have no per-tick work: their effects are read through FogBank
+## and Tailwind. The serpent acts here (SerpentEvent), after collect and dropped grabs.
 
 const EVENT_STARTED: String = "event_started"
 const EVENT_ENDED: String = "event_ended"
@@ -24,6 +25,8 @@ static func run(state: VoyageState, events: Array[GameEvent]) -> void:
 				"params": e.params_to_dict()}))
 		if e.kind == VoyageEvent.KIND_TREASURE_REVEAL:
 			TreasureRevealEvent.begin(state, events)
+	if e.kind == VoyageEvent.KIND_SERPENT:
+		SerpentEvent.tick(state, e, events)
 	if state.tick + 1 == e.end_tick:
 		e.phase = VoyageEvent.PHASE_DONE
 		events.append(GameEvent.make(EVENT_ENDED, state.tick, {"kind": e.kind}))

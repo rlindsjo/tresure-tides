@@ -18,15 +18,19 @@ const TICK_SECONDS: float = 1.0 / float(SimConstants.TICKS_PER_SECOND)
 
 static func run(state: VoyageState, events: Array[GameEvent]) -> void:
 	for ship: Ship in state.ships:
-		if _move(ship):
+		var lane: float = Tailwind.factor(state, ship.position, ship.heading)
+		if _move(ship, lane):
 			events.append(GameEvent.make(EVENT_SHIP_ARRIVED, state.tick,
 				{"captain_id": ship.captain_id, "ship_id": ship.id, "cell": [ship.cell().x, ship.cell().y]}))
 			if ship.order_kind == Ship.OrderKind.SAIL:
 				ship.clear_order()
 
 
-## Advances one ship by one tick. Returns true if its path emptied this tick.
-static func _move(ship: Ship) -> bool:
+## Advances one ship by one tick. `lane_factor` is the tailwind factor from the ship's
+## position and heading at the start of the tick; it multiplies the speed after the paint
+## factor and after the MIN_SPEED_FACTOR floor on the turn factor. Returns true if its
+## path emptied this tick.
+static func _move(ship: Ship, lane_factor: float = 1.0) -> bool:
 	if ship.path.is_empty() or ship.drenched_ticks > 0:
 		return false
 	var speed: float = ShipClass.speed(ship.ship_class) \
@@ -48,7 +52,7 @@ static func _move(ship: Ship) -> bool:
 		turn_left -= absf(turn)
 		ship.heading = wrapf(ship.heading + turn, -PI, PI)
 		var left: float = angle_difference(ship.heading, desired)
-		var v: float = speed * maxf(MIN_SPEED_FACTOR, cos(left))
+		var v: float = speed * maxf(MIN_SPEED_FACTOR, cos(left)) * lane_factor
 		var reach_time: float = dist / v
 		if reach_time <= time_left:
 			ship.position = target

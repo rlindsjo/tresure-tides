@@ -157,3 +157,26 @@ static func reveal_event(start: int) -> VoyageEvent:
 	e.end_tick = start + 1
 	e.seed = 7
 	return e
+
+
+## A tailwind event with the given lanes (each a dictionary with from and to cells).
+static func tailwind_event(lanes: Array, start: int) -> VoyageEvent:
+	var e := VoyageEvent.new()
+	e.kind = VoyageEvent.KIND_TAILWIND
+	e.start_tick = start
+	e.end_tick = start + SimConstants.LANE_TICKS
+	e.seed = 7
+	e.params = {"lanes": lanes}
+	return e
+
+
+## A sea serpent starting at `cell` (waypoint = start, cooldown 0), phase planned.
+static func serpent_event(cell: Vector2i, start: int) -> VoyageEvent:
+	var e := VoyageEvent.new()
+	e.kind = VoyageEvent.KIND_SERPENT
+	e.start_tick = start
+	e.end_tick = start + SimConstants.SERPENT_TICKS
+	e.seed = 7
+	e.params = {"start": cell, "pos": Vector2(cell) + Vector2(0.5, 0.5),
+		"waypoint": cell, "cooldown_until": 0}
+	return e
