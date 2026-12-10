@@ -49,6 +49,28 @@ func _cost(id: String, level: int) -> Array:
 	return [c[0], c[1], c[2]]
 
 
+func test_full_table_matches_every_spec_row() -> void:
+	# [gold, wood, fish, build seconds] per target level, from docs/specs/m5.md.
+	# Dock level 1 is the start building (not a spec cost row), so it starts at 2.
+	var spec: Dictionary = {
+		"dock": {2: [20, 8, 0, 60], 3: [40, 20, 4, 180]},
+		"shipyard": {1: [15, 12, 0, 30], 2: [35, 25, 0, 120], 3: [55, 40, 0, 300]},
+		"lumber_camp": {1: [10, 0, 0, 0], 2: [18, 12, 0, 120], 3: [33, 25, 0, 240]},
+		"fishery": {1: [10, 4, 0, 0], 2: [18, 12, 0, 120], 3: [33, 25, 0, 240]},
+		"lighthouse": {1: [17, 12, 0, 60], 2: [39, 25, 4, 180]},
+		"map_maker": {1: [21, 15, 4, 90], 2: [42, 28, 8, 240]},
+		"tavern": {1: [17, 12, 4, 60], 2: [33, 20, 8, 180], 3: [54, 32, 16, 300]},
+	}
+	var rows: int = 0
+	for id: String in spec:
+		for lv: int in spec[id]:
+			var c: Array[int] = BuildingData.cost(id, lv)
+			var got: Array = [c[0], c[1], c[2], BuildingData.build_seconds(id, lv)]
+			assert_eq(got, spec[id][lv], "%s level %d" % [id, lv])
+			rows += 1
+	assert_eq(rows, 19)
+
+
 func test_build_times_are_within_zero_to_five_minutes() -> void:
 	for id: String in BuildingData.IDS:
 		for lv: int in range(1, BuildingData.max_level(id) + 1):

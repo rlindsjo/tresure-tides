@@ -128,6 +128,13 @@ func test_under_construction() -> void:
 	_rejected(s, "dock", 0, "under_construction")
 
 
+func test_under_construction_comes_before_resources() -> void:
+	var s := _rich()
+	assert_eq(_build(s, "dock", 0, T0), "ok")
+	s.gold = 0
+	_rejected(s, "dock", 0, "under_construction")
+
+
 func test_under_construction_first_build_ignores_plot() -> void:
 	var s := _rich()
 	assert_eq(_build(s, "tavern", 2, T0), "ok")

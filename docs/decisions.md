@@ -4,6 +4,13 @@ Newest first. One entry per decision: date, decision, reason, who decided.
 
 Implementation choices of finished milestones (M0, M1 tasks) are in `decisions-archive.md`; search it when a detail is needed.
 
+## 2026-12-10 M5-T2b harbour state choices (orchestrator)
+- Plots are derived from building records (each building holds its plot) and are not saved as a separate array; one source of truth, so they can never disagree.
+- `max_level` compares `level + 1` with the max: a building upgrading to its max level returns `under_construction`, not `max_level` (error order in the spec puts `max_level` first, and the target is not yet reached).
+- `from_dict` rejects a save with no Dock and requires the default flag and sail to be owned; it accepts only whole-number floats (JSON), stricter than `SimDict`. Catalog checks for owned cosmetics wait for M5-T3.
+- `BuildCommand` uses its own `HarbourCommand` base (`type`, `now`), not the voyage `Command` (captain id, tick).
+Decided by: orchestrator.
+
 ## 2026-12-08 M5 starting numbers (orchestrator choices, for owner review)
 Spec: `docs/specs/m5.md`. All are start values; T6 (economy simulation) checks and may tune them. The costs were scaled by hand to the 5 to 8 h target and NOT run through a model in the spec round (the script tool was unavailable); T6 must prove them.
 - Harbour: 9 plots (7 building, 2 decoration), one of each building, Dock level 1 pre-built. 19 levels, 510 gold, 327 wood, 48 fish in total; builds 0 to 300 s, several at once. Start stock 20 gold, 10 wood, 0 fish.

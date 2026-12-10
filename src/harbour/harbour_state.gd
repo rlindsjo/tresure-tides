@@ -91,9 +91,10 @@ func to_dict() -> Dictionary:
 
 ## Null on any malformed or out-of-range field: resources outside
 ## 0..RESOURCE_MAX, an invalid building record (see HarbourBuilding.from_dict),
-## a key not matching its record id, two buildings on one plot,
+## a key not matching its record id, two buildings on one plot, no Dock,
 ## since > last_seen, negative last_seen or last_credited_serial, owned
-## cosmetics not unique strings, or a selected flag/sail not owned.
+## cosmetics not unique strings, the default flag or sail not owned, or a
+## selected flag/sail not owned.
 static func from_dict(d: Dictionary) -> HarbourState:
 	var s := HarbourState.new()
 	for key: String in ["gold", "wood", "fish"]:
@@ -129,7 +130,7 @@ static func _read_buildings(s: HarbourState, v: Variant) -> bool:
 			return false
 		used_plots[b.plot] = true
 		s.buildings[b.id] = b
-	return true
+	return s.buildings.has(BuildingData.DOCK)
 
 
 static func _read_cosmetics(s: HarbourState, d: Dictionary) -> bool:
@@ -143,6 +144,9 @@ static func _read_cosmetics(s: HarbourState, d: Dictionary) -> bool:
 		if not item is String or list.has(item):
 			return false
 		list.append(item)
+	# TODO(M5-T3): check owned cosmetics against the catalog
+	if not list.has(DEFAULT_FLAG) or not list.has(DEFAULT_SAIL):
+		return false
 	if not list.has(f) or not list.has(sl):
 		return false
 	s.owned_cosmetics = list
