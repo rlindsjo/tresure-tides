@@ -285,7 +285,8 @@ static func _load_catchup(s: VoyageState, d: Dictionary) -> bool:
 
 
 ## Parses the event (the key is required, null means none). The start tick must lie
-## inside the voyage, the phase must fit the tick and a fog bank cell must be on the map.
+## inside the voyage, the phase must fit the tick, a fog bank cell must be on the map,
+## lane ends inside it and the serpent's start, waypoint and position on sailable cells.
 static func _load_event(s: VoyageState, d: Dictionary) -> bool:
 	if not d.has("event"):
 		return false
@@ -298,6 +299,15 @@ static func _load_event(s: VoyageState, d: Dictionary) -> bool:
 		return false
 	if e.params.has("cell") and not s.map.is_sailable(e.params["cell"]):
 		return false
+	if e.kind == VoyageEvent.KIND_TAILWIND:
+		for lane: Dictionary in e.params["lanes"]:
+			if not s.map.in_bounds(lane["from"]) or not s.map.in_bounds(lane["to"]):
+				return false
+	if e.kind == VoyageEvent.KIND_SERPENT:
+		var pos: Vector2 = e.params["pos"]
+		if not s.map.is_sailable(e.params["start"]) or not s.map.is_sailable(e.params["waypoint"]) \
+				or not s.map.is_sailable(Vector2i(pos.floor())):
+			return false
 	match e.phase:
 		VoyageEvent.PHASE_PLANNED:
 			if s.tick > e.start_tick:
