@@ -78,7 +78,9 @@ func test_clock_backwards_passes_no_time_and_keeps_last_seen() -> void:
 	assert_eq(s.level_of("tavern"), 1)
 
 
-func test_parallel_builds_complete_in_ready_at_then_id_order() -> void:
+## Completion order (ready_at, then id) is not observable yet: it only matters
+## once production settles at ready_at (M5-T3), which will test the order.
+func test_parallel_builds_each_complete_at_their_own_ready_at() -> void:
 	var s := HarbourState.new_game()
 	_busy(s, "tavern", 1, 0, 100)
 	_busy(s, "shipyard", 2, 0, 50)
@@ -111,6 +113,17 @@ func test_first_build_of_producer_starts_production_at_ready_at() -> void:
 	assert_eq(f.level, 1)
 	assert_eq(f.since, 300)
 	assert_eq(f.stored, 0)
+
+
+func test_producer_upgrade_keeps_since_and_stored_at_completion() -> void:
+	var s := HarbourState.new_game()
+	s.last_seen = 100
+	var camp := _busy(s, "lumber_camp", 1, 1, 300)
+	camp.since = 70
+	camp.stored = 5
+	s.advance(300)
+	assert_eq(camp.level, 2)
+	assert_eq([camp.since, camp.stored], [70, 5])
 
 
 func test_round_trip_keeps_every_field() -> void:
@@ -212,6 +225,18 @@ func test_from_dict_rejects_bad_production_fields() -> void:
 	_rejects(["buildings", "lumber_camp", "since"], -1, "negative since")
 	_rejects(["buildings", "lumber_camp", "stored"], -1, "negative stored")
 	_rejects(["buildings", "fishery", "stored"], ERASE, "producer missing stored")
+	_rejects(["buildings", "lumber_camp", "since"], ERASE, "producer missing since")
+
+
+func test_from_dict_rejects_missing_or_fractional_building_fields() -> void:
+	for key: String in ["plot", "upgrade_to", "ready_at"]:
+		_rejects(["buildings", "lumber_camp", key], ERASE, "missing " + key)
+	_rejects(["buildings", "lumber_camp", "ready_at"], 1200.5, "fractional ready_at")
+	_rejects(["buildings", "lumber_camp", "stored"], 4.5, "fractional stored")
+
+
+func test_from_dict_rejects_state_without_dock() -> void:
+	_rejects(["buildings", "dock"], ERASE, "no dock")
 
 
 func test_from_dict_rejects_bad_cosmetics() -> void:
@@ -221,3 +246,9 @@ func test_from_dict_rejects_bad_cosmetics() -> void:
 	_rejects(["owned_cosmetics"], ["red_flag", "default_sail", 5], "owned item not a string")
 	_rejects(["owned_cosmetics"], ["red_flag", "default_sail", "red_flag"], "duplicate owned")
 	_rejects(["owned_cosmetics"], ERASE, "missing owned list")
+	_rejects(["owned_cosmetics"], ["red_flag", "default_sail"], "default flag not owned")
+	var no_default_sail: Array = ["red_flag", "default_flag", "blue_sail"]
+	var d: Dictionary = _rich_dict()
+	d["owned_cosmetics"] = no_default_sail
+	d["sail"] = "blue_sail"
+	assert_null(HarbourState.from_dict(d), "default sail not owned")
