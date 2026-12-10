@@ -66,6 +66,16 @@ const BOTTLE_JITTER_TICKS: int = 60  # plus or minus
 const BOTTLE_LIFETIME_TICKS: int = 1200  # 60 s
 const BOTTLE_MAX_ALIVE: int = 3
 const BOTTLE_DOCK_CLEAR_TILES: float = 6.0
+## M4 events (spec docs/specs/m4.md T4).
+const EVENT_MIN_FRACTION: float = 0.25
+const EVENT_MAX_FRACTION: float = 0.60
+const EVENT_NONE_WEIGHT: int = 1
+const EVENT_KIND_WEIGHT: int = 2
+const EVENT_DOCK_CLEAR_TILES: float = 8.0
+const FOG_BANK_TICKS: int = 600  # 30 s
+const FOG_BANK_RADIUS_TILES: float = 5.0
+const FOG_BANK_VISION: float = 2.5
+const REVEAL_EVENT_COUNT: int = 1
 const CATCHUP_MIN_GAP: int = 5
 const CATCHUP_MIN_TILES: float = 3.0
 const CATCHUP_MAX_TILES: float = 8.0
