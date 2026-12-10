@@ -101,7 +101,10 @@ static func build(state: VoyageState, captain_id_in: int,
 				"cargo": seen["cargo"].duplicate(), "gold": seen["gold"],
 				"map_piece": seen["map_piece"]})
 	for drop: DroppedCrate in state.dropped:
-		if Visibility.is_revealed(state, captain.id, Vector2i(drop.position.floor())):
+		# Revealed-tile rule as before; inside an active fog bank it must also be seen (M4 T4).
+		if Visibility.is_revealed(state, captain.id, Vector2i(drop.position.floor())) \
+				and (not FogBank.contains(state, drop.position)
+					or Visibility.can_see(state, captain.id, drop.position)):
 			o.dropped.append({"id": drop.id, "position": drop.position, "kind": drop.kind,
 				"expires_tick": drop.expires_tick})
 	for spot: TreasureSpot in state.treasure:

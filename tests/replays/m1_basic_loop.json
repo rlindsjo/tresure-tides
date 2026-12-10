@@ -423,7 +423,7 @@
 	],
 	"duration_seconds": 200.0,
 	"expected": {
-		"final_hash": "17c20f8937bdc0aef363dc85414b7c15c64392f08f9914ec847f947893c3fbdb",
+		"final_hash": "f24c6bf34f12fee02b844aed908acbf49ea92cf8f0a809066de72a66e7033b5c",
 		"results": [
 			{
 				"captain_id": 1,
@@ -1172,7 +1172,7 @@
 			}
 		]
 	},
-	"recorded_because": "M4 bottles and catch-up in hash",
+	"recorded_because": "M4 event plan in hash",
 	"recorded_with": {
 		"godot": "4.7.2"
 	},
