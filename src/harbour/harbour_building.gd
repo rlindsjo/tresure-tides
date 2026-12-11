@@ -21,6 +21,7 @@ func is_busy() -> bool:
 ## Finishes the running build: a producer's first build starts production at
 ## ready_at. Callers only call this when is_busy().
 func complete() -> void:
+	# TODO(M5-T3): settle production at ready_at with the old level first.
 	if level == 0 and BuildingData.is_producer(id):
 		since = ready_at
 		stored = 0
