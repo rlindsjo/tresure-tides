@@ -4,6 +4,8 @@ Newest first. One entry per decision: date, decision, reason, who decided.
 
 Implementation choices of finished milestones (M0, M1 tasks) are in `decisions-archive.md`; search it when a detail is needed.
 
+- 2026-12-11 (M5-T6, Claude): economy simulation is `tools/simulate.sh --economy` (code in `tools/economy_simulation.gd`; the spec's `simulate_economy.sh` name was dropped, spec updated). Spec model run unchanged; **no costs or rates were tuned**, the M5 starting numbers pass: base case full upgrade at 5.20 h after 17 sessions (window 5 to 8 h); rewards x1.2 4.78 h; rewards x0.8 6.75 h in 21 sessions; gaps x0.8 4.17 h; gaps x1.25 6.48 h; no visit found a producer at its 8 h cap. The base case sits near the 5 h floor, so faster rewards from the M3/M4 balance pass could undershoot: re-run after that pass. Tavern feeding is modelled as always feeding when fish allow. Why: the task asks for a check, and the numbers are inside the windows.
+
 ## 2026-12-11 M5-T4 harbour effects in the voyage (small choices)
 - Bonus shape lives in `src/sim/voyage_bonuses.gd` (`VoyageBonuses`: keys, defaults, validation, `normalised`, `scale`, per-captain lookups); `src/harbour` builds it (`HarbourEffects.bonuses`), so `src/sim` never reads `src/harbour`. Bonuses apply to the captain in slot 0 only; every other captain reads the defaults.
 - Recorded in `VoyageState.bonuses` and in replays (`Replay.bonuses`), each written to the dictionary only when not default, so states and replays without bonuses hash and serialise exactly as before (no replay re-recorded). `from_dict` accepts a missing key; a present key must be a full valid set (an empty dictionary is rejected). Replay `format_version` stays 2.
