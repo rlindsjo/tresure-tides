@@ -273,7 +273,8 @@ func test_turtle_guards_a_threatened_port_where_bully_and_explorer_do_not() -> v
 func test_turtle_banks_sooner_and_bully_later_with_the_same_cargo() -> void:
 	var d: Dictionary = _setup()
 	var obs: Observation = d["obs"]
-	obs.own_ships[0]["cargo"] = ["wood", "wood"]
+	# A full hold: below OptionScorer.BANK_MIN_LOAD, BANK is held back (M3-T19).
+	obs.own_ships[0]["cargo"] = ["wood", "wood", "wood"]
 	var scores: Dictionary = {}
 	for n: String in ["turtle", "bully"]:
 		for o: AiOption in _options(d, n):

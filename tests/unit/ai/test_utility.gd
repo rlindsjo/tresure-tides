@@ -369,3 +369,84 @@ func test_full_ship_gets_no_wreck_option_for_a_wreck_holding_only_items() -> voi
 		"cargo": ["fish", "fish"], "gold": 0, "map_piece": false})
 	for o: AiOption in (d["ai"] as AICaptain).build_options(_view(d), obs, {}):
 		assert_ne(o.kind, AiOption.Kind.WRECK)
+
+
+# --- minimum-load bank rule (M3-T19) ---
+
+func _bank_kinds(d: Dictionary) -> Array:
+	var out: Array = []
+	for o: AiOption in (d["ai"] as AICaptain).build_options(_view(d), d["obs"], {}):
+		out.append(o.kind)
+	return out
+
+
+## Ship at (10,1) with `items` fish and a crate at (12,1) to go for instead.
+func _loaded_with_a_crate_near(items: int) -> Dictionary:
+	var d: Dictionary = _setup()
+	var obs: Observation = d["obs"]
+	var cargo: Array = []
+	for i: int in items:
+		cargo.append("fish")
+	obs.own_ships[0]["cargo"] = cargo
+	obs.own_ships[0]["cell"] = Vector2i(10, 1)
+	obs.crates.append(_crate(1, Vector2i(12, 1)))
+	return d
+
+
+func test_bank_allowed_from_exactly_the_minimum_load() -> void:
+	var lots_of_time: float = 1000.0
+	assert_true(OptionScorer.bank_allowed(OptionScorer.BANK_MIN_LOAD, 10, 1.0, lots_of_time))
+	assert_false(OptionScorer.bank_allowed(OptionScorer.BANK_MIN_LOAD - 0.01, 10, 1.0,
+			lots_of_time))
+
+
+func test_bank_time_is_short_below_the_factor_times_the_trip_home() -> void:
+	# 10 tiles at 1 tile/s: a 10 s trip, short below BANK_TIME_SHORT_FACTOR trips.
+	var limit: float = 10.0 * OptionScorer.BANK_TIME_SHORT_FACTOR
+	assert_false(OptionScorer.bank_time_short(10, 1.0, limit))
+	assert_true(OptionScorer.bank_time_short(10, 1.0, limit - 0.01))
+	assert_true(OptionScorer.bank_allowed(1.0, 10, 1.0, limit - 0.01))
+	assert_false(OptionScorer.bank_allowed(1.0, 10, 1.0, limit))
+
+
+func test_light_load_is_not_banked_while_there_is_something_else_to_do() -> void:
+	var d: Dictionary = _loaded_with_a_crate_near(2)
+	assert_false(_bank_kinds(d).has(AiOption.Kind.BANK))
+	assert_eq(_choose(d).kind, AiOption.Kind.CRATE)
+
+
+func test_minimum_load_is_banked() -> void:
+	var d: Dictionary = _loaded_with_a_crate_near(2)
+	(d["obs"] as Observation).own_ships[0]["purse"] = 1  # 2 items + 1 gold = 3
+	assert_true(_bank_kinds(d).has(AiOption.Kind.BANK))
+
+
+func test_light_load_is_banked_when_time_is_short() -> void:
+	var d: Dictionary = _loaded_with_a_crate_near(1)
+	var obs: Observation = d["obs"]
+	obs.own_ships[0]["cell"] = Vector2i(25, 1)
+	obs.crates[0]["landing"] = Vector2i(27, 1)
+	var speed: float = obs.own_ships[0]["speed"]
+	# 25 tiles home: short below 3 trips, forced only below 1 trip plus 10 s.
+	var trip_s: float = 25.0 / speed
+	var short_ticks: int = int(trip_s * OptionScorer.BANK_TIME_SHORT_FACTOR
+			* SimConstants.TICKS_PER_SECOND)
+	obs.tick = obs.duration_ticks - short_ticks - 20  # 1 s more than 3 trips
+	assert_false(_bank_kinds(d).has(AiOption.Kind.BANK), "time is not short yet")
+	obs.tick = obs.duration_ticks - short_ticks + 20  # 1 s less
+	assert_false(OptionScorer.forced_bank(25, speed,
+			float(short_ticks - 20) / SimConstants.TICKS_PER_SECOND), "not forced yet")
+	assert_true(_bank_kinds(d).has(AiOption.Kind.BANK))
+
+
+func test_light_load_with_nothing_else_to_do_is_banked_not_left_idling() -> void:
+	var d: Dictionary = _loaded_with_a_crate_near(1)
+	(d["obs"] as Observation).crates.clear()
+	assert_eq(_choose(d).kind, AiOption.Kind.BANK)
+
+
+func test_ship_on_the_home_dock_keeps_banking_a_light_load() -> void:
+	var d: Dictionary = _loaded_with_a_crate_near(1)
+	var obs: Observation = d["obs"]
+	obs.own_ships[0]["cell"] = obs.home_dock
+	assert_true(_bank_kinds(d).has(AiOption.Kind.BANK), "it is already unloading")
