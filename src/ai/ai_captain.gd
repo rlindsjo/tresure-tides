@@ -15,6 +15,9 @@ extends RefCounted
 ## home in time always banks.
 
 const DECISION_TICKS: int = 10
+## A target's (merchant or rival ship) velocity is estimated only from sightings at most this many
+## ticks apart (two decisions). Start value, decisions.md (M3-T19).
+const VELOCITY_MAX_GAP_TICKS: int = 2 * DECISION_TICKS
 
 var captain_id: int = -1
 var rng: SeededRandom
@@ -35,6 +38,11 @@ var _path: AiPath
 var _options: Dictionary = {}
 ## ship id -> tick the option was decided.
 var _decided_at: Dictionary = {}
+## M3-T19 aim lead: "merchant:id" / "ship:id" -> {position, tick} seen on the
+## last decision and -> estimated velocity (tiles/s); own ship id -> lead last sent.
+var _seen: Dictionary = {}
+var _velocity: Dictionary = {}
+var _lead_sent: Dictionary = {}
 
 
 func _init(captain_id_in: int, slot: int, sim_seed: int, path: AiPath) -> void:
@@ -67,6 +75,7 @@ func think(tick: int, observation: Observation) -> Array[Command]:
 	var out: Array[Command] = []
 	if observation == null or not is_decision_tick(tick):
 		return out
+	_track_targets(tick, observation)
 	var buyer_id: int = FleetPlanner.buyer(observation, weights)
 	var reserved: Dictionary = {}
 	for view: Dictionary in observation.own_ships:
@@ -192,8 +201,47 @@ func _combat_commands(tick: int, view: Dictionary, option: AiOption, observation
 	var there: bool = view["stopped"] and view["cell"] == option.cell
 	if resail and not there:
 		out.append(_sail(tick, view["id"], option.cell))
-	if CombatOptions.should_target(view, option, observation):
-		out.append(_target(tick, view["id"], option.aim_kind, option.aim_id))
+	if not CombatOptions.in_target_range(view, option, observation):
+		return
+	var lead: Vector2 = aim_lead(view, option)
+	var drifted: bool = lead.distance_to(_lead_sent.get(view["id"], Vector2.ZERO)) \
+			> CombatOptions.LEAD_RESEND_TILES
+	if not CombatOptions.aims_at(view, option) or drifted:
+		out.append(_target(tick, view["id"], option.aim_kind, option.aim_id, lead))
+		_lead_sent[view["id"]] = lead
+
+
+## Aim lead for the option's target (merchant or rival ship) from its estimated
+## velocity; zero for a target seen only once.
+func aim_lead(view: Dictionary, option: AiOption) -> Vector2:
+	var key: String = option.aim_kind + ":" + str(option.aim_id)
+	return CombatOptions.lead_offset(view["position"], option.aim_position,
+			_velocity.get(key, Vector2.ZERO))
+
+
+## Updates sightings and velocities of merchants and rival ships ("merchant:id",
+## "ship:id") from this decision's observation. Only those in sight now are kept.
+func _track_targets(tick: int, observation: Observation) -> void:
+	var seen: Dictionary = {}
+	var velocity: Dictionary = {}
+	for m: Dictionary in observation.merchants:
+		_track_one(TargetCommand.KIND_MERCHANT + ":" + str(m["id"]), m["position"], tick,
+				seen, velocity)
+	for r: Dictionary in observation.other_ships:
+		_track_one(TargetCommand.KIND_SHIP + ":" + str(r["id"]), r["position"], tick,
+				seen, velocity)
+	_seen = seen
+	_velocity = velocity
+
+
+func _track_one(key: String, position: Vector2, tick: int, seen: Dictionary,
+		velocity: Dictionary) -> void:
+	seen[key] = {"position": position, "tick": tick}
+	var before: Dictionary = _seen.get(key, {})
+	var gap: int = tick - int(before.get("tick", tick))
+	if gap > 0 and gap <= VELOCITY_MAX_GAP_TICKS:
+		velocity[key] = (position - (before["position"] as Vector2)) \
+				/ (float(gap) / float(SimConstants.TICKS_PER_SECOND))
 
 
 ## The best option for one ship, or IDLE. `taken` holds target keys already
@@ -209,8 +257,12 @@ func choose(view: Dictionary, observation: Observation, taken: Dictionary) -> Ai
 	return best
 
 
-## Every present, reachable target as a scored option (unsorted), plus BANK when
-## the ship carries something. A carrying ship that must head home gets only BANK.
+## Every present, reachable target as a scored option (unsorted), plus BANK and
+## BUY_SHIP when they apply. A carrying ship that must head home gets only BANK.
+## M3-T19: a non-forced BANK needs a minimum load or short time (see
+## OptionScorer.bank_allowed), unless the ship is on the home dock or has no
+## other option. While the captain saves for a ship (FleetPlanner.wants_ship)
+## the purse is not banked.
 func build_options(view: Dictionary, observation: Observation, taken: Dictionary) -> Array[AiOption]:
 	var out: Array[AiOption] = []
 	var cell: Vector2i = view["cell"]
@@ -227,15 +279,28 @@ func build_options(view: Dictionary, observation: Observation, taken: Dictionary
 	# The expansion bonus only helps while another ship could still be bought.
 	var wants_harbour: bool = observation.own_ships.size() < FleetRules.MAX_SHIPS \
 			and not FleetPlanner.holds_harbour(observation)
+	var saving: bool = FleetPlanner.wants_ship(observation, weights)
+	var extra: Dictionary = {"carried_value": carried, "cargo_fill": fill,
+		"time_left_s": time_left_s, "total_s": total_s, "forced": false}
 
+	var bank: AiOption = null
+	var bank_now: bool = false  # false: BANK only if nothing else is offered
 	if carrying and home_steps >= 0:
-		var forced: bool = OptionScorer.forced_bank(home_steps, speed, time_left_s)
-		var bank: AiOption = _scored(AiOption.Kind.BANK, observation.home_dock, -1, view,
-				carried, home_steps, observation, {"carried_value": carried, "cargo_fill": fill,
-				"time_left_s": time_left_s, "total_s": total_s, "forced": forced})
-		out.append(bank)
-		if forced:
-			return [bank] as Array[AiOption]
+		if OptionScorer.forced_bank(home_steps, speed, time_left_s):
+			var forced_extra: Dictionary = extra.duplicate()
+			forced_extra["forced"] = true
+			return [_scored(AiOption.Kind.BANK, observation.home_dock, -1, view, carried,
+					home_steps, observation, forced_extra)] as Array[AiOption]
+		var to_bank: float = bank_load(view, saving)
+		if to_bank > 0.0:
+			bank = _scored(AiOption.Kind.BANK, observation.home_dock, -1, view, to_bank,
+					home_steps, observation, extra)
+			# On the home dock it is already unloading: let it finish.
+			bank_now = home_steps == 0 \
+					or OptionScorer.bank_allowed(to_bank, home_steps, speed, time_left_s)
+	var buy: AiOption = _buy_option(view, observation, taken, saving, extra)
+	if buy != null:
+		out.append(buy)
 
 	var targets: Array[Dictionary] = []  # {kind, id, cell, value}
 	for crate: Dictionary in observation.crates:
@@ -279,9 +344,7 @@ func build_options(view: Dictionary, observation: Observation, taken: Dictionary
 			if back >= 0 and OptionScorer.forced_bank(steps + back, speed,
 					time_left_s - t["work_s"]):
 				continue
-		out.append(_scored(t["kind"], t["cell"], t["id"], view, value, steps, observation,
-				{"carried_value": carried, "cargo_fill": fill, "time_left_s": time_left_s,
-				"total_s": total_s, "forced": false}))
+		out.append(_scored(t["kind"], t["cell"], t["id"], view, value, steps, observation, extra))
 	var explore_weight: float = Personality.weight(weights, "explore")
 	for f: Dictionary in observation.frontier:
 		var key := AiOption.make(AiOption.Kind.EXPLORE, f["cell"], -1, view["id"])
@@ -294,15 +357,45 @@ func build_options(view: Dictionary, observation: Observation, taken: Dictionary
 			continue
 		out.append(_scored(AiOption.Kind.EXPLORE, f["cell"], -1, view,
 				float(f["new_cells"]) / OptionScorer.EXPLORE_CELLS_PER_GOLD * explore_weight,
-				steps, observation, {"carried_value": carried, "cargo_fill": fill,
-				"time_left_s": time_left_s, "total_s": total_s, "forced": false}))
+				steps, observation, extra))
 	for option: AiOption in CombatOptions.candidates(view, observation, weights, _path, taken):
-		_score_combat(option, view, observation, {"carried_value": carried,
-			"cargo_fill": fill, "time_left_s": time_left_s, "total_s": total_s, "forced": false})
+		_score_combat(option, view, observation, extra)
 		# A fight that does not pay (value after risk) is not worth a trip.
 		if option.score > 0.0:
 			out.append(option)
+	# A loaded ship with nothing else to do heads home rather than idling.
+	if bank != null and (bank_now or out.is_empty()):
+		out.append(bank)
 	return out
+
+
+## Gold-equivalent a BANK would unload: the cargo, plus the purse unless the
+## captain is saving it for a ship.
+static func bank_load(view: Dictionary, saving: bool) -> float:
+	var value: float = float((view["cargo"] as Array).size()) * OptionScorer.ITEM_VALUE
+	if not saving:
+		value += float(view["purse"])
+	return value
+
+
+## BUY_SHIP (M3-T19): a ship carrying the price sails to the nearest held
+## harbour dock (ties: claim order) while the captain saves for a ship. Only
+## one ship per captain goes (target key "buy"). Null when it does not apply.
+func _buy_option(view: Dictionary, observation: Observation, taken: Dictionary,
+		saving: bool, extra: Dictionary) -> AiOption:
+	if not saving or view["purse"] < FleetRules.SHIP_PRICE or taken.has("buy"):
+		return null
+	var best: Dictionary = {}
+	var best_steps: int = -1
+	for entry: Dictionary in FleetPlanner.buy_docks(observation):
+		var steps: int = _path.length(view["cell"], entry["dock"])
+		if steps >= 0 and (best_steps < 0 or steps < best_steps):
+			best = entry
+			best_steps = steps
+	if best.is_empty():
+		return null
+	return _scored(AiOption.Kind.BUY_SHIP, best["dock"], best["island_id"], view,
+			FleetPlanner.ship_value(weights), best_steps, observation, extra)
 
 
 func _scored(kind: int, cell: Vector2i, target_id: int, view: Dictionary, value: float,
@@ -374,15 +467,20 @@ func _sail(tick: int, ship_id: int, target: Vector2i) -> SailToCommand:
 	return c
 
 
-func _target(tick: int, ship_id: int, kind: String, target_id: int) -> TargetCommand:
+## Aims at the target plus `lead` plus the level's aim error, kept within the
+## sim's offset limit.
+func _target(tick: int, ship_id: int, kind: String, target_id: int,
+		lead: Vector2 = Vector2.ZERO) -> TargetCommand:
 	var c := TargetCommand.new()
 	c.captain_id = captain_id
 	c.ship_id = ship_id
 	c.tick = tick
 	c.target_kind = kind
 	c.target_id = target_id
+	var offset: Vector2 = lead
 	if _level["aim_error"] > 0.0:
-		c.aim_offset = Difficulty.aim_offset(rng, _level["aim_error"])
+		offset += Difficulty.aim_offset(rng, _level["aim_error"])
+	c.aim_offset = offset.limit_length(CombatOptions.MAX_AIM_TILES)
 	return c
 
 

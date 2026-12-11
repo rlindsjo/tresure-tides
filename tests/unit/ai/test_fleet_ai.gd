@@ -237,6 +237,143 @@ func test_expansion_weights_cover_the_five_personalities() -> void:
 	assert_gt(Personality.by_name("trader")["expansion"], Personality.by_name("bully")["expansion"])
 
 
+# --- BUY_SHIP option and saving the purse (M3-T19) ---
+
+## One ship at sea (cell (15,1)) carrying `purse`, a held harbour at HARBOUR_DOCK.
+func _saver(purse: int = FleetRules.SHIP_PRICE, fleet: int = 1) -> Dictionary:
+	var d: Dictionary = _setup()
+	var obs: Observation = d["obs"]
+	_fleet(obs, fleet, Vector2i(15, 1))
+	obs.own_ships[0]["purse"] = purse
+	_harbour_claim(obs)
+	return d
+
+
+func _kinds(d: Dictionary, ship_index: int = 0, taken: Dictionary = {}) -> Array:
+	var obs: Observation = d["obs"]
+	var out: Array = []
+	for o: AiOption in (d["ai"] as AICaptain).build_options(obs.own_ships[ship_index], obs, taken):
+		out.append(o.kind)
+	return out
+
+
+func _buy_of(d: Dictionary) -> AiOption:
+	var obs: Observation = d["obs"]
+	for o: AiOption in (d["ai"] as AICaptain).build_options(obs.own_ships[0], obs, {}):
+		if o.kind == AiOption.Kind.BUY_SHIP:
+			return o
+	return null
+
+
+func test_ship_carrying_the_price_sails_to_the_held_harbour_to_buy() -> void:
+	var d: Dictionary = _saver()
+	var best: AiOption = (d["ai"] as AICaptain).choose(
+			(d["obs"] as Observation).own_ships[0], d["obs"], {})
+	assert_eq(best.kind, AiOption.Kind.BUY_SHIP)
+	assert_eq(best.cell, HARBOUR_DOCK)
+	assert_eq(best.target_id, 1)
+	assert_almost_eq(best.value, FleetPlanner.SHIP_VALUE, 0.0001)
+	var cmds: Array[Command] = _think(d)
+	assert_eq(cmds.size(), 1)
+	assert_true(cmds[0] is SailToCommand)
+	assert_eq((cmds[0] as SailToCommand).target, HARBOUR_DOCK)
+
+
+func test_buy_option_beats_banking_a_full_hold() -> void:
+	var d: Dictionary = _saver()
+	(d["obs"] as Observation).own_ships[0]["cargo"] = ["fish", "fish", "fish"]
+	assert_true(_kinds(d).has(AiOption.Kind.BANK))
+	var best: AiOption = (d["ai"] as AICaptain).choose(
+			(d["obs"] as Observation).own_ships[0], d["obs"], {})
+	assert_eq(best.kind, AiOption.Kind.BUY_SHIP)
+
+
+func test_buy_option_value_scales_with_the_expansion_weight() -> void:
+	var d: Dictionary = _saver()
+	(d["ai"] as AICaptain).weights = {"expansion": 1.5}
+	assert_almost_eq(_buy_of(d).value, FleetPlanner.SHIP_VALUE * 1.5, 0.0001)
+
+
+func test_no_buy_option_one_gold_below_the_price() -> void:
+	assert_not_null(_buy_of(_saver(FleetRules.SHIP_PRICE)))
+	assert_null(_buy_of(_saver(FleetRules.SHIP_PRICE - 1)))
+
+
+func test_no_buy_option_without_a_held_harbour() -> void:
+	var d: Dictionary = _saver()
+	(d["obs"] as Observation).claims[0]["owner"] = -1
+	assert_null(_buy_of(d))
+
+
+func test_no_buy_option_for_a_harbour_on_the_home_dock() -> void:
+	var d: Dictionary = _saver()
+	var obs: Observation = d["obs"]
+	obs.claims.clear()
+	_harbour_claim(obs, 1, -2, obs.home_dock)
+	assert_null(_buy_of(d))
+
+
+func test_no_buy_option_when_the_fleet_is_full() -> void:
+	assert_not_null(_buy_of(_saver(10, 2)))
+	assert_null(_buy_of(_saver(10, 3)))
+
+
+func test_no_buy_option_when_the_urge_is_below_the_threshold() -> void:
+	var d: Dictionary = _saver()
+	(d["ai"] as AICaptain).weights = {"expansion": 0.37}  # urge 0.247 at the start
+	assert_null(_buy_of(d))
+	(d["ai"] as AICaptain).weights = {"expansion": 0.38}  # urge 0.253
+	assert_not_null(_buy_of(d))
+
+
+func test_only_one_ship_heads_out_to_buy() -> void:
+	var d: Dictionary = _saver(10, 2)
+	var obs: Observation = d["obs"]
+	obs.own_ships[1]["purse"] = 10
+	var buying: int = 0
+	for c: Command in _think(d):
+		if c is SailToCommand and (c as SailToCommand).target == HARBOUR_DOCK:
+			buying += 1
+	assert_eq(buying, 1)
+	assert_false(_kinds(d, 0, {"buy": true}).has(AiOption.Kind.BUY_SHIP),
+			"a sibling already heads out to buy")
+
+
+func test_buy_ship_is_not_a_combat_option() -> void:
+	assert_false(AiOption.make(AiOption.Kind.BUY_SHIP, Vector2i.ZERO).is_combat())
+	assert_true(AiOption.make(AiOption.Kind.RAID_MERCHANT, Vector2i.ZERO).is_combat())
+	assert_eq(AiOption.make(AiOption.Kind.BUY_SHIP, Vector2i.ZERO, 1).target_key(), "buy")
+
+
+func test_purse_is_not_banked_while_saving_for_a_ship() -> void:
+	var d: Dictionary = _saver(5)
+	assert_false(_kinds(d).has(AiOption.Kind.BANK), "saving: the purse stays on board")
+	(d["obs"] as Observation).claims[0]["owner"] = -1  # nothing to buy: bank it
+	assert_true(_kinds(d).has(AiOption.Kind.BANK))
+
+
+func test_saving_ship_on_the_home_dock_leaves_once_its_cargo_is_unloaded() -> void:
+	var d: Dictionary = _saver(5)
+	var obs: Observation = d["obs"]
+	obs.own_ships[0]["cell"] = obs.home_dock
+	obs.crates.append(_crate(1, Vector2i(8, 1)))
+	obs.own_ships[0]["cargo"] = ["fish"]
+	assert_true(_kinds(d).has(AiOption.Kind.BANK), "still unloading cargo")
+	obs.own_ships[0]["cargo"] = []
+	assert_false(_kinds(d).has(AiOption.Kind.BANK))
+	var cmds: Array[Command] = _think(d)
+	assert_eq(cmds.size(), 1)
+	assert_true(cmds[0] is SailToCommand, "sails off before the purse is unloaded")
+
+
+func test_forced_bank_still_takes_a_saved_purse_home() -> void:
+	var d: Dictionary = _saver(5)
+	var obs: Observation = d["obs"]
+	obs.tick = obs.duration_ticks - 20 * 12  # 12 s left: 15 tiles plus 10 s does not fit
+	var kinds: Array = _kinds(d)
+	assert_eq(kinds, [AiOption.Kind.BANK])
+
+
 # --- claim bonus ---
 
 func _claim_option_value(obs: Observation, d: Dictionary) -> float:

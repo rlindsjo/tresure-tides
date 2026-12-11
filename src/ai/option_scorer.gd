@@ -26,6 +26,12 @@ const RISK_FULL_RIVALS: int = 3
 ## Spare seconds kept when deciding that a ship must head home.
 const FORCED_BANK_MARGIN_S: float = 10.0
 const FORCED_BANK_SCORE: float = 1000.0
+## A ship heads home to bank (when not forced) only with at least this load in
+## gold-equivalents (a full sloop hold). Start value, decisions.md (M3-T19).
+const BANK_MIN_LOAD: float = 3.0
+## ... or when the time left is below this many trips home. Start value,
+## decisions.md (M3-T19).
+const BANK_TIME_SHORT_FACTOR: float = 3.0
 ## An island pays this many gold every this many seconds (IncomeSystem).
 const INCOME_GOLD: float = float(IncomeSystem.GOLD_PER_PERIOD)
 const INCOME_PERIOD_S: float = float(IncomeSystem.PERIOD_TICKS) / float(SimConstants.TICKS_PER_SECOND)
@@ -70,6 +76,18 @@ static func bank_urgency_term(cargo_fill: float, time_left_s: float, total_s: fl
 ## True if sailing `path_tiles` home at `speed` plus the margin exceeds the time left.
 static func forced_bank(path_tiles: float, speed: float, time_left_s: float) -> bool:
 	return path_tiles / maxf(speed, 0.01) + FORCED_BANK_MARGIN_S > time_left_s
+
+
+## True if a non-forced BANK may be offered (M3-T19): the ship carries at
+## least BANK_MIN_LOAD, or time is short (bank_time_short). AICaptain also
+## offers it on the home dock and when the ship has nothing else to do.
+static func bank_allowed(carried_load: float, home_steps: int, speed: float, time_left_s: float) -> bool:
+	return carried_load >= BANK_MIN_LOAD or bank_time_short(home_steps, speed, time_left_s)
+
+
+## True when the time left is below BANK_TIME_SHORT_FACTOR trips home.
+static func bank_time_short(home_steps: int, speed: float, time_left_s: float) -> bool:
+	return float(home_steps) / maxf(speed, 0.01) * BANK_TIME_SHORT_FACTOR > time_left_s
 
 
 ## Risk 0..1 from the number of rivals near the target.

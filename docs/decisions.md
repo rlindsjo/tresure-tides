@@ -4,6 +4,14 @@ Newest first. One entry per decision: date, decision, reason, who decided.
 
 Implementation choices of finished milestones (M0, M1 tasks) are in `decisions-archive.md`; search it when a detail is needed.
 
+## 2026-12-11 M3-T19 AI banking, buying and raiding (start values)
+AI behaviour only; no sim rule or SimConstants value changed. Found: purses never reached the 10-gold ship price (wreck gold 1 to 3, treasure 5, and every bank empties the purse), so no AI ever bought; ships banked any load; merchants with cargo were rarely seen outside home zones, and balls aim at a merchant's position at fire time, so a moving merchant (2.5 tiles/s) is missed beyond about 3 tiles.
+- Banking: a non-forced BANK needs `OptionScorer.BANK_MIN_LOAD` = 3.0 gold-equivalents (a full sloop) or time left below `BANK_TIME_SHORT_FACTOR` = 3 trips home; it is still offered on the home dock (finish unloading) and when the ship has no other option. Forced bank unchanged.
+- Buying: while `FleetPlanner.wants_ship` (fleet below the limit, buy urge above the threshold, a held harbour other than home) the purse is not banked (the ship sails off after its cargo is unloaded), and a ship carrying the price gets a `BUY_SHIP` option to the nearest such dock, value `FleetPlanner.SHIP_VALUE` = 20 times the expansion weight; target key "buy" sends one ship per captain.
+- Raids: a raid that pays after the port-safety cost is worth `CombatOptions.RAID_NEAR_FACTOR` = 2 times as much within `RAID_NEAR_TILES` = 10 tiles (never makes a non-paying raid worth doing, so trader and turtle choices stay); a full ship does not raid. The AI aims ahead of moving merchants and rival ships (velocity from sightings at most `AICaptain.VELOCITY_MAX_GAP_TICKS` = 20 ticks apart, times ball flight time) and re-aims when the lead moves more than `LEAD_RESEND_TILES` = 0.25.
+- `tests/replays/m3_ai_voyage.json` re-recorded for this AI change (values were 44/113/150/149, now 44/69/119/162).
+Decided by: implementer (M3-T19), review pending.
+
 ## 2026-12-08 M5 starting numbers (orchestrator choices, for owner review)
 Spec: `docs/specs/m5.md`. All are start values; T6 (economy simulation) checks and may tune them. The costs were scaled by hand to the 5 to 8 h target and NOT run through a model in the spec round (the script tool was unavailable); T6 must prove them.
 - Harbour: 9 plots (7 building, 2 decoration), one of each building, Dock level 1 pre-built. 19 levels, 510 gold, 327 wood, 48 fish in total; builds 0 to 300 s, several at once. Start stock 20 gold, 10 wood, 0 fish.
