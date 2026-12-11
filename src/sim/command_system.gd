@@ -56,7 +56,8 @@ func _apply(state: VoyageState, cmd: Command, events: Array[GameEvent]) -> void:
 		if target_reason != "":
 			_reject(state, cmd, target_reason, events)
 	elif cmd is BuyShipCommand:
-		var reason: String = ShipPurchase.buy(state, ship, events)
+		var reason: String = ShipPurchase.buy(state, ship, events,
+			(cmd as BuyShipCommand).ship_class)
 		if reason != "":
 			_reject(state, cmd, reason, events)
 	else:
