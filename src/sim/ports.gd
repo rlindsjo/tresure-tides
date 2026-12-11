@@ -29,9 +29,9 @@ static func island_key(island_id: int) -> String:
 	return ISLAND_PREFIX + str(island_id)
 
 
-## Dock level of a captain's ports. Comes from the voyage setup in M5; 1 until then.
-static func dock_level(_state: VoyageState, _captain_id: int) -> int:
-	return 1
+## Dock level of a captain's ports (1..3); see VoyageBonuses.dock_level.
+static func dock_level(state: VoyageState, captain_id: int) -> int:
+	return VoyageBonuses.dock_level(state, captain_id)
 
 
 ## Every current port, sorted by key (string compare).
