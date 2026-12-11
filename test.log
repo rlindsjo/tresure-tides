@@ -18,7 +18,7 @@ Layer check passed
 == script parse check (tools/check_scripts.gd)
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
-Checked 154 scripts, 0 failed
+Checked 190 scripts, 0 failed
 == GUT unit tests
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
@@ -27,6 +27,42 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 Godot version:  4.7.2
 GUT version:  9.7.1
 [4m
+
+res://tests/presentation/harbour/test_harbour_layout.gd
+[0m* test_every_plot_is_inside_the_design_space
+* test_plot_rects_do_not_overlap
+* test_plot_centres_lie_on_the_island
+* test_plot_at_finds_each_plot_by_its_centre_and_misses_the_sea
+* test_label_shows_the_level_and_the_target_while_building
+* test_storeys_is_zero_for_first_construction_and_capped_at_three
+* test_counter_lines_list_gold_wood_fish
+* test_every_building_id_has_a_name
+* test_view_draws_a_full_state_without_changing_it
+    [DEPRECATED]:  wait_frames has been replaced with wait_physics_frames which is counted in _physics_process.  wait_process_frames has also been added which is counted in _process.
+* test_view_without_state_draws_nothing_and_does_not_crash
+    [DEPRECATED]:  wait_frames has been replaced with wait_physics_frames which is counted in _physics_process.  wait_process_frames has also been added which is counted in _process.
+[1m10/10 passed.
+[0m[4m
+
+res://tests/presentation/harbour/test_harbour_panel_state.gd
+[0m* test_decor_plot_and_bad_plot
+* test_empty_plot_lists_every_unbuilt_building_with_cost_and_time
+* test_built_options_disappear
+* test_idle_building_offers_next_level
+* test_unaffordable_upgrade_is_flagged
+* test_max_level_has_no_next
+* test_busy_building_shows_progress_and_time_left
+* test_progress_clamps_when_overdue_and_clock_behind_uses_last_seen
+* test_first_construction_shows_under_construction
+* test_collect_info_projects_without_changing_the_building
+* test_collect_info_nothing_yet_and_non_producer
+* test_collect_info_capped_at_storage
+* test_panel_cost_is_what_build_takes
+* test_every_building_level_has_effect_text
+* test_duration_text
+* test_cost_text_and_error_text
+[1m16/16 passed.
+[0m[4m
 
 res://tests/presentation/input/test_gesture_tracker.gd
 [0m* test_quick_press_and_release_is_a_tap
@@ -134,18 +170,8 @@ res://tests/presentation/test_start_panel.gd
 
 res://tests/presentation/test_voyage_smoke.gd
 [0m* test_full_replay_through_the_view_matches_the_expected_hash_and_results
-[31m    [Failed]:  [0m["ba6aae4f6013cc0cad9d82e827b7cae98d5289b65fcc1f4b33bbfaddb8c7235c"] expected to equal ["81443233333c0b57ea132d3d6b816f786bf2d94e100544c028074fa5ffc8097c"]:  
-      at line 28
-[31m    [Failed]:  [0m[35] expected to equal [30]:  
-      at line 35
-[31m    [Failed]:  [0m[1] expected to equal [2]:  
-      at line 36
-[31m    [Failed]:  [0m[34] expected to equal [39]:  
-      at line 35
-[31m    [Failed]:  [0m[2] expected to equal [1]:  
-      at line 36
 * test_hud_shows_zero_time_and_the_ranking_matches_the_places_at_the_end
-[1m1/2 passed.
+[1m2/2 passed.
 [0m[4m
 
 res://tests/presentation/ui/test_buy_button_state.gd
@@ -287,6 +313,20 @@ res://tests/presentation/ui/test_toast_planner.gd
 * test_a_rivals_ship_bought_gives_no_toast
 * test_buy_rejections_have_readable_texts
 [1m20/20 passed.
+[0m[4m
+
+res://tests/presentation/voyage/test_ambience_motion.gd
+[0m* test_hash01_is_stable_and_in_range
+* test_hash01_differs_by_input
+* test_cloud_center_is_deterministic
+* test_cloud_drifts_slowly_over_time
+* test_cloud_stays_inside_wrapped_area
+* test_gull_stays_within_orbit_of_anchor
+* test_gull_flap_in_range
+* test_shimmer_alpha_in_unit_range_and_pulses
+* test_pick_points_is_capped_and_deterministic
+* test_pick_points_handles_empty_and_small_input
+[1m10/10 passed.
 [0m[4m
 
 res://tests/presentation/voyage/test_battle_effects.gd
@@ -450,10 +490,10 @@ res://tests/presentation/voyage/test_ship_view.gd
 * test_rival_visibility_toggles_as_it_moves_in_and_out_of_range
 * test_a_shown_ship_is_placed_at_its_position_in_pixels
 * test_no_action_means_no_progress
-* test_salvage_and_dig_progress_over_the_work_ticks
-* test_claim_and_bank_progress_use_their_own_lengths
+* test_progress_is_ticks_over_the_ships_own_total
 * test_progress_is_clamped_to_one
 * test_progress_fraction_reads_the_ships_action
+* test_progress_fraction_follows_a_bonus_shortened_total
 * test_heading_zero_points_the_bow_along_plus_x
 * test_the_first_frame_snaps_to_the_heading
 * test_ease_heading_approaches_the_target_without_overshoot
@@ -554,6 +594,27 @@ res://tests/presentation/voyage/test_voyage_view.gd
 [1m4/4 passed.
 [0m[4m
 
+res://tests/unit/ai/test_ai_bottles.gd
+[0m* test_observation_shows_a_bottle_in_sight_and_hides_one_out_of_sight
+* test_observation_lists_bottles_in_sight_by_id
+* test_bottle_inside_a_fog_bank_beyond_bank_vision_is_hidden
+* test_observation_exposes_the_active_fog_bank_only
+* test_observation_reports_whether_the_captain_trails
+* test_trailing_captain_sails_to_a_bottle_in_sight
+* test_captain_not_trailing_ignores_a_bottle_in_sight
+* test_trailing_captain_ignores_a_bottle_out_of_sight
+* test_bottle_that_expires_before_arrival_is_skipped
+* test_two_ships_do_not_chase_the_same_bottle
+* test_two_bottles_go_to_two_ships
+* test_bottle_under_an_own_ship_with_nothing_to_reveal_is_skipped
+* test_trailing_ship_collects_the_bottle_and_then_scores_the_revealed_spot
+* test_bottle_with_no_time_left_to_bank_is_skipped
+* test_bottle_held_by_a_drenched_ship_is_not_taken_by_its_sibling
+* test_ship_that_found_a_dead_bottle_goes_on_to_its_known_treasure
+* test_dead_bottle_is_forgotten_after_it_expires
+[1m17/17 passed.
+[0m[4m
+
 res://tests/unit/ai/test_ai_captain.gd
 [0m* test_observation_hides_a_rival_ship_out_of_sight_and_shows_it_in_range
 * test_observation_omits_crates_and_wrecks_on_unrevealed_cells
@@ -580,6 +641,18 @@ res://tests/unit/ai/test_ai_captain.gd
 * test_drenched_ship_gets_no_command
 * test_ai_sources_do_not_reference_presentation
 [1m24/24 passed.
+[0m[4m
+
+res://tests/unit/ai/test_ai_events.gd
+[0m* test_ship_keeps_course_to_a_crate_hidden_by_the_fog_bank
+* test_trailing_ship_keeps_course_to_a_bottle_hidden_by_the_fog_bank
+* test_kept_bottle_is_dropped_once_the_ship_is_close_and_it_is_gone
+* test_kept_bottle_needs_an_active_bank_a_chosen_option_and_time_left
+* test_bottle_hidden_without_a_fog_bank_is_dropped
+* test_spot_revealed_by_the_event_is_scored_on_the_next_decision
+* test_ai_voyage_with_bottles_and_a_fog_bank_is_deterministic
+* test_trailing_ai_chooses_a_bottle_and_scores_the_event_spot_in_a_voyage
+[1m8/8 passed.
 [0m[4m
 
 res://tests/unit/ai/test_combat_options.gd
@@ -623,7 +696,23 @@ res://tests/unit/ai/test_combat_options.gd
 * test_taken_dropped_key_suppresses_the_grab_option
 * test_guard_ignores_a_drenched_rival_and_picks_the_next_one
 * test_guard_ignores_a_rival_inside_a_home_zone
-[1m40/40 passed.
+* test_raid_value_doubles_for_a_merchant_within_the_near_radius
+* test_nearness_never_makes_a_raid_that_does_not_pay_worth_doing
+* test_near_merchant_raid_is_worth_more_than_the_same_merchant_far
+* test_near_merchant_raid_outscores_a_crate_beside_the_ship
+* test_trader_never_raids_even_a_near_merchant
+* test_full_ship_does_not_raid
+* test_opportunist_raids_with_a_full_hold_to_hurt_rival_ports
+* test_aims_at_compares_the_ships_target_with_the_option
+* test_lead_is_velocity_times_ball_flight_time_and_capped
+* test_moving_merchant_is_aimed_ahead_of_where_it_is
+* test_target_is_not_resent_when_the_lead_barely_changes
+* test_rival_ship_target_gets_a_lead_too
+* test_target_missing_for_one_decision_still_gets_a_velocity
+* test_target_missing_for_two_decisions_gets_no_velocity
+* test_target_is_not_resent_at_the_same_velocity
+* test_aim_offset_with_error_and_a_fast_target_stays_below_the_sim_limit
+[1m56/56 passed.
 [0m[4m
 
 res://tests/unit/ai/test_difficulty.gd
@@ -662,12 +751,34 @@ res://tests/unit/ai/test_fleet_ai.gd
 * test_buy_urge_formula
 * test_expansion_weight_changes_when_the_first_buy_happens
 * test_expansion_weights_cover_the_five_personalities
+* test_ship_carrying_the_price_sails_to_the_held_harbour_to_buy
+* test_buy_option_beats_banking_a_full_hold
+* test_buy_option_value_scales_with_the_expansion_weight
+* test_no_buy_option_one_gold_below_the_price
+* test_no_buy_option_without_a_held_harbour
+* test_no_buy_option_for_a_harbour_on_the_home_dock
+* test_no_buy_option_when_the_fleet_is_full
+* test_no_buy_option_when_the_urge_is_below_the_threshold
+* test_only_one_ship_heads_out_to_buy
+* test_buy_ship_is_not_a_combat_option
+* test_purse_is_not_banked_while_saving_for_a_ship
+* test_saving_ship_on_the_home_dock_leaves_once_its_cargo_is_unloaded
+* test_forced_bank_still_takes_a_saved_purse_home
+* test_saver_is_the_ship_with_the_largest_purse_lowest_id_on_ties
+* test_only_the_richest_ship_keeps_its_purse_the_others_bank_it
+* test_ai_captain_sails_to_its_harbour_and_buys_a_ship
+* test_ai_decides_at_least_once_per_banked_item
+* test_saving_ship_banks_its_cargo_and_leaves_the_dock_with_its_purse
 * test_claim_bonus_only_when_no_harbour_is_held
 * test_claim_bonus_stops_when_the_fleet_is_full
 * test_claim_bonus_scales_with_the_expansion_weight
 * test_three_ship_captain_is_deterministic
 * test_ai_buy_is_accepted_by_the_sim_end_to_end
-[1m23/23 passed.
+* test_saver_keeps_the_purse_out_of_the_minimum_load
+* test_loaded_ship_that_loses_the_only_target_to_a_sibling_banks_instead_of_idling
+* test_buy_ship_picks_the_nearer_harbour_dock_not_the_first_claimed
+* test_buy_ship_skips_an_unreachable_harbour_dock
+[1m45/45 passed.
 [0m[4m
 
 res://tests/unit/ai/test_observation.gd
@@ -747,7 +858,15 @@ res://tests/unit/ai/test_utility.gd
 * test_pickup_filter_takes_the_near_crate_and_ignores_the_far_one
 * test_pickup_filter_counts_the_work_time_of_a_wood_crate
 * test_full_ship_gets_no_wreck_option_for_a_wreck_holding_only_items
-[1m34/34 passed.
+* test_bank_allowed_from_exactly_the_minimum_load
+* test_bank_min_load_is_a_personality_rule_with_a_default
+* test_bank_time_is_short_below_the_factor_times_the_trip_home
+* test_light_load_is_not_banked_while_there_is_something_else_to_do
+* test_minimum_load_is_banked
+* test_light_load_is_banked_when_time_is_short
+* test_light_load_with_nothing_else_to_do_is_banked_not_left_idling
+* test_ship_on_the_home_dock_keeps_banking_a_light_load
+[1m42/42 passed.
 [0m[4m
 
 res://tests/unit/ai/test_voyage_runner.gd
@@ -764,7 +883,8 @@ res://tests/unit/ai/test_voyage_runner.gd
 * test_setup_errors
 * test_wrap_rejects_a_bad_setup
 * test_default_setup_shape
-[1m13/13 passed.
+* test_harbour_bonuses_reach_the_player_and_not_the_ai_captains
+[1m14/14 passed.
 [0m[4m
 
 res://tests/unit/core/test_command.gd
@@ -878,35 +998,208 @@ res://tests/unit/core/test_voyage_mode.gd
 [1m4/4 passed.
 [0m[4m
 
+res://tests/unit/harbour/test_building_data.gd
+[0m* test_table_has_seven_buildings_with_spec_max_levels
+* test_ids_are_sorted
+* test_totals_after_start_dock_match_spec
+* test_some_costs_and_times_match_spec_rows
+* test_full_table_matches_every_spec_row
+* test_build_times_are_within_zero_to_five_minutes
+* test_plots_zero_to_six_build_seven_eight_decor
+* test_producers_are_lumber_camp_and_fishery
+[1m8/8 passed.
+[0m[4m
+
+res://tests/unit/harbour/test_chart_offer.gd
+[0m* test_two_charts_without_a_map_maker
+* test_three_charts_with_a_map_maker_at_either_level
+* test_each_chart_has_seeds_mode_and_captains
+* test_offered_modes_differ
+* test_three_charts_offer_every_mode
+* test_same_inputs_give_the_same_charts
+* test_the_map_maker_adds_a_third_chart_after_the_same_two
+* test_the_counter_changes_the_charts
+* test_the_generator_seed_is_chart_seed_plus_counter_times_7919
+* test_the_seed_changes_the_charts
+* test_both_captain_counts_occur
+[1m11/11 passed.
+[0m[4m
+
+res://tests/unit/harbour/test_collect.gd
+[0m* test_collect_moves_offline_accrual_into_stock
+* test_fishery_fills_fish
+* test_collect_at_exact_second_a_unit_completes
+* test_remainder_kept_across_collects
+* test_eight_hour_cap_and_overflow_lost
+* test_collect_with_nothing_stored_is_a_no_op
+* test_clock_backwards_during_accrual_gives_nothing
+* test_collect_with_earlier_now_settles_up_to_last_seen
+* test_collect_clamps_stock_at_resource_max
+* test_level_change_mid_accrual_settles_old_rate_at_ready_at
+* test_stored_above_new_cap_is_kept_through_upgrade_and_collected
+* test_two_producers_finishing_together_each_settle_at_ready_at
+* test_producers_finishing_at_different_times_settle_at_their_own_ready_at
+* test_first_build_of_producer_accrues_from_ready_at
+* test_collect_errors
+* test_upgrading_producer_can_be_collected
+* test_collect_command_round_trip_and_malformed
+[1m17/17 passed.
+[0m[4m
+
+res://tests/unit/harbour/test_cosmetic_command.gd
+[0m* test_cosmetic_commands_round_trip_through_json
+* test_place_statue_dict_fields
+* test_from_dict_rejects_malformed_cosmetic_commands
+[1m3/3 passed.
+[0m[4m
+
+res://tests/unit/harbour/test_cosmetic_data.gd
+[0m* test_catalog_has_six_flags_six_sails_four_statues
+* test_defaults_are_free_and_others_priced_within_spec
+* test_unknown_item_has_no_kind
+[1m3/3 passed.
+[0m[4m
+
+res://tests/unit/harbour/test_cosmetic_rules.gd
+[0m* test_buy_deducts_gold_and_owns_the_item
+* test_buy_with_exact_gold
+* test_buy_errors
+* test_buy_runs_advance_first
+* test_set_flag_and_sail
+* test_set_flag_errors
+* test_set_sail_errors
+* test_place_statue_on_both_decor_plots
+* test_placing_a_standing_statue_moves_it
+* test_place_statue_errors
+* test_statue_placement_survives_a_round_trip
+[1m11/11 passed.
+[0m[4m
+
+res://tests/unit/harbour/test_credit_voyage.gd
+[0m* test_credit_adds_player_row_with_bonus_paid_as_gold
+* test_credit_uses_a_real_voyage_result
+* test_same_serial_is_already_credited_and_changes_nothing
+* test_lower_serial_is_already_credited
+* test_serial_zero_on_new_game_is_already_credited
+* test_credit_clamps_at_resource_max
+* test_credit_advances_the_state_first
+* test_result_without_player_row_is_rejected
+[1m8/8 passed.
+[0m[4m
+
+res://tests/unit/harbour/test_fixed_clock.gd
+[0m* test_fixed_clock_returns_set_time
+* test_fixed_clock_moves_both_ways
+* test_fixed_clock_is_a_harbour_clock
+[1m3/3 passed.
+[0m[4m
+
+res://tests/unit/harbour/test_harbour_building.gd
+[0m* test_seconds_per_unit_and_caps_match_spec
+* test_offline_accrual_over_hours
+* test_unit_completes_at_exact_second_not_before
+* test_remainder_is_kept_across_settles
+* test_exactly_eight_hours_fills_the_cap
+* test_exactly_eight_hours_with_a_remainder_loses_the_remainder
+* test_overflow_past_eight_hours_is_lost_and_since_jumps_to_t
+* test_cap_reached_before_eight_hours_keeps_the_remainder
+* test_stored_above_cap_is_kept
+* test_settle_does_nothing_at_or_before_since
+* test_settle_ignores_level_zero_and_non_producers
+* test_complete_settles_with_old_level_then_upgrades
+* test_complete_first_build_starts_production_at_ready_at
+[1m13/13 passed.
+[0m[4m
+
+res://tests/unit/harbour/test_harbour_effects.gd
+[0m* test_new_game_gives_default_bonuses
+* test_lighthouse_vision_bonus_at_every_level
+* test_dock_trade_fee_and_clean_ticks_at_every_level
+* test_missing_dock_behaves_like_level_one
+* test_shipyard_unlocks_brigantine_at_two_and_galleon_at_three
+* test_map_maker_gives_a_start_map_piece_only_at_level_two
+* test_fed_tavern_perks_at_every_level
+* test_unfed_crew_keeps_tavern_keys_at_100
+* test_unfed_crew_keeps_the_other_buildings_bonuses
+* test_a_building_under_construction_counts_at_its_current_level
+* test_fully_upgraded_harbour_gives_valid_bonuses
+* test_feed_cost_per_mode
+* test_crew_costs_nothing_without_a_tavern
+* test_can_feed_needs_the_fish
+[1m14/14 passed.
+[0m[4m
+
+res://tests/unit/harbour/test_harbour_rules.gd
+[0m* test_every_building_built_to_max_with_exact_costs
+* test_first_build_sets_plot_target_and_ready_at
+* test_build_finishes_exactly_at_ready_at_not_a_second_before
+* test_instant_builds_apply_at_once
+* test_command_advances_state_first
+* test_parallel_builds_run_at_once_and_finish_on_their_own_times
+* test_clock_backwards_uses_last_seen
+* test_unknown_building
+* test_unknown_building_comes_before_plot_errors
+* test_max_level
+* test_max_level_comes_before_resources
+* test_under_construction
+* test_under_construction_comes_before_resources
+* test_under_construction_first_build_ignores_plot
+* test_busy_last_upgrade_is_under_construction_then_max_level
+* test_unknown_plot
+* test_plot_not_buildable
+* test_plot_occupied
+* test_plot_errors_come_before_resources
+* test_upgrade_ignores_plot
+* test_not_enough_resources_for_each_kind
+* test_exact_resources_are_enough
+* test_new_game_can_build_lumber_camp_but_not_shipyard
+* test_build_command_round_trip
+* test_build_command_from_dict_rejects_malformed
+[1m25/25 passed.
+[0m[4m
+
+res://tests/unit/harbour/test_harbour_state.gd
+[0m* test_new_game_has_start_stock_and_dock_on_plot_zero
+* test_advance_finishes_build_exactly_at_ready_at_not_before
+* test_advance_is_idempotent
+* test_clock_backwards_passes_no_time_and_keeps_last_seen
+* test_parallel_builds_each_complete_at_their_own_ready_at
+* test_one_advance_completes_all_due_builds_together
+* test_first_build_of_producer_starts_production_at_ready_at
+* test_producer_upgrade_settles_old_level_then_completes_at_ready_at
+* test_round_trip_keeps_every_field
+* test_round_trip_through_json_text
+* test_producers_carry_since_and_stored_others_do_not
+* test_from_dict_rejects_bad_resources
+* test_from_dict_accepts_whole_floats
+* test_from_dict_rejects_bad_counters
+* test_from_dict_rejects_bad_building_shape
+* test_from_dict_rejects_bad_plots
+* test_from_dict_rejects_bad_levels
+* test_from_dict_rejects_bad_production_fields
+* test_from_dict_rejects_missing_or_fractional_building_fields
+* test_from_dict_rejects_state_without_dock
+* test_from_dict_rejects_bad_cosmetics
+* test_from_dict_rejects_cosmetics_outside_the_catalog_or_of_wrong_kind
+* test_new_game_has_no_statues_and_saves_an_empty_map
+* test_round_trip_with_statues
+* test_from_dict_rejects_bad_statues
+[1m25/25 passed.
+[0m[4m
+
 res://tests/unit/map/test_beach_crate_site.gd
 [0m* test_beach_crate_round_trips_through_dict
 * test_beach_crate_json_round_trip_keeps_hash
 * test_malformed_cell_gives_null
-* test_beach_crate_round_trips_beach_walk_and_boat_tiles
-* test_missing_or_bad_new_fields_give_null
-[1m5/5 passed.
+[1m3/3 passed.
 [0m[4m
 
 res://tests/unit/map/test_beach_scan.gd
-[0m* test_stop_cell_is_open_with_lowest_boat_tiles_and_ties_lowest_y_then_x
-* test_stop_cells_are_ordered_by_boat_steps_then_y_then_x
-* test_stop_cell_beyond_max_boat_tiles_is_not_legal
-* test_wreck_beside_a_narrow_channel_gets_stop_cell_in_the_open_sea
-* test_distinct_stops_counts_shared_cells_once
+[0m* test_landing_is_north_when_sea_lies_north_and_east
+* test_landing_is_east_when_sea_lies_east_and_west_only
+* test_landing_is_south_before_west
 * test_home_island_sand_is_never_scanned
-* test_grass_and_sand_without_a_legal_stop_are_not_beaches
-* test_dock_cells_are_never_stop_cells
-* test_free_index_skips_taken_and_cells_beside_docks
-* test_legal_stops_are_open_reachable_outside_home_waters_and_inside_the_edge_ring
-[1m10/10 passed.
-[0m[4m
-
-res://tests/unit/map/test_boat_path.gd
-[0m* test_boat_path_is_shortest_and_deterministic
-* test_boat_path_runs_up_a_narrow_channel
-* test_boat_path_from_a_shore_cell_is_one_cell_and_zero_steps
-* test_boat_path_is_empty_and_minus_one_when_there_is_no_route
-* test_shore_cells_are_the_sea_cells_orthogonally_beside_the_tile_in_n_e_s_w_order
+* test_grass_and_sand_without_open_sea_are_not_beaches
 [1m5/5 passed.
 [0m[4m
 
@@ -917,9 +1210,7 @@ res://tests/unit/map/test_cell_codec.gd
 [0m[4m
 
 res://tests/unit/map/test_crate_placer.gd
-[0m* test_places_beach_crates_on_land_with_an_open_stop_cell_and_a_boat_path
-* test_wood_crate_may_lie_up_to_crate_max_walk_inland
-* test_wood_never_on_a_home_island
+[0m* test_places_beach_crates_on_sand_with_an_orthogonal_sea_landing
 * test_places_fish_points_on_distinct_reachable_sea_tiles
 * test_avoids_loot_and_home_docks
 * test_beach_crates_skip_tiles_used_by_wrecks_and_treasure
@@ -928,7 +1219,7 @@ res://tests/unit/map/test_crate_placer.gd
 * test_skips_tiles_the_reference_dock_cannot_reach
 * test_is_deterministic
 * test_keeps_loot_dock_distance_from_home_docks
-[1m11/11 passed.
+[1m9/9 passed.
 [0m[4m
 
 res://tests/unit/map/test_distance_field.gd
@@ -938,41 +1229,26 @@ res://tests/unit/map/test_distance_field.gd
 * test_enclosed_lagoon_is_unreachable
 * test_land_origin_reaches_nothing
 * test_no_corner_cutting
-* test_distance_field_does_not_cross_a_two_tile_channel
-* test_a_dock_is_a_path_end_for_the_field
-* test_virtual_dock_reads_one_step_beyond_its_nearest_approach_cell
 * test_distances_match_nav_grid_path_lengths
 * test_out_of_bounds_origin_reaches_nothing
 * test_field_from_json_round_tripped_map_is_identical
 * test_random_maps_match_nav_grid_everywhere
 * test_full_size_all_sea_field_covers_every_cell
-    DistanceField 64x40 all-sea: 9528 usec
+    DistanceField 64x40 all-sea: 4906 usec
 * test_from_until_settled_targets_match_full_field
 * test_from_until_counts_duplicate_targets_once
 * test_from_until_with_fewer_reachable_targets_than_count_settles_those
 * test_from_until_from_land_origin_reaches_nothing
-[1m18/18 passed.
-[0m[4m
-
-res://tests/unit/map/test_dock_fit.gd
-[0m* test_a_dock_with_an_approach_cell_stays_where_it_is
-* test_dock_fit_moves_a_dock_with_no_approach_and_keeps_the_pier_straight
-* test_dock_fit_fails_beyond_max_shift
-* test_dock_fit_never_moves_farther_than_the_max_shift_from_the_first_choice
-* test_dock_fit_picks_the_nearest_then_lowest_y_then_x
-* test_forbidden_cells_are_never_used
-* test_options_prefer_orthogonal_contacts_and_are_sorted
-* test_options_use_the_shortest_piers_when_nothing_touches
-* test_reach_must_reach_an_approach_cell
-[1m9/9 passed.
+[1m15/15 passed.
 [0m[4m
 
 res://tests/unit/map/test_home_placer.gd
 [0m* test_one_dock_per_captain_in_slot_order
-* test_docks_are_six_to_eight_tiles_from_their_edges_give_or_take_the_dock_fit_shift
+* test_docks_are_six_to_eight_tiles_from_their_edges
+* test_dock_is_sea_with_an_orthogonal_island_tile_and_open_water_beyond
 * test_home_island_has_twelve_to_eighteen_tiles_in_each_corner
 * test_home_island_has_grass_and_no_rock
-* test_home_island_is_on_the_corner_side_of_the_dock_give_or_take_the_dock_fit_shift
+* test_home_island_is_on_the_corner_side_of_the_dock
 * test_three_captain_maps_get_home_islands_too
 * test_no_home_island_tile_is_within_the_edge_margin
 * test_home_island_fails_when_the_edge_margin_squeezes_the_corner
@@ -981,10 +1257,7 @@ res://tests/unit/map/test_home_placer.gd
 * test_placement_is_deterministic
 * test_islands_never_touch_a_home_island
 * test_island_cells_and_their_surround_are_blocked
-* test_dock_is_sea_beside_the_island_or_at_the_end_of_a_straight_pier
-* test_home_docks_have_an_approach_cell_after_fitting
-* test_home_waters_are_blocked_around_the_moved_dock
-[1m16/16 passed.
+[1m14/14 passed.
 [0m[4m
 
 res://tests/unit/map/test_island_placer.gd
@@ -992,10 +1265,7 @@ res://tests/unit/map/test_island_placer.gd
 * test_blocked_cells_never_become_land
 * test_fails_when_there_is_no_room
 * test_block_around_marks_a_chebyshev_ring
-* test_islands_keep_the_island_gap_between_them
-* test_island_with_no_legal_stop_cell_is_removed
-* test_removing_islands_below_the_minimum_fails
-[1m7/7 passed.
+[1m4/4 passed.
 [0m[4m
 
 res://tests/unit/map/test_island_shaper.gd
@@ -1016,9 +1286,7 @@ res://tests/unit/map/test_island_site.gd
 * test_island_json_round_trip_keeps_hash
 * test_malformed_cell_gives_null
 * test_malformed_dock_gives_null
-* test_pier_round_trips_and_defaults_to_empty
-* test_malformed_pier_gives_null
-[1m6/6 passed.
+[1m4/4 passed.
 [0m[4m
 
 res://tests/unit/map/test_land_path.gd
@@ -1051,8 +1319,7 @@ res://tests/unit/map/test_map_fairness.gd
 * test_problems_empty_for_equal_means
 * test_problems_reports_infinite_dock_and_ignores_it_in_ratio
 * test_problems_ratio_at_limit_passes_and_just_over_fails
-* test_fairness_uses_open_cell_distance
-[1m11/11 passed.
+[1m10/10 passed.
 [0m[4m
 
 res://tests/unit/map/test_map_fixtures.gd
@@ -1075,13 +1342,13 @@ res://tests/unit/map/test_map_generator.gd
 * test_wrecks_hold_two_to_four_cargo_and_one_to_three_gold
 * test_home_waters_are_free_of_other_islands_and_loot
 * test_each_home_dock_has_a_home_island_beside_it_that_is_not_an_island
-* test_islands_are_separated_by_the_island_gap
+* test_islands_are_separated_by_at_least_one_sea_tile
 * test_islands_are_land_with_a_sand_edge
 * test_islands_are_varied_in_size
 * test_harbour_docks_touch_their_island_and_prefer_orthogonal_neighbours
-* test_treasure_lies_on_an_island_with_an_open_stop_cell_and_a_boat_path
-* test_wrecks_lie_on_sand_with_an_open_stop_cell
-* test_wood_crates_lie_on_land_with_an_open_stop_cell
+* test_treasure_lies_on_an_island_with_a_sea_landing_beside_its_beach
+* test_wrecks_lie_on_sand_beside_their_landing
+* test_beach_crates_lie_on_sand_with_an_orthogonal_landing
 * test_no_beach_crate_or_wreck_on_a_home_island
 * test_fish_points_are_reachable_sea
 * test_treasure_walk_tiles_match_land_path
@@ -1091,10 +1358,7 @@ res://tests/unit/map/test_map_generator.gd
 * test_extreme_seeds_give_valid_maps_that_store_their_seed
 * test_retry_path_gives_a_valid_map_with_the_original_seed
 * test_retry_result_is_deterministic
-* test_home_dock_keeps_its_approach_cell_in_generated_maps
-    home docks on a pier in 4 of 24
-* test_every_island_has_a_beach_with_a_legal_stop_cell
-[1m29/29 passed.
+[1m27/27 passed.
 [0m[4m
 
 res://tests/unit/map/test_map_validation.gd
@@ -1115,17 +1379,11 @@ res://tests/unit/map/test_map_validator.gd
 * test_out_of_bounds_fish_point_is_reported_once
 * test_wreck_landing_on_land_is_reported
 * test_wreck_tile_that_is_not_sand_is_reported
-* test_wreck_with_wrong_boat_tiles_is_reported
-* test_wreck_stop_cell_two_boat_steps_away_needs_boat_tiles_two
-* test_boat_tiles_zero_or_over_the_max_is_reported
-* test_stop_cell_beside_land_is_not_open_and_is_reported
-* test_stop_cell_on_a_dock_is_reported
-* test_stop_cell_in_home_waters_is_reported
-* test_stop_cell_the_boat_cannot_reach_the_beach_from_is_reported
+* test_wreck_landing_not_beside_its_tile_is_reported
 * test_treasure_tile_that_is_not_sand_or_grass_is_reported
 * test_inland_grass_treasure_is_valid
 * test_treasure_beach_that_is_not_sand_is_reported
-* test_treasure_with_wrong_boat_tiles_is_reported
+* test_treasure_access_not_beside_its_beach_is_reported
 * test_treasure_walk_tiles_that_differ_from_the_land_path_are_reported
 * test_treasure_unreachable_by_land_is_reported
 * test_treasure_farther_inland_than_the_max_walk_is_reported
@@ -1137,7 +1395,7 @@ res://tests/unit/map/test_map_validator.gd
 * test_walled_off_home_dock_is_unreachable
 * test_walled_off_fish_point_is_unreachable
 * test_walled_off_beach_crate_landing_is_unreachable
-* test_island_with_no_legal_stop_cell_is_reported
+* test_plain_island_enclosed_by_land_has_no_reachable_sea
 * test_harbour_island_needs_reachable_dock_not_neighbour_sea
 * test_too_few_wrecks_is_reported
 * test_too_many_islands_is_reported
@@ -1147,13 +1405,9 @@ res://tests/unit/map/test_map_validator.gd
 * test_too_few_beach_crates_is_reported
 * test_too_many_beach_crates_is_reported
 * test_beach_crate_landing_on_land_is_reported
-* test_beach_crate_tile_that_is_not_sand_or_grass_is_reported
-* test_beach_crate_beach_that_is_not_sand_is_reported
-* test_beach_crate_inland_on_grass_is_valid_with_its_walk
-* test_beach_crate_walk_tiles_that_differ_from_the_land_path_are_reported
-* test_beach_crate_farther_inland_than_the_crate_max_walk_is_reported
+* test_beach_crate_tile_that_is_not_sand_is_reported
 * test_beach_crate_on_a_home_island_is_reported
-* test_beach_crate_with_wrong_boat_tiles_is_reported
+* test_beach_crate_landing_not_beside_its_tile_is_reported
 * test_duplicate_beach_crate_ids_are_reported
 * test_two_beach_crates_on_one_tile_are_reported
 * test_beach_crate_on_a_wreck_tile_is_reported
@@ -1173,7 +1427,7 @@ res://tests/unit/map/test_map_validator.gd
 * test_no_loot_sites_gives_no_fairness_means
 * test_harbour_docks_and_treasure_access_count_as_loot
 * test_validate_timing_on_full_map
-    validate() on 64x40: 33.9 ms per call
+    validate() on 64x40: 9.6 ms per call
 * test_dock_0_on_land_does_not_flood_unreachable_problems
 * test_dock_on_land_has_infinite_mean_and_is_left_out_of_ratio
 * test_duplicate_fish_points_are_reported
@@ -1184,7 +1438,7 @@ res://tests/unit/map/test_map_validator.gd
 * test_home_dock_on_harbour_dock_is_reported
 * test_harbour_dock_away_from_island_is_reported
 * test_harbour_dock_diagonal_to_island_is_accepted
-* test_treasure_access_two_boat_steps_from_its_beach_needs_boat_tiles_two
+* test_treasure_access_away_from_beach_is_reported
 * test_island_without_tiles_is_reported
 * test_swapped_home_docks_are_reported
 * test_tile_in_two_islands_is_reported
@@ -1196,14 +1450,953 @@ res://tests/unit/map/test_map_validator.gd
 * test_wreck_landing_two_tiles_from_a_home_dock_is_allowed
 * test_treasure_access_next_to_a_harbour_dock_is_reported
 * test_wreck_next_to_a_plain_islands_tiles_is_not_a_dock_problem
-* test_fish_point_beside_land_is_not_open_and_is_reported
-* test_home_dock_without_an_approach_cell_is_reported
-* test_harbour_dock_without_an_approach_cell_is_reported
-* test_island_with_a_dock_on_a_pier_is_attached_by_its_pier
-* test_pier_cells_are_closed_to_ships_but_the_dock_is_reachable
-* test_no_open_edge_cell_for_merchants_is_reported
-[1m96/96 passed.
+[1m80/80 passed.
 [0m[4m
 
 res://tests/unit/map/test_map_validity.gd
 [0m* test_seeds_1_to_1000_all_generate_valid_maps
+    map validity: 1000 seeds, mean attempts 1.08, max attempts 8, 37644 ms
+[1m1/1 passed.
+[0m[4m
+
+res://tests/unit/map/test_nav_grid.gd
+[0m* test_straight_path_includes_both_ends
+* test_same_cell_gives_single_cell_path
+* test_path_goes_around_island
+* test_path_does_not_cut_corners_past_land
+* test_no_diagonal_when_one_neighbour_is_land
+* test_open_water_uses_diagonals
+* test_enclosed_lagoon_is_unreachable
+* test_land_endpoints_give_empty_path
+* test_out_of_bounds_input_gives_empty_path
+* test_is_sailable_matches_map
+[1m10/10 passed.
+[0m[4m
+
+res://tests/unit/map/test_passability.gd
+[0m* test_open_for_sea_and_closed_for_land_and_off_map
+* test_nav_grid_and_passability_agree_on_every_cell_of_a_generated_map
+[1m2/2 passed.
+[0m[4m
+
+res://tests/unit/map/test_sea_map.gd
+[0m* test_new_map_is_all_sea
+* test_size_for_three_captains
+* test_size_for_four_captains
+* test_size_for_unsupported_count_is_zero
+* test_in_bounds_edges
+* test_set_and_get_kind
+* test_out_of_bounds_cell_is_not_sailable_and_reads_as_rock
+* test_set_kind_out_of_bounds_is_ignored
+* test_land_is_not_sailable
+* test_dict_round_trip_restores_everything
+* test_sea_map_round_trips_beach_crates
+* test_tiles_serialise_as_one_digit_string_per_row
+* test_json_round_trip_keeps_hash
+* test_from_dict_accepts_minimal_valid_input
+* test_from_dict_rejects_non_positive_size
+* test_from_dict_rejects_wrong_row_count
+* test_from_dict_rejects_wrong_row_length
+* test_from_dict_rejects_bad_tile_character
+* test_from_dict_rejects_malformed_sites_and_cells
+* test_get_island_finds_by_id_or_returns_null
+[1m20/20 passed.
+[0m[4m
+
+res://tests/unit/map/test_site_placer.gd
+[0m* test_places_every_kind_of_site_and_balances_loot
+* test_all_site_cells_are_distinct
+* test_wrecks_lie_on_sand_beside_their_landing
+* test_fish_points_stay_off_every_landing
+* test_fails_when_there_is_too_little_open_sea
+* test_placement_is_deterministic
+* test_loot_layout_rejects_duplicates_and_loot_beside_harbour_docks
+* test_repick_gives_each_treasure_its_nearest_free_beach_when_still_fair
+* test_repick_keeps_the_old_beaches_when_the_loot_is_unfair
+* test_repick_is_deterministic
+* test_climb_balances_a_deliberately_skewed_start
+* test_revert_restores_every_proposed_move_exactly
+[1m12/12 passed.
+[0m[4m
+
+res://tests/unit/map/test_site_writer.gd
+[0m* test_wrecks_get_sequential_ids_tiles_landings_and_bounded_contents
+* test_exactly_the_requested_number_of_wrecks_carry_map_pieces
+* test_treasure_spots_get_ids_and_keep_tile_access_beach_and_walk
+* test_listed_islands_become_harbours_with_their_docks
+* test_same_seed_gives_same_contents
+[1m5/5 passed.
+[0m[4m
+
+res://tests/unit/map/test_tile_kind.gd
+[0m* test_only_sea_is_sailable
+* test_kind_values_are_stable_ints
+[1m2/2 passed.
+[0m[4m
+
+res://tests/unit/map/test_treasure_options.gd
+[0m* test_treasure_landing_beach_is_the_nearest_free_one
+* test_treasure_beach_ties_go_to_lowest_y_then_x
+* test_treasure_beach_ties_on_different_rows_go_to_the_lower_y_even_with_larger_x
+* test_treasure_options_skip_tiles_beyond_the_max_walk
+[1m4/4 passed.
+[0m[4m
+
+res://tests/unit/map/test_treasure_site.gd
+[0m* test_treasure_round_trips_through_dict
+* test_treasure_json_round_trip_keeps_hash
+* test_malformed_cell_gives_null
+[1m3/3 passed.
+[0m[4m
+
+res://tests/unit/map/test_wreck_site.gd
+[0m* test_wreck_round_trips_through_dict
+* test_wreck_json_round_trip_keeps_hash
+* test_malformed_cell_gives_null
+[1m3/3 passed.
+[0m[4m
+
+res://tests/unit/persistence/test_save.gd
+[0m* test_round_trip_is_byte_identical_and_equal
+* test_new_save_decodes
+* test_corrupt_text_is_corrupt
+* test_invalid_shapes
+* test_newer_version_is_too_new
+* test_older_fixture_migrates
+* test_two_step_chain_and_missing_step
+* test_step_returning_garbage_is_invalid
+* test_store_new_game_when_no_file
+* test_store_save_then_load
+* test_second_save_keeps_backup
+* test_corrupt_file_falls_back_to_backup_and_is_kept
+* test_corrupt_without_backup_gives_new_game_with_error
+* test_too_new_file_is_read_only_and_never_overwritten
+* test_round_trip_generator_reaches_varied_harbours
+* test_bad_main_never_replaces_a_good_backup
+* test_too_new_backup_is_read_only
+* test_fresh_store_refuses_to_overwrite_newer_file
+* test_both_files_corrupt_keeps_both_texts
+* test_complete_tmp_is_used_when_main_is_missing
+* test_huge_chart_seed_is_masked_and_valid
+* test_migration_step_that_is_not_callable_is_invalid
+* test_save_refuses_an_invalid_save
+[1m23/23 passed.
+[0m[4m
+
+res://tests/unit/sim/test_banking_system.gd
+[0m* test_full_sloop_with_purse_banks_in_forty_ticks_one_item_every_ten
+* test_each_item_lands_at_once_not_at_the_end
+* test_purse_only_is_one_item
+* test_empty_ship_at_home_does_nothing
+* test_leaving_mid_banking_keeps_the_rest_on_board
+* test_coming_back_restarts_the_ten_tick_count
+* test_moving_ship_passing_over_the_dock_does_not_bank
+* test_banking_only_happens_at_the_captains_own_home_dock
+* test_two_captains_bank_independently_at_their_own_docks
+* test_full_galleon_takes_five_and_a_half_seconds
+[1m10/10 passed.
+[0m[4m
+
+res://tests/unit/sim/test_bottles.gd
+[0m* test_first_spawn_is_due_within_the_jitter_of_the_first_tick
+* test_nothing_spawns_before_the_due_tick_and_one_bottle_on_it
+* test_interval_is_shorter_while_someone_trails
+* test_no_spawn_at_the_limit_but_the_next_due_tick_still_moves
+* test_a_bottle_that_expires_frees_the_slot_on_the_same_tick
+* test_ordinary_bottles_are_on_water_and_clear_of_every_home_dock
+* test_no_two_bottles_share_a_cell
+* test_a_trailing_captains_bottle_is_in_the_band_in_fog_and_unwatched
+* test_band_bounds_are_inclusive_and_nothing_nearer_or_farther
+* test_falls_back_to_an_ordinary_bottle_when_no_cell_qualifies
+* test_with_two_trailing_captains_the_target_rotates
+* test_unreachable_cells_are_not_candidates
+* test_pickup_reveals_the_nearest_spot_and_removes_the_bottle
+* test_pickup_with_nothing_to_reveal_leaves_the_bottle
+* test_pickup_when_the_spot_is_already_known_leaves_the_bottle
+* test_two_ships_on_one_bottle_lowest_id_takes_it
+* test_one_bottle_per_ship_per_tick
+* test_a_drenched_ship_and_a_full_hold_still_take_a_bottle
+* test_pickup_on_the_last_tick_still_works_and_expiry_is_on_its_tick
+* test_stepping_a_ship_over_a_bottle_collects_it
+* test_same_seed_gives_the_same_bottles
+* test_a_different_seed_changes_the_bottles
+* test_bottle_code_never_draws_from_the_sim_rng
+* test_state_round_trips_with_bottles_and_lists
+* test_state_hash_covers_bottles_and_lists
+* test_from_dict_rejects_bad_catchup_fields
+* test_bottle_from_dict_rejects_malformed_input
+* test_draw_order_is_jitter_then_cell
+* test_one_trailing_captain_costs_no_pick_draw
+* test_spawn_event_names_the_tile_and_target
+* test_the_band_uses_the_nearest_of_several_ships_by_cell_centre
+* test_a_second_trailing_captains_ship_does_not_exclude_cells
+* test_dock_clearance_is_inclusive_at_exactly_the_limit
+* test_ranking_follows_banking_inside_a_step
+* test_from_dict_rejects_more_bad_catchup_fields
+* test_a_blocked_reveal_leaves_the_bottle_for_a_second_ship_on_the_cell
+[1m36/36 passed.
+[0m[4m
+
+res://tests/unit/sim/test_cannons.gd
+[0m* test_target_command_sets_the_target_and_aim_offset
+* test_target_command_does_not_steer
+* test_target_rejected_not_your_ship
+* test_target_rejected_no_target_for_unknown_ship_and_for_merchants
+* test_target_rejected_own_ship
+* test_target_rejected_not_visible_at_the_vision_edge
+* test_target_rejected_while_drenched
+* test_drench_keeps_the_existing_target
+* test_cancel_clears_the_target_too
+* test_target_survives_a_new_sail_order
+* test_fires_at_exactly_six_tiles_but_not_at_6_01
+* test_does_not_fire_without_a_target_or_at_a_vanished_ship
+* test_merchant_target_is_lost_at_once_while_no_merchants_exist
+* test_no_shooting_when_the_shooter_is_inside_a_home_zone
+* test_no_shooting_when_the_target_is_inside_a_home_zone
+* test_home_zone_is_around_every_home_dock
+* test_reload_and_volley_size_per_class
+* test_volley_balls_have_own_ids_not_from_the_ship_id_allocator
+* test_galleon_balls_are_spread_by_0_3_and_brigantine_by_0_2
+* test_ball_flight_takes_ceil_of_distance_over_speed_in_ticks
+* test_shot_fired_event_carries_the_ball_data
+* test_aim_offset_moves_the_aim_point_and_can_cause_a_miss
+* test_ball_hits_a_stationary_target_on_its_arrival_tick
+* test_moving_target_dodges_the_ball
+* test_hit_radius_is_0_6_tiles_around_the_aim_point
+* test_hit_drops_exactly_one_cargo_item_as_a_dropped_crate
+* test_hit_on_an_empty_hold_drops_nothing
+* test_hit_that_drenches_drops_the_last_item_then_half_of_the_rest
+* test_cannon_drench_stands_still_exactly_60_ticks_in_voyage_step
+* test_drenched_target_is_a_miss_and_is_not_fired_at
+* test_drenched_shooter_does_not_fire
+* test_ball_whose_target_is_gone_is_a_miss
+* test_two_shooters_hit_one_target_in_ball_id_order
+* test_target_is_lost_after_100_ticks_out_of_sight
+* test_seeing_the_target_again_resets_the_unseen_count
+* test_target_is_seen_through_any_of_the_captains_ships
+* test_state_round_trip_with_balls_and_dropped_crates
+* test_state_from_dict_rejects_bad_balls_and_crates
+* test_ship_from_dict_rejects_bad_target_fields
+* test_paint_ball_round_trip_and_rejects
+* test_two_ship_exchange_is_deterministic
+* test_a_different_command_list_gives_a_different_hash
+[1m42/42 passed.
+[0m[4m
+
+res://tests/unit/sim/test_captain.gd
+[0m* test_banked_is_serialised_with_string_keys
+* test_json_round_trip_keeps_hash
+* test_from_dict_rejects_malformed_input
+[1m3/3 passed.
+[0m[4m
+
+res://tests/unit/sim/test_catchup.gd
+[0m* test_all_tied_at_zero_flags_nobody
+* test_all_tied_above_zero_flags_nobody
+* test_leader_and_trailing_with_three_captains
+* test_ties_at_the_top_and_bottom_flag_everyone_tied
+* test_gap_exactly_the_minimum_trails_and_one_less_does_not
+* test_small_leader_with_nobody_trailing_is_still_flagged
+* test_only_the_lowest_value_trails
+* test_value_is_gold_plus_wood_plus_fish_and_cargo_is_ignored
+* test_update_stores_the_lists_and_emits_once_per_change
+* test_a_rank_change_swaps_the_lists_and_fires_once
+* test_lists_clear_when_the_race_evens_out
+* test_the_voyage_step_runs_the_ranking_after_banking
+[1m12/12 passed.
+[0m[4m
+
+res://tests/unit/sim/test_claim_system.gd
+[0m* test_only_harbour_islands_get_a_claim_record_starting_unowned
+* test_claim_takes_exactly_sixty_ticks_stopped_on_the_dock
+* test_sailing_to_the_dock_then_claiming
+* test_claim_progress_is_lost_when_the_ship_is_pulled_off_the_dock
+* test_ship_sailing_to_the_dock_without_a_claim_order_claims_nothing
+* test_claiming_ones_own_island_only_clears_the_order
+* test_claim_command_for_a_plain_island_is_rejected
+* test_rival_takes_the_island_in_sixty_ticks_and_restarts_the_income_clock
+* test_rivals_finishing_on_the_same_tick_lower_id_keeps_it_and_the_rival_starts_over
+* test_cancel_while_claiming_on_the_dock_stops_the_claim
+* test_ordered_claim_beside_a_wreck_claims_first_in_sixty_ticks
+[1m11/11 passed.
+[0m[4m
+
+res://tests/unit/sim/test_crate_system.gd
+[0m* test_every_crate_point_starts_with_a_fish_crate
+* test_ship_on_a_crate_cell_collects_it
+* test_ship_one_cell_away_does_not_collect
+* test_sailing_over_a_crate_collects_it
+* test_full_hold_skips_the_crate
+* test_crate_respawns_exactly_300_ticks_after_pickup
+* test_crate_respawning_under_a_ship_is_collected_the_next_tick
+* test_lower_captain_id_takes_a_contested_crate
+* test_contested_crate_goes_to_the_higher_id_when_the_lower_is_full
+[1m9/9 passed.
+[0m[4m
+
+res://tests/unit/sim/test_determinism.gd
+[0m* test_script_has_a_contested_pickup_and_a_contested_claim
+* test_script_exercises_every_system
+* test_script_gives_every_captain_banked_value
+* test_two_runs_hash_the_same_every_hundred_ticks_and_at_the_end
+* test_state_dict_is_fully_hashable
+* test_snapshot_mid_dig_through_json_resumes_to_the_same_final_hash
+* test_snapshots_cut_mid_action_resume_to_the_same_final_hash
+* test_a_different_sim_seed_gives_a_different_hash
+* test_generated_three_captain_map_runs_twice_to_the_same_hashes
+* test_two_ships_fetching_on_one_landing_are_deterministic_and_snapshot_safe
+* test_generated_map_snapshot_through_json_resumes_to_the_same_final_hash
+[1m11/11 passed.
+[0m[4m
+
+res://tests/unit/sim/test_dock_work.gd
+[0m* test_at_home_dock_needs_a_stopped_ship_on_its_own_dock_even_when_empty
+* test_home_dock_banks_everything_before_salvaging_the_wreck_beside_it
+* test_after_banking_with_an_empty_hold_salvage_starts_and_its_loot_is_banked_next
+* test_salvage_in_progress_yields_when_the_ship_picks_up_something_at_home
+* test_ship_away_from_home_salvages_even_when_carrying_things
+[1m5/5 passed.
+[0m[4m
+
+res://tests/unit/sim/test_dropped_crates.gd
+[0m* test_spawn_uses_own_ids_and_sets_expiry
+* test_spawn_offset_lands_outside_the_grab_range_and_differs_by_id
+* test_spawn_falls_back_to_the_drop_position_when_the_spot_is_off_the_map
+* test_ship_within_range_grabs_a_crate_and_gets_an_event
+* test_crate_outside_the_range_is_not_grabbed
+* test_full_hold_does_not_grab
+* test_ship_with_one_free_slot_takes_only_the_lowest_id_crate
+* test_lowest_ship_id_wins_a_tie
+* test_next_ship_takes_it_when_the_lowest_id_ship_is_full
+* test_grabbing_does_not_take_the_ships_order_away
+* test_drenched_ship_can_still_grab
+* test_crate_lives_exactly_600_ticks_then_expires_with_an_event
+* test_crate_in_reach_on_its_expiry_tick_is_not_grabbed
+* test_crate_in_reach_on_its_last_tick_is_grabbed
+* test_dropped_crate_round_trip
+* test_dropped_crate_from_dict_rejects_malformed_fields
+* test_dropped_crates_change_the_state_hash
+[1m17/17 passed.
+[0m[4m
+
+res://tests/unit/sim/test_events.gd
+[0m* test_plan_over_2000_seeds_has_about_four_fifths_events_in_range
+* test_same_seed_plans_the_same_event
+* test_create_stores_the_plan_and_the_override_wins
+* test_a_seed_without_event_creates_a_voyage_without_one
+* test_planning_never_touches_the_state_rng
+* test_voyage_without_event_runs_and_emits_no_event_events
+* test_voyage_with_one_event_ends_with_it_done_and_one_start_and_end
+* test_voyage_ending_before_the_event_ends_leaves_it_active_without_event_ended
+* test_event_starts_exactly_on_start_tick_and_ends_on_end_tick_minus_one
+* test_instant_reveal_ends_on_its_start_tick
+* test_done_event_does_nothing_more
+* test_json_round_trip_keeps_the_state_hash_in_every_phase
+* test_round_trip_then_resume_matches_the_uninterrupted_run
+* test_null_event_round_trips
+* test_from_dict_rejects_a_dict_without_event
+* test_from_dict_rejects_bad_events
+* test_same_seed_gives_the_same_final_hash
+[1m17/17 passed.
+[0m[4m
+
+res://tests/unit/sim/test_fleet.gd
+[0m* test_ship_ids_follow_all_captain_ids_in_slot_order
+* test_added_ships_allocate_from_the_same_ids
+* test_get_ship_finds_by_ship_id_not_captain_id
+* test_ships_of_lists_one_captains_ships_sorted_by_id
+* test_first_ship_of_is_the_lowest_id_or_null
+* test_state_ships_stay_sorted_by_ship_id
+* test_fleet_rules_constants
+* test_ship_prices_per_class_and_unknown_kinds
+* test_state_with_two_ships_for_one_captain_round_trips
+* test_ship_dict_carries_its_id
+* test_from_dict_rejects_ship_ids_not_strictly_increasing
+* test_from_dict_rejects_a_ship_of_an_unknown_captain
+* test_from_dict_rejects_ids_of_zero_or_below
+* test_from_dict_rejects_a_ship_id_that_is_also_a_captain_id
+* test_from_dict_rejects_a_captain_with_no_ship
+* test_from_dict_rejects_more_than_max_ships_and_accepts_exactly_max
+* test_from_dict_rejects_ids_at_or_above_next_id
+* test_from_dict_rejects_captains_not_strictly_increasing
+* test_order_for_a_rivals_ship_is_rejected_and_changes_nothing
+* test_order_for_an_unknown_ship_is_rejected
+* test_claim_and_cancel_for_a_rivals_ship_are_rejected_with_ship_id
+* test_rejected_order_for_own_ship_carries_its_ship_id
+* test_two_ships_of_one_captain_move_independently
+* test_a_new_order_for_one_ship_leaves_the_other_ships_route
+* test_cancel_affects_only_its_own_ship
+* test_a_second_ship_reveals_fog_for_its_captain
+* test_can_see_works_through_any_of_the_viewers_ships
+* test_visible_ships_has_all_own_ships_and_rivals_seen_by_any_of_them
+* test_contested_crate_goes_to_the_lower_ship_id
+* test_both_ships_of_a_captain_bank_at_home_and_credit_the_captain
+* test_ship_arrived_event_carries_ship_and_captain
+* test_salvage_dig_and_claim_events_carry_ship_id
+* test_two_ships_per_captain_voyage_is_deterministic
+[1m33/33 passed.
+[0m[4m
+
+res://tests/unit/sim/test_fog_bank.gd
+[0m* test_apothem_is_small_inside_and_normal_outside_active_bank
+* test_apothem_radius_boundary_is_inclusive
+* test_planned_and_done_bank_has_no_effect
+* test_in_vision_scales_the_octagon_with_the_apothem
+* test_stepped_effect_window_is_start_plus_one_to_end_minus_one
+* test_reveal_shrinks_while_inside_the_bank_and_reverts_after
+* test_ship_outside_does_not_reveal_bank_cells_beyond_the_bank_vision
+* test_fog_already_revealed_stays_revealed
+* test_rival_inside_the_bank_is_hidden_at_4_tiles_and_visible_at_2
+* test_rival_is_visible_at_4_tiles_without_the_bank
+* test_observer_inside_the_bank_sees_little
+* test_own_ship_inside_the_bank_is_always_visible_to_its_captain
+* test_the_bank_rule_applies_to_any_target_position
+* test_observation_hides_a_rival_inside_the_bank
+* test_target_is_lost_after_100_ticks_when_it_enters_the_bank
+[1m15/15 passed.
+[0m[4m
+
+res://tests/unit/sim/test_fog_system.gd
+[0m* test_in_vision_accepts_the_flat_side_and_rejects_beyond
+* test_in_vision_cuts_the_corners
+* test_reveal_from_a_tile_centre_gives_the_exact_octagon
+* test_reveal_flat_side_spans_five_tiles_each_way_along_the_axis
+* test_reveal_cut_edge_diagonal
+* test_reveal_from_an_off_centre_position_follows_tile_centres
+* test_reveal_clips_at_the_map_edge
+[1m7/7 passed.
+[0m[4m
+
+res://tests/unit/sim/test_income_system.gd
+[0m* test_owner_is_paid_one_gold_every_400_ticks_to_the_tick
+* test_income_goes_straight_to_the_bank_not_the_purse
+* test_unowned_island_pays_nothing
+* test_first_payment_comes_twenty_seconds_after_the_claim
+[1m4/4 passed.
+[0m[4m
+
+res://tests/unit/sim/test_loot_state.gd
+[0m* test_populated_state_survives_a_json_round_trip
+* test_mid_run_snapshot_continues_to_the_same_hash
+* test_snapshot_taken_while_banking_is_part_way_continues_identically
+* test_from_dict_rejects_malformed_loot
+* test_each_loot_class_round_trips_and_rejects_bad_fields
+* test_crate_from_dict_rejects_kind_that_does_not_match_its_source
+* test_treasure_spot_from_dict_rejects_negative_walk_tiles
+* test_wreck_loot_rules
+* test_ship_action_helpers
+[1m9/9 passed.
+[0m[4m
+
+res://tests/unit/sim/test_merchants.gd
+[0m* test_a_hit_drops_the_first_two_cargo_items_in_order
+* test_first_spawn_is_scheduled_at_create_within_jitter_of_200
+* test_first_spawn_tick_uses_the_given_generator
+* test_nothing_spawns_before_the_due_tick_and_one_spawns_on_it
+* test_next_spawn_is_400_plus_or_minus_100_ticks_later
+* test_spawned_cargo_is_four_to_eight_wood_or_fish
+* test_spawn_uses_exactly_an_edge_cell
+* test_cap_blocks_spawn_and_the_next_tick_resumes_when_room_frees
+* test_spawn_cells_only_include_cells_that_reach_a_port
+* test_ports_list_home_docks_and_claimed_islands_sorted_by_key
+* test_home_ports_start_at_safety_70_and_a_claim_resets_the_island_to_70
+* test_nearer_port_beats_the_safer_far_one
+* test_safer_port_wins_when_distances_are_equal
+* test_port_below_30_is_never_chosen_and_exactly_30_is
+* test_tie_goes_to_the_lower_port_key
+* test_no_eligible_port_gives_an_empty_choice
+* test_unreachable_port_is_skipped
+* test_route_follows_the_shared_nav_grid_and_never_crosses_land
+* test_merchant_sails_at_2_5_tiles_per_second
+* test_trade_at_a_home_port_pays_one_gold_per_cargo_and_banks_at_once
+* test_trade_takes_forty_ticks_docked
+* test_trade_at_a_claimed_island_pays_half_rounded_down_to_the_owner
+* test_merchant_leaves_to_the_nearest_edge_and_is_removed_with_an_event
+* test_leaving_merchant_cannot_be_targeted_state
+* test_refusal_when_safety_drops_below_30_between_spawn_and_arrival
+* test_refusal_with_no_other_port_makes_the_merchant_leave_unpaid
+* test_refusal_is_rechecked_only_on_arrival
+* test_claimed_island_lost_mid_route_sends_the_merchant_to_another_port
+* test_port_vanishing_while_trading_makes_the_merchant_leave_unpaid
+* test_island_captured_by_a_rival_while_trading_pays_the_new_owner_half
+* test_merchant_spawns_leaving_and_unpaid_when_every_port_refuses
+* test_merchants_use_their_own_ids_and_do_not_shift_ship_ids
+* test_merchant_dict_round_trip
+* test_merchant_from_dict_rejects_malformed_fields
+* test_state_round_trip_keeps_merchants_counter_due_tick_and_safety
+* test_state_from_dict_rejects_bad_merchant_and_port_safety_data
+* test_port_safety_may_keep_an_entry_for_a_port_that_is_lost
+* test_merchant_voyages_are_deterministic_and_trade_for_somebody
+[1m38/38 passed.
+[0m[4m
+
+res://tests/unit/sim/test_order_picker.gd
+[0m* test_out_of_bounds_cells_give_no_order
+* test_unknown_captain_gives_no_order
+* test_tap_on_revealed_sea_sails_there
+* test_tap_on_sea_in_every_map_corner_sails_there
+* test_command_carries_captain_id_and_current_tick
+* test_tap_on_sea_with_crate_or_wreck_sails_there
+* test_tap_on_unrevealed_sea_sails_there
+* test_tap_on_unrevealed_harbour_island_sails_to_nearest_sea_instead_of_claiming
+* test_known_treasure_under_fog_sails_to_its_access_cell
+* test_unknown_treasure_under_fog_still_sails_to_nearest_sea
+* test_tap_on_unrevealed_own_home_island_land_away_from_the_port_uses_nearest_sea
+* test_revealed_unclaimed_harbour_island_gives_a_claim
+* test_harbour_island_owned_by_the_captain_sails_to_its_dock
+* test_harbour_island_claimed_by_a_rival_gives_a_claim_to_take_it
+* test_every_tile_of_a_multi_tile_harbour_island_claims_it
+* test_known_undug_treasure_sails_to_its_access_cell
+* test_unknown_treasure_land_sails_to_nearest_sea_not_the_access_cell
+* test_treasure_known_only_to_a_rival_is_not_used
+* test_dug_treasure_sails_to_nearest_sea_instead_of_the_access_cell
+* test_known_treasure_on_a_harbour_island_sails_to_its_access_cell
+* test_island_tile_near_own_home_dock_is_not_a_home_island
+* test_tap_on_own_home_dock_and_each_neighbour_sails_home
+* test_home_island_tile_two_away_from_the_dock_sails_to_nearest_sea
+* test_rival_home_dock_is_not_the_captains_home
+* test_slot_zero_home_island_taps_go_home_only_at_the_port
+* test_other_land_sails_to_the_nearest_sea_cell
+* test_nearest_sea_prefers_orthogonal_over_diagonal_neighbours
+* test_nearest_sea_ties_go_to_lower_y_then_lower_x
+* test_nearest_sea_diagonal_tie_goes_to_lower_y_then_lower_x
+* test_nearest_sea_off_the_straight_line_is_found_within_the_square
+* test_nearest_sea_beyond_three_tiles_gives_no_order
+* test_nearest_sea_exactly_three_tiles_away_is_accepted
+* test_land_at_map_corner_looks_only_at_cells_on_the_map
+* test_land_on_map_edge_does_not_pick_off_map_cells
+* test_port_slop_land_cell_still_sails_home_under_fog
+* test_pick_tags_the_command_with_the_ship_id
+* test_pick_for_another_captains_ship_gives_no_order
+* test_pick_for_an_unknown_ship_gives_no_order
+* test_tap_beach_crate_sails_to_its_landing
+* test_tap_wreck_sails_to_its_landing
+* test_tap_inland_treasure_sails_to_its_landing
+* test_tap_treasure_landing_beach_sails_to_its_landing
+* test_treasure_beats_wreck_beats_crate_when_cells_overlap
+* test_tap_respawning_crate_falls_through_to_nearest_sea
+* test_tap_hidden_wreck_or_crate_does_not_reveal_it
+* test_known_treasure_under_fog_still_works
+* test_tap_for_another_captains_ship_gives_no_order
+[1m47/47 passed.
+[0m[4m
+
+res://tests/unit/sim/test_order_picker_targets.gd
+[0m* test_tap_on_visible_rival_targets_then_approaches
+* test_tap_on_merchant_targets_merchant
+* test_fleeing_merchant_is_not_targeted
+* test_hidden_rival_is_not_tappable
+* test_hidden_merchant_is_not_tappable
+* test_tap_outside_the_radius_does_not_target
+* test_own_ship_tap_is_not_targeted
+* test_nearest_target_wins
+* test_dropped_crate_tap_sails_to_it
+* test_hidden_dropped_crate_is_ignored
+* test_plain_tap_falls_back_to_pick
+* test_another_captains_ship_gives_no_order
+[1m12/12 passed.
+[0m[4m
+
+res://tests/unit/sim/test_paint_coverage.gd
+[0m* test_speed_factor_steps_at_25_points
+* test_hit_adds_25_points_and_five_layers_of_the_shooter
+* test_hit_at_0_and_25_and_50_does_not_drench_but_a_hit_at_75_does
+* test_drench_caps_at_100_then_trims_oldest_layers_first
+* test_drench_stops_the_ship_and_clears_order_and_action
+* test_drench_resets_scrub_and_clean_timers
+* test_drenched_ship_ignores_hits
+* test_cargo_dropped_by_a_drenching_hit_for_0_1_2_3_6_items
+* test_non_drenching_hit_drops_one_item_from_the_end
+* test_drenching_hit_drops_the_last_item_then_half_of_the_rest
+* test_scrub_removes_5_points_exactly_at_80_ticks
+* test_scrubbing_pops_the_oldest_layer
+* test_scrub_does_not_run_at_the_home_dock
+* test_scrub_ticks_reset_when_coverage_is_zero
+* test_cleaning_takes_60_ticks_from_100_points
+* test_cleaning_removes_5_points_every_3_ticks_even_with_an_empty_hold
+* test_cleaning_runs_beside_banking
+* test_interrupted_cleaning_keeps_the_coverage_reached
+* test_drench_stands_still_exactly_60_ticks_then_recovers
+* test_drenched_ship_neither_scrubs_nor_cleans
+* test_drenched_ship_rejects_ship_commands_except_cancel
+* test_sail_command_is_accepted_again_after_recovery
+* test_paint_slows_movement_by_the_speed_factor
+* test_from_dict_rejects_bad_paint_fields
+* test_same_script_gives_the_same_state_hash
+* test_hits_change_the_state_hash
+[1m26/26 passed.
+[0m[4m
+
+res://tests/unit/sim/test_port_safety.gd
+[0m* test_three_hits_drench_and_the_merchant_flees_dropping_two_two_and_the_rest
+* test_hits_drop_what_is_left_when_cargo_is_short
+* test_a_fleeing_merchant_cannot_be_hit
+* test_a_fleeing_merchant_is_removed_at_the_edge
+* test_first_hit_by_a_captain_costs_its_ports_25_and_only_once_per_merchant
+* test_two_raiders_on_one_merchant_each_pay_once
+* test_raid_hurts_the_raiders_island_port_too
+* test_near_penalty_applies_to_every_hit_and_any_owner_at_exactly_8_tiles
+* test_near_penalty_does_not_apply_beyond_8_tiles
+* test_own_and_near_penalty_stack_on_one_hit
+* test_raid_penalty_clamps_at_zero_and_a_zero_port_emits_no_event
+* test_port_safety_changed_event_carries_old_new_owner_and_reason
+* test_merchant_trades_at_safety_30_but_refuses_at_29
+* test_ports_recover_5_on_the_recover_tick_only
+* test_recovery_emits_events_and_caps_at_100
+* test_a_recent_raid_blocks_recovery_for_that_port_only
+* test_a_raid_exactly_one_recover_period_ago_does_not_block
+* test_a_ship_shoots_a_merchant_and_the_hit_drops_cargo_and_raids
+* test_target_merchant_rejections
+* test_a_ship_loses_a_merchant_target_when_it_starts_fleeing
+* test_a_ball_in_flight_misses_a_merchant_that_began_fleeing
+* test_three_cannon_hits_drench_a_merchant_end_to_end
+* test_port_last_raid_tick_round_trips_and_rejects_bad_entries
+* test_raid_voyage_is_deterministic
+* test_near_only_raid_blocks_recovery
+* test_raid_199_ticks_before_recovery_still_blocks_and_a_clamped_port_is_blocked
+* test_claiming_an_island_clears_the_old_raid_block
+[1m27/27 passed.
+[0m[4m
+
+res://tests/unit/sim/test_replays.gd
+[0m* test_there_is_at_least_one_replay
+* test_every_replay_file_reproduces_its_expected_hash_and_results
+* test_recorded_replay_survives_json_and_replays_the_same
+* test_replay_result_matches_a_live_voyage
+* test_verify_names_the_captain_whose_result_changed
+* test_verify_says_so_when_only_the_hash_differs
+* test_verify_reports_a_captain_count_mismatch
+* test_provenance_survives_a_file_round_trip
+* test_record_copies_its_inputs
+* test_changed_command_changes_the_hash
+* test_generator_replay_loads_builds_the_generated_map_and_runs
+* test_generator_with_unusable_captain_count_cannot_run
+* test_unknown_generator_name_is_rejected
+* test_from_dict_rejects_malformed_replays
+* test_run_fails_for_unusable_inputs
+* test_version_1_replays_are_refused_with_a_clear_error
+* test_format_error_is_empty_for_the_current_version_and_names_other_problems
+* test_fleet_replay_exists_uses_a_generated_map_and_no_rival_commands
+* test_fleet_replay_has_the_player_buying_a_ship
+* test_fleet_replay_has_the_bought_ship_banking_something
+* test_fleet_replay_orders_both_ships_after_the_purchase
+[1m21/21 passed.
+[0m[4m
+
+res://tests/unit/sim/test_salvage_system.gd
+[0m* test_state_starts_with_every_wreck_and_treasure_spot_intact
+* test_beached_wreck_salvage_takes_work_ticks_and_keeps_what_does_not_fit
+* test_stopped_ship_on_the_landing_finishes_on_the_sixtieth_tick
+* test_ship_one_cell_off_the_landing_does_not_salvage
+* test_sailing_past_a_wreck_landing_does_not_salvage
+* test_returning_to_the_landing_restarts_the_salvage_at_zero
+* test_partial_salvage_leaves_the_rest_in_the_wreck
+* test_wreck_with_unfittable_cargo_only_gives_no_progress_and_no_events
+* test_wreck_left_with_only_unfittable_cargo_is_not_salvaged_again
+* test_map_piece_reveals_the_sea_nearest_unknown_spot_to_the_salvager_only
+* test_map_piece_from_beached_wreck_reveals_nearest_spot
+* test_equally_near_spots_reveal_the_lower_id
+* test_map_piece_skips_spots_already_known_or_dug
+* test_map_piece_is_consumed_even_when_no_spot_is_left
+* test_contested_wreck_lower_id_completes_first_and_takes_what_fits
+* test_ship_whose_wreck_was_emptied_by_a_rival_starts_over_with_nothing
+* test_dig_gives_five_gold_after_sixty_ticks_for_a_known_spot
+* test_digging_an_unknown_spot_does_nothing
+* test_a_spot_known_to_a_rival_cannot_be_dug_by_an_unaware_captain
+* test_wreck_is_chosen_before_crate_before_treasure
+* test_lowest_id_wreck_is_chosen_when_two_share_a_landing
+* test_two_captains_digging_the_same_spot_on_the_same_tick_lower_id_gets_it
+* test_crate_respawning_under_a_ship_mid_salvage_can_fill_its_hold
+[1m23/23 passed.
+[0m[4m
+
+res://tests/unit/sim/test_ship.gd
+[0m* test_cell_is_the_tile_containing_the_position
+* test_ship_without_path_is_stopped
+* test_action_progress_total_landing_and_tile_round_trip
+* test_from_dict_rejects_progress_beyond_total
+* test_from_dict_rejects_malformed_action_fields
+* test_from_dict_rejects_an_action_without_total_or_landing
+* test_clear_action_resets_total_landing_and_tile
+* test_advance_action_on_another_cell_starts_over
+* test_state_hash_changes_with_action_progress
+* test_json_round_trip_keeps_hash_and_fields
+* test_clear_order_resets_path_and_order
+* test_from_dict_rejects_malformed_input
+* test_paint_fields_round_trip_through_dict
+* test_paint_fields_change_the_state_hash
+* test_can_fire_is_false_only_while_drenched
+[1m15/15 passed.
+[0m[4m
+
+res://tests/unit/sim/test_ship_class.gd
+[0m* test_stats_match_the_spec_table
+* test_cannons_grow_with_ship_size
+* test_is_valid_rejects_unknown_kinds
+[1m3/3 passed.
+[0m[4m
+
+res://tests/unit/sim/test_ship_purchase.gd
+[0m* test_valid_purchase_spends_the_price_and_places_the_ship_north_of_the_dock
+* test_ships_stay_sorted_by_id_after_a_purchase
+* test_purchase_does_not_use_the_random_generator
+* test_buyer_keeps_its_position_cargo_and_heading
+* test_purchase_with_more_than_the_price_keeps_the_rest
+* test_second_purchase_gets_the_next_id_and_cell
+* test_placement_skips_land_to_the_next_direction
+* test_placement_follows_the_direction_order
+* test_placement_skips_cells_occupied_by_ships
+* test_placement_falls_back_to_the_dock_when_all_neighbours_are_blocked
+* test_placement_at_the_map_edge_ignores_cells_off_the_map
+* test_moving_ship_cannot_buy
+* test_home_dock_is_not_a_harbour_to_buy_at
+* test_rivals_island_is_not_a_place_to_buy
+* test_unclaimed_island_is_not_a_place_to_buy
+* test_open_sea_is_not_a_place_to_buy
+* test_nine_gold_is_not_enough
+* test_a_full_fleet_cannot_buy
+* test_fleet_of_two_can_still_buy_a_third
+* test_another_captains_ship_cannot_be_used_to_buy
+* test_unknown_ship_is_not_your_ship
+* test_not_at_harbour_wins_over_gold_and_fleet
+* test_not_enough_gold_wins_over_full_fleet
+* test_can_buy_reports_empty_or_the_reason
+* test_can_buy_does_not_change_the_state
+* test_at_own_harbour_ignores_gold_fleet_and_movement
+* test_new_ship_can_be_ordered_on_the_next_tick
+* test_new_ship_cargo_and_purse_are_separate_from_the_buyers
+* test_buyers_claim_order_continues_through_a_purchase
+* test_buyers_salvage_continues_through_a_purchase
+* test_buyers_sail_order_is_not_a_purchase_blocker_once_it_has_arrived
+* test_new_ship_reveals_fog_on_the_purchase_tick
+* test_state_with_a_bought_ship_round_trips_with_an_equal_hash
+* test_pending_buy_command_survives_a_snapshot
+* test_two_captains_buying_on_one_tick_are_deterministic_and_lower_captain_first
+* test_replay_with_a_buy_command_reproduces_its_hash
+[1m36/36 passed.
+[0m[4m
+
+res://tests/unit/sim/test_shore_loot.gd
+[0m* test_beach_crate_fetch_completes_after_fetch_ticks
+* test_beach_crate_goes_to_cargo_and_respawns_after_15_seconds
+* test_beach_crate_needs_a_free_slot_and_makes_no_progress_when_full
+* test_a_slot_filled_mid_fetch_stops_the_fetch
+* test_ship_sailing_past_a_landing_cell_does_not_fetch
+* test_ship_one_cell_off_the_landing_does_not_fetch
+* test_new_sail_order_resets_fetch_progress
+* test_returning_to_the_landing_restarts_the_fetch_at_zero
+* test_ship_waiting_on_the_landing_fetches_the_respawned_crate_from_zero
+* test_sail_order_to_the_ships_own_cell_clears_the_action
+* test_cancel_does_not_interrupt_a_working_ship
+* test_a_ship_stopped_on_a_landing_by_cancel_starts_working
+* test_two_ships_on_one_beach_crate_lower_id_wins_a_tie
+* test_earlier_ship_wins_beach_crate_and_loser_clears_its_action
+* test_dock_work_beats_fetch
+* test_fish_is_still_taken_by_sailing_over
+* test_fish_kind_is_fixed_and_respawn_draws_no_rng
+* test_voyage_creates_fish_ids_first_then_beach_crates_in_map_order
+* test_dig_ticks_is_base_plus_round_trip_walk
+* test_inland_dig_completes_after_dig_ticks_for_its_walk
+* test_leaving_mid_dig_loses_the_progress
+* test_unknown_or_dug_treasure_is_not_worked
+[1m22/22 passed.
+[0m[4m
+
+res://tests/unit/sim/test_treasure_event.gd
+[0m* test_each_captain_learns_their_own_nearest_spot
+* test_nothing_before_the_start_tick
+* test_none_if_all_spots_are_known
+* test_captain_with_something_to_learn_learns_it_while_another_knows_all
+* test_equal_distance_ties_go_to_the_lowest_spot_id
+* test_started_event_does_not_name_a_spot
+* test_reveal_does_not_change_state_rng_and_is_deterministic
+[1m7/7 passed.
+[0m[4m
+
+res://tests/unit/sim/test_visibility.gd
+[0m* test_can_see_a_point_inside_the_vision
+* test_can_see_a_point_exactly_on_the_flat_side
+* test_cannot_see_a_point_just_beyond_the_flat_side
+* test_can_see_along_the_cut_corner_but_not_past_it
+* test_can_see_agrees_with_the_fog_reveal_for_a_grid_of_offsets
+* test_a_captain_always_sees_its_own_ship
+* test_unknown_viewer_sees_nothing
+* test_visible_ships_lists_only_rivals_within_vision
+* test_visible_ships_is_sorted_by_captain_id
+* test_rival_at_exact_boundary_is_visible
+* test_is_revealed_reads_the_captains_fog
+* test_is_revealed_is_per_captain
+* test_is_revealed_is_false_off_the_map
+* test_is_revealed_is_true_on_every_corner_when_fully_revealed
+* test_start_position_is_revealed_at_voyage_start
+[1m15/15 passed.
+[0m[4m
+
+res://tests/unit/sim/test_voyage.gd
+[0m* test_create_gives_each_slot_a_captain_and_a_ship_on_its_dock
+* test_create_rejects_wrong_class_count_or_invalid_class
+* test_submit_rejects_past_ticks_unknown_captains_and_after_end
+* test_command_applies_at_its_tick_not_before
+* test_sailing_seven_tiles_takes_about_forty_ticks
+* test_arrival_emits_ship_arrived_once
+* test_each_ship_class_moves_at_its_speed
+* test_turning_slows_the_ship
+* test_ship_never_enters_land_on_a_winding_path
+* test_ship_never_enters_land_along_a_diagonal_squeeze
+* test_commands_apply_in_captain_id_order
+* test_same_captain_commands_apply_in_submission_order
+* test_cancel_stops_the_ship_and_clears_the_order
+* test_unreachable_target_is_rejected_with_event_and_order_unchanged
+* test_rejected_order_keeps_the_previous_order
+* test_claim_of_a_harbour_island_paths_to_its_dock
+* test_fog_reveals_the_vision_octagon_and_not_beyond
+* test_fog_follows_the_ship_and_stays_revealed
+* test_voyage_ends_at_exactly_the_duration
+* test_steps_after_the_end_change_nothing
+* test_state_survives_a_json_round_trip_with_equal_hash
+* test_snapshot_continued_matches_the_uninterrupted_run
+* test_from_dict_rejects_malformed_state
+* test_reordering_mid_cell_never_reverses_progress
+* test_reordering_to_a_diagonal_neighbour_stays_on_sea
+* test_claim_order_persists_after_arrival_until_the_flag_is_raised
+* test_cancel_clears_a_claim_order
+* test_one_tick_never_turns_more_than_the_turn_budget
+* test_create_rejects_zero_duration
+* test_submit_rejects_commands_at_or_after_the_duration
+* test_every_event_carries_the_tick_being_run
+* test_unsupported_command_type_is_rejected
+* test_captain_for_slot_finds_by_slot_not_id
+* test_state_from_dict_rejects_mismatched_ships_and_captains
+* test_create_from_seed_generates_the_map_and_is_reproducible
+* test_create_from_seed_rejects_bad_arguments
+[1m36/36 passed.
+[0m[4m
+
+res://tests/unit/sim/test_voyage_bonuses.gd
+[0m* test_defaults_match_todays_rules
+* test_defaults_are_a_fresh_copy
+* test_full_bonuses_are_valid
+* test_malformed_bonuses_are_rejected
+* test_normalised_turns_json_floats_into_ints_and_orders_classes
+* test_normalised_empty_means_defaults
+* test_scale_rounds_down_and_keeps_at_least_one_tick
+* test_voyage_records_its_bonuses_in_the_state
+* test_malformed_bonuses_refuse_the_voyage
+* test_state_with_bonuses_round_trips_through_a_dict_and_json
+* test_default_bonuses_write_no_key_so_old_states_hash_alike
+* test_state_from_dict_rejects_malformed_bonuses
+* test_replay_carries_its_bonuses_through_json
+* test_replay_without_bonuses_writes_no_key
+* test_replay_from_dict_rejects_malformed_bonuses
+* test_same_seed_commands_and_bonuses_give_the_same_hash
+* test_bonuses_change_the_final_hash
+* test_default_bonuses_give_the_same_hash_as_no_bonuses
+[1m18/18 passed.
+[0m[4m
+
+res://tests/unit/sim/test_voyage_bonuses_hooks.gd
+[0m* test_vision_bonus_widens_the_players_start_fog_only
+* test_vision_bonus_reveals_and_sees_further_each_tick
+* test_inside_a_fog_bank_the_bonus_does_not_help
+* test_trade_fee_scales_the_players_home_payout_rounded_down
+* test_trade_fee_scales_the_half_payout_at_a_claimed_island
+* test_trade_fee_sets_the_players_dock_level_for_merchants
+* test_a_better_dock_draws_a_merchant_from_midway
+* test_dock_clean_time_for_the_player_only
+* test_tavern_reload_percent_for_the_player_only
+* test_tavern_salvage_percent_for_the_player_only
+* test_tavern_claim_percent_for_the_player_only
+* test_start_map_piece_reveals_the_spot_nearest_the_players_home
+* test_no_start_map_piece_reveals_nothing
+* test_without_a_shipyard_only_sloops_can_be_bought
+* test_shipyard_two_unlocks_the_brigantine_for_25_gold
+* test_shipyard_three_unlocks_the_galleon_for_45_gold
+* test_the_rival_cannot_buy_the_players_unlocked_classes
+* test_class_check_comes_after_the_harbour_check
+* test_buy_command_round_trips_its_class_and_sloop_writes_no_key
+[1m19/19 passed.
+[0m[4m
+
+res://tests/unit/sim/test_voyage_modes.gd
+[0m* test_each_mode_runs_exactly_its_tick_count
+* test_voyage_ended_carries_the_last_tick_run
+* test_submit_rejects_commands_at_or_after_the_duration
+* test_stepping_after_the_end_changes_nothing
+* test_item_banked_on_the_last_step_counts
+* test_item_one_tick_too_late_is_left_at_sea
+[1m6/6 passed.
+[0m[4m
+
+res://tests/unit/sim/test_voyage_result.gd
+[0m* test_three_captains_get_places_values_and_bonuses
+* test_fourth_place_gets_no_bonus
+* test_rows_follow_captain_id_order_not_ranking
+* test_tie_for_first_shares_first_and_next_is_third
+* test_tie_for_second_shares_second_and_next_is_fourth
+* test_tie_for_third_both_get_third_bonus
+* test_tie_for_last_below_third_gets_nothing
+* test_all_equal_all_first_with_full_bonus
+* test_all_zero_all_first_with_zero_bonus
+* test_bonus_rounds_down
+* test_unbanked_cargo_and_purse_are_counted_but_not_valued
+* test_unbanked_sums_ships_of_that_captain_only
+* test_bonus_percent_follows_the_place
+* test_four_captains_tie_for_first_and_third
+* test_three_captains_tied_for_second_nobody_gets_ten_percent
+* test_four_captains_distinct_pay_three_and_not_the_fourth
+* test_three_captains_distinct_all_paid
+* test_rounding_examples
+* test_all_tied_three_captains_all_first_with_full_bonus
+* test_row_for_finds_by_captain_id
+* test_no_captains_gives_no_rows
+* test_dict_round_trip_through_json
+* test_from_dict_rejects_malformed_input
+* test_from_dict_rejects_a_bonus_that_does_not_match_the_percent
+* test_from_dict_rejects_a_percent_that_does_not_match_the_place
+* test_from_dict_rejects_negative_or_missing_unbanked
+[1m26/26 passed.
+[0m[4m
+
+res://tests/unit/tools/test_economy_simulation.gd
+[0m* test_base_case_reaches_full_upgrade_in_5_to_8_hours
+* test_simulation_is_deterministic
+* test_poor_rewards_do_not_complete_in_few_sessions
+* test_variant_ok_checks_both_window_edges
+* test_all_variants_pass
+[1m5/5 passed.
+[0m[4m
+
+res://tests/unit/tools/test_simulation.gd
+[0m* test_parse_defaults
+* test_parse_options
+* test_parse_errors
+* test_personality_rotation_covers_all_and_is_distinct_per_voyage
+* test_summary_win_rate_banks_and_last_share
+* test_banks_are_scaled_to_five_minutes
+* test_ties_share_the_win
+* test_failed_records_are_skipped
+* test_run_voyage_record_is_deterministic_and_consistent
+* test_run_produces_report
+[1m10/10 passed.
+[0m
+
+
+
+[33m==============================================
+[0m[33m= Run Summary
+[0m[33m==============================================
+[0m
+Totals
+------
+Deprecated            2
+
+Scripts             131
+Tests              1813
+Passing Tests      1813
+Asserts           1010870
+Time              114.967s
+
+
+[32m---- All tests passed! ----
+[0m
+ALL CHECKS PASSED

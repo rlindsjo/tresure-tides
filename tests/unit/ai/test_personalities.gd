@@ -274,6 +274,12 @@ func test_turtle_banks_sooner_and_bully_later_with_the_same_cargo() -> void:
 	var d: Dictionary = _setup()
 	var obs: Observation = d["obs"]
 	obs.own_ships[0]["cargo"] = ["wood", "wood"]
+	# M3-T19: the turtle's bank_min_load (2) is met by two items; the bully
+	# waits for OptionScorer.BANK_MIN_LOAD while it has other things to do.
+	assert_true(_has(d, "turtle", Kind.BANK))
+	assert_false(_has(d, "bully", Kind.BANK))
+	# With a load both bank, the turtle's urgency is higher.
+	obs.own_ships[0]["cargo"] = ["wood", "wood", "wood"]
 	var scores: Dictionary = {}
 	for n: String in ["turtle", "bully"]:
 		for o: AiOption in _options(d, n):

@@ -4,7 +4,7 @@ extends RefCounted
 ##
 ## step() runs tick number state.tick: apply commands due, movement, fog,
 ## crates, bottles, salvage/dig, claim, island income, banking, paint (drench countdown,
-## cannons and balls in flight, then scrubbing and cleaning), merchants, dropped crates,
+## cannons and balls in flight, then scrubbing and cleaning), merchants, dropped crates, the event,
 ## catch-up ranking and bottle spawn, crate respawn, then the timer, then advances state.tick. After duration_ticks steps the
 ## voyage has ended and further steps change nothing.
 ## Event tick convention: every event emitted during a step carries the tick
@@ -18,11 +18,16 @@ var _events: Array[GameEvent] = []
 
 
 ## One captain, then one starting ship, per map.home_docks slot; ship_classes[i] is slot i's
-## class. Returns null if the sizes differ, a class is invalid or the duration
-## rounds to zero ticks or less.
+## class. `bonuses` are the player's harbour bonuses (VoyageBonuses; empty means none),
+## recorded in the state. Returns null if the sizes differ, a class is invalid, the
+## bonuses are malformed or the duration rounds to zero ticks or less.
 static func create(map: SeaMap, seed_value: int, duration_seconds: float,
-		ship_classes: Array[int]) -> Voyage:
+		ship_classes: Array[int], event_override: VoyageEvent = null,
+		bonuses: Dictionary = {}) -> Voyage:
 	if map == null or ship_classes.size() != map.home_docks.size():
+		return null
+	var clean_bonuses: Variant = VoyageBonuses.normalised(bonuses)
+	if clean_bonuses == null:
 		return null
 	for kind: int in ship_classes:
 		if not ShipClass.is_valid(kind):
@@ -34,6 +39,7 @@ static func create(map: SeaMap, seed_value: int, duration_seconds: float,
 	state.map = map
 	state.rng = SeededRandom.new(seed_value)
 	state.duration_ticks = duration_ticks
+	state.bonuses = clean_bonuses
 	var centre := Vector2(map.width, map.height) / 2.0
 	for slot: int in map.home_docks.size():
 		var dock: Vector2i = map.home_docks[slot]
@@ -52,14 +58,34 @@ static func create(map: SeaMap, seed_value: int, duration_seconds: float,
 		ship.ship_class = ship_classes[captain.slot]
 		ship.position = Vector2(captain.home_dock) + Vector2(0.5, 0.5)
 		ship.heading = (centre - ship.position).angle()
-		FogSystem.reveal(captain, map, ship.position)
+		FogSystem.reveal(captain, map, ship.position,
+			VoyageBonuses.vision_radius(state, captain.id))
 		state.ships.append(ship)
 	_add_loot(state)
+	var start_events: Array[GameEvent] = []
+	_give_start_map_pieces(state, start_events)
 	Ports.ensure_safety(state)
 	state.next_merchant_tick = MerchantSystem.first_spawn_tick(state.rng)
 	state.bottle_rng = SeededRandom.new(seed_value ^ SimConstants.BOTTLE_SALT)
 	state.next_bottle_tick = SimConstants.BOTTLE_FIRST_TICK + BottleSystem.jitter(state)
-	return Voyage.from_state(state)
+	if event_override != null:
+		event_override.phase = VoyageEvent.PHASE_PLANNED
+		state.event = event_override
+	else:
+		state.event = EventPlanner.plan(map, seed_value, duration_ticks)
+	var voyage: Voyage = Voyage.from_state(state)
+	voyage._events = start_events
+	return voyage
+
+
+## The player's start map pieces (map maker): each reveals the undug spot nearest
+## the home dock, like a salvaged piece. No random draws, so other streams stay.
+## Its treasure_revealed events are the voyage's first drained events.
+static func _give_start_map_pieces(state: VoyageState, events: Array[GameEvent]) -> void:
+	for captain: Captain in state.captains:
+		var pieces: int = VoyageBonuses.value(state, captain.id, VoyageBonuses.START_MAP_PIECES)
+		for i: int in pieces:
+			TreasureReveal.reveal_nearest(state, captain, captain.home_dock, events)
 
 
 ## Fish crates (ids 0..F-1 from crate_points), beach crates (next ids, map
@@ -100,11 +126,11 @@ static func _add_loot(state: VoyageState) -> void:
 ## it; sim_seed drives everything random during the voyage. Null if no map can
 ## be generated or `create` refuses the rest.
 static func create_from_seed(map_seed: int, sim_seed: int, captain_count: int,
-		duration_seconds: float, ship_classes: Array[int]) -> Voyage:
+		duration_seconds: float, ship_classes: Array[int], bonuses: Dictionary = {}) -> Voyage:
 	var map: SeaMap = MapGenerator.generate(map_seed, captain_count)
 	if map == null:
 		return null
-	return create(map, sim_seed, duration_seconds, ship_classes)
+	return create(map, sim_seed, duration_seconds, ship_classes, null, bonuses)
 
 
 static func from_state(state: VoyageState) -> Voyage:
@@ -151,6 +177,7 @@ func step() -> void:
 	MerchantSystem.run(_state, _nav, _events)
 	PortSafety.recover(_state, _events)
 	DroppedCrateSystem.run(_state, _events)
+	EventSystem.run(_state, _events)
 	CatchUp.update(_state, _events)
 	BottleSystem.spawn(_state, _events)
 	CrateSystem.respawn(_state, _events)

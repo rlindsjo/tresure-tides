@@ -32,8 +32,7 @@ func _ready() -> void:
 		return
 	if args["fog_style"] != "":
 		FogStyle.current = FogStyle.parse(args["fog_style"]) as FogStyle.Kind
-	var voyage: Voyage = Voyage.create(replay.build_map(), replay.sim_seed,
-			replay.duration_seconds, replay.ship_classes)
+	var voyage: Voyage = replay.create_voyage()
 	if voyage == null:
 		push_error("replay_capture: cannot create the voyage")
 		get_tree().quit(1)

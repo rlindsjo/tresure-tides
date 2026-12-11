@@ -45,18 +45,20 @@ static func around(voyage_in: Voyage, setup_in: Array[Dictionary], ai_seed: int)
 	return av
 
 
+## `bonuses`: the player's harbour bonuses (VoyageBonuses, slot 0 only; empty = none).
 static func create(map: SeaMap, seed_value: int, duration_seconds: float,
-		ship_classes: Array[int], setup_in: Array[Dictionary]) -> AiVoyage:
-	return around(Voyage.create(map, seed_value, duration_seconds, ship_classes),
+		ship_classes: Array[int], setup_in: Array[Dictionary],
+		bonuses: Dictionary = {}) -> AiVoyage:
+	return around(Voyage.create(map, seed_value, duration_seconds, ship_classes, null, bonuses),
 			setup_in, seed_value)
 
 
 ## Generates the map from map_seed (see Voyage.create_from_seed).
 static func create_from_seed(map_seed: int, sim_seed: int, captain_count: int,
 		duration_seconds: float, ship_classes: Array[int],
-		setup_in: Array[Dictionary]) -> AiVoyage:
+		setup_in: Array[Dictionary], bonuses: Dictionary = {}) -> AiVoyage:
 	return around(Voyage.create_from_seed(map_seed, sim_seed, captain_count,
-			duration_seconds, ship_classes), setup_in, sim_seed)
+			duration_seconds, ship_classes, bonuses), setup_in, sim_seed)
 
 
 func ai_captain_ids() -> Array[int]:

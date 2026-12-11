@@ -13,6 +13,9 @@ const SLOT_COLORS: Array[Color] = [
 	Color("e3b01c"),
 ]
 
+## Off-switch for the decorative ambience (cloud shadows, gulls, shimmer).
+const AMBIENCE_ENABLED: bool = true
+
 ## Draw order (z_index) of the voyage layers, back to front.
 const Z_TERRAIN: int = 0
 const Z_LOOT: int = 10

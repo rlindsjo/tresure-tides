@@ -4,8 +4,8 @@
 			"captain_id": 1,
 			"ship_id": 5,
 			"target": [
-				15,
-				12
+				11,
+				15
 			],
 			"tick": 0,
 			"type": "sail_to"
@@ -14,89 +14,89 @@
 			"captain_id": 1,
 			"ship_id": 5,
 			"target": [
-				31,
-				13
+				13,
+				8
 			],
-			"tick": 193,
+			"tick": 214,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 1,
 			"ship_id": 5,
 			"target": [
-				15,
-				11
+				60,
+				22
 			],
-			"tick": 423,
+			"tick": 385,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 1,
-			"island_id": 8,
+			"island_id": 1,
 			"ship_id": 5,
-			"tick": 656,
+			"tick": 894,
 			"type": "claim"
 		},
 		{
 			"captain_id": 1,
 			"ship_id": 5,
-			"tick": 793,
+			"tick": 1144,
 			"type": "buy_ship"
 		},
 		{
 			"captain_id": 1,
 			"ship_id": 9,
 			"target": [
-				3,
-				14
+				40,
+				24
 			],
-			"tick": 798,
+			"tick": 1149,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 1,
 			"ship_id": 5,
 			"target": [
-				14,
-				5
+				61,
+				23
 			],
-			"tick": 799,
+			"tick": 1150,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 1,
 			"ship_id": 9,
 			"target": [
-				7,
-				5
+				6,
+				6
 			],
-			"tick": 913,
+			"tick": 1287,
 			"type": "sail_to"
 		}
 	],
-	"duration_seconds": 110.55,
+	"duration_seconds": 140.35,
 	"expected": {
-		"final_hash": "97dc8b0f2efe45be124b13ce1fcda4467f848b3a50e7b84f6b269122c89168bb",
+		"final_hash": "fdf568d0135865dc7ede12758e220a9d90a8056a0d2b32633ebbf8f678d9899a",
 		"results": [
 			{
 				"captain_id": 1,
 				"place": 2,
-				"value": 8
+				"value": 13
 			},
 			{
 				"captain_id": 2,
-				"place": 1,
+				"place": 3,
 				"value": 12
 			},
 			{
 				"captain_id": 3,
-				"place": 2,
-				"value": 8
+				"place": 4,
+				"value": 0
 			},
 			{
 				"captain_id": 4,
-				"place": 2,
-				"value": 8
+				"place": 1,
+				"value": 14
 			}
 		]
 	},
@@ -106,7 +106,7 @@
 		"generator": "v1",
 		"seed": 85
 	},
-	"recorded_because": "M2d shore buffer: ships keep one water tile from land, new stop cells and maps",
+	"recorded_because": "M4 event plan in hash",
 	"recorded_with": {
 		"godot": "4.7.2"
 	},

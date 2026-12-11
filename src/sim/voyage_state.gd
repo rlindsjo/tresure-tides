@@ -42,10 +42,16 @@ var bottles: Array[Bottle] = []
 var next_bottle_id: int = 1
 var next_bottle_tick: int = 0
 var bottle_rng: SeededRandom = SeededRandom.new()
+## The one planned event of the voyage (M4 T4), or null.
+var event: VoyageEvent = null
 ## Captain ids, sorted. `leaders` get the gold glint; `trailing` are the catch-up
 ## recipients (see CatchUp).
 var leaders: Array[int] = []
 var trailing: Array[int] = []
+## The player's harbour bonuses (VoyageBonuses; captain slot 0 only). Empty or all
+## default means none. Serialised only when not default, so voyages without
+## bonuses hash exactly as before M5.
+var bonuses: Dictionary = {}
 ## Submitted commands not yet applied, in submission order.
 var pending: Array[Command] = []
 var ended: bool = false
@@ -146,7 +152,8 @@ func to_dict() -> Dictionary:
 	var bottle_out: Array = []
 	for b: Bottle in bottles:
 		bottle_out.append(b.to_dict())
-	return {
+	var out: Dictionary = {
+		"event": event.to_dict() if event != null else null,
 		"bottles": bottle_out, "next_bottle_id": next_bottle_id,
 		"next_bottle_tick": next_bottle_tick, "bottle_rng": bottle_rng.to_dict(),
 		"leaders": leaders.duplicate(), "trailing": trailing.duplicate(),
@@ -160,6 +167,9 @@ func to_dict() -> Dictionary:
 		"rng": rng.to_dict(), "ids": ids.to_dict(), "captains": caps, "ships": shp,
 		"pending": pend, "ended": ended,
 	}
+	if not VoyageBonuses.is_default(bonuses):
+		out["bonuses"] = bonuses.duplicate(true)
+	return out
 
 
 ## Returns null on any malformed part.
@@ -204,6 +214,16 @@ static func from_dict(d: Dictionary) -> VoyageState:
 		return null
 	if not _load_catchup(s, d):
 		return null
+	if not _load_event(s, d):
+		return null
+	if d.has("bonuses"):
+		# Optional (absent means none); when present it must be a full valid set.
+		var b: Variant = null
+		if d["bonuses"] is Dictionary and not (d["bonuses"] as Dictionary).is_empty():
+			b = VoyageBonuses.normalised(d["bonuses"])
+		if b == null:
+			return null
+		s.bonuses = b
 	for cmd_d: Variant in d["pending"]:
 		var cmd: Command = Command.from_dict(cmd_d) if cmd_d is Dictionary else null
 		if cmd == null:
@@ -276,6 +296,34 @@ static func _load_catchup(s: VoyageState, d: Dictionary) -> bool:
 			s.leaders = out
 		else:
 			s.trailing = out
+	return true
+
+
+## Parses the event (the key is required, null means none). The start tick must lie
+## inside the voyage, the phase must fit the tick and a fog bank cell must be on the map.
+static func _load_event(s: VoyageState, d: Dictionary) -> bool:
+	if not d.has("event"):
+		return false
+	if d["event"] == null:
+		return true
+	if not d["event"] is Dictionary:
+		return false
+	var e: VoyageEvent = VoyageEvent.from_dict(d["event"])
+	if e == null or e.start_tick >= s.duration_ticks:
+		return false
+	if e.params.has("cell") and not s.map.is_sailable(e.params["cell"]):
+		return false
+	match e.phase:
+		VoyageEvent.PHASE_PLANNED:
+			if s.tick > e.start_tick:
+				return false
+		VoyageEvent.PHASE_ACTIVE:
+			if s.tick <= e.start_tick or s.tick >= e.end_tick:
+				return false
+		VoyageEvent.PHASE_DONE:
+			if s.tick < e.end_tick:
+				return false
+	s.event = e
 	return true
 
 
