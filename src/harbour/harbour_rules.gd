@@ -12,6 +12,54 @@ const UNKNOWN_PLOT: String = "unknown_plot"
 const PLOT_NOT_BUILDABLE: String = "plot_not_buildable"
 const PLOT_OCCUPIED: String = "plot_occupied"
 const NOT_ENOUGH_RESOURCES: String = "not_enough_resources"
+## Collect on a building that exists in the table but does not produce.
+const NOT_PRODUCER: String = "not_producer"
+## Collect on a producer that is absent or still at level 0.
+const NOT_BUILT: String = "not_built"
+const ALREADY_CREDITED: String = "already_credited"
+## credit_voyage with a result that has no row for captain 0 (the player).
+const NO_PLAYER_ROW: String = "no_player_row"
+## Captain id of the player in a VoyageResult.
+const PLAYER_CAPTAIN: int = 0
+
+
+## Pays the player's row of a finished voyage into the stock once per serial:
+## gold += gold + bonus, wood += wood, fish += fish (clamped to RESOURCE_MAX),
+## then last_credited_serial = serial. A serial at or below the last credited
+## one is rejected (already_credited), so crediting is idempotent.
+static func credit_voyage(state: HarbourState, result: VoyageResult, serial: int,
+		now: int) -> String:
+	state.advance(now)
+	if serial <= state.last_credited_serial:
+		return ALREADY_CREDITED
+	var row: Dictionary = result.row_for(PLAYER_CAPTAIN)
+	if row.is_empty():
+		return NO_PLAYER_ROW
+	state.add_stock(int(row["gold"]) + int(row["bonus"]), int(row["wood"]), int(row["fish"]))
+	state.last_credited_serial = serial
+	return OK
+
+
+## Settles a producer at t = max(now, last_seen) and moves its stored units
+## into the stock (clamped to RESOURCE_MAX; the excess is lost). Nothing stored
+## is an ok no-op. An upgrading producer (level >= 1) can be collected.
+static func collect(state: HarbourState, cmd: CollectCommand) -> String:
+	state.advance(cmd.now)
+	var id: String = cmd.building
+	if not BuildingData.exists(id):
+		return UNKNOWN_BUILDING
+	if not BuildingData.is_producer(id):
+		return NOT_PRODUCER
+	var b: HarbourBuilding = state.buildings.get(id, null)
+	if b == null or b.level < 1:
+		return NOT_BUILT
+	b.settle(state.last_seen)
+	if BuildingData.PRODUCES[id] == "wood":
+		state.add_stock(0, b.stored, 0)
+	else:
+		state.add_stock(0, 0, b.stored)
+	b.stored = 0
+	return OK
 
 
 ## Starts a first build or a one-level upgrade. Errors are checked in spec order;

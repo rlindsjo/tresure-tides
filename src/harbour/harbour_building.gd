@@ -2,8 +2,8 @@ class_name HarbourBuilding
 extends RefCounted
 ## One building record. level 0 means under first construction; while work runs
 ## upgrade_to is the target level and ready_at the completion time (both 0 when
-## idle). Producers (lumber camp, fishery) also keep since/stored; production
-## settling itself is M5-T3.
+## idle). Producers (lumber camp, fishery) also keep since (start of the
+## unsettled time) and stored (units waiting to be collected).
 
 var id: String = ""
 var plot: int = 0
@@ -18,10 +18,30 @@ func is_busy() -> bool:
 	return upgrade_to != 0
 
 
-## Finishes the running build: a producer's first build starts production at
-## ready_at. Callers only call this when is_busy().
+## Settles production up to `t` at the current level (docs/specs/m5.md
+## "Production"): whole units move into stored, capped at 8 hours of the
+## current rate; stored already above that cap (from a lower level) is kept.
+## When t - since reaches the cap, since = t and the overflow and remainder are
+## lost; otherwise the remainder carries over. No-op for non-producers, level 0
+## or t <= since.
+func settle(t: int) -> void:
+	if not BuildingData.is_producer(id) or level < 1 or t <= since:
+		return
+	var spu: int = BuildingData.seconds_per_unit(id, level)
+	var elapsed: int = t - since
+	var units: int = elapsed / spu  # integer division
+	stored = maxi(stored, mini(stored + units, BuildingData.storage_cap(id, level)))
+	if elapsed >= BuildingData.PRODUCTION_CAP_SECONDS:
+		since = t
+	else:
+		since += units * spu
+
+
+## Finishes the running build at ready_at: a producer first settles with its
+## old level; a producer's first build starts production at ready_at. Callers
+## only call this when is_busy().
 func complete() -> void:
-	# TODO(M5-T3): settle production at ready_at with the old level first.
+	settle(ready_at)
 	if level == 0 and BuildingData.is_producer(id):
 		since = ready_at
 		stored = 0
