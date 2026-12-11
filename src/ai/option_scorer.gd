@@ -11,6 +11,9 @@ extends RefCounted
 const ITEM_VALUE: float = 1.0
 const TREASURE_VALUE: float = 5.0
 const MAP_PIECE_VALUE: float = 3.0
+## A bottle (M4-T7) reveals one treasure spot: a lead, worth less than the chest
+## because a sail and a dig are still ahead. Start value, decisions.md (M4-T7).
+const BOTTLE_VALUE: float = 3.0
 ## Extra value of owning one more island on top of its income (start value).
 ## Counted only while the fleet is under FleetRules.MAX_SHIPS and no harbour is held.
 const EXPANSION_BONUS: float = 6.0
