@@ -4,6 +4,12 @@ Newest first. One entry per decision: date, decision, reason, who decided.
 
 Implementation choices of finished milestones (M0, M1 tasks) are in `decisions-archive.md`; search it when a detail is needed.
 
+- 2026-12-11 (M2d-T2b, Claude): the four replays were re-recorded after the shore buffer merge (reason "M2d shore buffer: ships keep one water tile from land, new stop cells and maps"); fixtures needed no change, the fleet script still buys a ship and banks on its regenerated map. Before to after, value/place per captain 1..4:
+  - `m1_basic_loop`: the old embedded map no longer parsed (new site fields); fixture map rebuilt, results 32/2, 20/4, 24/3, 33/1.
+  - `m1_generated_map`: generated map changed; 26/4, 33/1, 28/3, 31/2 to 35/1, 34/2, 25/3, 15/4.
+  - `m2b_fleet`: seed 85 map changed; 13/2, 12/3, 0/4, 14/1 to 8/2, 12/1, 8/2, 8/2 (buy at tick 793 still happens).
+  - `m3_ai_voyage`: generated map and AI stop cells; 44/4, 69/3, 119/2, 138/1 to 44/4, 59/3, 89/2, 152/1.
+  - Also `test_start_map_piece_reveals_the_spot_nearest_the_players_home` fixture: access cells sat next to rocks (inside the buffer, so closed); map made taller so they are open.
 - 2026-12-11 (M5-T6, Claude): economy simulation is `tools/simulate.sh --economy` (code in `tools/economy_simulation.gd`; the spec's `simulate_economy.sh` name was dropped, spec updated). Spec model run unchanged; **no costs or rates were tuned**, the M5 starting numbers pass: base case full upgrade at 5.20 h after 17 sessions (window 5 to 8 h); rewards x1.2 4.78 h; rewards x0.8 6.75 h in 21 sessions; gaps x0.8 4.17 h; gaps x1.25 6.48 h; no visit found a producer at its 8 h cap. The base case sits near the 5 h floor, so faster rewards from the M3/M4 balance pass could undershoot: re-run after that pass. Tavern feeding is modelled as always feeding when fish allow. Why: the task asks for a check, and the numbers are inside the windows.
 
 ## 2026-12-11 M5-T4 harbour effects in the voyage (small choices)
