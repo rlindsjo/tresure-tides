@@ -138,27 +138,17 @@ func progress_fraction() -> float:
 	var ship: Ship = runner.voyage.get_state().get_ship(ship_id)
 	if ship == null:
 		return 0.0
-	return action_fraction(ship.action_kind, ship.action_progress_ticks)
+	return action_fraction(ship.action_kind, ship.action_progress_ticks,
+		ship.action_total_ticks)
 
 
-## Progress of an action of `kind` after `ticks`, in [0, 1]; 0 for no action.
-static func action_fraction(kind: int, ticks: int) -> float:
-	var total: int = action_total_ticks(kind)
-	if total <= 0:
+## Progress of an action of `kind` after `ticks` of the ship's own `total` (the sim's
+## action_total_ticks, so harbour bonuses and dig walks are included), in [0, 1];
+## 0 for no action. The bank bar restarts for every cargo item: accepted.
+static func action_fraction(kind: int, ticks: int, total: int) -> float:
+	if kind == Ship.ActionKind.NONE or total <= 0:
 		return 0.0
 	return clampf(float(ticks) / float(total), 0.0, 1.0)
-
-
-## The bank bar restarts for every cargo item (ITEM_TICKS each): accepted.
-static func action_total_ticks(kind: int) -> int:
-	match kind:
-		Ship.ActionKind.SALVAGE, Ship.ActionKind.DIG:
-			return SalvageSystem.WORK_TICKS
-		Ship.ActionKind.CLAIM:
-			return ClaimSystem.CLAIM_TICKS
-		Ship.ActionKind.BANK:
-			return BankingSystem.ITEM_TICKS
-	return 0
 
 
 ## True while this is the player's selected ship.

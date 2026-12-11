@@ -51,6 +51,11 @@ func test_the_counter_changes_the_charts() -> void:
 	assert_ne(ChartOffer.offers(1234, 5, 1), ChartOffer.offers(1234, 6, 1))
 
 
+func test_the_generator_seed_is_chart_seed_plus_counter_times_7919() -> void:
+	assert_eq(ChartOffer.offers(1234, 1, 1), ChartOffer.offers(1234 + 7919, 0, 1))
+	assert_eq(ChartOffer.offers(10, 3, 0), ChartOffer.offers(10 + 3 * 7919, 0, 0))
+
+
 func test_the_seed_changes_the_charts() -> void:
 	assert_ne(ChartOffer.offers(1234, 5, 1), ChartOffer.offers(1235, 5, 1))
 
