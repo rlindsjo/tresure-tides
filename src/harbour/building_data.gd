@@ -23,6 +23,18 @@ const IDS: Array[String] = [DOCK, FISHERY, LIGHTHOUSE, LUMBER_CAMP, MAP_MAKER, S
 ## Producers keep `since` and `stored` in their building record.
 const PRODUCERS: Array[String] = [LUMBER_CAMP, FISHERY]
 
+## Seconds per produced unit at levels 1..3 (index = level - 1).
+const SECONDS_PER_UNIT: Dictionary = {
+	LUMBER_CAMP: [150, 100, 70],
+	FISHERY: [180, 120, 85],
+}
+
+## Stock resource each producer fills ("wood" or "fish").
+const PRODUCES: Dictionary = {LUMBER_CAMP: "wood", FISHERY: "fish"}
+
+## Storage holds at most this many seconds of production (8 hours).
+const PRODUCTION_CAP_SECONDS: int = 8 * 3600
+
 ## Per building: one entry per target level (index = level - 1),
 ## each [gold, wood, fish, build seconds]. Dock level 1 is the new-game start
 ## building; its entry is free and instant (only reachable if the Dock is missing).
@@ -43,6 +55,16 @@ static func exists(id: String) -> bool:
 
 static func is_producer(id: String) -> bool:
 	return PRODUCERS.has(id)
+
+
+## Seconds per unit of a producer at `level` (1..max_level).
+static func seconds_per_unit(id: String, level: int) -> int:
+	return int(SECONDS_PER_UNIT[id][level - 1])
+
+
+## Most units a producer stores at `level` (8 hours of its rate).
+static func storage_cap(id: String, level: int) -> int:
+	return PRODUCTION_CAP_SECONDS / seconds_per_unit(id, level)
 
 
 static func max_level(id: String) -> int:

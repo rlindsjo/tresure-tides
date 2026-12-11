@@ -57,6 +57,13 @@ func level_of(id: String) -> int:
 	return b.level if b != null else 0
 
 
+## Adds to the stock, each resource clamped to 0..RESOURCE_MAX (the excess is lost).
+func add_stock(add_gold: int, add_wood: int, add_fish: int) -> void:
+	gold = clampi(gold + add_gold, 0, BuildingData.RESOURCE_MAX)
+	wood = clampi(wood + add_wood, 0, BuildingData.RESOURCE_MAX)
+	fish = clampi(fish + add_fish, 0, BuildingData.RESOURCE_MAX)
+
+
 ## Time as every command sees it: never earlier than last_seen.
 func effective_time(now: int) -> int:
 	return maxi(now, last_seen)

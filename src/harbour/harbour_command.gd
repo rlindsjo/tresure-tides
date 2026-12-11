@@ -34,6 +34,8 @@ static func from_dict(d: Dictionary) -> HarbourCommand:
 	match str(d.get("type", "")):
 		"build":
 			cmd = BuildCommand.new()
+		"collect":
+			cmd = CollectCommand.new()
 		_:
 			return null
 	if not HarbourDict.has_int_in(d, "now", 0, int(HarbourDict.MAX_EXACT)):
