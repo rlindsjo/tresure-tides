@@ -115,15 +115,14 @@ func test_first_build_of_producer_starts_production_at_ready_at() -> void:
 	assert_eq(f.stored, 0)
 
 
-func test_producer_upgrade_keeps_since_and_stored_at_completion() -> void:
+## Settling production at ready_at with the old level is M5-T3; here only the
+## level change is checked.
+func test_producer_upgrade_completes_at_ready_at() -> void:
 	var s := HarbourState.new_game()
 	s.last_seen = 100
 	var camp := _busy(s, "lumber_camp", 1, 1, 300)
-	camp.since = 70
-	camp.stored = 5
 	s.advance(300)
-	assert_eq(camp.level, 2)
-	assert_eq([camp.since, camp.stored], [70, 5])
+	assert_eq([camp.level, camp.upgrade_to, camp.ready_at], [2, 0, 0])
 
 
 func test_round_trip_keeps_every_field() -> void:

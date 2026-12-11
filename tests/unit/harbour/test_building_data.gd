@@ -68,7 +68,7 @@ func test_full_table_matches_every_spec_row() -> void:
 			var got: Array = [c[0], c[1], c[2], BuildingData.build_seconds(id, lv)]
 			assert_eq(got, spec[id][lv], "%s level %d" % [id, lv])
 			rows += 1
-	assert_eq(rows, 19)
+	assert_eq(rows, 18, "19 levels minus the free start Dock level 1")
 
 
 func test_build_times_are_within_zero_to_five_minutes() -> void:
