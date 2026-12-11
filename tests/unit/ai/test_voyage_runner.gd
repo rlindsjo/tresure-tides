@@ -81,13 +81,14 @@ func test_rivals_leave_home() -> void:
 	var av: AiVoyage = _run(3, 5, VoyageSetup.default_setup(3))
 	var state: VoyageState = av.voyage.get_state()
 	var human: Captain = state.captain_for_slot(0)
-	var moved: int = 0
+	# Counted per captain: an AI may have bought a second ship by now (M3-T19).
+	var moved: Dictionary = {}
 	for ship: Ship in state.ships:
 		var start: Vector2 = Vector2(state.get_captain(ship.captain_id).home_dock) \
 				+ Vector2(0.5, 0.5)
 		if ship.captain_id != human.id and ship.position.distance_to(start) > 1.0:
-			moved += 1
-	assert_eq(moved, 2, "both AI ships sailed away")
+			moved[ship.captain_id] = true
+	assert_eq(moved.size(), 2, "both AI captains sailed away")
 
 
 func test_all_human_setup_equals_a_plain_voyage() -> void:
