@@ -258,14 +258,15 @@ func test_tavern_claim_percent_for_the_player_only() -> void:
 
 # --- start map piece (map maker) ---
 
-## Spots 1 (access (3,1)) and 2 (access (10,1)); the player's home is (0,1).
+## Spots 1 (access (3,2)) and 2 (access (10,2)); the player's home is (0,2).
+## The rocks are two rows above the access cells so those stay outside the shore buffer.
 func _map_piece_voyage(pieces: int) -> Voyage:
-	var m: SeaMap = SimHelpers.map(SimHelpers.empty_sea(12, 3),
-		[Vector2i(0, 1), Vector2i(11, 1)] as Array[Vector2i])
+	var m: SeaMap = SimHelpers.map(SimHelpers.empty_sea(12, 5),
+		[Vector2i(0, 2), Vector2i(11, 2)] as Array[Vector2i])
 	m.set_kind(Vector2i(3, 0), TileKind.Kind.ROCK)
 	m.set_kind(Vector2i(10, 0), TileKind.Kind.ROCK)
-	m.treasure_spots = [SimHelpers.treasure_site(1, Vector2i(3, 0), Vector2i(3, 1)),
-		SimHelpers.treasure_site(2, Vector2i(10, 0), Vector2i(10, 1))] as Array[TreasureSite]
+	m.treasure_spots = [SimHelpers.treasure_site(1, Vector2i(3, 0), Vector2i(3, 2)),
+		SimHelpers.treasure_site(2, Vector2i(10, 0), Vector2i(10, 2))] as Array[TreasureSite]
 	return _create(m, _with({"start_map_pieces": pieces}))
 
 
