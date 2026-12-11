@@ -13,6 +13,11 @@ extends RefCounted
 ## OptionScorer with the captain's Personality weights; the best wins (ties:
 ## lower kind, target id, ship id). A ship carrying cargo that could not get
 ## home in time always banks.
+##
+## M4-T7: a trailing captain's ships also score bottles in sight (BOTTLE); a
+## bottle chased into an active fog bank is kept out of sight (kept_bottle).
+## Spots revealed by bottles or the treasure reveal event arrive through
+## Observation.treasure and are scored like any known spot.
 
 const DECISION_TICKS: int = 10
 ## A target's (merchant or rival ship) velocity is estimated from its sightings
@@ -51,6 +56,12 @@ var _lead_sent: Dictionary = {}
 ## Ship id -> its BANK option when build_options held it back (the ship had
 ## other options); think() uses it for a ship left without a plan entry.
 var _spare_bank: Dictionary = {}
+## M4-T7 keep course: bottle id -> {id, tile, expires_tick} as last seen. A
+## bottle out of sight is kept only while kept_bottle allows it.
+var _bottle_memory: Dictionary = {}
+## Bottle id -> expires_tick of bottles an own ship stood on that were still
+## there (nothing left to reveal); never chased again, forgotten on expiry.
+var _dead_bottles: Dictionary = {}
 
 
 func _init(captain_id_in: int, slot: int, sim_seed: int, path: AiPath) -> void:
@@ -81,9 +92,13 @@ func decided_at(ship_id: int) -> int:
 ## Commands for this tick (empty off the decision tick), ships in id order.
 func think(tick: int, observation: Observation) -> Array[Command]:
 	var out: Array[Command] = []
-	if observation == null or not is_decision_tick(tick):
+	if observation == null:
+		return out
+	_note_dead_bottles(observation)  # every tick: a ship may pass over a bottle between decisions
+	if not is_decision_tick(tick):
 		return out
 	_track_targets(tick, observation)
+	_remember_bottles(observation)
 	var buyer_id: int = FleetPlanner.buyer(observation, weights)
 	var reserved: Dictionary = {}
 	for view: Dictionary in observation.own_ships:
@@ -262,6 +277,75 @@ func _track_one(key: String, position: Vector2, tick: int, seen: Dictionary,
 				/ (float(gap) / float(SimConstants.TICKS_PER_SECOND))
 
 
+## Marks a bottle dead when an own ship is on its tile and it is still there (the
+## sim takes a bottle on the tick a ship enters its cell unless nothing is left
+## to reveal); drops dead entries once they have expired.
+func _note_dead_bottles(observation: Observation) -> void:
+	for id: int in _dead_bottles.keys():
+		if int(_dead_bottles[id]) <= observation.tick:
+			_dead_bottles.erase(id)
+	for bottle: Dictionary in observation.bottles:
+		for own: Dictionary in observation.own_ships:
+			if own["cell"] == bottle["tile"]:
+				_dead_bottles[bottle["id"]] = bottle["expires_tick"]
+
+
+## True if the bottle is known to have nothing left to reveal (see _note_dead_bottles).
+func is_dead_bottle(bottle_id: int) -> bool:
+	return _dead_bottles.has(bottle_id)
+
+
+## Keeps the bottles in sight now plus the remembered ones kept_bottle still allows.
+func _remember_bottles(observation: Observation) -> void:
+	var memory: Dictionary = {}
+	for bottle: Dictionary in observation.bottles:
+		memory[bottle["id"]] = bottle
+	for id: int in _bottle_memory:
+		if not memory.has(id) and kept_bottle(_bottle_memory[id], observation):
+			memory[id] = _bottle_memory[id]
+	_bottle_memory = memory
+
+
+## Bottles a ship may sail to: those in sight plus remembered ones kept by
+## kept_bottle (fog bank keep course), sorted by id.
+func known_bottles(observation: Observation) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var in_sight: Dictionary = {}
+	for bottle: Dictionary in observation.bottles:
+		out.append(bottle)
+		in_sight[bottle["id"]] = true
+	for id: int in _bottle_memory:
+		if not in_sight.has(id) and kept_bottle(_bottle_memory[id], observation):
+			out.append(_bottle_memory[id])
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["id"] < b["id"])
+	return out
+
+
+## Fog bank "keep course" (M4-T7): a bottle out of sight is still sailed to while
+## a ship of this captain has it as its current option, a fog bank is active,
+## the bottle lies inside it, it has not expired, and no own ship is within
+## FOG_BANK_VISION of it (from there it would be seen if it were still there).
+## Crates, wrecks, treasure and docks need no memory: Observation keeps them
+## while out of sight. Chase targets (merchants, rival ships, dropped crates)
+## follow the existing rules: out of sight means no option.
+func kept_bottle(bottle: Dictionary, observation: Observation) -> bool:
+	var centre: Vector2 = Vector2(bottle["tile"]) + Vector2(0.5, 0.5)
+	if int(bottle["expires_tick"]) <= observation.tick or not observation.in_fog_bank(centre):
+		return false
+	var targeted: bool = false
+	for ship_id: int in _options:
+		var option: AiOption = _options[ship_id]
+		if option.kind == AiOption.Kind.BOTTLE and option.target_id == bottle["id"]:
+			targeted = true
+	if not targeted:
+		return false
+	for view: Dictionary in observation.own_ships:
+		if FogSystem.in_vision(centre - (view["position"] as Vector2),
+				SimConstants.FOG_BANK_VISION):
+			return false
+	return true
+
+
 ## The best option for one ship, or IDLE. `taken` holds target keys already
 ## picked by this captain's other ships on this decision.
 func choose(view: Dictionary, observation: Observation, taken: Dictionary) -> AiOption:
@@ -377,6 +461,12 @@ func build_options(view: Dictionary, observation: Observation, taken: Dictionary
 		out.append(_scored(AiOption.Kind.EXPLORE, f["cell"], -1, view,
 				float(f["new_cells"]) / OptionScorer.EXPLORE_CELLS_PER_GOLD * explore_weight,
 				steps, observation, extra))
+	if observation.trailing:
+		for bottle: Dictionary in known_bottles(observation):
+			var bottle_option: AiOption = _bottle_option(view, bottle, observation, taken,
+					time_left_s, extra)
+			if bottle_option != null:
+				out.append(bottle_option)
 	for option: AiOption in CombatOptions.candidates(view, observation, weights, _path, taken):
 		_score_combat(option, view, observation, extra)
 		# A fight that does not pay (value after risk) is not worth a trip.
@@ -417,6 +507,35 @@ func _buy_option(view: Dictionary, observation: Observation, taken: Dictionary,
 		return null
 	return _scored(AiOption.Kind.BUY_SHIP, best["dock"], best["island_id"], view,
 			FleetPlanner.ship_value(weights), best_steps, observation, extra)
+
+
+## BOTTLE (M4-T7, only offered while the captain trails): sail to the bottle's
+## tile, worth OptionScorer.BOTTLE_VALUE. Null when a sibling has it (taken),
+## when an own ship sits or once sat on its tile (the sim left it there, so there
+## is nothing left to reveal; _dead_bottles), when there is no path, when the ship would arrive
+## on or after its expires_tick, or when there would be no time left to bank.
+func _bottle_option(view: Dictionary, bottle: Dictionary, observation: Observation,
+		taken: Dictionary, time_left_s: float, extra: Dictionary) -> AiOption:
+	var tile: Vector2i = bottle["tile"]
+	var option := AiOption.make(AiOption.Kind.BOTTLE, tile, bottle["id"], view["id"])
+	if taken.has(option.target_key()) or _dead_bottles.has(bottle["id"]):
+		return null
+	for own: Dictionary in observation.own_ships:
+		if own["cell"] == tile:
+			return null
+	var steps: int = _path.length(view["cell"], tile)
+	if steps <= 0:
+		return null
+	var speed: float = maxf(view["speed"], 0.01)
+	var arrive_tick: int = observation.tick \
+			+ ceili(float(steps) / speed * float(SimConstants.TICKS_PER_SECOND))
+	if arrive_tick >= int(bottle["expires_tick"]):
+		return null
+	var back: int = _path.length(tile, observation.home_dock)
+	if back >= 0 and OptionScorer.forced_bank(steps + back, speed, time_left_s):
+		return null
+	return _scored(AiOption.Kind.BOTTLE, tile, bottle["id"], view, OptionScorer.BOTTLE_VALUE,
+			steps, observation, extra)
 
 
 func _scored(kind: int, cell: Vector2i, target_id: int, view: Dictionary, value: float,

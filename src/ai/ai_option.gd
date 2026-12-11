@@ -4,10 +4,11 @@ extends RefCounted
 ## Kind values double as the tie-break order (lower first); the T8 combat kinds
 ## (RAID_MERCHANT to GRAB_DROPPED) come after BANK and must stay last
 ## (is_combat). BUY_SHIP (M3-T19: sail to a held harbour dock to buy a ship)
-## sits before them.
+## sits before them, and BOTTLE (M4-T7: a trailing captain sails to a bottle
+## in sight) after it.
 
 enum Kind { IDLE, CRATE, WRECK, TREASURE, CLAIM_ISLAND, BANK, EXPLORE, BUY_SHIP,
-	RAID_MERCHANT, CHASE_RIVAL, GUARD_PORT, GRAB_DROPPED }
+	BOTTLE, RAID_MERCHANT, CHASE_RIVAL, GUARD_PORT, GRAB_DROPPED }
 
 var kind: int = Kind.IDLE
 ## Crate, wreck, treasure, island, merchant, rival ship or dropped crate id; -1
@@ -79,6 +80,8 @@ func target_key() -> String:
 			return "explore:%d,%d" % [cell.x, cell.y]
 		Kind.BUY_SHIP:
 			return "buy"  # one buyer per captain at a time
+		Kind.BOTTLE:
+			return "bottle:" + str(target_id)
 	return ""
 
 
