@@ -423,27 +423,27 @@
 	],
 	"duration_seconds": 200.0,
 	"expected": {
-		"final_hash": "30af69f7a66e6c6770e6e88369018efc1797380cd1390c47354867b253fb7b35",
+		"final_hash": "b0afc035d3886918129f22e669bdf14cd2d40311d738f42b40e762c66178cca1",
 		"results": [
 			{
 				"captain_id": 1,
-				"place": 2,
-				"value": 32
+				"place": 1,
+				"value": 60
 			},
 			{
 				"captain_id": 2,
 				"place": 4,
-				"value": 20
+				"value": 15
 			},
 			{
 				"captain_id": 3,
 				"place": 3,
-				"value": 24
+				"value": 29
 			},
 			{
 				"captain_id": 4,
-				"place": 1,
-				"value": 33
+				"place": 2,
+				"value": 30
 			}
 		]
 	},
@@ -1249,7 +1249,7 @@
 			}
 		]
 	},
-	"recorded_because": "M2d shore buffer: ships keep one water tile from land, new stop cells and maps",
+	"recorded_because": "M3-T13a merchant roles, passers, bigger cargo, drench bounty",
 	"recorded_with": {
 		"godot": "4.7.2"
 	},

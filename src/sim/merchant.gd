@@ -4,6 +4,8 @@ extends RefCounted
 ## cargo there and leaves. Merchants never block ships.
 
 enum Mode { SAILING, TRADING, FLEEING, LEAVING }
+## TRADER sails to a port and sells; PASSER sails to a far edge and leaves unpaid.
+enum Role { TRADER, PASSER }
 
 ## From VoyageState.next_merchant_id (not the shared id allocator).
 var id: int = 0
@@ -17,6 +19,9 @@ var port_key: String = ""
 ## Paint hits taken, 0..MERCHANT_MAX_HITS (T5).
 var hits: int = 0
 var mode: int = Mode.SAILING
+var role: int = Role.TRADER
+## Cargo count at spawn; the drench bounty is a percentage of it.
+var starting_cargo: int = 0
 ## Ticks of trading left while TRADING.
 var trade_ticks: int = 0
 ## Captain ids that hit this merchant (T5), sorted, no duplicates.
@@ -36,13 +41,13 @@ func to_dict() -> Dictionary:
 	return {
 		"id": id, "position": [position.x, position.y], "cargo": cargo.duplicate(),
 		"path": SimDict.cells_to_array(path), "port_key": port_key, "hits": hits,
-		"mode": mode, "trade_ticks": trade_ticks, "raiders": raiders.duplicate(),
+		"mode": mode, "role": role, "starting_cargo": starting_cargo, "trade_ticks": trade_ticks, "raiders": raiders.duplicate(),
 	}
 
 
 ## Returns null on any malformed or out-of-range field.
 static func from_dict(d: Dictionary) -> Merchant:
-	for key: String in ["id", "hits", "mode", "trade_ticks"]:
+	for key: String in ["id", "hits", "mode", "trade_ticks", "role", "starting_cargo"]:
 		if not SimDict.has_num(d, key):
 			return null
 	var pos: Variant = SimDict.to_vec2(d.get("position", null))
@@ -60,6 +65,11 @@ static func from_dict(d: Dictionary) -> Merchant:
 	m.hits = int(d["hits"])
 	m.mode = int(d["mode"])
 	m.trade_ticks = int(d["trade_ticks"])
+	m.role = int(d["role"])
+	m.starting_cargo = int(d["starting_cargo"])
+	if m.role < Role.TRADER or m.role > Role.PASSER or m.starting_cargo < 0 \
+			or m.starting_cargo > SimConstants.MERCHANT_CARGO_MAX:
+		return null
 	if m.id < 1 or m.hits < 0 or m.hits > SimConstants.MERCHANT_MAX_HITS \
 			or m.mode < Mode.SAILING or m.mode > Mode.LEAVING or m.trade_ticks < 0 \
 			or cargo_in.size() > SimConstants.MERCHANT_CARGO_MAX:

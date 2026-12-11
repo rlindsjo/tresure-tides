@@ -31,6 +31,7 @@ func _add(v: Voyage, pos: Vector2, cargo_count: int = 6) -> Merchant:
 	m.position = pos
 	for i: int in cargo_count:
 		m.cargo.append("wood")
+	m.starting_cargo = cargo_count
 	var choice: Dictionary = Ports.choose(s, NavGrid.new(s.map), pos)
 	m.port_key = choice["port"].key
 	m.path = choice["path"]
@@ -95,7 +96,7 @@ func test_next_spawn_is_400_plus_or_minus_100_ticks_later() -> void:
 		assert_between(v.get_state().next_merchant_tick, 3 + 300, 3 + 500)
 
 
-func test_spawned_cargo_is_four_to_eight_wood_or_fish() -> void:
+func test_spawned_cargo_is_eight_to_sixteen_wood_or_fish() -> void:
 	for seed_value: int in range(1, 13):
 		var v: Voyage = _voyage(seed_value)
 		var s: VoyageState = v.get_state()
@@ -103,7 +104,7 @@ func test_spawned_cargo_is_four_to_eight_wood_or_fish() -> void:
 		v.step()
 		assert_eq(s.merchants.size(), 1)
 		var m: Merchant = s.merchants[0]
-		assert_between(m.cargo.size(), 4, 8)
+		assert_between(m.cargo.size(), 8, 16)
 		for item: String in m.cargo:
 			assert_true(Cargo.KINDS.has(item))
 
@@ -126,11 +127,11 @@ func test_cap_blocks_spawn_and_the_next_tick_resumes_when_room_frees() -> void:
 		_add(v, Vector2(10.5, 2.5))
 	s.next_merchant_tick = 2
 	SimHelpers.step_n(v, 6)
-	assert_eq(s.merchants.size(), 4)
+	assert_eq(s.merchants.size(), SimConstants.MERCHANT_MAX_ALIVE)
 	assert_eq(s.next_merchant_tick, 2, "still due while the cap blocks")
 	s.merchants.remove_at(0)
 	v.step()
-	assert_eq(s.merchants.size(), 4)
+	assert_eq(s.merchants.size(), SimConstants.MERCHANT_MAX_ALIVE)
 	assert_gt(s.next_merchant_tick, 6)
 
 
@@ -470,8 +471,10 @@ func test_merchant_from_dict_rejects_malformed_fields() -> void:
 	assert_not_null(Merchant.from_dict(d))
 	var cases: Array[Dictionary] = [
 		{"id": 0}, {"hits": 4}, {"hits": -1}, {"mode": 4}, {"mode": -1}, {"trade_ticks": -1},
-		{"cargo": ["gold"]}, {"cargo": "wood"}, {"cargo": ["wood", "wood", "wood", "wood",
-			"wood", "wood", "wood", "wood", "wood"]},
+		{"cargo": ["gold"]}, {"cargo": "wood"}, {"role": 2}, {"role": -1}, {"starting_cargo": -1},
+		{"starting_cargo": 17},
+		{"cargo": ["wood", "wood", "wood", "wood", "wood", "wood", "wood", "wood",
+			"wood", "wood", "wood", "wood", "wood", "wood", "wood", "wood", "wood"]},
 		{"position": [1]}, {"position": "x"}, {"path": [[1]]}, {"port_key": 3},
 		{"raiders": [2, 1]}, {"raiders": [1, 1]}, {"raiders": ["a"]}, {"raiders": null},
 	]
