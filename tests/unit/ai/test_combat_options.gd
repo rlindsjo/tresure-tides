@@ -30,6 +30,22 @@ func _merchant(id: int, position: Vector2, cargo: int = 6, untouchable: bool = f
 		"cargo_count": cargo}
 
 
+func _rich(id: int, position: Vector2, starting: int, hits: int = 0, role: int = 0) -> Dictionary:
+	var m: Dictionary = _merchant(id, position, starting)
+	m["starting_cargo"] = starting
+	m["hits"] = hits
+	m["role"] = role
+	return m
+
+
+func _value_of(d: Dictionary, id: int) -> float:
+	var obs: Observation = d["obs"]
+	for o: AiOption in (d["ai"] as AICaptain).build_options(obs.own_ships[0], obs, {}):
+		if o.kind == AiOption.Kind.RAID_MERCHANT and o.target_id == id:
+			return o.value
+	return -1.0
+
+
 func _rival(id: int, position: Vector2, cargo: int = 3, drenched: bool = false) -> Dictionary:
 	return {"id": id, "captain_id": 99, "ship_class": SLOOP, "position": position,
 		"cargo_count": cargo, "drenched": drenched}
@@ -694,3 +710,76 @@ func test_aim_offset_with_error_and_a_fast_target_stays_below_the_sim_limit() ->
 	for i: int in 40:
 		var c: TargetCommand = ai._target(0, 1, TargetCommand.KIND_MERCHANT, 1, lead)
 		assert_lt(c.aim_offset.length(), SimConstants.MAX_AIM_OFFSET_TILES)
+
+
+# --- drench bounty (M3-T13b) ---
+
+func test_bounty_raises_the_raid_value_of_a_rich_merchant() -> void:
+	var d: Dictionary = _setup()
+	var obs: Observation = d["obs"]
+	obs.merchants.append(_merchant(1, NEAR_TARGET, 8))
+	obs.merchants.append(_rich(2, NEAR_TARGET + Vector2(0, 0.5), 8))
+	(d["ai"] as AICaptain).weights = BULLY
+	assert_gt(_value_of(d, 2), _value_of(d, 1))
+
+
+func test_bully_prefers_the_richer_merchant() -> void:
+	var d: Dictionary = _setup()
+	var obs: Observation = d["obs"]
+	var poor: Dictionary = _rich(1, NEAR_TARGET, 8)
+	var rich: Dictionary = _rich(2, NEAR_TARGET + Vector2(0, 0.5), 16)
+	poor["cargo_count"] = 6
+	rich["cargo_count"] = 6
+	obs.merchants.append(poor)
+	obs.merchants.append(rich)
+	var ai: AICaptain = d["ai"]
+	ai.weights = BULLY
+	assert_gt(_value_of(d, 2), _value_of(d, 1))
+	assert_eq(ai.choose(obs.own_ships[0], obs, {}).target_id, 2)
+
+
+func test_merchant_already_hit_twice_is_worth_more_than_a_fresh_one() -> void:
+	var d: Dictionary = _setup()
+	var obs: Observation = d["obs"]
+	obs.merchants.append(_rich(1, NEAR_TARGET, 12, 0))
+	obs.merchants.append(_rich(2, NEAR_TARGET + Vector2(0, 0.5), 12, 2))
+	(d["ai"] as AICaptain).weights = BULLY
+	assert_gt(_value_of(d, 2), _value_of(d, 1))
+
+
+func test_passer_is_a_valid_raid_target() -> void:
+	var d: Dictionary = _setup()
+	(d["obs"] as Observation).merchants.append(_rich(1, NEAR_TARGET, 12, 0, Merchant.Role.PASSER))
+	assert_has(_kinds(d, BULLY), AiOption.Kind.RAID_MERCHANT)
+
+
+func test_trader_never_raids_even_a_rich_merchant() -> void:
+	var d: Dictionary = _setup()
+	(d["obs"] as Observation).merchants.append(_rich(1, NEAR_TARGET, 16, 2))
+	assert_does_not_have(_kinds(d, TRADER), AiOption.Kind.RAID_MERCHANT)
+
+
+func test_bounty_value_rounds_down_and_scales_with_hits() -> void:
+	assert_almost_eq(CombatOptions.bounty_value(_rich(1, NEAR_TARGET, 9, 2)), 4.0, 0.0001)
+	assert_almost_eq(CombatOptions.bounty_value(_rich(1, NEAR_TARGET, 9, 0)), 4.0 / 3.0, 0.0001)
+
+
+func test_bounty_value_is_zero_without_starting_cargo() -> void:
+	assert_eq(CombatOptions.bounty_value(_merchant(1, NEAR_TARGET, 5)), 0.0)
+
+
+func test_observation_reports_merchant_bounty_fields() -> void:
+	var d: Dictionary = _setup()
+	var s: VoyageState = SimHelpers.quiet(Voyage.create(SimHelpers.map(SimHelpers.empty_sea(40, 3),
+			[Vector2i(0, 1), Vector2i(39, 1)] as Array[Vector2i]), SEED, 120.0, [SLOOP, SLOOP] as Array[int])).get_state()
+	var m := Merchant.new()
+	m.id = 1
+	m.position = s.ships[0].position
+	m.starting_cargo = 9
+	m.hits = 1
+	m.role = Merchant.Role.PASSER
+	s.merchants.append(m)
+	var o: Observation = Observation.build(s, s.captains[0].id)
+	assert_eq(o.merchants[0]["starting_cargo"], 9)
+	assert_eq(o.merchants[0]["hits"], 1)
+	assert_eq(o.merchants[0]["role"], Merchant.Role.PASSER)
