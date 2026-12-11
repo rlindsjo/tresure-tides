@@ -546,3 +546,67 @@ func test_ai_buy_is_accepted_by_the_sim_end_to_end() -> void:
 	SimHelpers.step_n(v, AICaptain.DECISION_TICKS + 2)
 	assert_eq(s.ships_of(captain.id).size(), 2)
 	assert_eq(ship.purse, 0)
+
+
+# --- review fixes (M3-T19) ---
+
+func test_saver_keeps_the_purse_out_of_the_minimum_load() -> void:
+	var d: Dictionary = _saver(5)
+	var obs: Observation = d["obs"]
+	obs.crates.append(_crate(1, Vector2i(20, 1)))  # another option, so no fallback BANK
+	obs.own_ships[0]["cargo"] = ["fish"]
+	assert_false(_kinds(d).has(AiOption.Kind.BANK), "1 cargo item is below the minimum load")
+	obs.own_ships[0]["cargo"] = ["fish", "fish", "fish"]
+	var bank: AiOption = null
+	for o: AiOption in (d["ai"] as AICaptain).build_options(obs.own_ships[0], obs, {}):
+		if o.kind == AiOption.Kind.BANK:
+			bank = o
+	assert_not_null(bank)
+	if bank != null:
+		assert_almost_eq(bank.value, 3.0, 0.0001, "cargo only: the kept purse is not banked")
+
+
+func test_loaded_ship_that_loses_the_only_target_to_a_sibling_banks_instead_of_idling() -> void:
+	var d: Dictionary = _setup()
+	var obs: Observation = d["obs"]
+	_fleet(obs, 2, Vector2i(15, 1))
+	obs.own_ships[1]["cell"] = Vector2i(18, 1)  # 101 is nearer the crate: it wins it
+	obs.own_ships[0]["cell"] = Vector2i(14, 1)
+	obs.own_ships[0]["cargo"] = ["fish"]  # below the minimum load: BANK held back
+	obs.crates.append(_crate(1, Vector2i(20, 1)))
+	var cmds: Array[Command] = _think(d)
+	var home_bound: int = 0
+	for c: Command in cmds:
+		if c is SailToCommand and (c as SailToCommand).target == obs.home_dock:
+			home_bound += 1
+			assert_eq((c as ShipCommand).ship_id, 100)
+	assert_eq(home_bound, 1, "the loaded ship banks, the empty one takes the crate")
+
+
+## Two held harbours at `a` and `b` (claim order a, b); ship at (15,1).
+func _two_harbours(a: Vector2i, b: Vector2i) -> Dictionary:
+	var d: Dictionary = _saver()
+	var obs: Observation = d["obs"]
+	obs.claims.clear()
+	_harbour_claim(obs, 1, -2, a)
+	_harbour_claim(obs, 2, -2, b)
+	return d
+
+
+func test_buy_ship_picks_the_nearer_harbour_dock_not_the_first_claimed() -> void:
+	var d: Dictionary = _two_harbours(Vector2i(5, 1), Vector2i(12, 1))
+	var buy: AiOption = _buy_of(d)
+	assert_eq(buy.cell, Vector2i(12, 1))
+	assert_eq(buy.target_id, 2)
+
+
+func test_buy_ship_skips_an_unreachable_harbour_dock() -> void:
+	var d: Dictionary = _two_harbours(Vector2i(12, 1), Vector2i(5, 1))
+	var obs: Observation = d["obs"]
+	obs.claims[0]["dock"] = Vector2i(12, 50)  # off the map: no path
+	var buy: AiOption = _buy_of(d)
+	assert_not_null(buy)
+	if buy != null:
+		assert_eq(buy.cell, Vector2i(5, 1))
+	obs.claims[1]["dock"] = Vector2i(5, 50)
+	assert_null(_buy_of(d), "no reachable dock: no BUY_SHIP")

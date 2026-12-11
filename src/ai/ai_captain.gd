@@ -16,8 +16,10 @@ extends RefCounted
 
 const DECISION_TICKS: int = 10
 ## A target's (merchant or rival ship) velocity is estimated from its sightings
-## on consecutive decisions, normally DECISION_TICKS apart; gaps above this
-## (two decisions) give no estimate. Start value, decisions.md (M3-T19).
+## on consecutive decisions, DECISION_TICKS apart. A sighting is kept for one
+## decision the target is out of sight, so one missed decision still gives an
+## estimate (gap of two decisions); a larger gap gives none. Start value,
+## decisions.md (M3-T19).
 const VELOCITY_MAX_GAP_TICKS: int = 2 * DECISION_TICKS
 
 var captain_id: int = -1
@@ -46,6 +48,9 @@ var _velocity: Dictionary = {}
 ## Own ship id -> aim lead in that ship's last TargetCommand (a ship has one
 ## target at a time, so the key is the ship, not the target).
 var _lead_sent: Dictionary = {}
+## Ship id -> its BANK option when build_options held it back (the ship had
+## other options); think() uses it for a ship left without a plan entry.
+var _spare_bank: Dictionary = {}
 
 
 func _init(captain_id_in: int, slot: int, sim_seed: int, path: AiPath) -> void:
@@ -90,10 +95,15 @@ func think(tick: int, observation: Observation) -> Array[Command]:
 			if held != null and held.target_key() != "":
 				reserved[held.target_key()] = true
 	var options_by_ship: Dictionary = {}
+	_spare_bank.clear()
 	for view: Dictionary in observation.own_ships:
 		if not view["drenched"] and view["id"] != buyer_id:
 			options_by_ship[view["id"]] = build_options(view, observation, reserved)
 	var plan: Dictionary = FleetPlanner.assign(options_by_ship, reserved)
+	# A loaded ship that lost every target to a sibling heads home, not idles.
+	for ship_id: int in options_by_ship:
+		if not plan.has(ship_id) and _spare_bank.has(ship_id):
+			plan[ship_id] = _spare_bank[ship_id]
 	_apply_difficulty(tick, observation, plan, options_by_ship)
 	if buyer_id != -1:
 		out.append(_buy(tick, buyer_id))
@@ -223,7 +233,8 @@ func aim_lead(view: Dictionary, option: AiOption) -> Vector2:
 
 
 ## Updates sightings and velocities of merchants and rival ships ("merchant:id",
-## "ship:id") from this decision's observation. Only those in sight now are kept.
+## "ship:id") from this decision's observation. A sighting is dropped once it is
+## VELOCITY_MAX_GAP_TICKS old.
 func _track_targets(tick: int, observation: Observation) -> void:
 	var seen: Dictionary = {}
 	var velocity: Dictionary = {}
@@ -233,6 +244,10 @@ func _track_targets(tick: int, observation: Observation) -> void:
 	for r: Dictionary in observation.other_ships:
 		_track_one(TargetCommand.KIND_SHIP + ":" + str(r["id"]), r["position"], tick,
 				seen, velocity)
+	# A target out of sight now keeps its last sighting for one more decision.
+	for key: String in _seen:
+		if not seen.has(key) and tick - int(_seen[key]["tick"]) < VELOCITY_MAX_GAP_TICKS:
+			seen[key] = _seen[key]
 	_seen = seen
 	_velocity = velocity
 
@@ -370,6 +385,8 @@ func build_options(view: Dictionary, observation: Observation, taken: Dictionary
 	# A loaded ship with nothing else to do heads home rather than idling.
 	if bank != null and (bank_now or out.is_empty()):
 		out.append(bank)
+	elif bank != null:
+		_spare_bank[view["id"]] = bank
 	return out
 
 
