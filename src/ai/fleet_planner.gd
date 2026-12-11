@@ -71,6 +71,20 @@ static func wants_ship(observation: Observation, weights: Dictionary) -> bool:
 	return not buy_docks(observation).is_empty()
 
 
+## The ship that keeps its purse while the captain saves for a ship: the one
+## with the largest purse (lowest id on ties); -1 if no ship carries gold.
+## The others bank their purses as usual, so gold is not idle on many ships.
+static func saver(observation: Observation) -> int:
+	var best_id: int = -1
+	var best_purse: int = 0
+	for view: Dictionary in observation.own_ships:
+		var purse: int = view["purse"]
+		if purse > best_purse or (purse == best_purse and purse > 0 and view["id"] < best_id):
+			best_id = view["id"]
+			best_purse = purse
+	return best_id
+
+
 ## {island_id, dock} of every held harbour island other than home, in claim order.
 static func buy_docks(observation: Observation) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []

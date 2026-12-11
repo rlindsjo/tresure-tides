@@ -79,10 +79,17 @@ static func forced_bank(path_tiles: float, speed: float, time_left_s: float) -> 
 
 
 ## True if a non-forced BANK may be offered (M3-T19): the ship carries at
-## least BANK_MIN_LOAD, or time is short (bank_time_short). AICaptain also
-## offers it on the home dock and when the ship has nothing else to do.
-static func bank_allowed(carried_load: float, home_steps: int, speed: float, time_left_s: float) -> bool:
-	return carried_load >= BANK_MIN_LOAD or bank_time_short(home_steps, speed, time_left_s)
+## least bank_min_load(weights), or time is short (bank_time_short). AICaptain
+## also offers it on the home dock and when the ship has nothing else to do.
+static func bank_allowed(carried_load: float, home_steps: int, speed: float, time_left_s: float,
+		weights: Dictionary = {}) -> bool:
+	return carried_load >= bank_min_load(weights) \
+			or bank_time_short(home_steps, speed, time_left_s)
+
+
+## The personality's "bank_min_load" rule, or BANK_MIN_LOAD.
+static func bank_min_load(weights: Dictionary) -> float:
+	return float(Personality.rule(weights, "bank_min_load", BANK_MIN_LOAD))
 
 
 ## True when the time left is below BANK_TIME_SHORT_FACTOR trips home.

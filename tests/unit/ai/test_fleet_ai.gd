@@ -370,8 +370,94 @@ func test_forced_bank_still_takes_a_saved_purse_home() -> void:
 	var d: Dictionary = _saver(5)
 	var obs: Observation = d["obs"]
 	obs.tick = obs.duration_ticks - 20 * 12  # 12 s left: 15 tiles plus 10 s does not fit
-	var kinds: Array = _kinds(d)
-	assert_eq(kinds, [AiOption.Kind.BANK])
+	var options: Array[AiOption] = (d["ai"] as AICaptain).build_options(obs.own_ships[0], obs, {})
+	assert_eq(options.size(), 1)
+	assert_eq(options[0].kind, AiOption.Kind.BANK)
+	assert_almost_eq(options[0].value, 5.0, 0.0001, "the forced bank counts the saved purse")
+	assert_eq(options[0].score, OptionScorer.FORCED_BANK_SCORE)
+
+
+func test_saver_is_the_ship_with_the_largest_purse_lowest_id_on_ties() -> void:
+	var d: Dictionary = _saver(4, 2)
+	var obs: Observation = d["obs"]
+	obs.own_ships[1]["purse"] = 5
+	assert_eq(FleetPlanner.saver(obs), 101)
+	obs.own_ships[1]["purse"] = 4
+	assert_eq(FleetPlanner.saver(obs), 100, "tie: lower id")
+	obs.own_ships[0]["purse"] = 0
+	obs.own_ships[1]["purse"] = 0
+	assert_eq(FleetPlanner.saver(obs), -1, "no gold on board")
+
+
+func test_only_the_richest_ship_keeps_its_purse_the_others_bank_it() -> void:
+	var d: Dictionary = _saver(5, 2)
+	var obs: Observation = d["obs"]
+	obs.own_ships[1]["purse"] = 4
+	assert_false(_kinds(d, 0).has(AiOption.Kind.BANK), "5 gold: kept for the ship")
+	assert_true(_kinds(d, 1).has(AiOption.Kind.BANK), "4 gold: banked as usual")
+
+
+# --- end to end: buying and keeping the purse with a real AiVoyage (M3-T19) ---
+
+## One AI captain (`personality`, normal) at (0,1) on a 30x3 sea holding the
+## harbour island 1 (dock HARBOUR_DOCK), merchants off.
+func _ai_voyage(personality: String, crates: Array[Vector2i] = [] as Array[Vector2i]) -> AiVoyage:
+	var m: SeaMap = SimHelpers.map(SimHelpers.empty_sea(30, 3),
+			[Vector2i(0, 1)] as Array[Vector2i])
+	m.islands = [SimHelpers.harbour(1, Vector2i(5, 0), HARBOUR_DOCK)] as Array[IslandSite]
+	m.crate_points = crates
+	var v: Voyage = SimHelpers.quiet(Voyage.create(m, SEED, 120.0, [SLOOP] as Array[int]))
+	var s: VoyageState = v.get_state()
+	s.get_claim(1).owner = s.captains[0].id
+	s.get_claim(1).next_income_tick = 1000000  # no island income in banked gold
+	return AiVoyage.around(v, [VoyageSetup.ai(personality, Difficulty.NORMAL)] as Array[Dictionary],
+			SEED)
+
+
+func test_ai_captain_sails_to_its_harbour_and_buys_a_ship() -> void:
+	var av: AiVoyage = _ai_voyage("trader")
+	var s: VoyageState = av.voyage.get_state()
+	var captain_id: int = s.captains[0].id
+	var ship: Ship = s.ships_of(captain_id)[0]
+	ship.purse = FleetRules.SHIP_PRICE
+	var bought: Array[GameEvent] = []
+	for i: int in 600:
+		av.step()
+		bought.append_array(SimHelpers.of_type(av.voyage.drain_events(),
+				ShipPurchase.EVENT_SHIP_BOUGHT))
+		if not bought.is_empty():
+			break
+	assert_eq(bought.size(), 1, "the AI bought a ship")
+	if not bought.is_empty():
+		assert_eq(bought[0].data["captain_id"], captain_id)
+		assert_eq(bought[0].data["buyer_ship_id"], ship.id)
+	assert_eq(s.ships_of(captain_id).size(), 2)
+	assert_eq(av.refused_ai_commands, 0)
+
+
+## The dock-leave trick below needs a decision between the last cargo item and
+## the purse: BankingSystem unloads one item per ITEM_TICKS and the AI decides
+## every DECISION_TICKS, and AI commands run before BankingSystem in a tick
+## (AiVoyage.step, then Voyage.step: commands, ..., banking). If decisions were
+## rarer than items, a saving ship could not leave before its purse is banked.
+func test_ai_decides_at_least_once_per_banked_item() -> void:
+	assert_true(AICaptain.DECISION_TICKS <= BankingSystem.ITEM_TICKS)
+
+
+func test_saving_ship_banks_its_cargo_and_leaves_the_dock_with_its_purse() -> void:
+	var av: AiVoyage = _ai_voyage("trader", [Vector2i(20, 1)] as Array[Vector2i])
+	var s: VoyageState = av.voyage.get_state()
+	var captain: Captain = s.captains[0]
+	var ship: Ship = s.ships_of(captain.id)[0]
+	ship.cargo.assign(["fish", "wood"])
+	ship.purse = 5  # below the price: kept, not spent
+	for i: int in 80:
+		av.step()
+	assert_eq(ship.cargo.size(), 0, "cargo banked")
+	assert_eq(captain.banked_fish + captain.banked_wood, 2)
+	assert_eq(ship.purse, 5, "purse kept on board")
+	assert_eq(captain.banked_gold, 0)
+	assert_ne(ship.cell(), captain.home_dock, "it sailed off")
 
 
 # --- claim bonus ---

@@ -27,7 +27,7 @@ const GRAB_VALUE: float = 1.0
 ## makes a raid that does not pay worth doing. Start values, decisions.md (M3-T19).
 const RAID_NEAR_TILES: float = 10.0
 const RAID_NEAR_FACTOR: float = 2.0
-## A merchant target is sent again when the aim lead moved more than this
+## A target (merchant or rival ship) is sent again when the aim lead moved more than this
 ## (tiles) since the last TargetCommand. Start value, decisions.md (M3-T19).
 const LEAD_RESEND_TILES: float = 0.25
 ## Aim offsets stay just inside the sim's limit (TargetCommand validation).
@@ -77,12 +77,6 @@ static func raid_safety_cost(obs: Observation, weights: Dictionary, merchant_pos
 	return cost
 
 
-## True when the ship should send its target command now: the target is in
-## cannon range plus margin, outside every home zone, and not already set.
-static func should_target(view: Dictionary, option: AiOption, obs: Observation) -> bool:
-	return in_target_range(view, option, obs) and not aims_at(view, option)
-
-
 ## True when the option has a target the ship may aim at now: the ship is not
 ## drenched, the target is outside every home zone and within TARGET_RANGE_TILES.
 static func in_target_range(view: Dictionary, option: AiOption, obs: Observation) -> bool:
@@ -114,10 +108,13 @@ static func lead_offset(shooter: Vector2, target: Vector2, velocity: Vector2) ->
 	return (velocity * flight_s).limit_length(MAX_AIM_TILES)
 
 
-## Raids need a free cargo slot: a full ship could not grab what it knocks off.
+## Raids need a free cargo slot (a full ship could not grab what it knocks
+## off), unless the personality raids to hurt rival ports
+## ("raid_rival_port_bonus" above 1).
 static func _raids(view: Dictionary, obs: Observation, weights: Dictionary, path: AiPath,
 		taken: Dictionary, out: Array[AiOption]) -> void:
-	if view["slots"] - (view["cargo"] as Array).size() <= 0:
+	var spoiler: bool = float(Personality.rule(weights, "raid_rival_port_bonus", 1.0)) > 1.0
+	if not spoiler and view["slots"] - (view["cargo"] as Array).size() <= 0:
 		return
 	for m: Dictionary in obs.merchants:
 		var position: Vector2 = m["position"]
