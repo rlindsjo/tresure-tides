@@ -171,7 +171,7 @@ func test_drenched_ship_sends_no_target_command() -> void:
 	option.aim_kind = TargetCommand.KIND_MERCHANT
 	option.aim_id = 1
 	option.aim_position = NEAR_TARGET
-	assert_false(CombatOptions.should_target(obs.own_ships[0], option, obs))
+	assert_false(CombatOptions.in_target_range(obs.own_ships[0], option, obs))
 
 
 func test_never_targets_inside_a_home_zone() -> void:
@@ -181,9 +181,9 @@ func test_never_targets_inside_a_home_zone() -> void:
 	option.aim_kind = TargetCommand.KIND_SHIP
 	option.aim_id = 1
 	option.aim_position = Vector2(6.5, 1.5)  # 6.0 from the dock centre: inside
-	assert_false(CombatOptions.should_target(obs.own_ships[0], option, obs))
+	assert_false(CombatOptions.in_target_range(obs.own_ships[0], option, obs))
 	option.aim_position = Vector2(14.5, 1.5)
-	assert_true(CombatOptions.should_target(obs.own_ships[0], option, obs))
+	assert_true(CombatOptions.in_target_range(obs.own_ships[0], option, obs))
 
 
 # --- chase rival ---
@@ -481,3 +481,216 @@ func test_guard_ignores_a_rival_inside_a_home_zone() -> void:
 	assert_does_not_have(_kinds(d), AiOption.Kind.GUARD_PORT)
 	obs.other_ships.append(_rival(51, Vector2(9.5, 1.5), 0))
 	assert_eq(_first(d, AiOption.Kind.GUARD_PORT).aim_id, 51)
+
+
+# --- raid nearness, free slot and aim lead (M3-T19) ---
+
+func _raid_value(d: Dictionary) -> float:
+	for o: AiOption in (d["ai"] as AICaptain).build_options(
+			(d["obs"] as Observation).own_ships[0], d["obs"], {}):
+		if o.kind == AiOption.Kind.RAID_MERCHANT:
+			return o.value
+	return -1.0
+
+
+func test_raid_value_doubles_for_a_merchant_within_the_near_radius() -> void:
+	assert_almost_eq(CombatOptions.raid_value(4.0, CombatOptions.RAID_NEAR_TILES),
+			4.0 * CombatOptions.RAID_NEAR_FACTOR, 0.0001)
+	assert_almost_eq(CombatOptions.raid_value(4.0, CombatOptions.RAID_NEAR_TILES + 0.01),
+			4.0, 0.0001)
+
+
+func test_nearness_never_makes_a_raid_that_does_not_pay_worth_doing() -> void:
+	assert_eq(CombatOptions.raid_value(0.0, 1.0), 0.0)
+	assert_eq(CombatOptions.raid_value(-2.0, 1.0), 0.0)
+
+
+func test_near_merchant_raid_is_worth_more_than_the_same_merchant_far() -> void:
+	var d: Dictionary = _setup()
+	var obs: Observation = d["obs"]
+	(d["ai"] as AICaptain).weights = BULLY
+	obs.merchants.append(_merchant(1, Vector2(30.5, 1.5)))  # exactly 10 tiles: near
+	var near: float = _raid_value(d)
+	obs.merchants[0]["position"] = Vector2(30.6, 1.5)  # 10.1 tiles: not near
+	var far: float = _raid_value(d)
+	assert_gt(far, 0.0)
+	assert_almost_eq(near, far * CombatOptions.RAID_NEAR_FACTOR, 0.01)
+
+
+func test_near_merchant_raid_outscores_a_crate_beside_the_ship() -> void:
+	var d: Dictionary = _setup()
+	var obs: Observation = d["obs"]
+	obs.crates.append({"id": 1, "tile": Vector2i(21, 1), "landing": Vector2i(21, 1),
+		"kind": "fish", "present": true})
+	obs.merchants.append(_merchant(1, Vector2(28.5, 1.5), 2))
+	var ai: AICaptain = d["ai"]
+	ai.weights = {"raid_merchant": 1.0, "explore": 0.0}
+	assert_eq(ai.choose(obs.own_ships[0], obs, {}).kind, AiOption.Kind.RAID_MERCHANT)
+
+
+func test_trader_never_raids_even_a_near_merchant() -> void:
+	var d: Dictionary = _setup()
+	(d["obs"] as Observation).merchants.append(_merchant(1, Vector2(21.5, 1.5), 8))
+	assert_does_not_have(_kinds(d, TRADER), AiOption.Kind.RAID_MERCHANT)
+	assert_does_not_have(_kinds(d, Personality.by_name("trader")), AiOption.Kind.RAID_MERCHANT)
+
+
+func test_full_ship_does_not_raid() -> void:
+	var d: Dictionary = _setup()
+	var obs: Observation = d["obs"]
+	obs.merchants.append(_merchant(1, NEAR_TARGET))
+	obs.own_ships[0]["cargo"] = ["wood", "wood"]
+	assert_has(_kinds(d, BULLY), AiOption.Kind.RAID_MERCHANT, "one slot free")
+	obs.own_ships[0]["cargo"] = ["wood", "wood", "wood"]
+	assert_does_not_have(_kinds(d, BULLY), AiOption.Kind.RAID_MERCHANT)
+
+
+func test_opportunist_raids_with_a_full_hold_to_hurt_rival_ports() -> void:
+	var d: Dictionary = _setup()
+	var obs: Observation = d["obs"]
+	obs.merchants.append(_merchant(1, NEAR_TARGET))
+	obs.own_ships[0]["cargo"] = ["wood", "wood", "wood"]
+	assert_has(_kinds(d, Personality.by_name("opportunist")), AiOption.Kind.RAID_MERCHANT)
+	assert_has(_kinds(d, {"raid_merchant": 1.8, "explore": 0.0, "raid_rival_port_bonus": 1.01}),
+			AiOption.Kind.RAID_MERCHANT)
+	assert_does_not_have(_kinds(d, {"raid_merchant": 1.8, "explore": 0.0,
+			"raid_rival_port_bonus": 1.0}), AiOption.Kind.RAID_MERCHANT, "bonus 1: no exception")
+
+
+func test_aims_at_compares_the_ships_target_with_the_option() -> void:
+	var d: Dictionary = _setup()
+	var view: Dictionary = (d["obs"] as Observation).own_ships[0]
+	var option := AiOption.make(AiOption.Kind.RAID_MERCHANT, SHIP_CELL, 1, 1)
+	option.aim_kind = TargetCommand.KIND_MERCHANT
+	option.aim_id = 1
+	view["target_kind"] = TargetCommand.KIND_MERCHANT
+	view["target_id"] = 1
+	assert_true(CombatOptions.aims_at(view, option))
+	view["target_id"] = 2
+	assert_false(CombatOptions.aims_at(view, option))
+	view["target_id"] = 1
+	view["target_kind"] = TargetCommand.KIND_SHIP
+	assert_false(CombatOptions.aims_at(view, option))
+
+
+func test_lead_is_velocity_times_ball_flight_time_and_capped() -> void:
+	var lead: Vector2 = CombatOptions.lead_offset(Vector2.ZERO, Vector2(6, 0), Vector2(0, 2.5))
+	assert_almost_eq(lead.y, 2.5 * 6.0 / SimConstants.BALL_SPEED_TILES_PER_S, 0.0001)
+	var fast: Vector2 = CombatOptions.lead_offset(Vector2.ZERO, Vector2(6, 0), Vector2(0, 50))
+	assert_lt(fast.length(), SimConstants.MAX_AIM_OFFSET_TILES)
+
+
+## A merchant seen 5 tiles from the ship, then again one decision later having
+## moved `step` tiles along y. Returns the commands of the second decision.
+func _merchant_moves(d: Dictionary, step: float) -> Array[Command]:
+	var obs: Observation = d["obs"]
+	obs.merchants.append(_merchant(1, Vector2(15.5, 1.0)))
+	_think(d)
+	obs.own_ships[0]["target_kind"] = TargetCommand.KIND_MERCHANT
+	obs.own_ships[0]["target_id"] = 1
+	obs.merchants[0]["position"] = Vector2(15.5, 1.0 + step)
+	obs.tick += AICaptain.DECISION_TICKS
+	return _think(d)
+
+
+func test_moving_merchant_is_aimed_ahead_of_where_it_is() -> void:
+	var d: Dictionary = _setup()
+	var cmds: Array[Command] = _merchant_moves(d, 1.25)  # 2.5 tiles/s over 0.5 s
+	var aim: TargetCommand = null
+	for c: Command in cmds:
+		if c is TargetCommand:
+			aim = c
+	assert_not_null(aim, "re-aims once the lead is known")
+	if aim != null:
+		var expected: float = 2.5 * SHIP_POS.distance_to(Vector2(15.5, 2.25)) \
+				/ SimConstants.BALL_SPEED_TILES_PER_S
+		assert_almost_eq(aim.aim_offset.y, expected, 0.001)
+		assert_almost_eq(aim.aim_offset.x, 0.0, 0.001)
+
+
+func test_target_is_not_resent_when_the_lead_barely_changes() -> void:
+	var d: Dictionary = _setup()
+	# 0.2 tiles in 0.5 s: 0.4 tiles/s times about 0.42 s of flight = 0.17 tiles,
+	# below LEAD_RESEND_TILES.
+	assert_eq(_count(_merchant_moves(d, 0.2), TargetCommand), 0)
+
+
+func test_rival_ship_target_gets_a_lead_too() -> void:
+	var d: Dictionary = _setup()
+	var obs: Observation = d["obs"]
+	obs.other_ships.append(_rival(50, Vector2(15.5, 1.0)))
+	var ai: AICaptain = d["ai"]
+	ai.think(obs.tick, obs)
+	obs.other_ships[0]["position"] = Vector2(15.5, 2.0)  # 2 tiles/s
+	obs.tick += AICaptain.DECISION_TICKS
+	ai.think(obs.tick, obs)
+	var option := AiOption.make(AiOption.Kind.CHASE_RIVAL, SHIP_CELL, 50, 1)
+	option.aim_kind = TargetCommand.KIND_SHIP
+	option.aim_id = 50
+	option.aim_position = Vector2(15.5, 2.0)
+	assert_gt(ai.aim_lead(obs.own_ships[0], option).y, 0.0)
+
+
+## An option aiming at merchant 1 at `position`, for aim_lead.
+func _merchant_option(position: Vector2) -> AiOption:
+	var option := AiOption.make(AiOption.Kind.RAID_MERCHANT, SHIP_CELL, 1, 1)
+	option.aim_kind = TargetCommand.KIND_MERCHANT
+	option.aim_id = 1
+	option.aim_position = position
+	return option
+
+
+func test_target_missing_for_one_decision_still_gets_a_velocity() -> void:
+	var d: Dictionary = _setup()
+	var obs: Observation = d["obs"]
+	var ai: AICaptain = d["ai"]
+	obs.merchants.append(_merchant(1, Vector2(15.5, 1.0)))
+	ai.think(obs.tick, obs)
+	obs.merchants.clear()
+	obs.tick += AICaptain.DECISION_TICKS
+	ai.think(obs.tick, obs)
+	obs.merchants.append(_merchant(1, Vector2(15.5, 2.0)))  # 1 tile/s over two decisions
+	obs.tick += AICaptain.DECISION_TICKS
+	ai.think(obs.tick, obs)
+	assert_gt(ai.aim_lead(obs.own_ships[0], _merchant_option(Vector2(15.5, 2.0))).y, 0.0)
+
+
+func test_target_missing_for_two_decisions_gets_no_velocity() -> void:
+	var d: Dictionary = _setup()
+	var obs: Observation = d["obs"]
+	var ai: AICaptain = d["ai"]
+	obs.merchants.append(_merchant(1, Vector2(15.5, 1.0)))
+	ai.think(obs.tick, obs)
+	obs.merchants.clear()
+	for i: int in 2:
+		obs.tick += AICaptain.DECISION_TICKS
+		ai.think(obs.tick, obs)
+	obs.merchants.append(_merchant(1, Vector2(15.5, 2.0)))
+	obs.tick += AICaptain.DECISION_TICKS
+	ai.think(obs.tick, obs)
+	assert_eq(ai.aim_lead(obs.own_ships[0], _merchant_option(Vector2(15.5, 2.0))), Vector2.ZERO)
+
+
+func test_target_is_not_resent_at_the_same_velocity() -> void:
+	var d: Dictionary = _setup()
+	var obs: Observation = d["obs"]
+	obs.merchants.append(_merchant(1, Vector2(15.5, 2.5)))
+	_think(d)
+	obs.own_ships[0]["target_kind"] = TargetCommand.KIND_MERCHANT
+	obs.own_ships[0]["target_id"] = 1
+	var sent: Array[int] = []
+	for y: float in [1.75, 1.0]:  # 1.5 tiles/s both times
+		obs.merchants[0]["position"] = Vector2(15.5, y)
+		obs.tick += AICaptain.DECISION_TICKS
+		sent.append(_count(_think(d), TargetCommand))
+	assert_eq(sent, [1, 0] as Array[int], "sent once with the lead, not again at the same lead")
+
+
+func test_aim_offset_with_error_and_a_fast_target_stays_below_the_sim_limit() -> void:
+	var d: Dictionary = _setup()
+	var ai: AICaptain = d["ai"]
+	ai.set_difficulty("easy")
+	var lead: Vector2 = CombatOptions.lead_offset(Vector2.ZERO, Vector2(6, 0), Vector2(0, 50))
+	for i: int in 40:
+		var c: TargetCommand = ai._target(0, 1, TargetCommand.KIND_MERCHANT, 1, lead)
+		assert_lt(c.aim_offset.length(), SimConstants.MAX_AIM_OFFSET_TILES)

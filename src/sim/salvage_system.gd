@@ -38,8 +38,10 @@ static func run(state: VoyageState, events: Array[GameEvent]) -> void:
 		var captain: Captain = state.get_captain(ship.captain_id)
 		var wreck: Wreck = _find_wreck(state, ship)
 		if wreck != null:
-			if ship.advance_action(Ship.ActionKind.SALVAGE, wreck.id, WORK_TICKS,
-					wreck.tile) >= WORK_TICKS:
+			var work_ticks: int = VoyageBonuses.scale(WORK_TICKS,
+				VoyageBonuses.value(state, ship.captain_id, VoyageBonuses.SALVAGE_PERCENT))
+			if ship.advance_action(Ship.ActionKind.SALVAGE, wreck.id, work_ticks,
+					wreck.tile) >= work_ticks:
 				_finish_wreck(state, ship, captain, wreck, events)
 			continue
 		var crate: Crate = _find_crate(state, ship)

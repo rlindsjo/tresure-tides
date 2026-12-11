@@ -137,6 +137,12 @@ round's findings, with severity and outcome, in `docs/reviews/<milestone>.md`
   `~/.local/bin`. Tool scripts use `${GODOT:-godot}`.
 - Pinned Godot version: **4.7.2.stable**.
 - Test framework: **GUT 9.7.1**, vendored in `addons/gut` (see decisions.md).
+- **Stale class cache:** `.godot/` is not committed. When a merge adds a new
+  `class_name` file, running the game from the repo folder can fail with
+  `Could not find type "X" in the current scope`, because the class-name cache
+  (`.godot/global_script_class_cache.cfg`) is out of date (loop rounds test in
+  worktrees, so the main checkout's cache is never refreshed). Fix:
+  `godot --headless --path . --import`, or open the project in the editor once.
 
 ## Logs to keep
 

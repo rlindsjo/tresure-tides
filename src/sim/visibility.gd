@@ -11,9 +11,21 @@ extends RefCounted
 ## False for an unknown viewer.
 static func can_see(state: VoyageState, viewer_id: int, position: Vector2) -> bool:
 	for ship: Ship in state.ships_of(viewer_id):
-		if FogSystem.in_vision(position - ship.position):
+		if ship_sees(state, ship, position):
 			return true
 	return false
+
+
+## True if one ship sees `position`: inside its own octagon (smaller inside a fog bank),
+## and a target inside an active fog bank only within FOG_BANK_VISION (M4 T4).
+static func ship_sees(state: VoyageState, ship: Ship, position: Vector2) -> bool:
+	var offset: Vector2 = position - ship.position
+	if not FogSystem.in_vision(offset, FogBank.apothem_for(state, ship.position, ship.captain_id)):
+		return false
+	if FogBank.contains(state, position) \
+			and not FogSystem.in_vision(offset, SimConstants.FOG_BANK_VISION):
+		return false
+	return true
 
 
 ## All of the viewer's own ships plus the rivals any of them sees, sorted by ship id.
