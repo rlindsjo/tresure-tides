@@ -88,3 +88,8 @@ static func is_plot(plot: int) -> bool:
 
 static func is_building_plot(plot: int) -> bool:
 	return plot >= 0 and plot < FIRST_DECOR_PLOT
+
+
+## Plots 7 and 8 (statues).
+static func is_decor_plot(plot: int) -> bool:
+	return plot >= FIRST_DECOR_PLOT and plot < PLOT_COUNT

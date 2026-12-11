@@ -250,3 +250,64 @@ func test_from_dict_rejects_bad_cosmetics() -> void:
 	d["owned_cosmetics"] = no_default_sail
 	d["sail"] = "blue_sail"
 	assert_null(HarbourState.from_dict(d), "default sail not owned")
+
+
+func test_from_dict_rejects_cosmetics_outside_the_catalog_or_of_wrong_kind() -> void:
+	var owned: Array = ["default_flag", "default_sail", "red_flag", "purple_flag"]
+	_rejects(["owned_cosmetics"], owned, "owned item not in catalog")
+	var d: Dictionary = _rich_dict()
+	d["owned_cosmetics"].append("red_sail")
+	d["flag"] = "red_sail"
+	assert_null(HarbourState.from_dict(d), "a sail selected as flag")
+	d["flag"] = "red_flag"
+	d["sail"] = "red_flag"
+	assert_null(HarbourState.from_dict(d), "a flag selected as sail")
+	d["sail"] = "red_sail"
+	assert_not_null(HarbourState.from_dict(d), "control: valid selection loads")
+
+
+## _rich_dict plus two owned statues, one standing on plot 8.
+func _statue_dict() -> Dictionary:
+	var d: Dictionary = _rich_dict()
+	d["owned_cosmetics"].append_array(["anchor_statue", "kraken_statue"])
+	d["statues"] = {"8": "anchor_statue"}
+	return d
+
+
+func test_new_game_has_no_statues_and_saves_an_empty_map() -> void:
+	var s := HarbourState.new_game()
+	assert_eq(s.statues.size(), 0)
+	assert_eq(s.to_dict()["statues"], {})
+
+
+func test_round_trip_with_statues() -> void:
+	var d: Dictionary = _statue_dict()
+	d["statues"]["7"] = "kraken_statue"
+	var s: HarbourState = HarbourState.from_dict(JSON.parse_string(JSON.stringify(d)))
+	assert_not_null(s)
+	assert_eq(s.statues, {7: "kraken_statue", 8: "anchor_statue"})
+	assert_eq(s.to_dict(), d)
+	assert_eq(s.to_dict()["statues"].keys(), ["7", "8"], "plots in sorted order")
+
+
+func _rejects_statues(statues: Variant, why: String) -> void:
+	var d: Dictionary = _statue_dict()
+	d["statues"] = statues
+	assert_null(HarbourState.from_dict(d), why)
+
+
+func test_from_dict_rejects_bad_statues() -> void:
+	var d: Dictionary = _statue_dict()
+	d.erase("statues")
+	assert_null(HarbourState.from_dict(d), "missing statues")
+	_rejects_statues([], "statues not a dict")
+	_rejects_statues({"6": "anchor_statue"}, "building plot")
+	_rejects_statues({"9": "anchor_statue"}, "plot past 8")
+	_rejects_statues({"07": "anchor_statue"}, "non-canonical plot key")
+	_rejects_statues({"x": "anchor_statue"}, "plot not a number")
+	_rejects_statues({7: "anchor_statue"}, "int key")
+	_rejects_statues({"8": 3}, "item not a string")
+	_rejects_statues({"8": "captain_statue"}, "statue not owned")
+	_rejects_statues({"8": "red_flag"}, "not a statue")
+	_rejects_statues({"7": "anchor_statue", "8": "anchor_statue"}, "one statue on two plots")
+	assert_not_null(HarbourState.from_dict(_statue_dict()), "control: valid statues load")

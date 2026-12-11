@@ -4,6 +4,15 @@ Newest first. One entry per decision: date, decision, reason, who decided.
 
 Implementation choices of finished milestones (M0, M1 tasks) are in `decisions-archive.md`; search it when a detail is needed.
 
+## 2026-12-11 M5-T3 production, collect, credit, cosmetics (small choices)
+- Production data in `BuildingData`: `SECONDS_PER_UNIT` (lumber 150/100/70, fishery 180/120/85), `PRODUCES` (lumber -> wood, fishery -> fish), `PRODUCTION_CAP_SECONDS` = 8 h. `HarbourBuilding.settle` uses `stored = max(stored, min(stored + u, cap))`, so stored above the current cap is never reduced. `advance` settles only at `ready_at` (before a level change); time after that is settled by collect.
+- New error codes: collect `not_producer` (building exists but does not produce), `not_built` (producer absent or still level 0); an upgrading producer (level >= 1) can be collected. `credit_voyage` returns `no_player_row` (nothing changed) when the result has no captain 0. Stock additions (collect, credit) clamp each resource to `RESOURCE_MAX`; the excess is lost.
+- Cosmetic catalog `CosmeticData` (ids, gold price): flags `default_flag` 0, `red_flag` 10, `blue_flag` 15, `green_flag` 20, `black_flag` 30, `gold_flag` 40; sails `default_sail` 0, `red_sail` 10, `blue_sail` 15, `green_sail` 20, `black_sail` 30, `gold_sail` 40; statues `anchor_statue` 60, `mermaid_statue` 80, `kraken_statue` 100, `captain_statue` 120.
+- Cosmetic rules live in `CosmeticRules` (keeps `HarbourRules` small). Error orders: buy `unknown_item`, `already_owned`, `not_enough_resources` (gold); set flag/sail `unknown_item`, `wrong_kind` (new code: item of another kind), `not_owned`; place statue `unknown_item`, `wrong_kind`, `not_owned`, `plot_not_decor` (any plot other than 7 and 8), `plot_occupied` (another statue there). Buying does not select.
+- Statues: `HarbourState.statues` maps plot (7, 8) -> statue id, saved as `"statues": {"7": id}` (string keys, as JSON keeps them; required key). A statue stands on at most one plot: placing a standing statue on the other plot moves it; on its own plot it is a no-op. No removal command (not in spec). `from_dict` rejects other plot keys, unowned or non-statue items and one statue on two plots; owned items must be catalog ids and the selected flag/sail of the right kind.
+- Command types: `collect` {building}, `buy_cosmetic`, `set_flag`, `set_sail` {item}, `place_statue` {item, plot}.
+Decided by: implementer (M5-T3), review pending.
+
 ## 2026-12-11 M4-T7 AI uses bottles and events (start values)
 AI behaviour only; no sim rule changed.
 - `Observation` gains `bottles` ({id, tile, expires_tick}, only bottles in sight now through `Visibility.can_see`, so a bottle inside an active fog bank shows only within 2.5 tiles), `trailing` (this captain is in `state.trailing`; public) and `fog_bank` ({cell, radius} of the active bank; event params are public).
