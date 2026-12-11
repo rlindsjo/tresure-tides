@@ -34,7 +34,8 @@ var banked: Dictionary = {}
 var own_ships: Array[Dictionary] = []
 ## {id, captain_id, ship_class, position, cargo_count, drenched}
 var other_ships: Array[Dictionary] = []
-## {id, position, port_key, untouchable, cargo_count}; untouchable merchants
+## {id, position, port_key, untouchable, cargo_count, starting_cargo, hits,
+## role}; untouchable merchants
 ## (fleeing or leaving) cannot be shot
 var merchants: Array[Dictionary] = []
 ## {id, tile, landing, kind, present}
@@ -95,7 +96,8 @@ static func build(state: VoyageState, captain_id_in: int,
 	for m: Merchant in state.merchants:
 		if Visibility.can_see(state, captain.id, m.position):
 			o.merchants.append({"id": m.id, "position": m.position, "port_key": m.port_key,
-				"untouchable": m.is_untouchable(), "cargo_count": m.cargo.size()})
+				"untouchable": m.is_untouchable(), "cargo_count": m.cargo.size(),
+				"starting_cargo": m.starting_cargo, "hits": m.hits, "role": m.role})
 	for crate: Crate in state.crates:
 		if Visibility.is_revealed(state, captain.id, crate.tile):
 			var in_sight: bool = Visibility.can_see(state, captain.id, _centre(crate.tile))
