@@ -4,6 +4,7 @@ Newest first. One entry per decision: date, decision, reason, who decided.
 
 Implementation choices of finished milestones (M0, M1 tasks) are in `decisions-archive.md`; search it when a detail is needed.
 
+- 2026-12-11 (owner, M3-T13): the balance baseline missed (explorer wins 42-48%, raid income about 1 gold, banks 16-20 per 5 min, fleets stay at 1 ship). Owner chose to change the rules and AI, not the targets: merchant cargo 8 to 16; merchants are traders (about 60%) or passers that cross the map without trading (about 40%), max alive 4 to 6; drench bounty of 50% of the merchant's starting cargo, banked at once; port safety penalty stays 25. Rows M3-T13a, M3-T13b, then M3-T13 re-run. Banking frequency and fleet size are not yet addressed; if they still miss, M3-T13 raises NEEDS_OWNER.
 - 2026-12-11 (M2d-T2b, Claude): the four replays were re-recorded after the shore buffer merge (reason "M2d shore buffer: ships keep one water tile from land, new stop cells and maps"); fixtures needed no change, the fleet script still buys a ship and banks on its regenerated map. Before to after, value/place per captain 1..4:
   - `m1_basic_loop`: the old embedded map no longer parsed (new site fields); fixture map rebuilt, results 32/2, 20/4, 24/3, 33/1.
   - `m1_generated_map`: generated map changed; 26/4, 33/1, 28/3, 31/2 to 35/1, 34/2, 25/3, 15/4.
