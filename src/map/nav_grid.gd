@@ -60,6 +60,8 @@ func find_path(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
 	var starts: Array[Vector2i] = _entries(from)
 	var goals: Array[Vector2i] = _entries(to)
 	var best: Array[Vector2i] = []
+	# The entry pair is chosen by cell count, not movement cost: a route with
+	# more diagonals can cost less yet is not preferred.
 	for a: Vector2i in starts:
 		for b: Vector2i in goals:
 			var path: Array[Vector2i] = []

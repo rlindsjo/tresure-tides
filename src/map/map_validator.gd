@@ -238,9 +238,36 @@ static func _check_docks(map: SeaMap, problems: Array[String]) -> void:
 			pier.assign(map.home_piers[i])
 		if map.is_sailable(map.home_docks[i]) and not DockFit.has_approach(map, map.home_docks[i], pier):
 			problems.append("home dock %d %s has no approach cell" % [i, map.home_docks[i]])
+		if not pier.is_empty():
+			_check_home_pier(map, i, pier, problems)
 	for isl: IslandSite in map.islands:
 		if isl.harbour and map.is_sailable(isl.dock) and not DockFit.has_approach(map, isl.dock, isl.pier):
 			problems.append("harbour island %d dock %s has no approach cell" % [isl.id, isl.dock])
+		if isl.harbour and isl.pier.size() > MapRules.DOCK_MAX_SHIFT:
+			problems.append("harbour island %d pier is %d cells long, at most %d allowed"
+				% [isl.id, isl.pier.size(), MapRules.DOCK_MAX_SHIFT])
+
+
+## A home pier is a straight orthogonal run of at most DOCK_MAX_SHIFT cells
+## ending at the home dock, and starts beside the home island: the cell before
+## its first cell (against the run) must be land.
+static func _check_home_pier(map: SeaMap, slot: int, pier: Array[Vector2i], problems: Array[String]) -> void:
+	if pier.size() > MapRules.DOCK_MAX_SHIFT:
+		problems.append("home pier %d is %d cells long, at most %d allowed"
+			% [slot, pier.size(), MapRules.DOCK_MAX_SHIFT])
+	var cells: Array[Vector2i] = pier.duplicate()
+	cells.append(map.home_docks[slot])
+	var step: Vector2i = cells[1] - cells[0]
+	var straight: bool = absi(step.x) + absi(step.y) == 1
+	for k: int in range(1, cells.size()):
+		if cells[k] - cells[k - 1] != step:
+			straight = false
+	if not straight:
+		problems.append("home pier %d is not a straight run to dock %s" % [slot, map.home_docks[slot]])
+		return
+	var shore: Vector2i = pier[0] - step
+	if not map.in_bounds(shore) or map.is_sailable(shore):
+		problems.append("home pier %d does not start beside land (cell %s is not land)" % [slot, shore])
 
 
 ## Stop cells (wreck, beach crate, treasure) must be open and outside home waters.

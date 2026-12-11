@@ -123,3 +123,20 @@ func test_dock_in_a_two_tile_gap_does_not_join_two_areas() -> void:
 	assert_true(nav.find_path(Vector2i(2, 4), Vector2i(12, 4)).is_empty(), "no routing across a dock")
 	var field: DistanceField = DistanceField.from(m, Vector2i(2, 4))
 	assert_false(field.is_reachable(Vector2i(12, 4)))
+
+
+func test_dock_in_the_only_open_lane_of_a_three_wide_channel_blocks_the_route() -> void:
+	# Wall at x = 7 with a gap of rows 3..5: only (7,4) is open, with approach
+	# cells (6,4) and (8,4) on both sides. The dock is a path end, so it must not
+	# be routed through, even though both approaches are open.
+	var m: SeaMap = _sea(15, 10)
+	for y: int in 10:
+		if y < 3 or y > 5:
+			m.set_kind(Vector2i(7, y), TileKind.Kind.ROCK)
+	assert_true(Passability.is_open(m, Vector2i(7, 4)))
+	assert_true(NavGrid.new(m).find_path(Vector2i(2, 4), Vector2i(12, 4)).size() > 0, "lane open")
+	m.home_docks = [Vector2i(7, 4)] as Array[Vector2i]
+	var nav := NavGrid.new(m)
+	assert_true(nav.find_path(Vector2i(2, 4), Vector2i(12, 4)).is_empty(), "no route past the dock")
+	assert_false(nav.find_path(Vector2i(2, 4), Vector2i(7, 4)).is_empty(), "the dock itself is reachable")
+	assert_false(nav.find_path(Vector2i(12, 4), Vector2i(7, 4)).is_empty(), "from the other side too")
