@@ -6169,7 +6169,7 @@
 		"generator": "v1",
 		"seed": 85
 	},
-	"recorded_because": "M3-T19 review: turtle bank_min_load 2, only the richest ship saves its purse, opportunist raids with a full hold",
+	"recorded_because": "M4-T7 AI chases bottles and uses events",
 	"recorded_with": {
 		"godot": "4.7.2"
 	},

@@ -15,6 +15,11 @@ extends RefCounted
 ## at what the captain last saw (`wreck_memory`, kept by the caller, e.g.
 ## AiVoyage). Claims and known undug treasure are live on revealed cells, as for
 ## the player (owner, 2026-12-05: explored tiles show claims live).
+##
+## M4-T7: bottles only while in sight now (Visibility.can_see, so a bottle inside
+## an active fog bank shows only within FOG_BANK_VISION); whether this captain is
+## trailing (public: the ranking is on the HUD); the active fog bank's cell and
+## radius (event params are public in `event_started`).
 
 var tick: int = 0
 var duration_ticks: int = 0
@@ -52,6 +57,12 @@ var ports: Array[Dictionary] = []
 var frontier: Array[Dictionary] = []
 ## Every captain's home dock (no shooting within HOME_ZONE_TILES of any)
 var home_docks: Array[Vector2i] = []
+## {id, tile, expires_tick}: bottles in sight now
+var bottles: Array[Dictionary] = []
+## True if this captain is in state.trailing (last place, catch-up)
+var trailing: bool = false
+## The active fog bank {cell, radius}, or empty when none is active
+var fog_bank: Dictionary = {}
 
 ## 30 s: a raid this recent counts as "just happened".
 const RECENT_RAID_TICKS: int = 600
@@ -121,6 +132,14 @@ static func build(state: VoyageState, captain_id_in: int,
 			"safety": Ports.safety(state, port.key),
 			"recent_raid": state.port_last_raid_tick.has(port.key)
 				and state.tick - int(state.port_last_raid_tick[port.key]) < RECENT_RAID_TICKS})
+	for bottle: Bottle in state.bottles:  # sorted by id
+		if Visibility.can_see(state, captain.id, _centre(bottle.tile)):
+			o.bottles.append({"id": bottle.id, "tile": bottle.tile,
+				"expires_tick": bottle.expires_tick})
+	o.trailing = state.trailing.has(captain.id)
+	var bank: VoyageEvent = FogBank.active(state)
+	if bank != null:
+		o.fog_bank = {"cell": bank.params["cell"], "radius": SimConstants.FOG_BANK_RADIUS_TILES}
 	o.home_docks = state.map.home_docks.duplicate()
 	o.frontier = _frontier(state, captain)
 	return o
@@ -151,6 +170,14 @@ func own_ship(ship_id: int) -> Dictionary:
 		if s["id"] == ship_id:
 			return s
 	return {}
+
+
+## True if `position` (tile units) lies inside the active fog bank (boundary
+## included, as FogBank.contains); false when none is active.
+func in_fog_bank(position: Vector2) -> bool:
+	if fog_bank.is_empty():
+		return false
+	return position.distance_to(_centre(fog_bank["cell"])) <= float(fog_bank["radius"])
 
 
 static func _own_ship(ship: Ship) -> Dictionary:
