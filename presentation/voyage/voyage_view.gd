@@ -25,6 +25,7 @@ func setup(new_runner: VoyageRunner, new_art: VoyageArt) -> void:
 	runner = new_runner
 	art = new_art
 	_add_terrain_layer()
+	_add_ambience_layer()
 	_add_loot_layer()
 	_add_ships_layer()
 	_add_route_layer()
@@ -44,6 +45,14 @@ func _add_terrain_layer() -> void:
 	var terrain := TerrainLayer.new()
 	terrain.build(runner.voyage.get_state().map)
 	_add_layer(terrain)
+
+
+func _add_ambience_layer() -> void:
+	if not ViewConstants.AMBIENCE_ENABLED:
+		return
+	var layer := AmbienceLayer.new()
+	layer.build(runner.voyage.get_state().map)
+	_add_layer(layer)
 
 
 func _add_loot_layer() -> void:
