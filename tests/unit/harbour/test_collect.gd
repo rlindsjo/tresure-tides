@@ -94,6 +94,16 @@ func test_clock_backwards_during_accrual_gives_nothing() -> void:
 	assert_eq(s.wood, 13)
 
 
+func test_collect_with_earlier_now_settles_up_to_last_seen() -> void:
+	var s := _with_camp()
+	assert_eq(_collect(s, "lumber_camp", T0 + 300), "ok")
+	s.advance(T0 + 1000)
+	assert_eq(_collect(s, "lumber_camp", T0 + 500), "ok")
+	# 700 s since T0 + 300 at 150 s -> 4 units, since T0 + 900.
+	assert_eq(s.wood, 10 + 2 + 4)
+	assert_eq([s.last_seen, s.buildings["lumber_camp"].since], [T0 + 1000, T0 + 900])
+
+
 func test_collect_clamps_stock_at_resource_max() -> void:
 	var s := _with_camp()
 	s.wood = BuildingData.RESOURCE_MAX - 3
