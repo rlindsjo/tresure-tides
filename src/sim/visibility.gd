@@ -20,7 +20,7 @@ static func can_see(state: VoyageState, viewer_id: int, position: Vector2) -> bo
 ## and a target inside an active fog bank only within FOG_BANK_VISION (M4 T4).
 static func ship_sees(state: VoyageState, ship: Ship, position: Vector2) -> bool:
 	var offset: Vector2 = position - ship.position
-	if not FogSystem.in_vision(offset, FogBank.apothem_for(state, ship.position)):
+	if not FogSystem.in_vision(offset, FogBank.apothem_for(state, ship.position, ship.captain_id)):
 		return false
 	if FogBank.contains(state, position) \
 			and not FogSystem.in_vision(offset, SimConstants.FOG_BANK_VISION):

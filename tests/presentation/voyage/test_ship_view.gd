@@ -69,31 +69,38 @@ func test_a_shown_ship_is_placed_at_its_position_in_pixels() -> void:
 
 
 func test_no_action_means_no_progress() -> void:
-	assert_eq(ShipView.action_fraction(Ship.ActionKind.NONE, 5), 0.0)
+	assert_eq(ShipView.action_fraction(Ship.ActionKind.NONE, 5, 60), 0.0)
+	assert_eq(ShipView.action_fraction(Ship.ActionKind.SALVAGE, 5, 0), 0.0, "no total yet")
 
 
-func test_salvage_and_dig_progress_over_the_work_ticks() -> void:
-	var half: int = SalvageSystem.WORK_TICKS / 2
-	assert_almost_eq(ShipView.action_fraction(Ship.ActionKind.SALVAGE, half), 0.5, 0.001)
-	assert_almost_eq(ShipView.action_fraction(Ship.ActionKind.DIG, half), 0.5, 0.001)
-
-
-func test_claim_and_bank_progress_use_their_own_lengths() -> void:
-	assert_almost_eq(ShipView.action_fraction(Ship.ActionKind.CLAIM, ClaimSystem.CLAIM_TICKS / 4), 0.25, 0.001)
-	assert_almost_eq(ShipView.action_fraction(Ship.ActionKind.BANK, BankingSystem.ITEM_TICKS / 2), 0.5, 0.001)
+func test_progress_is_ticks_over_the_ships_own_total() -> void:
+	assert_almost_eq(ShipView.action_fraction(Ship.ActionKind.SALVAGE, 30, 60), 0.5, 0.001)
+	assert_almost_eq(ShipView.action_fraction(Ship.ActionKind.CLAIM, 11, 33), 1.0 / 3.0, 0.001)
+	assert_almost_eq(ShipView.action_fraction(Ship.ActionKind.BANK,
+		BankingSystem.ITEM_TICKS / 2, BankingSystem.ITEM_TICKS), 0.5, 0.001)
 
 
 func test_progress_is_clamped_to_one() -> void:
-	assert_eq(ShipView.action_fraction(Ship.ActionKind.BANK, 999), 1.0)
+	assert_eq(ShipView.action_fraction(Ship.ActionKind.BANK, 999, BankingSystem.ITEM_TICKS), 1.0)
 
 
 func test_progress_fraction_reads_the_ships_action() -> void:
 	var r := _setup(28)
 	var ship: Ship = r.voyage.get_state().first_ship_of(r.player_captain_id)
 	ship.action_kind = Ship.ActionKind.SALVAGE
+	ship.action_total_ticks = SalvageSystem.WORK_TICKS
 	ship.action_progress_ticks = SalvageSystem.WORK_TICKS / 3
 	var sv := _view(r, r.player_captain_id)
 	assert_almost_eq(sv.progress_fraction(), 1.0 / 3.0, 0.02)
+
+
+func test_progress_fraction_follows_a_bonus_shortened_total() -> void:
+	var r := _setup(28)
+	var ship: Ship = r.voyage.get_state().first_ship_of(r.player_captain_id)
+	ship.action_kind = Ship.ActionKind.SALVAGE
+	ship.action_total_ticks = 33
+	ship.action_progress_ticks = 33
+	assert_eq(_view(r, r.player_captain_id).progress_fraction(), 1.0)
 
 
 func test_heading_zero_points_the_bow_along_plus_x() -> void:

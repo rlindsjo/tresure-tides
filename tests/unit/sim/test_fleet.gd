@@ -93,6 +93,14 @@ func test_fleet_rules_constants() -> void:
 	assert_eq(FleetRules.BUYABLE_CLASS, ShipClass.Kind.SLOOP)
 
 
+func test_ship_prices_per_class_and_unknown_kinds() -> void:
+	assert_eq(FleetRules.price(ShipClass.Kind.SLOOP), 10)
+	assert_eq(FleetRules.price(ShipClass.Kind.BRIGANTINE), 25)
+	assert_eq(FleetRules.price(ShipClass.Kind.GALLEON), 45)
+	assert_eq(FleetRules.price(-1), -1)
+	assert_eq(FleetRules.price(3), -1)
+
+
 # --- snapshots ---------------------------------------------------------------
 
 func _through_json(d: Dictionary) -> Dictionary:

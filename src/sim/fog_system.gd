@@ -17,9 +17,11 @@ static func run(state: VoyageState, _events: Array[GameEvent]) -> void:
 		if captain == null:
 			continue
 		if bank == null:
-			reveal(captain, state.map, ship.position)
+			reveal(captain, state.map, ship.position,
+				VoyageBonuses.vision_radius(state, captain.id))
 		else:
-			reveal(captain, state.map, ship.position, FogBank.apothem_for(state, ship.position),
+			reveal(captain, state.map, ship.position,
+				FogBank.apothem_for(state, ship.position, captain.id),
 				FogBank.centre_of(bank), SimConstants.FOG_BANK_RADIUS_TILES)
 
 

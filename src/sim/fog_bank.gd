@@ -25,8 +25,10 @@ static func centre_of(e: VoyageEvent) -> Vector2:
 	return Vector2(cell) + Vector2(0.5, 0.5)
 
 
-## Vision apothem for an observer at `position`.
-static func apothem_for(state: VoyageState, position: Vector2) -> float:
+## Vision apothem for an observer of `captain_id` at `position`: the captain's
+## radius (VoyageBonuses, lighthouse) outside a bank, FOG_BANK_VISION inside one
+## (the bank limits everybody alike, bonus or not).
+static func apothem_for(state: VoyageState, position: Vector2, captain_id: int = -1) -> float:
 	if contains(state, position):
 		return SimConstants.FOG_BANK_VISION
-	return FogSystem.VISION_RADIUS
+	return VoyageBonuses.vision_radius(state, captain_id)
