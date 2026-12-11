@@ -629,3 +629,68 @@ func test_rival_ship_target_gets_a_lead_too() -> void:
 	option.aim_id = 50
 	option.aim_position = Vector2(15.5, 2.0)
 	assert_gt(ai.aim_lead(obs.own_ships[0], option).y, 0.0)
+
+
+## An option aiming at merchant 1 at `position`, for aim_lead.
+func _merchant_option(position: Vector2) -> AiOption:
+	var option := AiOption.make(AiOption.Kind.RAID_MERCHANT, SHIP_CELL, 1, 1)
+	option.aim_kind = TargetCommand.KIND_MERCHANT
+	option.aim_id = 1
+	option.aim_position = position
+	return option
+
+
+func test_target_missing_for_one_decision_still_gets_a_velocity() -> void:
+	var d: Dictionary = _setup()
+	var obs: Observation = d["obs"]
+	var ai: AICaptain = d["ai"]
+	obs.merchants.append(_merchant(1, Vector2(15.5, 1.0)))
+	ai.think(obs.tick, obs)
+	obs.merchants.clear()
+	obs.tick += AICaptain.DECISION_TICKS
+	ai.think(obs.tick, obs)
+	obs.merchants.append(_merchant(1, Vector2(15.5, 2.0)))  # 1 tile/s over two decisions
+	obs.tick += AICaptain.DECISION_TICKS
+	ai.think(obs.tick, obs)
+	assert_gt(ai.aim_lead(obs.own_ships[0], _merchant_option(Vector2(15.5, 2.0))).y, 0.0)
+
+
+func test_target_missing_for_two_decisions_gets_no_velocity() -> void:
+	var d: Dictionary = _setup()
+	var obs: Observation = d["obs"]
+	var ai: AICaptain = d["ai"]
+	obs.merchants.append(_merchant(1, Vector2(15.5, 1.0)))
+	ai.think(obs.tick, obs)
+	obs.merchants.clear()
+	for i: int in 2:
+		obs.tick += AICaptain.DECISION_TICKS
+		ai.think(obs.tick, obs)
+	obs.merchants.append(_merchant(1, Vector2(15.5, 2.0)))
+	obs.tick += AICaptain.DECISION_TICKS
+	ai.think(obs.tick, obs)
+	assert_eq(ai.aim_lead(obs.own_ships[0], _merchant_option(Vector2(15.5, 2.0))), Vector2.ZERO)
+
+
+func test_target_is_not_resent_at_the_same_velocity() -> void:
+	var d: Dictionary = _setup()
+	var obs: Observation = d["obs"]
+	obs.merchants.append(_merchant(1, Vector2(15.5, 2.5)))
+	_think(d)
+	obs.own_ships[0]["target_kind"] = TargetCommand.KIND_MERCHANT
+	obs.own_ships[0]["target_id"] = 1
+	var sent: Array[int] = []
+	for y: float in [1.75, 1.0]:  # 1.5 tiles/s both times
+		obs.merchants[0]["position"] = Vector2(15.5, y)
+		obs.tick += AICaptain.DECISION_TICKS
+		sent.append(_count(_think(d), TargetCommand))
+	assert_eq(sent, [1, 0] as Array[int], "sent once with the lead, not again at the same lead")
+
+
+func test_aim_offset_with_error_and_a_fast_target_stays_below_the_sim_limit() -> void:
+	var d: Dictionary = _setup()
+	var ai: AICaptain = d["ai"]
+	ai.set_difficulty("easy")
+	var lead: Vector2 = CombatOptions.lead_offset(Vector2.ZERO, Vector2(6, 0), Vector2(0, 50))
+	for i: int in 40:
+		var c: TargetCommand = ai._target(0, 1, TargetCommand.KIND_MERCHANT, 1, lead)
+		assert_lt(c.aim_offset.length(), SimConstants.MAX_AIM_OFFSET_TILES)
