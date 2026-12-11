@@ -182,6 +182,9 @@ static func _finish_trade(state: VoyageState, nav: NavGrid, m: Merchant,
 		events: Array[GameEvent]) -> void:
 	var port: Ports.Port = Ports.find(state, m.port_key)
 	var payout: int = m.cargo.size() if port.is_home else m.cargo.size() / 2
+	# The player's dock trade fee (VoyageBonuses), rounded down; 100 for everybody else.
+	payout = payout * VoyageBonuses.value(state, port.owner_id,
+		VoyageBonuses.TRADE_FEE_PERCENT) / 100
 	state.get_captain(port.owner_id).banked_gold += payout
 	m.cargo.clear()
 	events.append(GameEvent.make(EVENT_MERCHANT_TRADED, state.tick,

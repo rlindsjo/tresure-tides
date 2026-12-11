@@ -9,6 +9,8 @@ extends RefCounted
 ##   map: either the full SeaMap dict ("tiles" key present), or
 ##        {"generator": "v1", "seed": N, "captain_count": C}
 ##   sim_seed, duration_seconds, ship_classes: [int], commands: [Command dicts]
+##   bonuses: the player's harbour bonuses (VoyageBonuses); optional, written only
+##        when not default, so a replay carries its own bonuses and never reads a harbour
 ##   expected: {final_hash: String, results: [{captain_id, value, place}]}
 ##   recorded_with: {godot: "4.7.2"}, recorded_because: String (why the
 ##   expectation was last regenerated; both set by tools/record_replay.gd)
@@ -23,6 +25,8 @@ var sim_seed: int = 0
 var duration_seconds: float = 0.0
 var ship_classes: Array[int] = []
 var commands: Array[Command] = []
+## VoyageBonuses dictionary; empty means none.
+var bonuses: Dictionary = {}
 var expected_hash: String = ""
 ## Per captain in id order: {captain_id, value, place}.
 var expected_results: Array[Dictionary] = []
@@ -39,8 +43,12 @@ var final_hash: String = ""
 ## Runs the commands on a fresh voyage and records the outcome as expected.
 ## Returns null if the replay cannot run (bad map, classes or commands).
 static func record(map_source: Dictionary, sim_seed: int, duration_seconds: float,
-		ship_classes: Array[int], commands: Array[Command]) -> Replay:
+		ship_classes: Array[int], commands: Array[Command], bonuses: Dictionary = {}) -> Replay:
 	var r := Replay.new()
+	var clean: Variant = VoyageBonuses.normalised(bonuses)
+	if clean == null:
+		return null
+	r.bonuses = {} if VoyageBonuses.is_default(clean) else clean
 	r.map_source = map_source
 	r.sim_seed = sim_seed
 	r.duration_seconds = duration_seconds
@@ -64,7 +72,8 @@ func run() -> bool:
 	var map: SeaMap = build_map()
 	if map == null:
 		return false
-	var voyage: Voyage = Voyage.create(map, sim_seed, duration_seconds, ship_classes)
+	var voyage: Voyage = Voyage.create(map, sim_seed, duration_seconds, ship_classes, null,
+		bonuses)
 	if voyage == null:
 		return false
 	for cmd: Command in commands:
@@ -146,12 +155,15 @@ func to_dict() -> Dictionary:
 	var results: Array = []
 	for row: Dictionary in expected_results:
 		results.append(row.duplicate())
-	return {
+	var out: Dictionary = {
 		"format_version": FORMAT_VERSION, "map": map_source, "sim_seed": sim_seed,
 		"duration_seconds": duration_seconds, "ship_classes": classes, "commands": cmds,
 		"expected": {"final_hash": expected_hash, "results": results},
 		"recorded_with": recorded_with.duplicate(), "recorded_because": recorded_because,
 	}
+	if not VoyageBonuses.is_default(bonuses):
+		out["bonuses"] = bonuses.duplicate(true)
+	return out
 
 
 ## Empty if the dictionary's format_version is the supported one, else a
@@ -190,6 +202,13 @@ static func from_dict(d: Dictionary) -> Replay:
 	r.recorded_because = d["recorded_because"]
 	if not _read_map_source(r, d["map"]):
 		return null
+	if d.has("bonuses"):
+		var b: Variant = null
+		if d["bonuses"] is Dictionary and not (d["bonuses"] as Dictionary).is_empty():
+			b = VoyageBonuses.normalised(d["bonuses"])
+		if b == null:
+			return null
+		r.bonuses = {} if VoyageBonuses.is_default(b) else b
 	r.sim_seed = int(d["sim_seed"])
 	r.duration_seconds = float(d["duration_seconds"])
 	for kind: Variant in d["ship_classes"]:
