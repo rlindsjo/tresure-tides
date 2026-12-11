@@ -4,8 +4,8 @@ extends RefCounted
 ## (docs/specs/m5.md "Data model"). Plots are derived from the buildings (each
 ## building records its plot; plots are unique).
 
-const DEFAULT_FLAG: String = "default_flag"
-const DEFAULT_SAIL: String = "default_sail"
+const DEFAULT_FLAG: String = CosmeticData.DEFAULT_FLAG
+const DEFAULT_SAIL: String = CosmeticData.DEFAULT_SAIL
 
 var gold: int = 0
 var wood: int = 0
@@ -18,6 +18,8 @@ var last_credited_serial: int = 0
 var owned_cosmetics: Array[String] = [DEFAULT_FLAG, DEFAULT_SAIL]
 var flag: String = DEFAULT_FLAG
 var sail: String = DEFAULT_SAIL
+## Decoration plot (7 or 8) -> owned statue id; a statue stands on at most one plot.
+var statues: Dictionary[int, String] = {}
 
 
 ## 20 gold, 10 wood, 0 fish, Dock level 1 on plot 0, no other building.
@@ -93,15 +95,27 @@ func to_dict() -> Dictionary:
 		bs[id] = buildings[id].to_dict()
 	return {"gold": gold, "wood": wood, "fish": fish, "buildings": bs,
 		"last_seen": last_seen, "last_credited_serial": last_credited_serial,
-		"owned_cosmetics": owned_cosmetics.duplicate(), "flag": flag, "sail": sail}
+		"owned_cosmetics": owned_cosmetics.duplicate(), "flag": flag, "sail": sail,
+		"statues": _statues_dict()}
+
+
+## Statues keyed by the plot number as a string ("7", "8"), as JSON keeps keys.
+func _statues_dict() -> Dictionary:
+	var out: Dictionary = {}
+	var plots_used: Array = statues.keys()
+	plots_used.sort()
+	for p: int in plots_used:
+		out[str(p)] = statues[p]
+	return out
 
 
 ## Null on any malformed or out-of-range field: resources outside
 ## 0..RESOURCE_MAX, an invalid building record (see HarbourBuilding.from_dict),
 ## a key not matching its record id, two buildings on one plot, no Dock,
 ## since > last_seen, negative last_seen or last_credited_serial, owned
-## cosmetics not unique strings, the default flag or sail not owned, or a
-## selected flag/sail not owned.
+## cosmetics not unique catalog ids, the default flag or sail not owned, a
+## selected flag/sail not owned or of the wrong kind, or statues not keyed by
+## "7"/"8", not owned statues, or one statue on two plots.
 static func from_dict(d: Dictionary) -> HarbourState:
 	var s := HarbourState.new()
 	for key: String in ["gold", "wood", "fish"]:
@@ -148,15 +162,33 @@ static func _read_cosmetics(s: HarbourState, d: Dictionary) -> bool:
 		return false
 	var list: Array[String] = []
 	for item: Variant in owned:
-		if not item is String or list.has(item):
+		if not item is String or list.has(item) or not CosmeticData.exists(item):
 			return false
 		list.append(item)
-	# TODO(M5-T3): check owned cosmetics against the catalog
 	if not list.has(DEFAULT_FLAG) or not list.has(DEFAULT_SAIL):
 		return false
 	if not list.has(f) or not list.has(sl):
 		return false
+	if not CosmeticData.is_kind(f, CosmeticData.FLAG) or not CosmeticData.is_kind(sl, CosmeticData.SAIL):
+		return false
 	s.owned_cosmetics = list
 	s.flag = f
 	s.sail = sl
+	return _read_statues(s, d.get("statues", null))
+
+
+static func _read_statues(s: HarbourState, v: Variant) -> bool:
+	if not v is Dictionary:
+		return false
+	for key: Variant in v:
+		var item: Variant = v[key]
+		if not key is String or not item is String or not (key as String).is_valid_int():
+			return false
+		var plot: int = (key as String).to_int()
+		if str(plot) != key or not BuildingData.is_decor_plot(plot):
+			return false
+		if not CosmeticData.is_kind(item, CosmeticData.STATUE) \
+				or not s.owned_cosmetics.has(item) or s.statues.values().has(item):
+			return false
+		s.statues[plot] = item
 	return true
