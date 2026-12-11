@@ -12,5 +12,8 @@ const BUYABLE_CLASS: int = ShipClass.Kind.SLOOP
 const PRICES: Array[int] = [SHIP_PRICE, 25, 45]
 
 
+## Gold for a ship of `kind`, or -1 for an unknown kind.
 static func price(kind: int) -> int:
+	if kind < 0 or kind >= PRICES.size():
+		return -1
 	return PRICES[kind]

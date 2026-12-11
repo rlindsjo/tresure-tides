@@ -131,6 +131,14 @@ static func value(state: VoyageState, captain_id: int, key: String) -> int:
 	return int(DEFAULTS[key])
 
 
+## The captain's dock level 1..3 for merchant port choice: the trade fee 100/125/150
+## percent maps to levels 1/2/3 (RANGES keeps the fee on those 25-point steps);
+## 1 for every captain but the player.
+static func dock_level(state: VoyageState, captain_id: int) -> int:
+	var r: Array = RANGES[TRADE_FEE_PERCENT]
+	return 1 + (value(state, captain_id, TRADE_FEE_PERCENT) - int(r[0])) / int(r[2])
+
+
 ## Ship class kinds the captain may buy (ShipClass.Kind values, ascending).
 static func buyable_kinds(state: VoyageState, captain_id: int) -> Array[int]:
 	var names: Array = DEFAULTS[BUYABLE_CLASSES]

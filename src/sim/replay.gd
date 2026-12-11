@@ -69,11 +69,7 @@ static func record(map_source: Dictionary, sim_seed: int, duration_seconds: floa
 ## the map cannot be built, the voyage cannot be created or a command is
 ## refused.
 func run() -> bool:
-	var map: SeaMap = build_map()
-	if map == null:
-		return false
-	var voyage: Voyage = Voyage.create(map, sim_seed, duration_seconds, ship_classes, null,
-		bonuses)
+	var voyage: Voyage = create_voyage()
 	if voyage == null:
 		return false
 	for cmd: Command in commands:
@@ -84,6 +80,15 @@ func run() -> bool:
 	result = VoyageResult.from_state(state)
 	final_hash = StateHash.of(state.to_dict())
 	return true
+
+
+## A fresh voyage at tick 0 with this replay's map, seed, duration, classes and
+## bonuses (no commands submitted), or null if the map or voyage cannot be built.
+func create_voyage() -> Voyage:
+	var map: SeaMap = build_map()
+	if map == null:
+		return null
+	return Voyage.create(map, sim_seed, duration_seconds, ship_classes, null, bonuses)
 
 
 ## The map described by map_source, or null.

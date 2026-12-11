@@ -182,8 +182,23 @@ func test_same_seed_commands_and_bonuses_give_the_same_hash() -> void:
 	assert_false(StateHash.has_unsupported(_voyage(FULL).get_state().to_dict()))
 
 
+## Final state of a replay's voyage, hashed without the recorded bonuses key, so
+## only gameplay differences count.
+func _gameplay_hash(r: Replay) -> String:
+	var v: Voyage = r.create_voyage()
+	for cmd: Command in r.commands:
+		assert_true(v.submit(cmd))
+	v.run_until_end()
+	var d: Dictionary = v.get_state().to_dict()
+	d.erase("bonuses")
+	return StateHash.of(d)
+
+
 func test_bonuses_change_the_final_hash() -> void:
 	assert_ne(_full_replay.final_hash, _default_replay.final_hash)
+	# Not just the recorded key: the voyage itself plays out differently.
+	assert_ne(_gameplay_hash(_full_replay), _gameplay_hash(_default_replay))
+	assert_eq(_gameplay_hash(_default_replay), _default_replay.final_hash)
 
 
 func test_default_bonuses_give_the_same_hash_as_no_bonuses() -> void:

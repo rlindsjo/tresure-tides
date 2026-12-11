@@ -238,8 +238,7 @@ const FLEET_REPLAY: String = "res://tests/replays/m2b_fleet.json"
 ## Runs the fleet replay's own map and commands, collecting every event.
 func _fleet_events() -> Array[GameEvent]:
 	var replay: Replay = _load(FLEET_REPLAY)
-	var v: Voyage = Voyage.create(replay.build_map(), replay.sim_seed,
-		replay.duration_seconds, replay.ship_classes)
+	var v: Voyage = replay.create_voyage()
 	for cmd: Command in replay.commands:
 		v.submit(cmd)
 	var out: Array[GameEvent] = []

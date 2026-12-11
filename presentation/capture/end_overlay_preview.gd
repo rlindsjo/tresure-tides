@@ -6,8 +6,7 @@ func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color(0.12, 0.38, 0.62))
 	var replay: Replay = ReplayCapture.load_replay(ReplayCapture.DEFAULT_REPLAY)
 	replay.run()
-	var state: VoyageState = Voyage.create(replay.build_map(), replay.sim_seed,
-			replay.duration_seconds, replay.ship_classes).get_state()
+	var state: VoyageState = replay.create_voyage().get_state()
 	var slots: Dictionary = {}
 	for captain: Captain in state.captains:
 		slots[captain.id] = captain.slot
