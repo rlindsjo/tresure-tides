@@ -54,6 +54,13 @@ func test_exactly_eight_hours_fills_the_cap() -> void:
 	assert_eq([b.stored, b.since], [192, 8 * HOUR])
 
 
+func test_exactly_eight_hours_with_a_remainder_loses_the_remainder() -> void:
+	var b := _producer("lumber_camp", 3, 500)
+	b.settle(500 + 8 * HOUR)
+	# 28800 / 70 = 411 units, 30 s left over: lost because the cap was reached.
+	assert_eq([b.stored, b.since], [411, 500 + 8 * HOUR])
+
+
 func test_overflow_past_eight_hours_is_lost_and_since_jumps_to_t() -> void:
 	var b := _producer("fishery", 1, 0)
 	b.settle(30 * HOUR + 77)
