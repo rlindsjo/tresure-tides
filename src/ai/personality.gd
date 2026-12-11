@@ -24,7 +24,10 @@ const DEFAULT: Dictionary = {
 ## "raid_min_port_distance": raid a merchant only when it is farther than this
 ## many tiles from every own port (0 = no limit); "raid_rival_port_bonus":
 ## multiplier on a raid's value when the merchant is within RIVAL_PORT_TILES of
-## a rival's port; "chase_richest": chase only the rival with the most cargo.
+## a rival's port (above 1 it also raids with a full hold, to hurt the rival's
+## port safety); "chase_richest": chase only the rival with the most cargo;
+## "bank_min_load": gold-equivalents a ship carries before it heads home to
+## bank (OptionScorer.BANK_MIN_LOAD when missing; M3-T19, start value).
 const RIVAL_PORT_TILES: float = 8.0
 
 const SETS: Dictionary = {
@@ -55,6 +58,7 @@ const SETS: Dictionary = {
 		"value": 1.0, "distance_k": 1.2, "risk": 1.5, "bank_urgency": 1.6,
 		"raid_merchant": 0.2, "chase_rival": 0.8, "guard_port": 1.8, "grab_dropped": 0.8,
 		"explore": 0.4, "claim": 1.2, "expansion": 1.3, "port_safety_care": 1.5,
+		"bank_min_load": 2.0,  # Cautious Cora banks often
 	},
 }
 

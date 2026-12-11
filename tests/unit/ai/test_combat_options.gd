@@ -171,7 +171,7 @@ func test_drenched_ship_sends_no_target_command() -> void:
 	option.aim_kind = TargetCommand.KIND_MERCHANT
 	option.aim_id = 1
 	option.aim_position = NEAR_TARGET
-	assert_false(CombatOptions.should_target(obs.own_ships[0], option, obs))
+	assert_false(CombatOptions.in_target_range(obs.own_ships[0], option, obs))
 
 
 func test_never_targets_inside_a_home_zone() -> void:
@@ -181,9 +181,9 @@ func test_never_targets_inside_a_home_zone() -> void:
 	option.aim_kind = TargetCommand.KIND_SHIP
 	option.aim_id = 1
 	option.aim_position = Vector2(6.5, 1.5)  # 6.0 from the dock centre: inside
-	assert_false(CombatOptions.should_target(obs.own_ships[0], option, obs))
+	assert_false(CombatOptions.in_target_range(obs.own_ships[0], option, obs))
 	option.aim_position = Vector2(14.5, 1.5)
-	assert_true(CombatOptions.should_target(obs.own_ships[0], option, obs))
+	assert_true(CombatOptions.in_target_range(obs.own_ships[0], option, obs))
 
 
 # --- chase rival ---
@@ -543,6 +543,34 @@ func test_full_ship_does_not_raid() -> void:
 	assert_has(_kinds(d, BULLY), AiOption.Kind.RAID_MERCHANT, "one slot free")
 	obs.own_ships[0]["cargo"] = ["wood", "wood", "wood"]
 	assert_does_not_have(_kinds(d, BULLY), AiOption.Kind.RAID_MERCHANT)
+
+
+func test_opportunist_raids_with_a_full_hold_to_hurt_rival_ports() -> void:
+	var d: Dictionary = _setup()
+	var obs: Observation = d["obs"]
+	obs.merchants.append(_merchant(1, NEAR_TARGET))
+	obs.own_ships[0]["cargo"] = ["wood", "wood", "wood"]
+	assert_has(_kinds(d, Personality.by_name("opportunist")), AiOption.Kind.RAID_MERCHANT)
+	assert_has(_kinds(d, {"raid_merchant": 1.8, "explore": 0.0, "raid_rival_port_bonus": 1.01}),
+			AiOption.Kind.RAID_MERCHANT)
+	assert_does_not_have(_kinds(d, {"raid_merchant": 1.8, "explore": 0.0,
+			"raid_rival_port_bonus": 1.0}), AiOption.Kind.RAID_MERCHANT, "bonus 1: no exception")
+
+
+func test_aims_at_compares_the_ships_target_with_the_option() -> void:
+	var d: Dictionary = _setup()
+	var view: Dictionary = (d["obs"] as Observation).own_ships[0]
+	var option := AiOption.make(AiOption.Kind.RAID_MERCHANT, SHIP_CELL, 1, 1)
+	option.aim_kind = TargetCommand.KIND_MERCHANT
+	option.aim_id = 1
+	view["target_kind"] = TargetCommand.KIND_MERCHANT
+	view["target_id"] = 1
+	assert_true(CombatOptions.aims_at(view, option))
+	view["target_id"] = 2
+	assert_false(CombatOptions.aims_at(view, option))
+	view["target_id"] = 1
+	view["target_kind"] = TargetCommand.KIND_SHIP
+	assert_false(CombatOptions.aims_at(view, option))
 
 
 func test_lead_is_velocity_times_ball_flight_time_and_capped() -> void:

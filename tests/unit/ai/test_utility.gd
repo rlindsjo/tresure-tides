@@ -400,6 +400,15 @@ func test_bank_allowed_from_exactly_the_minimum_load() -> void:
 			lots_of_time))
 
 
+func test_bank_min_load_is_a_personality_rule_with_a_default() -> void:
+	assert_eq(OptionScorer.bank_min_load({}), OptionScorer.BANK_MIN_LOAD)
+	assert_eq(OptionScorer.bank_min_load(Personality.by_name("bully")), OptionScorer.BANK_MIN_LOAD)
+	assert_eq(OptionScorer.bank_min_load(Personality.by_name("turtle")), 2.0)
+	var turtle: Dictionary = Personality.by_name("turtle")
+	assert_true(OptionScorer.bank_allowed(2.0, 10, 1.0, 1000.0, turtle))
+	assert_false(OptionScorer.bank_allowed(1.99, 10, 1.0, 1000.0, turtle))
+
+
 func test_bank_time_is_short_below_the_factor_times_the_trip_home() -> void:
 	# 10 tiles at 1 tile/s: a 10 s trip, short below BANK_TIME_SHORT_FACTOR trips.
 	var limit: float = 10.0 * OptionScorer.BANK_TIME_SHORT_FACTOR

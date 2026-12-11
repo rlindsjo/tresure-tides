@@ -15,8 +15,9 @@ extends RefCounted
 ## home in time always banks.
 
 const DECISION_TICKS: int = 10
-## A target's (merchant or rival ship) velocity is estimated only from sightings at most this many
-## ticks apart (two decisions). Start value, decisions.md (M3-T19).
+## A target's (merchant or rival ship) velocity is estimated from its sightings
+## on consecutive decisions, normally DECISION_TICKS apart; gaps above this
+## (two decisions) give no estimate. Start value, decisions.md (M3-T19).
 const VELOCITY_MAX_GAP_TICKS: int = 2 * DECISION_TICKS
 
 var captain_id: int = -1
@@ -39,9 +40,11 @@ var _options: Dictionary = {}
 ## ship id -> tick the option was decided.
 var _decided_at: Dictionary = {}
 ## M3-T19 aim lead: "merchant:id" / "ship:id" -> {position, tick} seen on the
-## last decision and -> estimated velocity (tiles/s); own ship id -> lead last sent.
+## last decision and -> estimated velocity (tiles/s).
 var _seen: Dictionary = {}
 var _velocity: Dictionary = {}
+## Own ship id -> aim lead in that ship's last TargetCommand (a ship has one
+## target at a time, so the key is the ship, not the target).
 var _lead_sent: Dictionary = {}
 
 
@@ -262,7 +265,7 @@ func choose(view: Dictionary, observation: Observation, taken: Dictionary) -> Ai
 ## M3-T19: a non-forced BANK needs a minimum load or short time (see
 ## OptionScorer.bank_allowed), unless the ship is on the home dock or has no
 ## other option. While the captain saves for a ship (FleetPlanner.wants_ship)
-## the purse is not banked.
+## the purse of its richest ship (FleetPlanner.saver) is not banked.
 func build_options(view: Dictionary, observation: Observation, taken: Dictionary) -> Array[AiOption]:
 	var out: Array[AiOption] = []
 	var cell: Vector2i = view["cell"]
@@ -291,13 +294,14 @@ func build_options(view: Dictionary, observation: Observation, taken: Dictionary
 			forced_extra["forced"] = true
 			return [_scored(AiOption.Kind.BANK, observation.home_dock, -1, view, carried,
 					home_steps, observation, forced_extra)] as Array[AiOption]
-		var to_bank: float = bank_load(view, saving)
+		var keeps_purse: bool = saving and view["id"] == FleetPlanner.saver(observation)
+		var to_bank: float = bank_load(view, keeps_purse)
 		if to_bank > 0.0:
 			bank = _scored(AiOption.Kind.BANK, observation.home_dock, -1, view, to_bank,
 					home_steps, observation, extra)
 			# On the home dock it is already unloading: let it finish.
 			bank_now = home_steps == 0 \
-					or OptionScorer.bank_allowed(to_bank, home_steps, speed, time_left_s)
+					or OptionScorer.bank_allowed(to_bank, home_steps, speed, time_left_s, weights)
 	var buy: AiOption = _buy_option(view, observation, taken, saving, extra)
 	if buy != null:
 		out.append(buy)
@@ -370,10 +374,10 @@ func build_options(view: Dictionary, observation: Observation, taken: Dictionary
 
 
 ## Gold-equivalent a BANK would unload: the cargo, plus the purse unless the
-## captain is saving it for a ship.
-static func bank_load(view: Dictionary, saving: bool) -> float:
+## ship keeps it to buy a ship (FleetPlanner.saver while the captain saves).
+static func bank_load(view: Dictionary, keeps_purse: bool) -> float:
 	var value: float = float((view["cargo"] as Array).size()) * OptionScorer.ITEM_VALUE
-	if not saving:
+	if not keeps_purse:
 		value += float(view["purse"])
 	return value
 
