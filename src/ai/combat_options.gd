@@ -92,6 +92,15 @@ static func aims_at(view: Dictionary, option: AiOption) -> bool:
 	return view["target_kind"] == option.aim_kind and view["target_id"] == option.aim_id
 
 
+## The drench bounty (gold, banked at once for the third hit) as a raid value:
+## the full bounty scaled by how close the merchant is to drenching, so a merchant
+## already hit twice is worth more than a fresh one. Traders and passers alike.
+static func bounty_value(m: Dictionary) -> float:
+	var bounty: float = float(int(m.get("starting_cargo", 0)) * SimConstants.MERCHANT_BOUNTY_PERCENT / 100)
+	var progress: float = float(int(m.get("hits", 0)) + 1) / float(SimConstants.MERCHANT_MAX_HITS)
+	return bounty * minf(progress, 1.0)
+
+
 ## Raid value from its value after the port-safety cost (M3-T19): 0 when that
 ## does not pay, times RAID_NEAR_FACTOR when the merchant is within
 ## RAID_NEAR_TILES of the ship.
@@ -126,7 +135,8 @@ static func _raids(view: Dictionary, obs: Observation, weights: Dictionary, path
 		var min_distance: float = float(Personality.rule(weights, "raid_min_port_distance", 0.0))
 		if min_distance > 0.0 and _near_own_port(obs, position, min_distance):
 			continue
-		var gross: float = float(m["cargo_count"]) * Personality.weight(weights, "raid_merchant")
+		var gross: float = (float(m["cargo_count"]) + bounty_value(m)) \
+				* Personality.weight(weights, "raid_merchant")
 		if _near_rival_port(obs, position, Personality.RIVAL_PORT_TILES):
 			gross *= float(Personality.rule(weights, "raid_rival_port_bonus", 1.0))
 		var value: float = raid_value(gross - raid_safety_cost(obs, weights, position),
