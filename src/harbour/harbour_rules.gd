@@ -12,6 +12,32 @@ const UNKNOWN_PLOT: String = "unknown_plot"
 const PLOT_NOT_BUILDABLE: String = "plot_not_buildable"
 const PLOT_OCCUPIED: String = "plot_occupied"
 const NOT_ENOUGH_RESOURCES: String = "not_enough_resources"
+## Collect on a building that exists in the table but does not produce.
+const NOT_PRODUCER: String = "not_producer"
+## Collect on a producer that is absent or still at level 0.
+const NOT_BUILT: String = "not_built"
+
+
+## Settles a producer at t = max(now, last_seen) and moves its stored units
+## into the stock (clamped to RESOURCE_MAX; the excess is lost). Nothing stored
+## is an ok no-op. An upgrading producer (level >= 1) can be collected.
+static func collect(state: HarbourState, cmd: CollectCommand) -> String:
+	state.advance(cmd.now)
+	var id: String = cmd.building
+	if not BuildingData.exists(id):
+		return UNKNOWN_BUILDING
+	if not BuildingData.is_producer(id):
+		return NOT_PRODUCER
+	var b: HarbourBuilding = state.buildings.get(id, null)
+	if b == null or b.level < 1:
+		return NOT_BUILT
+	b.settle(state.last_seen)
+	if BuildingData.PRODUCES[id] == "wood":
+		state.add_stock(0, b.stored, 0)
+	else:
+		state.add_stock(0, 0, b.stored)
+	b.stored = 0
+	return OK
 
 
 ## Starts a first build or a one-level upgrade. Errors are checked in spec order;
