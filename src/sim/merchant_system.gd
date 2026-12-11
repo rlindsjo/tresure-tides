@@ -6,7 +6,7 @@ extends RefCounted
 ## Per tick, in this order: port safety entries are created for new ports,
 ## a merchant spawns when one is due, then every merchant (id order) advances.
 ## Draws from state.rng in a fixed order: spawn edge, edge cell, cargo count,
-## one kind per item (then, after the spawn, the next-spawn jitter). A due spawn
+## one kind per item, the role (passer if under MERCHANT_PASSER_PERCENT; then, after the spawn, the next-spawn jitter). A due spawn
 ## that finds no edge cell reaching a port spawns nothing and is rescheduled like
 ## a normal spawn; with no port accepting merchants it spawns one that just leaves. Merchants move along their
 ## path at a constant speed (no turn rate), so the waypoint step is its own few
