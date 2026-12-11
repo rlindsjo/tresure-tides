@@ -309,6 +309,39 @@ func test_harbour_island_without_a_fitting_dock_is_not_a_harbour() -> void:
 	assert_true((p._harbour_docks[1] as Array).is_empty(), "the sealed island offers no dock")
 
 
+func test_a_walled_in_island_gets_a_piered_dock_through_the_gap() -> void:
+	# One sand tile inside a rock ring at distance 2 with a single gap at (26,20):
+	# no dock beside the island has an approach cell, but a pier out through the
+	# gap does.
+	var m: SeaMap = SeaMap.create(48, 30)
+	m.captain_count = 3
+	m.home_docks = [Vector2i(5, 5), Vector2i(42, 5), Vector2i(42, 24)]
+	var isl := IslandSite.new()
+	isl.tiles = [Vector2i(24, 20)] as Array[Vector2i]
+	m.set_kind(Vector2i(24, 20), TileKind.Kind.SAND)
+	m.islands.append(isl)
+	for i: int in range(22, 27):
+		for edge: Vector2i in [Vector2i(i, 18), Vector2i(i, 22), Vector2i(22, i - 4), Vector2i(26, i - 4)]:
+			if edge != Vector2i(26, 20):
+				m.set_kind(edge, TileKind.Kind.ROCK)
+	var fields: Array[DistanceField] = []
+	for d: Vector2i in m.home_docks:
+		fields.append(DistanceField.from(m, d))
+	var p := SitePlacer.new()
+	p._map = m
+	p._rng = SeededRandom.new(1)
+	p._balancer = LootBalancer.new(fields)
+	p._collect_open_sea()
+	p._collect_harbour_options()
+	assert_eq(p._harbour_eligible, [0] as Array[int])
+	var options: Array = p._harbour_docks[0]
+	assert_false(options.is_empty())
+	for fit: DockFit.Fit in options:
+		assert_false(fit.pier.is_empty(), "dock %s needs a pier" % [fit.dock])
+		assert_true(DockFit.has_approach(m, fit.dock, fit.pier))
+		assert_lte(fit.pier.size(), MapRules.DOCK_MAX_SHIFT)
+
+
 func test_a_harbour_dock_fitted_on_a_pier_is_written_with_its_pier() -> void:
 	var placed_with_pier: int = 0
 	for s: int in range(1, 41):

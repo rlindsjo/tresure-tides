@@ -236,3 +236,15 @@ func test_from_until_from_land_origin_reaches_nothing() -> void:
 	var m: SeaMap = MapFixtures.from_rows(["#.."])
 	var targets: Array[Vector2i] = [Vector2i(1, 0)]
 	assert_false(DistanceField.from_until(m, Vector2i(0, 0), targets, 1).is_reachable(Vector2i(1, 0)))
+
+
+func test_dock_in_the_only_open_lane_of_a_three_wide_channel_blocks_the_field() -> void:
+	var m: SeaMap = SeaMap.create(15, 10)
+	for y: int in 10:
+		if y < 3 or y > 5:
+			m.set_kind(Vector2i(7, y), TileKind.Kind.ROCK)
+	assert_true(DistanceField.from(m, Vector2i(2, 4)).is_reachable(Vector2i(12, 4)), "lane open")
+	m.home_docks = [Vector2i(7, 4)] as Array[Vector2i]
+	var f: DistanceField = DistanceField.from(m, Vector2i(2, 4))
+	assert_false(f.is_reachable(Vector2i(12, 4)), "no route past the dock")
+	assert_true(f.is_reachable(Vector2i(7, 4)), "the dock itself is reachable")

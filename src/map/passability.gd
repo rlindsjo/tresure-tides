@@ -110,8 +110,6 @@ static func approach_cells(map: SeaMap, dock: Vector2i, extra_pier: Array = []) 
 	return out
 
 
-
-
 ## The open cell nearest to `cell` (squared distance) within `reach` cells
 ## (Chebyshev); `cell` itself if it is open. Ties go to the lower y, then the
 ## lower x. `NO_CELL` if none.
