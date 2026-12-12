@@ -25,3 +25,7 @@ through itself (distance field).
 3. nit: site placer pier test never placed a pier. Fixed (forced pier).
 4. nit: validator "no boat path" branch untested, test misnamed. Fixed.
 5. nit: NavGrid dock-entry picks by cell count; comment added; blank line.
+
+## M2d-T2 loop round
+The work was already on main via the M2d-T2b retry above. This round only ran
+`tools/test.sh` (1915 passing, ALL CHECKS PASSED) and closed the row. No new code.
