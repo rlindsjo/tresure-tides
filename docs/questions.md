@@ -57,3 +57,5 @@ Options:
 - C. Keep the target and allow a larger AI rework (how captains value claiming, holding and buying ships). Cost and result are uncertain; a check of all three modes takes about 20 min with runs in parallel, and well over an hour one at a time.
 Recommendation: B, then judge the mode's feel in Playtest 2. AI weights moved results only a few points, and the AI-only numbers may not reflect how people play.
 Also for information: treasure spots never respawn, so catch-up bottles can have nothing to reveal late in a long voyage.
+
+**Answer 2026-12-12 (owner, BAL-3):** B (relax the 15 min target); treasure spots should respawn (BAL-4); catch-up gets one light tuning pass (BAL-5); balance need not be tight. See `decisions.md`.
