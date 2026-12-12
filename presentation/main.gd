@@ -49,7 +49,10 @@ func _on_ended(result: VoyageResult) -> void:
 	end_overlay = EndOverlay.new()
 	end_overlay.name = "EndOverlay"
 	add_child(end_overlay)
-	end_overlay.setup(result, slots, voyage_scene.runner.player_captain_id)
+	var state: VoyageState = voyage_scene.runner.voyage.get_state()
+	var mode: String = VoyageMode.name_of(VoyageMode.from_seconds(
+			float(state.duration_ticks) / SimConstants.TICKS_PER_SECOND))
+	end_overlay.setup(result, slots, voyage_scene.runner.player_captain_id, mode)
 	end_overlay.new_voyage_requested.connect(show_start)
 
 
