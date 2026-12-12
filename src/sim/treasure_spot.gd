@@ -9,6 +9,8 @@ var tile: Vector2i = Vector2i.ZERO
 var access: Vector2i = Vector2i.ZERO
 var beach: Vector2i = Vector2i.ZERO
 var walk_tiles: int = 0
+## Boat steps from `access` to the shore (M2d).
+var boat_tiles: int = 0
 var dug: bool = false
 
 
@@ -19,12 +21,14 @@ static func from_site(site: TreasureSite) -> TreasureSpot:
 	t.access = site.access
 	t.beach = site.beach
 	t.walk_tiles = site.walk_tiles
+	t.boat_tiles = site.boat_tiles
 	return t
 
 
 func to_dict() -> Dictionary:
 	return {"id": id, "tile": [tile.x, tile.y], "access": [access.x, access.y],
-		"beach": [beach.x, beach.y], "walk_tiles": walk_tiles, "dug": dug}
+		"beach": [beach.x, beach.y], "walk_tiles": walk_tiles,
+		"boat_tiles": boat_tiles, "dug": dug}
 
 
 ## Returns null on any malformed field.
@@ -35,6 +39,9 @@ static func from_dict(d: Dictionary) -> TreasureSpot:
 	for key: String in ["tile", "access", "beach"]:
 		if not CellCodec.is_cell(d.get(key, null)):
 			return null
+	if not CellCodec.is_count(d.get("boat_tiles", null)) \
+			or int(d["boat_tiles"]) > MapRules.MAX_BOAT_TILES:
+		return null
 	if int(d["walk_tiles"]) < 0:
 		return null
 	var t := TreasureSpot.new()
@@ -43,5 +50,6 @@ static func from_dict(d: Dictionary) -> TreasureSpot:
 	t.access = CellCodec.to_cell(d["access"])
 	t.beach = CellCodec.to_cell(d["beach"])
 	t.walk_tiles = int(d["walk_tiles"])
+	t.boat_tiles = int(d["boat_tiles"])
 	t.dug = d["dug"]
 	return t

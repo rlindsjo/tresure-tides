@@ -44,7 +44,7 @@ var crates: Array[Dictionary] = []
 var wrecks: Array[Dictionary] = []
 ## {id, position, kind, expires_tick}
 var dropped: Array[Dictionary] = []
-## {id, tile, access, walk_tiles}: known and not yet dug
+## {id, tile, access, walk_tiles, boat_tiles}: known and not yet dug
 var treasure: Array[Dictionary] = []
 ## {island_id, owner, dock, harbour}: owner -1 is unclaimed; dock is where a ship
 ## claims it; ships can be bought at the dock of a held harbour island
@@ -102,7 +102,8 @@ static func build(state: VoyageState, captain_id_in: int,
 		if Visibility.is_revealed(state, captain.id, crate.tile):
 			var in_sight: bool = Visibility.can_see(state, captain.id, _centre(crate.tile))
 			o.crates.append({"id": crate.id, "tile": crate.tile, "landing": crate.landing,
-				"kind": crate.kind, "present": crate.is_present() or not in_sight})
+				"kind": crate.kind, "walk_tiles": crate.walk_tiles,
+				"boat_tiles": crate.boat_tiles, "present": crate.is_present() or not in_sight})
 	for wreck: Wreck in state.wrecks:
 		if Visibility.is_revealed(state, captain.id, wreck.tile):
 			if Visibility.can_see(state, captain.id, _centre(wreck.tile)) \
@@ -111,6 +112,7 @@ static func build(state: VoyageState, captain_id_in: int,
 					"map_piece": wreck.map_piece}
 			var seen: Dictionary = wreck_memory[wreck.id]
 			o.wrecks.append({"id": wreck.id, "tile": wreck.tile, "landing": wreck.landing,
+				"boat_tiles": wreck.boat_tiles,
 				"cargo": seen["cargo"].duplicate(), "gold": seen["gold"],
 				"map_piece": seen["map_piece"]})
 	for drop: DroppedCrate in state.dropped:
@@ -123,7 +125,7 @@ static func build(state: VoyageState, captain_id_in: int,
 	for spot: TreasureSpot in state.treasure:
 		if not spot.dug and captain.known_treasure.has(spot.id):
 			o.treasure.append({"id": spot.id, "tile": spot.tile, "access": spot.access,
-				"walk_tiles": spot.walk_tiles})
+				"walk_tiles": spot.walk_tiles, "boat_tiles": spot.boat_tiles})
 	for claim: IslandClaim in state.claims:
 		var island: IslandSite = state.map.get_island(claim.island_id)
 		if island != null and Visibility.is_revealed(state, captain.id, island.dock):

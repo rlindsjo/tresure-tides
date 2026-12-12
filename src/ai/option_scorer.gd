@@ -41,19 +41,22 @@ const INCOME_PERIOD_S: float = float(IncomeSystem.PERIOD_TICKS) / float(SimConst
 const CLAIM_WORK_S: float = float(ClaimSystem.CLAIM_TICKS) / float(SimConstants.TICKS_PER_SECOND)
 
 
-## Seconds a ship works at a target before it can sail home.
-const SALVAGE_WORK_S: float = float(SimConstants.SALVAGE_WORK_TICKS) / float(SimConstants.TICKS_PER_SECOND)
-const FETCH_WORK_S: float = float(SimConstants.BEACH_CRATE_FETCH_TICKS) \
+## Seconds a ship works at a target before it can sail home (rowing included, M2d).
+## Wood crates on a beach take a fetch; fish is taken by sailing over it.
+static func crate_work_s(kind: String, walk_tiles: int = 0, boat_tiles: int = 0) -> float:
+	if kind != "wood":
+		return 0.0
+	return float(SimConstants.fetch_ticks(walk_tiles, boat_tiles)) \
 		/ float(SimConstants.TICKS_PER_SECOND)
 
 
-## Wood crates on a beach take a fetch; fish is taken by sailing over it.
-static func crate_work_s(kind: String) -> float:
-	return FETCH_WORK_S if kind == "wood" else 0.0
+static func salvage_work_s(boat_tiles: int) -> float:
+	return float(SimConstants.salvage_ticks(boat_tiles)) / float(SimConstants.TICKS_PER_SECOND)
 
 
-static func dig_work_s(walk_tiles: int) -> float:
-	return float(SimConstants.dig_ticks(walk_tiles, 0)) / float(SimConstants.TICKS_PER_SECOND)
+static func dig_work_s(walk_tiles: int, boat_tiles: int = 0) -> float:
+	return float(SimConstants.dig_ticks(walk_tiles, boat_tiles)) \
+		/ float(SimConstants.TICKS_PER_SECOND)
 
 
 ## Value divided by distance: value * weight_value / (1 + tiles * k * weight_distance_k).
