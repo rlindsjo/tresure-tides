@@ -26,6 +26,7 @@ func setup(new_runner: VoyageRunner, new_art: VoyageArt) -> void:
 	art = new_art
 	_add_terrain_layer()
 	_add_ambience_layer()
+	_add_harbour_prop_layer()
 	_add_loot_layer()
 	_add_ships_layer()
 	_add_route_layer()
@@ -53,6 +54,13 @@ func _add_ambience_layer() -> void:
 	var layer := AmbienceLayer.new()
 	layer.build(runner.voyage.get_state().map)
 	_add_layer(layer)
+
+
+func _add_harbour_prop_layer() -> void:
+	var layer := HarbourPropLayer.new()
+	layer.name = "HarbourProps"
+	_add_layer(layer)
+	layer.bind(runner.voyage.get_state())
 
 
 func _add_loot_layer() -> void:
