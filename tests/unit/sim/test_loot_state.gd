@@ -35,6 +35,7 @@ func test_populated_state_survives_a_json_round_trip() -> void:
 	SimHelpers.step_n(v, 70)
 	var s: VoyageState = v.get_state()
 	s.treasure[0].dug = true
+	s.treasure[0].respawn_at = 900
 	assert_gt(s.crates.size(), 0)
 	assert_gt(s.wrecks.size(), 0)
 	assert_eq(s.treasure.size(), 2)

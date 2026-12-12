@@ -5,7 +5,8 @@ extends RefCounted
 ## step() runs tick number state.tick: apply commands due, movement, fog,
 ## crates, bottles, salvage/dig, claim, island income, banking, paint (drench countdown,
 ## cannons and balls in flight, then scrubbing and cleaning), merchants, dropped crates, the event,
-## catch-up ranking and bottle spawn, crate respawn, then the timer, then advances state.tick. After duration_ticks steps the
+## catch-up ranking and bottle spawn, crate respawn, treasure respawn, then the
+## timer, then advances state.tick. After duration_ticks steps the
 ## voyage has ended and further steps change nothing.
 ## Event tick convention: every event emitted during a step carries the tick
 ## being run (state.tick before the increment), including voyage_ended, which
@@ -68,6 +69,7 @@ static func create(map: SeaMap, seed_value: int, duration_seconds: float,
 	state.next_merchant_tick = MerchantSystem.first_spawn_tick(state.rng)
 	state.bottle_rng = SeededRandom.new(seed_value ^ SimConstants.BOTTLE_SALT)
 	state.next_bottle_tick = SimConstants.BOTTLE_FIRST_TICK + BottleSystem.jitter(state)
+	state.treasure_rng = SeededRandom.new(seed_value ^ SimConstants.TREASURE_SALT)
 	if event_override != null:
 		event_override.phase = VoyageEvent.PHASE_PLANNED
 		state.event = event_override
@@ -185,6 +187,7 @@ func step() -> void:
 	CatchUp.update(_state, _events)
 	BottleSystem.spawn(_state, _events)
 	CrateSystem.respawn(_state, _events)
+	TreasureRespawn.run(_state, _events)
 	TimerSystem.run(_state, _events)
 	_state.tick += 1
 

@@ -99,7 +99,7 @@ A sloop crosses the largest map in about 18 seconds, so every trip home to bank 
 | Fish | 1 fish | A patch of 2 to 3 fish bobbing in the water; sail over it; respawns |
 | Wood crate | 1 wood | On a beach; stop beside it while a boat fetches it; respawns |
 | Wreck | 2 to 4 cargo, some gold | Beached; stop beside it for 3 s while a boat salvages it |
-| Treasure spot | 5 gold | Revealed by map pieces and bottles; may lie inland: the crew rows ashore and walks to it, so inland spots take longer |
+| Treasure spot | 5 gold | Revealed by map pieces and bottles; may lie inland: the crew rows ashore and walks to it, so inland spots take longer. A dug spot comes back after about 90 s, hidden until revealed again |
 | Claimed island | 1 gold every 20 s while held | Dock for 3 s to raise your flag |
 
 The sea is for sailing, fighting and fishing; loot on land is fetched by the ship's boat, and inland treasure on foot. Boats and crew are drawn only: the simulation rule is the ship's stop timer (owner, 2026-12-06).

@@ -50,6 +50,36 @@ func test_treasure_is_hidden_until_known() -> void:
 	assert_eq(obs.treasure[0]["access"], Vector2i(20, 1))
 
 
+func _treasure_options(ai: AICaptain, obs: Observation) -> int:
+	return ai.build_options(obs.own_ships[0], obs, {}).filter(
+		func(o: AiOption) -> bool: return o.kind == AiOption.Kind.TREASURE).size()
+
+
+func test_respawned_treasure_is_no_target_until_revealed_again() -> void:
+	var docks: Array[Vector2i] = [Vector2i(0, 1), Vector2i(29, 1)] as Array[Vector2i]
+	var m: SeaMap = SimHelpers.map(SimHelpers.empty_sea(30, 3), docks)
+	m.treasure_spots = [SimHelpers.treasure_site(1, Vector2i(3, 0), Vector2i(3, 1))] \
+			as Array[TreasureSite]
+	var v: Voyage = SimHelpers.quiet(Voyage.create(m, 3, 600.0, [SLOOP, SLOOP] as Array[int]))
+	var s: VoyageState = v.get_state()
+	s.next_bottle_tick = 1000000
+	s.event = null
+	var captain: Captain = s.captains[0]
+	var ai := AICaptain.new(captain.id, captain.slot, 3, AiPath.new(s.map))
+	captain.known_treasure.append(1)
+	assert_eq(_treasure_options(ai, _obs(v)), 1, "a target while known and undug")
+	SimHelpers.put(v, captain.id, Vector2i(3, 1))
+	SimHelpers.step_n(v, SimConstants.DIG_BASE_TICKS)
+	assert_true(s.treasure[0].dug)
+	SimHelpers.step_n(v, s.treasure[0].respawn_at + 1 - s.tick)
+	assert_false(s.treasure[0].dug)
+	assert_eq(_obs(v).treasure.size(), 0)
+	assert_eq(_treasure_options(ai, _obs(v)), 0)
+	TreasureReveal.reveal_nearest(s, captain, Vector2i(3, 1), [] as Array[GameEvent])
+	assert_eq(_obs(v).treasure.size(), 1)
+	assert_eq(_treasure_options(ai, _obs(v)), 1)
+
+
 func test_dropped_crate_on_an_unrevealed_cell_is_absent() -> void:
 	var v: Voyage = _voyage()
 	var s: VoyageState = v.get_state()

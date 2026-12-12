@@ -80,6 +80,10 @@ const FOG_BANK_TICKS: int = 600  # 30 s
 const FOG_BANK_RADIUS_TILES: float = 5.0
 const FOG_BANK_VISION: float = 2.5
 const REVEAL_EVENT_COUNT: int = 1
+## Dug treasure comes back (BAL-4): base delay and jitter (plus or minus).
+const TREASURE_SALT: int = 0x54524553
+const TREASURE_RESPAWN_TICKS: int = 90 * TICKS_PER_SECOND
+const TREASURE_RESPAWN_JITTER_TICKS: int = 15 * TICKS_PER_SECOND
 ## M4 tailwind lanes and sea serpent (spec docs/specs/m4.md T5).
 const LANE_TICKS: int = 800  # 40 s
 const LANE_COUNT: int = 2

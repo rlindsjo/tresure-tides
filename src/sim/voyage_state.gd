@@ -16,8 +16,10 @@ var ships: Array[Ship] = []
 var crates: Array[Crate] = []
 ## Sorted by id; emptied wrecks are removed.
 var wrecks: Array[Wreck] = []
-## Sorted by id; dug spots stay, marked dug.
+## Sorted by id; dug spots stay, marked dug until they respawn.
 var treasure: Array[TreasureSpot] = []
+## Respawn delays of dug treasure (BAL-4); own stream.
+var treasure_rng: SeededRandom = SeededRandom.new()
 ## Sorted by island id; harbour islands only.
 var claims: Array[IslandClaim] = []
 ## Paint balls in flight, sorted by id.
@@ -163,6 +165,7 @@ func to_dict() -> Dictionary:
 		"balls": ball_out, "dropped": dropped_out,
 		"next_ball_id": next_ball_id, "next_drop_id": next_drop_id,
 		"crates": crate_out, "wrecks": wreck_out, "treasure": treasure_out, "claims": claim_out,
+		"treasure_rng": treasure_rng.to_dict(),
 		"tick": tick, "duration_ticks": duration_ticks, "map": map.to_dict(),
 		"rng": rng.to_dict(), "ids": ids.to_dict(), "captains": caps, "ships": shp,
 		"pending": pend, "ended": ended,
@@ -408,9 +411,14 @@ static func _load_trade(s: VoyageState, d: Dictionary) -> bool:
 	return true
 
 
-## Parses crates, wrecks, treasure and claims into `s`. False if any entry is
-## malformed, out of order (ids must strictly increase) or off the map.
+## Parses crates, wrecks, treasure (and its stream) and claims into `s`. False if
+## any entry is malformed, out of order (ids must strictly increase) or off the map.
 static func _load_loot(s: VoyageState, d: Dictionary) -> bool:
+	if not d.get("treasure_rng", null) is Dictionary:
+		return false
+	s.treasure_rng = SeededRandom.from_dict(d["treasure_rng"])
+	if s.treasure_rng == null:
+		return false
 	var last: int = -1
 	for v: Variant in d["crates"]:
 		var c: Crate = Crate.from_dict(v) if v is Dictionary else null

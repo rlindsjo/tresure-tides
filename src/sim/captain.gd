@@ -55,7 +55,8 @@ static func from_dict(d: Dictionary) -> Captain:
 	if c.fog.size() != int(d["fog_size"]):
 		return null
 	for t: Variant in d["known_treasure"]:
-		if not SimDict.is_num(t):
+		# Duplicates would survive the single erase on respawn (TreasureRespawn).
+		if not SimDict.is_num(t) or c.known_treasure.has(int(t)):
 			return null
 		c.known_treasure.append(int(t))
 	return c
