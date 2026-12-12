@@ -283,3 +283,46 @@ func test_fleet_replay_orders_both_ships_after_the_purchase() -> void:
 			ordered[cmd.ship_id] = true
 	assert_true(ordered.has(FleetVoyage.first_ship_id()))
 	assert_true(ordered.has(FleetVoyage.bought_ship_id()))
+
+
+## Game events of a replay played back with commands only (no AI).
+func _events_of(path: String) -> Array[GameEvent]:
+	var replay: Replay = _load(path)
+	var voyage: Voyage = replay.create_voyage()
+	for cmd: Command in replay.commands:
+		voyage.submit(cmd)
+	var out: Array[GameEvent] = []
+	while not voyage.get_state().ended:
+		voyage.step()
+		out.append_array(voyage.drain_events())
+	return out
+
+
+func test_m4_replays_cover_every_mode_and_every_event_kind() -> void:
+	var modes: Dictionary = {}
+	var kinds: Dictionary = {}
+	for name: String in M4Voyages.names():
+		var path: String = "%s/%s.json" % [DIR, name]
+		assert_true(FileAccess.file_exists(path), name + " exists")
+		var replay: Replay = _load(path)
+		modes[VoyageMode.from_seconds(replay.duration_seconds)] = true
+		var started: Array[GameEvent] = SimHelpers.of_type(_events_of(path),
+			EventSystem.EVENT_STARTED)
+		assert_eq(started.size(), 1, name + " starts exactly one event")
+		if not started.is_empty():
+			assert_eq(started[0].data["kind"], M4Voyages.SCRIPTS[name]["kind"], name)
+			kinds[started[0].data["kind"]] = true
+	for mode: int in VoyageMode.ALL:
+		assert_true(modes.has(mode), "mode %s covered" % VoyageMode.name_of(mode))
+	for kind: String in EventPlanner.KINDS:
+		assert_true(kinds.has(kind), "event %s covered" % kind)
+
+
+func test_m4_reveal_replay_has_a_bottle_pickup() -> void:
+	var events: Array[GameEvent] = _events_of(DIR + "/m4_standard_reveal.json")
+	assert_gt(SimHelpers.of_type(events, BottleSystem.EVENT_BOTTLE_COLLECTED).size(), 0)
+
+
+func test_m4_serpent_replay_swallows_a_crate() -> void:
+	var events: Array[GameEvent] = _events_of(DIR + "/m4_standard_serpent.json")
+	assert_gt(SimHelpers.of_type(events, SerpentEvent.EVENT_CRATE_SWALLOWED).size(), 0)
