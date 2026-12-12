@@ -8,16 +8,16 @@ signal new_voyage_requested
 
 const SLOT_NAMES: Array[String] = ["Red", "Blue", "Green", "Yellow"]
 const FONT_SIZE: int = 24
-const COLUMN_WIDTHS: Array[float] = [90.0, 170.0, 120.0, 110.0, 110.0]
-const HEADERS: Array[String] = ["Place", "Captain", "Banked", "Bonus", "Total"]
+const COLUMN_WIDTHS: Array[float] = [80.0, 170.0, 100.0, 200.0, 150.0, 100.0, 100.0]
+const HEADERS: Array[String] = ["Place", "Captain", "Banked", "Gold/Wood/Fish", "Bonus", "Total", "At sea"]
 
 var new_voyage_button: Button
-## One entry per displayed row, in order: [place, name, banked, bonus, total] as text.
+## One entry per displayed row: [place, name, banked, gold/wood/fish, bonus, total, at sea].
 var row_cells: Array[Array] = []
 
 
 ## `slots` maps captain id -> slot (names, colours); `player_id` is the viewer.
-func setup(result: VoyageResult, slots: Dictionary, player_id: int) -> void:
+func setup(result: VoyageResult, slots: Dictionary, player_id: int, mode_name: String = "") -> void:
 	layer = 15
 	var dim := ColorRect.new()
 	dim.color = Color(0.02, 0.05, 0.1, 0.8)
@@ -29,7 +29,7 @@ func setup(result: VoyageResult, slots: Dictionary, player_id: int) -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 16)
 	center.add_child(box)
-	var title := _label("Voyage over", 40)
+	var title := _label(title_for(mode_name), 40)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 	var rows_box := VBoxContainer.new()
@@ -62,12 +62,23 @@ static func ordered_rows(result: VoyageResult) -> Array[Dictionary]:
 	return rows
 
 
-## [place, name, banked value, bonus, total]; the player is called "You" like in the HUD.
+## "Voyage over", with the mode name ("Sprint over") when there is one.
+static func title_for(mode_name: String) -> String:
+	return "Voyage over" if mode_name.is_empty() else "%s voyage over" % mode_name
+
+
+## [place, name, banked value, gold/wood/fish, bonus with percent, total, left at sea];
+## the player is called "You" like in the HUD. Tied captains show the same place number.
 static func cells_for(row: Dictionary, slot: int, is_player: bool) -> Array[String]:
 	var who: String = SLOT_NAMES[posmod(slot, SLOT_NAMES.size())]
 	if is_player:
 		who = "You (%s)" % who
-	return [str(row["place"]), who, str(row["value"]), "+%d" % row["bonus"], str(row["total"])]
+	var bonus: String = "+%d" % row["bonus"]
+	if int(row["bonus_percent"]) > 0:
+		bonus += " (%d%%)" % row["bonus_percent"]
+	return [str(row["place"]), who, str(row["value"]),
+		"%d/%d/%d" % [row["gold"], row["wood"], row["fish"]], bonus, str(row["total"]),
+		str(row["unbanked"])]
 
 
 ## One row: fixed-width cells so the columns line up; the player's row is bold
@@ -85,6 +96,8 @@ func _row_panel(cells: Array, colour: Color, bold: bool, band: bool) -> PanelCon
 	for i: int in cells.size():
 		var label: Label = _label(str(cells[i]), FONT_SIZE)
 		label.custom_minimum_size = Vector2(COLUMN_WIDTHS[i], 0.0)
+		if i == cells.size() - 1:
+			label.modulate = Color(1, 1, 1, 0.6)  # "left at sea" is muted
 		label.add_theme_color_override("font_color", colour)
 		if bold:
 			var font := FontVariation.new()

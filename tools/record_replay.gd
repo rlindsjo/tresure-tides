@@ -7,7 +7,10 @@ extends SceneTree
 #   godot --headless --path . --script tools/record_replay.gd -- --reason "why" --generated [out_path]
 #   godot --headless --path . --script tools/record_replay.gd -- --reason "why" --fleet [out_path]
 #   godot --headless --path . --script tools/record_replay.gd -- --reason "why" --ai [out_path]
+#   godot --headless --path . --script tools/record_replay.gd -- --reason "why" --m4 <name>
 #
+# With --m4 <name> it records one of the M4 replays (M4Voyages, tests/fixtures/m4_voyages.gd:
+# AI voyage with a mode and an event kind) to tests/replays/<name>.json.
 # With --ai it runs the M3 AI voyage (AiVoyageScript, tests/fixtures/ai_voyage.gd: three
 # AI captains and an idle human) and records every command they issued; default output
 # tests/replays/m3_ai_voyage.json. The replay plays back without the AI.
@@ -40,6 +43,7 @@ func _init() -> void:
 	var fleet: bool = false
 	var ai_voyage: bool = false
 	var positional: bool = false
+	var m4_name: String = ""
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	var i: int = 0
 	while i < args.size():
@@ -56,6 +60,13 @@ func _init() -> void:
 			generated = true
 			out_path = GENERATED_OUT
 			i += 1
+		elif args[i] == "--m4":
+			if i + 1 >= args.size() or not M4Voyages.SCRIPTS.has(args[i + 1]):
+				_fail("--m4 needs one of " + ", ".join(M4Voyages.names()))
+				return
+			m4_name = args[i + 1]
+			out_path = "res://tests/replays/%s.json" % m4_name
+			i += 2
 		elif args[i] == "--ai":
 			ai_voyage = true
 			out_path = AI_OUT
@@ -96,6 +107,14 @@ func _init() -> void:
 		source.sim_seed = FleetVoyage.SIM_SEED
 		source.duration_seconds = fleet_voyage.duration_seconds
 		source.ship_classes = FleetVoyage.SHIP_CLASSES
+	elif m4_name != "":
+		old = _read(out_path) if FileAccess.file_exists(out_path) else null
+		source = Replay.new()
+		source.map_source = M4Voyages.map_source(m4_name)
+		source.sim_seed = int(M4Voyages.SCRIPTS[m4_name]["sim_seed"])
+		source.duration_seconds = M4Voyages.duration(m4_name)
+		source.ship_classes = M4Voyages.SHIP_CLASSES
+		source.commands = M4Voyages.run(m4_name, source.sim_seed).commands
 	elif ai_voyage:
 		old = _read(out_path) if FileAccess.file_exists(out_path) else null
 		source = Replay.new()
