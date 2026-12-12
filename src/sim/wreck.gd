@@ -6,6 +6,8 @@ var id: int = 0
 var tile: Vector2i = Vector2i.ZERO
 ## The sea cell beside the beach tile where a ship stops to work the wreck.
 var landing: Vector2i = Vector2i.ZERO
+## Boat steps from `landing` to the shore (M2d); the rowing time of the salvage.
+var boat_tiles: int = 0
 var cargo: Array[String] = []
 var gold: int = 0
 var map_piece: bool = false
@@ -16,6 +18,7 @@ static func from_site(site: WreckSite) -> Wreck:
 	w.id = site.id
 	w.tile = site.tile
 	w.landing = site.landing
+	w.boat_tiles = site.boat_tiles
 	w.cargo = site.cargo.duplicate()
 	w.gold = site.gold
 	w.map_piece = site.map_piece
@@ -36,7 +39,7 @@ func to_dict() -> Dictionary:
 	for c: String in cargo:
 		items.append(c)
 	return {"id": id, "tile": [tile.x, tile.y], "landing": [landing.x, landing.y],
-		"cargo": items, "gold": gold, "map_piece": map_piece}
+		"boat_tiles": boat_tiles, "cargo": items, "gold": gold, "map_piece": map_piece}
 
 
 ## Returns null on any malformed field.
@@ -45,12 +48,15 @@ static func from_dict(d: Dictionary) -> Wreck:
 		return null
 	if not CellCodec.is_cell(d.get("tile", null)) or not CellCodec.is_cell(d.get("landing", null)) \
 			or not d.get("map_piece", null) is bool \
-			or not d.get("cargo", null) is Array:
+			or not d.get("cargo", null) is Array \
+			or not CellCodec.is_count(d.get("boat_tiles", null)) \
+			or int(d["boat_tiles"]) > MapRules.MAX_BOAT_TILES:
 		return null
 	var w := Wreck.new()
 	w.id = int(d["id"])
 	w.tile = CellCodec.to_cell(d["tile"])
 	w.landing = CellCodec.to_cell(d["landing"])
+	w.boat_tiles = int(d["boat_tiles"])
 	w.gold = int(d["gold"])
 	w.map_piece = d["map_piece"]
 	for item: Variant in d["cargo"]:

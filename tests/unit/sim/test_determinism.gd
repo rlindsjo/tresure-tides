@@ -186,8 +186,9 @@ func test_generated_three_captain_map_runs_twice_to_the_same_hashes() -> void:
 func _two_ships_fetching() -> Voyage:
 	var m: SeaMap = SimHelpers.map(SimHelpers.empty_sea(12, 3),
 		[Vector2i(0, 0), Vector2i(0, 2)] as Array[Vector2i])
-	m.beach_crates = [SimHelpers.beach_crate_site(0, Vector2i(5, 0), Vector2i(5, 1))] \
-		as Array[BeachCrateSite]
+	var site: BeachCrateSite = SimHelpers.beach_crate_site(0, Vector2i(5, 0), Vector2i(5, 1))
+	site.boat_tiles = 1  # a wood crate must be rowed to (state round trip requires it)
+	m.beach_crates = [site] as Array[BeachCrateSite]
 	m.crate_points = [Vector2i(3, 1)] as Array[Vector2i]
 	var v: Voyage = Voyage.create(m, 3, 60.0,
 		[ShipClass.Kind.SLOOP, ShipClass.Kind.SLOOP] as Array[int])

@@ -99,6 +99,7 @@ static func _add_loot(state: VoyageState) -> void:
 		crate.tile = map.crate_points[i]
 		crate.landing = crate.tile
 		crate.kind = "fish"
+		crate.beach = crate.tile
 		state.crates.append(crate)
 	for site: BeachCrateSite in map.beach_crates:
 		var crate := Crate.new()
@@ -106,6 +107,9 @@ static func _add_loot(state: VoyageState) -> void:
 		crate.tile = site.tile
 		crate.landing = site.landing
 		crate.kind = "wood"
+		crate.beach = site.beach
+		crate.walk_tiles = site.walk_tiles
+		crate.boat_tiles = site.boat_tiles
 		state.crates.append(crate)
 	for site: WreckSite in map.wrecks:
 		state.wrecks.append(Wreck.from_site(site))
