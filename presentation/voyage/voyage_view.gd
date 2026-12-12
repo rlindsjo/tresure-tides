@@ -32,6 +32,7 @@ func setup(new_runner: VoyageRunner, new_art: VoyageArt) -> void:
 	_add_route_layer()
 	_add_merchant_layer()
 	_add_battle_layer()
+	_add_event_layer()
 	_add_fog_layer()
 	_add_camera()
 
@@ -120,6 +121,13 @@ func _add_battle_layer() -> void:
 	layer.name = "Battle"
 	_add_layer(layer)
 	layer.bind(runner, art)
+
+
+func _add_event_layer() -> void:
+	var layer := EventLayer.new()
+	layer.name = "Events"
+	_add_layer(layer)
+	layer.bind(runner)
 
 
 func _add_fog_layer() -> void:
