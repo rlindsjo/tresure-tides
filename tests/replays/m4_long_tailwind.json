@@ -6309,7 +6309,7 @@
 	],
 	"duration_seconds": 900.0,
 	"expected": {
-		"final_hash": "42486a1c8f3edee912c1500d516b0ae553440eaa09ce793ad383ea999139d89f",
+		"final_hash": "f3d3acc62ece33283897bbd544a5b7d922dd3ba153b89e784eaf9b395ddbc6e1",
 		"results": [
 			{
 				"captain_id": 1,
@@ -6339,7 +6339,7 @@
 		"generator": "v1",
 		"seed": 85
 	},
-	"recorded_because": "M4-T6: new replay, AI voyage covering Long haul and tailwind lanes",
+	"recorded_because": "BAL-4 treasure respawn: new serialised fields, dug spots come back hidden",
 	"recorded_with": {
 		"godot": "4.7.2"
 	},

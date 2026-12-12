@@ -334,6 +334,7 @@ func test_unknown_or_dug_treasure_is_not_worked() -> void:
 	assert_eq(ship.action_kind, Ship.ActionKind.NONE, "unknown")
 	v.get_state().get_captain(1).known_treasure = [1] as Array[int]
 	v.get_state().treasure[0].dug = true
+	v.get_state().treasure[0].respawn_at = 1000
 	SimHelpers.step_n(v, 80)
 	assert_eq(ship.action_kind, Ship.ActionKind.NONE, "dug")
 	assert_eq(ship.purse, 0)

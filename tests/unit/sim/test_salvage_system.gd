@@ -224,6 +224,7 @@ func test_map_piece_skips_spots_already_known_or_dug() -> void:
 	var v: Voyage = _voyage([SimHelpers.wreck_site(1, WRECK_CELL, [] as Array[String], 0, true)] as Array[WreckSite], spots)
 	v.get_state().get_captain(1).known_treasure = [1] as Array[int]
 	v.get_state().treasure[1].dug = true
+	v.get_state().treasure[1].respawn_at = 1000
 	SimHelpers.put(v, 1, WRECK_CELL)
 	SimHelpers.step_n(v, 60)
 	assert_eq(v.get_state().get_captain(1).known_treasure, [1, 3] as Array[int])

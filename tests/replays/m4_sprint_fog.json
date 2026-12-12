@@ -2872,7 +2872,7 @@
 	],
 	"duration_seconds": 300.0,
 	"expected": {
-		"final_hash": "863f51525bcf542461ec4f5c4cad7dc2a0c04e01da70d724f1ed9f11fd58dacc",
+		"final_hash": "66880735c9fe2d59174ed2c5350883cd82e981570d6c66d12b1c9aa55d7ab6f5",
 		"results": [
 			{
 				"captain_id": 1,
@@ -2902,7 +2902,7 @@
 		"generator": "v1",
 		"seed": 85
 	},
-	"recorded_because": "M4-T6: new replay, AI voyage covering Sprint and fog bank",
+	"recorded_because": "BAL-4 treasure respawn: new serialised fields only, no treasure dug",
 	"recorded_with": {
 		"godot": "4.7.2"
 	},

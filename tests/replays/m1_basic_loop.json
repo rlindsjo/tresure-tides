@@ -423,7 +423,7 @@
 	],
 	"duration_seconds": 200.0,
 	"expected": {
-		"final_hash": "56c0dcd47005ac6e62d4262dd169a875266ce65e82742fe75b143e7a7de69e15",
+		"final_hash": "904fe328ef78bba0d5d78a6d9daf5e25ee8001a8bc0509a18f426199bef89375",
 		"results": [
 			{
 				"captain_id": 1,
@@ -1249,7 +1249,7 @@
 			}
 		]
 	},
-	"recorded_because": "M4 four events in the planner",
+	"recorded_because": "BAL-4 treasure respawn: new serialised fields, dug spots come back hidden",
 	"recorded_with": {
 		"godot": "4.7.2"
 	},

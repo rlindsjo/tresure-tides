@@ -5856,7 +5856,7 @@
 	],
 	"duration_seconds": 600.0,
 	"expected": {
-		"final_hash": "a39f1e6e0e8c6054fae244e9a403eef6ff318033441991121f5b5f412229acb1",
+		"final_hash": "15f21ede0370f732ac578f2e021279d337f3e83bcb1b404d93e110ca3244bb8d",
 		"results": [
 			{
 				"captain_id": 1,
@@ -5886,7 +5886,7 @@
 		"generator": "v1",
 		"seed": 85
 	},
-	"recorded_because": "M2d rowing time: salvage, fetch and dig add rowing both ways",
+	"recorded_because": "BAL-4 treasure respawn: new serialised fields only, no treasure dug",
 	"recorded_with": {
 		"godot": "4.7.2"
 	},

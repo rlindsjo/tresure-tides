@@ -124,6 +124,7 @@ static func _finish_dig(state: VoyageState, ship: Ship, spot: TreasureSpot,
 		events: Array[GameEvent]) -> void:
 	ship.clear_action()
 	spot.dug = true
+	spot.respawn_at = state.tick + TreasureRespawn.delay(state)
 	ship.purse += TREASURE_GOLD
 	events.append(GameEvent.make(EVENT_TREASURE_DUG, state.tick,
 		{"captain_id": ship.captain_id, "ship_id": ship.id, "spot_id": spot.id,

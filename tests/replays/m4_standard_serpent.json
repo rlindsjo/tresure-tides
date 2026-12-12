@@ -5430,7 +5430,7 @@
 	],
 	"duration_seconds": 600.0,
 	"expected": {
-		"final_hash": "98f25b58e1fe621f112d3d2eaa1870b4801c346b05d1a562301a37df709eebbb",
+		"final_hash": "eedeef0795f7f54260f34454f7aa316ac65da247795412f8b03d10a41d06a112",
 		"results": [
 			{
 				"captain_id": 1,
@@ -5460,7 +5460,7 @@
 		"generator": "v1",
 		"seed": 85
 	},
-	"recorded_because": "M4-T6: new replay, AI voyage covering Standard and a swallowing serpent",
+	"recorded_because": "BAL-4 treasure respawn: new serialised fields, dug spots come back hidden",
 	"recorded_with": {
 		"godot": "4.7.2"
 	},
