@@ -410,18 +410,19 @@ func build_options(view: Dictionary, observation: Observation, taken: Dictionary
 		if free > 0 and crate["present"]:
 			targets.append({"kind": AiOption.Kind.CRATE, "id": crate["id"],
 				"cell": crate["landing"], "value": OptionScorer.ITEM_VALUE,
-				"work_s": OptionScorer.crate_work_s(crate["kind"])})
+				"work_s": OptionScorer.crate_work_s(crate["kind"],
+						crate.get("walk_tiles", 0), crate.get("boat_tiles", 0))})
 	for wreck: Dictionary in observation.wrecks:
 		var value: float = OptionScorer.wreck_value(wreck["gold"], (wreck["cargo"] as Array).size(),
 				free, wreck["map_piece"])
 		if value > 0.0:
 			targets.append({"kind": AiOption.Kind.WRECK, "id": wreck["id"],
 				"cell": wreck["landing"], "value": value,
-				"work_s": OptionScorer.SALVAGE_WORK_S})
+				"work_s": OptionScorer.salvage_work_s(wreck.get("boat_tiles", 0))})
 	for spot: Dictionary in observation.treasure:
 		targets.append({"kind": AiOption.Kind.TREASURE, "id": spot["id"],
 			"cell": spot["access"], "value": OptionScorer.TREASURE_VALUE,
-			"work_s": OptionScorer.dig_work_s(spot["walk_tiles"])})
+			"work_s": OptionScorer.dig_work_s(spot["walk_tiles"], spot.get("boat_tiles", 0))})
 	for claim: Dictionary in observation.claims:
 		if claim["owner"] != observation.captain_id:
 			targets.append({"kind": AiOption.Kind.CLAIM_ISLAND, "id": claim["island_id"],
