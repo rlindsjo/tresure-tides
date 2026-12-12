@@ -17,10 +17,11 @@ const NOT_PRODUCER: String = "not_producer"
 ## Collect on a producer that is absent or still at level 0.
 const NOT_BUILT: String = "not_built"
 const ALREADY_CREDITED: String = "already_credited"
-## credit_voyage with a result that has no row for captain 0 (the player).
+## credit_voyage with a result that has no row for the player.
 const NO_PLAYER_ROW: String = "no_player_row"
-## Captain id of the player in a VoyageResult.
-const PLAYER_CAPTAIN: int = 0
+## Captain id of the player in a VoyageResult: ids start at 1 (IdAllocator) and
+## slot 0's captain is allocated first.
+const PLAYER_CAPTAIN: int = 1
 
 
 ## Pays the player's row of a finished voyage into the stock once per serial:

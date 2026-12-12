@@ -83,3 +83,35 @@ func test_disabled_while_the_ship_is_moving() -> void:
 
 func test_unknown_reason_gets_a_generic_caption() -> void:
 	assert_ne(BuyButtonState.caption_for("whatever"), "")
+
+
+func _unlock(state: VoyageState, classes: Array) -> void:
+	state.bonuses[VoyageBonuses.BUYABLE_CLASSES] = classes
+
+
+func test_a_locked_class_is_hidden() -> void:
+	var state: VoyageState = _voyage().get_state()
+	var id: int = state.first_ship_of(1).id
+	for ship_class: String in ["brigantine", "galleon"]:
+		assert_false(BuyButtonState.of(state, id, ship_class)["visible"])
+
+
+func test_an_unlocked_class_uses_its_own_price() -> void:
+	var state: VoyageState = _voyage().get_state()
+	_unlock(state, ["sloop", "brigantine", "galleon"])
+	var ship: Ship = state.first_ship_of(1)
+	ship.purse = 25
+	var brig: Dictionary = BuyButtonState.of(state, ship.id, "brigantine")
+	assert_eq([brig["visible"], brig["enabled"], brig["text"], brig["caption"]],
+		[true, true, "Buy brigantine (25 gold)", ""])
+	var galleon: Dictionary = BuyButtonState.of(state, ship.id, "galleon")
+	assert_eq([galleon["visible"], galleon["enabled"], galleon["text"], galleon["caption"]],
+		[true, false, "Buy galleon (45 gold)", "Need 45 gold on board"])
+
+
+func test_an_unlocked_class_is_hidden_away_from_an_own_harbour() -> void:
+	var state: VoyageState = _voyage().get_state()
+	_unlock(state, ["sloop", "brigantine"])
+	var ship: Ship = state.first_ship_of(1)
+	ship.position = Vector2(1.5, 1.5)
+	assert_false(BuyButtonState.of(state, ship.id, "brigantine")["visible"])

@@ -181,3 +181,103 @@ func test_collecting_in_the_panel_writes_the_save_at_once() -> void:
 	assert_gt(_main.harbour.state.wood, wood_before)
 	var stored: SaveResult = SaveStore.new(_dir).load()
 	assert_eq(stored.data["harbour"]["wood"], _main.harbour.state.wood, "written at once")
+
+
+# --- Voyages and the harbour ----------------------------------------------
+
+## Gives the harbour a lighthouse 1, shipyard 2 and tavern 1, plus `fish`.
+func _upgrade_harbour(fish: int) -> void:
+	var plot: int = 1
+	for entry: Array in [[BuildingData.LIGHTHOUSE, 1], [BuildingData.SHIPYARD, 2],
+			[BuildingData.TAVERN, 1]]:
+		var building := HarbourBuilding.new()
+		building.id = entry[0]
+		building.level = entry[1]
+		building.plot = plot
+		plot += 1
+		_main.harbour.state.buildings[building.id] = building
+	_main.harbour.state.fish = fish
+
+
+func _run_to_end() -> void:
+	var runner: VoyageRunner = _main.voyage_scene.runner
+	while not runner.voyage.get_state().ended:
+		runner.step_once()
+
+
+func test_the_harbours_bonuses_change_the_voyage() -> void:
+	_upgrade_harbour(5)
+	_main.start_voyage(3, 5, 14)
+	var bonuses: Dictionary = _main.voyage_scene.runner.voyage.get_state().bonuses
+	assert_eq(bonuses[VoyageBonuses.VISION_BONUS], 1)
+	assert_eq(bonuses[VoyageBonuses.BUYABLE_CLASSES], ["sloop", "brigantine"])
+	assert_eq(bonuses[VoyageBonuses.RELOAD_PERCENT], 90)
+	assert_eq(_main.harbour.state.fish, 3, "a sprint crew eats 2 fish")
+	var stored: SaveResult = SaveStore.new(_dir).load()
+	assert_eq(stored.data["profile"]["voyages_played"], 1)
+	assert_eq(stored.data["harbour"]["fish"], 3)
+
+
+func test_the_end_of_a_voyage_credits_the_harbour_and_saves() -> void:
+	_upgrade_harbour(5)
+	_main.start_voyage(3, 5, 14)
+	var state: VoyageState = _main.voyage_scene.runner.voyage.get_state()
+	var player: Captain = state.captain_for_slot(0)
+	player.banked_gold = 8
+	player.banked_wood = 3
+	player.banked_fish = 2
+	_run_to_end()
+	var row: Dictionary = VoyageResult.from_state(state).row_for(player.id)
+	var harbour: HarbourState = _main.harbour.state
+	assert_eq([harbour.gold, harbour.wood, harbour.fish],
+		[20 + row["gold"] + row["bonus"], 10 + row["wood"], 3 + row["fish"]])
+	assert_eq(harbour.last_credited_serial, 1)
+	var label: String = _main.end_overlay.credit_label.text
+	assert_string_contains(label, "+%d gold" % (row["gold"] + row["bonus"]))
+	assert_string_contains(label, "(crew ate 2 fish)")
+	assert_eq(SaveStore.new(_dir).load().data["harbour"]["gold"], harbour.gold)
+
+
+func test_each_voyage_of_a_session_is_credited() -> void:
+	for i: int in 2:
+		if i > 0:
+			_main.end_overlay.new_voyage_button.pressed.emit()
+			await get_tree().process_frame
+		_main.start_voyage(3, 5, 14)
+		var state: VoyageState = _main.voyage_scene.runner.voyage.get_state()
+		state.captain_for_slot(0).banked_wood = 7
+		var wood_before: int = _main.harbour.state.wood
+		_run_to_end()
+		assert_eq(_main.harbour.state.wood,
+			wood_before + state.captain_for_slot(0).banked_wood)
+		assert_eq(_main.harbour.state.last_credited_serial, i + 1)
+		assert_not_null(_main.end_overlay.credit_label)
+
+
+func test_the_overlay_harbour_button_opens_the_harbour() -> void:
+	_main.start_voyage(3, 5, 14)
+	_run_to_end()
+	_main.end_overlay.harbour_button.pressed.emit()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_not_null(_main.harbour_screen)
+	assert_null(_main.end_overlay)
+	assert_null(_main.voyage_scene)
+	assert_eq(_main.get_child_count(), 1)
+
+
+func test_an_abandoned_voyage_credits_nothing() -> void:
+	_main.start_voyage(3, 5, 14)
+	_main.voyage_scene.runner.voyage.get_state().captain_for_slot(0).banked_gold = 8
+	_main.voyage_scene.hud.new_voyage_button.pressed.emit()
+	assert_eq(_main.harbour.state.gold, 20)
+	assert_eq(_main.harbour.state.last_credited_serial, 0)
+
+
+func test_a_voyage_that_cannot_be_created_costs_nothing() -> void:
+	_upgrade_harbour(5)
+	_main.start_voyage(2, 5, 14)  # maps need 3 or 4 captains
+	assert_null(_main.voyage_scene)
+	assert_not_null(_main.start_panel)
+	assert_eq(_main.harbour.state.fish, 5)
+	assert_false(FileAccess.file_exists(_dir.path_join(SaveStore.FILE)))

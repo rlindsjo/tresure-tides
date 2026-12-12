@@ -4,6 +4,8 @@ extends Node
 ## or start panel -> harbour -> start panel. Rivals are AI captains (M3-T11);
 ## the real mode picker is M4. The save is loaded on start, and written after
 ## every harbour change, on leaving the harbour and on app pause or quit.
+## A voyage takes its bonuses (and the crew's fish) from the harbour and is
+## credited to it when it ends; an abandoned voyage credits nothing.
 
 ## Folder of the save file; tests override it before adding the node.
 var save_dir: String = "user://"
@@ -12,6 +14,10 @@ var start_panel: StartPanel
 var voyage_scene: VoyageScene
 var end_overlay: EndOverlay
 var harbour_screen: HarbourScreen
+
+## The running voyage's HarbourSession plan and serial, for crediting it.
+var _plan: Dictionary = {}
+var _serial: int = 0
 
 
 func _ready() -> void:
@@ -47,15 +53,23 @@ func show_harbour() -> void:
 
 ## Starts a voyage on the generated map for `seed_value` (also its sim seed).
 func start_voyage(captain_count: int, minutes: int, seed_value: int) -> void:
+	var mode: int = VoyageMode.from_seconds(float(minutes * 60))
+	if mode < 0:
+		start_panel.show_error("No voyage mode lasts %d minutes." % minutes)
+		return
 	var sloops: Array[int] = []
 	for i: int in captain_count:
 		sloops.append(ShipClass.Kind.SLOOP)
+	var plan: Dictionary = harbour.plan_voyage(mode, HarbourScreen.system_now())
 	var ai_voyage: AiVoyage = AiVoyage.create_from_seed(seed_value, seed_value,
-			captain_count, float(minutes * 60), sloops,
-			VoyageSetup.default_setup(captain_count))
+			captain_count, VoyageMode.seconds(mode), sloops,
+			VoyageSetup.default_setup(captain_count), plan["bonuses"])
 	if ai_voyage == null:
 		start_panel.show_error("No map for seed %d. Try another seed." % seed_value)
 		return
+	# Only now that the voyage exists does it cost anything.
+	_plan = plan
+	_serial = harbour.commit_voyage(plan)
 	start_panel.queue_free()
 	start_panel = null
 	voyage_scene = VoyageScene.new()
@@ -76,8 +90,14 @@ func _on_ended(result: VoyageResult) -> void:
 	var state: VoyageState = voyage_scene.runner.voyage.get_state()
 	var mode: String = VoyageMode.name_of(VoyageMode.from_seconds(
 			float(state.duration_ticks) / SimConstants.TICKS_PER_SECOND))
-	end_overlay.setup(result, slots, voyage_scene.runner.player_captain_id, mode)
+	var credit: Dictionary = harbour.credit_voyage(result, _serial, HarbourScreen.system_now())
+	if not credit.is_empty():
+		credit["fed"] = _plan["fed"]
+		credit["crew_ate"] = _plan["fish"]
+		credit["crew_cost"] = _plan["crew_cost"]
+	end_overlay.setup(result, slots, voyage_scene.runner.player_captain_id, mode, credit)
 	end_overlay.new_voyage_requested.connect(show_start)
+	end_overlay.harbour_requested.connect(show_harbour)
 
 
 func _on_harbour_back() -> void:

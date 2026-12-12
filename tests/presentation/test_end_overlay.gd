@@ -72,3 +72,45 @@ func test_new_voyage_button_emits_the_signal() -> void:
 	watch_signals(overlay)
 	overlay.new_voyage_button.pressed.emit()
 	assert_signal_emitted(overlay, "new_voyage_requested")
+
+
+func _credit(fed: bool, crew_cost: int, saved: bool = true) -> Dictionary:
+	return {"gold": 22, "wood": 5, "fish": 3, "saved": saved, "fed": fed,
+		"crew_ate": crew_cost if fed else 0, "crew_cost": crew_cost}
+
+
+func test_credit_text_lists_what_was_added() -> void:
+	assert_eq(EndOverlay.credit_text(_credit(true, 0)),
+		"Added to the harbour: +22 gold, +5 wood, +3 fish")
+
+
+func test_credit_text_tells_about_the_crews_fish() -> void:
+	assert_eq(EndOverlay.credit_text(_credit(true, 4)),
+		"Added to the harbour: +22 gold, +5 wood, +3 fish (crew ate 4 fish)")
+	assert_eq(EndOverlay.credit_text(_credit(false, 4)),
+		"Added to the harbour: +22 gold, +5 wood, +3 fish (no fish to feed the crew: no tavern perks)")
+
+
+func test_credit_text_warns_when_not_saved() -> void:
+	assert_string_contains(EndOverlay.credit_text(_credit(true, 0, false)), "Not saved!")
+
+
+func test_no_credit_gives_no_line() -> void:
+	assert_eq(EndOverlay.credit_text({}), "")
+	assert_null(_overlay(1).credit_label)
+
+
+func test_credit_is_shown_on_the_overlay() -> void:
+	var overlay := EndOverlay.new()
+	add_child_autofree(overlay)
+	overlay.setup(_result(), {}, 1, "Sprint", _credit(true, 4))
+	assert_eq(overlay.credit_label.text, EndOverlay.credit_text(_credit(true, 4)))
+
+
+func test_harbour_button_emits_the_signal_and_is_a_touch_target() -> void:
+	var overlay: EndOverlay = _overlay(1)
+	watch_signals(overlay)
+	overlay.harbour_button.pressed.emit()
+	assert_signal_emitted(overlay, "harbour_requested")
+	assert_gte(overlay.harbour_button.custom_minimum_size.y, 48.0)
+	assert_eq(overlay.harbour_button.get_parent(), overlay.new_voyage_button.get_parent())

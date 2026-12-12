@@ -48,7 +48,7 @@ func _init() -> void:
 	start_button.pressed.connect(_on_start_pressed)
 	box.add_child(start_button)
 	harbour_button = _button("Harbour", Vector2(240.0, 56.0))
-	_style_button(harbour_button, Color(0.2, 0.45, 0.75), Color.WHITE, Color(0.75, 0.88, 1.0))
+	style_blue(harbour_button)
 	harbour_button.pressed.connect(harbour_requested.emit)
 	box.add_child(harbour_button)
 	_randomise_seed()
@@ -121,7 +121,7 @@ func _seed_row() -> Control:
 	seed_edit.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
 	row.add_child(seed_edit)
 	random_button = _button("Random", Vector2(160.0, 56.0))
-	_style_button(random_button, Color(0.2, 0.45, 0.75), Color.WHITE, Color(0.75, 0.88, 1.0))
+	style_blue(random_button)
 	random_button.pressed.connect(_randomise_seed)
 	row.add_child(random_button)
 	return row
@@ -195,6 +195,11 @@ static func _box(fill: Color, border: Color, border_width: int) -> StyleBoxFlat:
 	box.border_color = border
 	box.set_corner_radius_all(8)
 	return box
+
+
+## The blue secondary button look, shared with the end overlay.
+static func style_blue(button: Button) -> void:
+	_style_button(button, Color(0.2, 0.45, 0.75), Color.WHITE, Color(0.75, 0.88, 1.0))
 
 
 ## The green "go" button look, shared with the end overlay.

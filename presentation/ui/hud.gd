@@ -14,8 +14,12 @@ const ICON_SIZE: float = 40.0
 const FONT_SIZE: int = 22
 const STRIP_BUTTON_SIZE: Vector2 = Vector2(176.0, 68.0)
 const BUY_BUTTON_SIZE: Vector2 = Vector2(280.0, 72.0)
-## Gap between the buy button and the Recentre button below it.
+## Gap between a buy button and the button below it.
 const BUY_GAP: float = 8.0
+## Ship classes with a buy button, from the bottom up (the sloop's is nearest
+## Recentre; the others show only once the harbour's shipyard unlocks them).
+const BUY_CLASSES: Array[String] = [VoyageBonuses.SLOOP, VoyageBonuses.BRIGANTINE,
+	VoyageBonuses.GALLEON]
 
 var runner: VoyageRunner
 var view: VoyageView
@@ -23,7 +27,10 @@ var minimap: Minimap
 var toasts: ToastLayer
 var recentre_button: Button
 var new_voyage_button: Button
+## The sloop's buy button.
 var buy_button: Button
+var brigantine_button: Button
+var galleon_button: Button
 var strip_box: VBoxContainer
 var paint_bar: PaintBar
 
@@ -38,6 +45,8 @@ var _ranking_box: VBoxContainer
 var _cargo_shown: Array[String] = []
 var _strip_shown: Array[Dictionary] = []
 var _pressing_strip: bool = false
+## Ship class -> buy button, and ship class -> what it shows.
+var _buy_buttons: Dictionary = {}
 var _buy_shown: Dictionary = {}
 var _ranking_shown: Array[Dictionary] = []
 
@@ -72,14 +81,19 @@ func _place_corners() -> void:
 	_pin(_status_panel, Control.PRESET_BOTTOM_LEFT)
 	_pin(new_voyage_button, Control.PRESET_TOP_RIGHT)
 	_pin(recentre_button, Control.PRESET_CENTER_BOTTOM)
-	_place_buy_button()
+	_place_buy_buttons()
 	_pin(minimap, Control.PRESET_BOTTOM_RIGHT)
 
 
-## Bottom centre, just above Recentre (which may be hidden; the slot stays free).
-func _place_buy_button() -> void:
-	_pin(buy_button, Control.PRESET_CENTER_BOTTOM)
-	buy_button.position.y -= BUTTON_SIZE.y + BUY_GAP
+## Bottom centre, stacked just above Recentre (which may be hidden; the slot
+## stays free). A hidden class keeps its place too.
+func _place_buy_buttons() -> void:
+	var above: float = BUTTON_SIZE.y + BUY_GAP
+	for ship_class: String in BUY_CLASSES:
+		var button: Button = _buy_buttons[ship_class]
+		_pin(button, Control.PRESET_CENTER_BOTTOM)
+		button.position.y -= above
+		above += button.size.y + BUY_GAP
 
 
 func _pin(control: Control, preset: Control.LayoutPreset) -> void:
@@ -112,7 +126,8 @@ func refresh() -> void:
 			captain.banked_gold + captain.banked_wood + captain.banked_fish]
 	_show_ranking(RankingRows.rows(state))
 	_show_strip(ShipStripRows.rows(state, runner.player_captain_id, runner.selection.selected_id))
-	_show_buy(BuyButtonState.of(state, runner.selection.selected_id))
+	for ship_class: String in BUY_CLASSES:
+		_show_buy(ship_class, BuyButtonState.of(state, runner.selection.selected_id, ship_class))
 
 
 func _build_timer(root: Control) -> void:
@@ -158,11 +173,16 @@ func _build_buttons(root: Control) -> void:
 	new_voyage_button = _button("New voyage")
 	new_voyage_button.pressed.connect(func() -> void: new_voyage_requested.emit())
 	root.add_child(new_voyage_button)
-	buy_button = _button(BuyButtonState.text())
-	buy_button.custom_minimum_size = BUY_BUTTON_SIZE
-	buy_button.visible = false
-	buy_button.pressed.connect(_on_buy_pressed)
-	root.add_child(buy_button)
+	for ship_class: String in BUY_CLASSES:
+		var button: Button = _button(BuyButtonState.text(ship_class))
+		button.custom_minimum_size = BUY_BUTTON_SIZE
+		button.visible = false
+		button.pressed.connect(_on_buy_pressed.bind(ship_class))
+		root.add_child(button)
+		_buy_buttons[ship_class] = button
+	buy_button = _buy_buttons[VoyageBonuses.SLOOP]
+	brigantine_button = _buy_buttons[VoyageBonuses.BRIGANTINE]
+	galleon_button = _buy_buttons[VoyageBonuses.GALLEON]
 	recentre_button = _button("Recentre")
 	recentre_button.visible = false
 	recentre_button.pressed.connect(func() -> void: view.camera.recentre())
@@ -176,21 +196,23 @@ func _build_minimap(root: Control) -> void:
 
 
 ## Submits a BuyShipCommand for the selected ship (the sim re-checks the rules).
-func _on_buy_pressed() -> void:
+func _on_buy_pressed(ship_class: String) -> void:
 	var cmd := BuyShipCommand.new()
 	cmd.ship_id = runner.selection.selected_id
+	cmd.ship_class = ship_class
 	runner.submit_player(cmd)
 
 
-func _show_buy(info: Dictionary) -> void:
-	if info == _buy_shown:
+func _show_buy(ship_class: String, info: Dictionary) -> void:
+	if info == _buy_shown.get(ship_class):
 		return
-	_buy_shown = info
-	buy_button.visible = info["visible"]
-	buy_button.disabled = not info["enabled"]
-	buy_button.text = info["text"] if info["caption"] == "" else "%s\n%s" % [info["text"], info["caption"]]
-	buy_button.size = buy_button.get_combined_minimum_size()
-	_place_buy_button()
+	_buy_shown[ship_class] = info
+	var button: Button = _buy_buttons[ship_class]
+	button.visible = info["visible"]
+	button.disabled = not info["enabled"]
+	button.text = info["text"] if info["caption"] == "" else "%s\n%s" % [info["text"], info["caption"]]
+	button.size = button.get_combined_minimum_size()
+	_place_buy_buttons()
 
 
 func _show_strip(rows: Array[Dictionary]) -> void:
