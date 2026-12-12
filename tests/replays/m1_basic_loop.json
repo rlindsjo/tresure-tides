@@ -423,7 +423,7 @@
 	],
 	"duration_seconds": 200.0,
 	"expected": {
-		"final_hash": "8afb97f312e6568976bfc83c3dc8b0f3c203a26fc9fda9e3431a2871792d1041",
+		"final_hash": "56c0dcd47005ac6e62d4262dd169a875266ce65e82742fe75b143e7a7de69e15",
 		"results": [
 			{
 				"captain_id": 1,
@@ -1249,7 +1249,7 @@
 			}
 		]
 	},
-	"recorded_because": "M2d rowing time: salvage, fetch and dig add rowing both ways",
+	"recorded_because": "M4 four events in the planner",
 	"recorded_with": {
 		"godot": "4.7.2"
 	},
