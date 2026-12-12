@@ -27,8 +27,7 @@ static func run(state: VoyageState, events: Array[GameEvent]) -> void:
 		if claim.owner == ship.captain_id:
 			ship.clear_order()
 			ship.clear_action()
-		elif ship.advance_action(Ship.ActionKind.CLAIM, claim.island_id,
-			CLAIM_TICKS) >= CLAIM_TICKS:
+		elif _advance(state, ship, claim.island_id):
 			var previous: int = claim.owner
 			claim.owner = ship.captain_id
 			state.port_safety[Ports.island_key(claim.island_id)] = SimConstants.PORT_SAFETY_START
@@ -40,6 +39,18 @@ static func run(state: VoyageState, events: Array[GameEvent]) -> void:
 			events.append(GameEvent.make(EVENT_ISLAND_CLAIMED, state.tick,
 				{"captain_id": ship.captain_id, "ship_id": ship.id, "island_id": claim.island_id,
 					"previous_owner": previous}))
+
+
+## One tick of claim work; true when it completes the claim.
+static func _advance(state: VoyageState, ship: Ship, island_id: int) -> bool:
+	var total: int = claim_ticks(state, ship.captain_id)
+	return ship.advance_action(Ship.ActionKind.CLAIM, island_id, total) >= total
+
+
+## Claim work for a captain: CLAIM_TICKS, scaled by the player's claim_percent.
+static func claim_ticks(state: VoyageState, captain_id: int) -> int:
+	return VoyageBonuses.scale(CLAIM_TICKS,
+		VoyageBonuses.value(state, captain_id, VoyageBonuses.CLAIM_PERCENT))
 
 
 ## The owner just changed: other ships working on this island start over, so a

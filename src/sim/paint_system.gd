@@ -36,15 +36,16 @@ static func upkeep(state: VoyageState) -> void:
 			ship.scrub_ticks = 0
 			ship.clean_ticks = 0
 		elif DockWork.at_home_dock(state, ship):
-			_clean(ship)
+			_clean(ship, VoyageBonuses.clean_step_ticks(state, ship.captain_id))
 		else:
 			ship.clean_ticks = 0
 			_scrub(ship)
 
 
-static func _clean(ship: Ship) -> void:
+## `step_ticks` is CLEAN_TICKS, or shorter for the player with a better dock.
+static func _clean(ship: Ship, step_ticks: int) -> void:
 	ship.clean_ticks += 1
-	if ship.clean_ticks >= SimConstants.CLEAN_TICKS:
+	if ship.clean_ticks >= step_ticks:
 		ship.clean_ticks = 0
 		PaintRules.remove_coverage(ship, SimConstants.CLEAN_POINTS)
 

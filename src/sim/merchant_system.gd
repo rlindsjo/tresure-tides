@@ -6,7 +6,7 @@ extends RefCounted
 ## Per tick, in this order: port safety entries are created for new ports,
 ## a merchant spawns when one is due, then every merchant (id order) advances.
 ## Draws from state.rng in a fixed order: spawn edge, edge cell, cargo count,
-## one kind per item (then, after the spawn, the next-spawn jitter). A due spawn
+## one kind per item, the role (passer if under MERCHANT_PASSER_PERCENT; then, after the spawn, the next-spawn jitter). A due spawn
 ## that finds no edge cell reaching a port spawns nothing and is rescheduled like
 ## a normal spawn; with no port accepting merchants it spawns one that just leaves. Merchants move along their
 ## path at a constant speed (no turn rate), so the waypoint step is its own few
@@ -52,15 +52,21 @@ static func _spawn(state: VoyageState, nav: NavGrid, events: Array[GameEvent]) -
 			SimConstants.MERCHANT_CARGO_MAX)
 		for i: int in count:
 			m.cargo.append(Cargo.KINDS[state.rng.randi_range(0, Cargo.KINDS.size() - 1)])
-		var choice: Dictionary = Ports.choose(state, nav, m.position)
+		# The role is always drawn (fixed draw order), after the cargo kinds.
+		var passer: bool = state.rng.randi_range(0, 99) < SimConstants.MERCHANT_PASSER_PERCENT
+		var choice: Dictionary = {} if passer else Ports.choose(state, nav, m.position)
 		state.next_merchant_id += 1
-		if choice.is_empty():
+		if passer:
+			m.role = Merchant.Role.PASSER
+			m.path = _far_edge_path(state, nav, m.position)
+		elif choice.is_empty():
 			# No port accepts merchants: it crosses the map and leaves unpaid.
 			m.cargo.clear()
 			_start_leaving(state, nav, m)
 		else:
 			m.port_key = choice["port"].key
 			m.path = choice["path"]
+		m.starting_cargo = m.cargo.size()
 		state.merchants.append(m)
 		events.append(GameEvent.make(EVENT_MERCHANT_SPAWNED, state.tick,
 			{"merchant_id": m.id, "port_key": m.port_key, "cell": [cell.x, cell.y]}))
@@ -132,6 +138,11 @@ static func _edge_cells(map: SeaMap, edge: int) -> Array[Vector2i]:
 ## Advances one merchant by a tick. False when it is removed.
 static func _advance(state: VoyageState, nav: NavGrid, m: Merchant, events: Array[GameEvent]) -> bool:
 	match m.mode:
+		Merchant.Mode.SAILING when m.role == Merchant.Role.PASSER:
+			if _move(m, SimConstants.MERCHANT_SPEED_TILES_PER_S):
+				events.append(GameEvent.make(EVENT_MERCHANT_LEFT, state.tick,
+					{"merchant_id": m.id, "cargo": m.cargo.size()}))
+				return false
 		Merchant.Mode.SAILING:
 			if Ports.find(state, m.port_key) == null:
 				_reroute(state, nav, m)
@@ -182,6 +193,9 @@ static func _finish_trade(state: VoyageState, nav: NavGrid, m: Merchant,
 		events: Array[GameEvent]) -> void:
 	var port: Ports.Port = Ports.find(state, m.port_key)
 	var payout: int = m.cargo.size() if port.is_home else m.cargo.size() / 2
+	# The player's dock trade fee (VoyageBonuses), rounded down; 100 for everybody else.
+	payout = payout * VoyageBonuses.value(state, port.owner_id,
+		VoyageBonuses.TRADE_FEE_PERCENT) / 100
 	state.get_captain(port.owner_id).banked_gold += payout
 	m.cargo.clear()
 	events.append(GameEvent.make(EVENT_MERCHANT_TRADED, state.tick,
@@ -200,6 +214,17 @@ static func _start_leaving(state: VoyageState, nav: NavGrid, m: Merchant) -> voi
 
 
 static func _exit_path(state: VoyageState, nav: NavGrid, position: Vector2) -> Array[Vector2i]:
+	return _edge_path(state, nav, position, false)
+
+
+## Route of a passer: to the reachable edge cell farthest from where it spawned.
+static func _far_edge_path(state: VoyageState, nav: NavGrid, position: Vector2) -> Array[Vector2i]:
+	return _edge_path(state, nav, position, true)
+
+
+## Path to the nearest (or farthest) edge cell that a route reaches; ties: lower y, then lower x.
+static func _edge_path(state: VoyageState, nav: NavGrid, position: Vector2,
+		farthest: bool) -> Array[Vector2i]:
 	var cells: Array[Vector2i] = []
 	for edge: int in 4:
 		for cell: Vector2i in _edge_cells(state.map, edge):
@@ -209,7 +234,7 @@ static func _exit_path(state: VoyageState, nav: NavGrid, position: Vector2) -> A
 		var da: float = position.distance_squared_to(Vector2(a) + Vector2(0.5, 0.5))
 		var db: float = position.distance_squared_to(Vector2(b) + Vector2(0.5, 0.5))
 		if da != db:
-			return da < db
+			return (da > db) if farthest else (da < db)
 		return a.y < b.y or (a.y == b.y and a.x < b.x))
 	var from_cell := Vector2i(floori(position.x), floori(position.y))
 	for cell: Vector2i in cells:
@@ -261,5 +286,10 @@ static func hit(state: VoyageState, nav: NavGrid, m: Merchant, shooter_captain_i
 		m.trade_ticks = 0
 		m.port_key = ""
 		m.path = _exit_path(state, nav, m.position)
+		# Bounty: a share of the starting cargo (the cargo already dropped counts).
+		var bounty: int = m.starting_cargo * SimConstants.MERCHANT_BOUNTY_PERCENT / 100
+		var shooter: Captain = state.get_captain(shooter_captain_id)
+		if shooter != null:
+			shooter.banked_gold += bounty
 		events.append(GameEvent.make(EVENT_MERCHANT_DRENCHED, state.tick,
-			{"merchant_id": m.id, "captain_id": shooter_captain_id}))
+			{"merchant_id": m.id, "captain_id": shooter_captain_id, "bounty": bounty}))

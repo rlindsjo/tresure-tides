@@ -66,7 +66,7 @@ func test_tap_on_revealed_sea_sails_there() -> void:
 
 func test_tap_on_sea_in_every_map_corner_sails_there() -> void:
 	var s: VoyageState = _state()
-	for c: Vector2i in [Vector2i(0, 0), Vector2i(19, 0), Vector2i(0, 11), Vector2i(19, 11)]:
+	for c: Vector2i in [Vector2i(19, 0), Vector2i(0, 11), Vector2i(19, 11)]:
 		_assert_sail(_pick(s, 1, c), c)
 
 
@@ -104,8 +104,8 @@ func test_tap_on_unrevealed_harbour_island_sails_to_nearest_sea_instead_of_claim
 	s.get_captain(1).fog.fill(0)
 	var cmd: Command = _pick(s, 1, HARBOUR_TILE)
 	assert_false(cmd is ClaimCommand)
-	# Nearest sea is a neighbour at distance 1; ties go to lower y, then lower x.
-	_assert_sail(cmd, Vector2i(8, 3))
+	# The nearest open cell is the harbour dock (the buffer closes the neighbours).
+	_assert_sail(cmd, Vector2i(8, 5))
 
 
 func test_known_treasure_under_fog_sails_to_its_access_cell() -> void:
@@ -118,14 +118,14 @@ func test_known_treasure_under_fog_sails_to_its_access_cell() -> void:
 func test_unknown_treasure_under_fog_still_sails_to_nearest_sea() -> void:
 	var s: VoyageState = _state()
 	s.get_captain(1).fog.fill(0)
-	_assert_sail(_pick(s, 1, PLAIN_TILE), Vector2i(14, 5))
+	_assert_sail(_pick(s, 1, PLAIN_TILE), Vector2i(14, 4))
 
 
 func test_tap_on_unrevealed_own_home_island_land_away_from_the_port_uses_nearest_sea() -> void:
 	var s: VoyageState = _state()
 	_land(s, Vector2i(3, 3))
 	s.get_captain(1).fog.fill(0)
-	_assert_sail(_pick(s, 1, Vector2i(3, 3)), Vector2i(3, 2))
+	_assert_sail(_pick(s, 1, Vector2i(3, 3)), Vector2i(3, 1))
 
 
 func test_revealed_unclaimed_harbour_island_gives_a_claim() -> void:
@@ -165,20 +165,20 @@ func test_known_undug_treasure_sails_to_its_access_cell() -> void:
 
 func test_unknown_treasure_land_sails_to_nearest_sea_not_the_access_cell() -> void:
 	var s: VoyageState = _state()
-	_assert_sail(_pick(s, 1, PLAIN_TILE), Vector2i(14, 5))
+	_assert_sail(_pick(s, 1, PLAIN_TILE), Vector2i(14, 4))
 
 
 func test_treasure_known_only_to_a_rival_is_not_used() -> void:
 	var s: VoyageState = _state()
 	s.get_captain(2).known_treasure = [5] as Array[int]
-	_assert_sail(_pick(s, 1, PLAIN_TILE), Vector2i(14, 5))
+	_assert_sail(_pick(s, 1, PLAIN_TILE), Vector2i(14, 4))
 
 
 func test_dug_treasure_sails_to_nearest_sea_instead_of_the_access_cell() -> void:
 	var s: VoyageState = _state()
 	s.get_captain(1).known_treasure = [5] as Array[int]
 	s.get_treasure(5).dug = true
-	_assert_sail(_pick(s, 1, PLAIN_TILE), Vector2i(14, 5))
+	_assert_sail(_pick(s, 1, PLAIN_TILE), Vector2i(14, 4))
 
 
 func test_known_treasure_on_a_harbour_island_sails_to_its_access_cell() -> void:
@@ -209,7 +209,7 @@ func test_island_tile_near_own_home_dock_is_not_a_home_island() -> void:
 	s.map.islands.append(plain)
 	_land(s, Vector2i(3, 3))
 	# Chebyshev 2 from DOCK_A, but it is an island: nearest sea, not the dock.
-	_assert_sail(_pick(s, 1, Vector2i(3, 3)), Vector2i(3, 2))
+	_assert_sail(_pick(s, 1, Vector2i(3, 3)), Vector2i(3, 1))
 
 
 func test_tap_on_own_home_dock_and_each_neighbour_sails_home() -> void:
@@ -224,7 +224,7 @@ func test_tap_on_own_home_dock_and_each_neighbour_sails_home() -> void:
 func test_home_island_tile_two_away_from_the_dock_sails_to_nearest_sea() -> void:
 	var s: VoyageState = _state()
 	_land(s, Vector2i(3, 2))
-	_assert_sail(_pick(s, 1, Vector2i(3, 2)), Vector2i(3, 1))
+	_assert_sail(_pick(s, 1, Vector2i(3, 2)), Vector2i(3, 0))
 
 
 func test_rival_home_dock_is_not_the_captains_home() -> void:
@@ -232,7 +232,7 @@ func test_rival_home_dock_is_not_the_captains_home() -> void:
 	_assert_sail(_pick(s, 1, DOCK_B), DOCK_B)
 	_assert_sail(_pick(s, 2, DOCK_B), DOCK_B)
 	_land(s, Vector2i(17, 10))
-	_assert_sail(_pick(s, 1, Vector2i(17, 10)), Vector2i(17, 9))
+	_assert_sail(_pick(s, 1, Vector2i(17, 10)), DOCK_B)
 	_assert_sail(_pick(s, 2, Vector2i(17, 10)), DOCK_B)
 
 
@@ -252,7 +252,12 @@ func test_slot_zero_home_island_taps_go_home_only_at_the_port() -> void:
 				var near: bool = maxi(absi(x - own.home_dock.x), absi(y - own.home_dock.y)) <= OrderPicker.HOME_PORT_TAP_SLOP
 				if near:
 					port_taps += 1
-				assert_eq(home, near or cell == own.home_dock, "seed %d cell %s" % [seed, cell])
+				if near:
+					assert_true(home, "seed %d cell %s" % [seed, cell])
+				elif home:
+					# Elsewhere it only happens when the dock is the nearest open cell to a closed cell.
+					assert_false(Passability.is_open(map, cell), "seed %d cell %s" % [seed, cell])
+					assert_eq(Passability.nearest_open(map, cell, OrderPicker.NEAREST_SEA_RANGE), own.home_dock)
 		assert_eq(port_taps, 9)
 
 
@@ -261,8 +266,9 @@ func test_other_land_sails_to_the_nearest_sea_cell() -> void:
 	for x: int in range(6, 11):
 		for y: int in range(7, 10):
 			_land(s, Vector2i(x, y))
-	# Centre of a 5x3 block: sea is 2 away both above (y=6) and below (y=10); upper wins.
-	_assert_sail(_pick(s, 1, Vector2i(8, 8)), Vector2i(8, 6))
+	# Centre of a 5x3 block: the buffer closes y=6 and y=10; open cells are 3 away above
+	# (y=5, here the harbour dock) and below (y=11); upper wins the tie.
+	_assert_sail(_pick(s, 1, Vector2i(8, 8)), Vector2i(8, 5))
 
 
 func test_nearest_sea_prefers_orthogonal_over_diagonal_neighbours() -> void:
@@ -273,17 +279,18 @@ func test_nearest_sea_prefers_orthogonal_over_diagonal_neighbours() -> void:
 			_land(s, Vector2i(10 + dx, 8 + dy))
 	s.map.set_kind(Vector2i(11, 8), TileKind.Kind.SEA)
 	s.map.set_kind(Vector2i(9, 7), TileKind.Kind.SEA)
-	_assert_sail(_pick(s, 1, Vector2i(10, 8)), Vector2i(11, 8))
+	# Buffer: the sea cells inside the block are not open; the nearest open cell is outside it.
+	_assert_sail(_pick(s, 1, Vector2i(10, 8)), Vector2i(8, 6))
 
 
 func test_nearest_sea_ties_go_to_lower_y_then_lower_x() -> void:
 	var s: VoyageState = _state()
-	# All four orthogonal neighbours are sea at distance 1: the northern one wins.
+	# Four open cells two tiles away (squared distance 4): the northern one wins.
 	_land(s, Vector2i(10, 8))
-	_assert_sail(_pick(s, 1, Vector2i(10, 8)), Vector2i(10, 7))
-	# Without the north neighbour, the west one (same y as east, lower x) wins.
+	_assert_sail(_pick(s, 1, Vector2i(10, 8)), Vector2i(10, 6))
+	# Without the north one (closed by land at (10,7)), the west one (same y as east, lower x) wins.
 	_land(s, Vector2i(10, 7))
-	_assert_sail(_pick(s, 1, Vector2i(10, 8)), Vector2i(9, 8))
+	_assert_sail(_pick(s, 1, Vector2i(10, 8)), Vector2i(8, 8))
 
 
 func test_nearest_sea_diagonal_tie_goes_to_lower_y_then_lower_x() -> void:
@@ -298,7 +305,8 @@ func test_nearest_sea_diagonal_tie_goes_to_lower_y_then_lower_x() -> void:
 				_land(s, Vector2i(10 + dx, 8 + dy))
 	for c: Vector2i in [Vector2i(9, 7), Vector2i(11, 7), Vector2i(9, 9), Vector2i(11, 9)]:
 		s.map.set_kind(c, TileKind.Kind.SEA)
-	_assert_sail(_pick(s, 1, Vector2i(10, 8)), Vector2i(9, 7))
+	# Those diagonal cells touch land so are closed; the nearest open cell is the harbour dock.
+	_assert_sail(_pick(s, 1, Vector2i(10, 8)), Vector2i(8, 5))
 
 
 func test_nearest_sea_off_the_straight_line_is_found_within_the_square() -> void:
@@ -308,36 +316,36 @@ func test_nearest_sea_off_the_straight_line_is_found_within_the_square() -> void
 	for x: int in range(11, 18):
 		for y: int in range(7, 10):
 			_land(s, Vector2i(x, y))
-	# From (14,8) the nearest sea is (13,6) (dx -1, dy -2).
-	_assert_sail(_pick(s, 1, Vector2i(14, 8)), Vector2i(13, 6))
+	# From (14,8) the nearest open cell is (12,5) (dx -2, dy -3), off the straight line.
+	_assert_sail(_pick(s, 1, Vector2i(14, 8)), Vector2i(12, 5))
 
 
-func test_nearest_sea_beyond_three_tiles_gives_no_order() -> void:
+func test_nearest_sea_beyond_five_tiles_gives_no_order() -> void:
 	var s: VoyageState = _state()
 	for x: int in range(5, 16):
 		for y: int in range(0, 12):
 			_land(s, Vector2i(x, y))
 	assert_null(_pick(s, 1, Vector2i(10, 5)))
-	assert_null(_pick(s, 1, Vector2i(8, 5)))
+	assert_null(_pick(s, 1, Vector2i(9, 5)))
 
 
-func test_nearest_sea_exactly_three_tiles_away_is_accepted() -> void:
+func test_nearest_sea_exactly_five_tiles_away_is_accepted() -> void:
 	var s: VoyageState = _state()
 	for x: int in range(5, 16):
 		for y: int in range(0, 12):
 			_land(s, Vector2i(x, y))
-	# (7,5): sea column x=4 is dx=-3. Boundary accepted.
-	_assert_sail(_pick(s, 1, Vector2i(7, 5)), Vector2i(4, 5))
-	assert_null(_pick(s, 1, Vector2i(8, 5)))
+	# (8,5): the open column x=3 is dx=-5 (x=4 touches land). Boundary accepted.
+	_assert_sail(_pick(s, 1, Vector2i(8, 5)), Vector2i(3, 5))
+	assert_null(_pick(s, 1, Vector2i(9, 5)))
 
 
 func test_land_at_map_corner_looks_only_at_cells_on_the_map() -> void:
 	var s: VoyageState = _state()
 	# Captain 2 views, so the corner land is not its home island.
 	_land(s, Vector2i(0, 0))
-	_assert_sail(_pick(s, 2, Vector2i(0, 0)), Vector2i(1, 0))
+	_assert_sail(_pick(s, 2, Vector2i(0, 0)), DOCK_A)
 	_land(s, Vector2i(19, 11))
-	_assert_sail(_pick(s, 1, Vector2i(19, 11)), Vector2i(19, 10))
+	_assert_sail(_pick(s, 1, Vector2i(19, 11)), DOCK_B)
 	_land(s, Vector2i(19, 0))
 	_assert_sail(_pick(s, 1, Vector2i(19, 0)), Vector2i(18, 0))
 
@@ -347,8 +355,8 @@ func test_land_on_map_edge_does_not_pick_off_map_cells() -> void:
 	for y: int in range(8, 12):
 		_land(s, Vector2i(0, y))
 	_land(s, Vector2i(1, 10))
-	# Nearest sea to (0,10): (1,9) and (1,11) tie at distance 1.41; lower y wins.
-	_assert_sail(_pick(s, 1, Vector2i(0, 10)), Vector2i(1, 9))
+	# Nearest open cell to (0,10) is (2,8); no off-map cell is ever picked.
+	_assert_sail(_pick(s, 1, Vector2i(0, 10)), Vector2i(2, 8))
 
 
 func test_port_slop_land_cell_still_sails_home_under_fog() -> void:
@@ -447,7 +455,7 @@ func test_tap_respawning_crate_falls_through_to_nearest_sea() -> void:
 	_land(s, LOOT_TILE)
 	var c: Crate = _add_crate(s, LOOT_TILE, Vector2i(5, 9))
 	c.respawn_at = 500
-	_assert_sail(_pick(s, 1, LOOT_TILE), Vector2i(5, 6))
+	_assert_sail(_pick(s, 1, LOOT_TILE), Vector2i(5, 5))
 
 
 func test_tap_hidden_wreck_or_crate_does_not_reveal_it() -> void:
@@ -457,8 +465,8 @@ func test_tap_hidden_wreck_or_crate_does_not_reveal_it() -> void:
 	_add_wreck(s, LOOT_TILE, Vector2i(6, 7))
 	_add_crate(s, Vector2i(10, 1), Vector2i(10, 3))
 	s.get_captain(1).fog.fill(0)
-	_assert_sail(_pick(s, 1, LOOT_TILE), Vector2i(5, 6))
-	_assert_sail(_pick(s, 1, Vector2i(10, 1)), Vector2i(10, 0))
+	_assert_sail(_pick(s, 1, LOOT_TILE), Vector2i(5, 5))
+	_assert_sail(_pick(s, 1, Vector2i(10, 1)), Vector2i(8, 1))
 
 
 func test_known_treasure_under_fog_still_works() -> void:

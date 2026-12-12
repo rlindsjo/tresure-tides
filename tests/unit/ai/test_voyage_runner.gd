@@ -81,13 +81,14 @@ func test_rivals_leave_home() -> void:
 	var av: AiVoyage = _run(3, 5, VoyageSetup.default_setup(3))
 	var state: VoyageState = av.voyage.get_state()
 	var human: Captain = state.captain_for_slot(0)
-	var moved: int = 0
+	# Counted per captain: an AI may have bought a second ship by now (M3-T19).
+	var moved: Dictionary = {}
 	for ship: Ship in state.ships:
 		var start: Vector2 = Vector2(state.get_captain(ship.captain_id).home_dock) \
 				+ Vector2(0.5, 0.5)
 		if ship.captain_id != human.id and ship.position.distance_to(start) > 1.0:
-			moved += 1
-	assert_eq(moved, 2, "both AI ships sailed away")
+			moved[ship.captain_id] = true
+	assert_eq(moved.size(), 2, "both AI captains sailed away")
 
 
 func test_all_human_setup_equals_a_plain_voyage() -> void:
@@ -177,3 +178,30 @@ func test_default_setup_shape() -> void:
 	assert_eq([s[1]["personality"], s[2]["personality"], s[3]["personality"]],
 			["trader", "bully", "turtle"])
 	assert_eq(s[1]["difficulty"], "normal")
+
+
+func test_harbour_bonuses_reach_the_player_and_not_the_ai_captains() -> void:
+	var full: Dictionary = {
+		"vision_bonus": 2, "trade_fee_percent": 150, "clean_ticks": 20,
+		"buyable_classes": ["sloop", "brigantine", "galleon"], "start_map_pieces": 1,
+		"reload_percent": 70, "salvage_percent": 55, "claim_percent": 55,
+	}
+	var av: AiVoyage = AiVoyage.create_from_seed(MAP_SEED, 5, 3, 600.0, _classes(3),
+			VoyageSetup.default_setup(3), full)
+	assert_not_null(av)
+	var state: VoyageState = av.voyage.get_state()
+	assert_eq(state.bonuses, full)
+	var player: Captain = state.captain_for_slot(0)
+	assert_eq(VoyageBonuses.value(state, player.id, VoyageBonuses.RELOAD_PERCENT), 70)
+	assert_eq(VoyageBonuses.dock_level(state, player.id), 3)
+	assert_eq(av.ai_captain_ids().size(), 2)
+	for id: int in av.ai_captain_ids():
+		assert_ne(state.get_captain(id).slot, 0)
+		for key: String in VoyageBonuses.RANGES:
+			assert_eq(VoyageBonuses.value(state, id, key), VoyageBonuses.DEFAULTS[key], key)
+		assert_eq(VoyageBonuses.buyable_kinds(state, id), [ShipClass.Kind.SLOOP] as Array[int])
+		assert_eq(VoyageBonuses.vision_radius(state, id), FogSystem.VISION_RADIUS)
+		assert_eq(VoyageBonuses.dock_level(state, id), 1)
+		assert_true(state.get_captain(id).known_treasure.is_empty(), "no start map piece")
+	assert_null(AiVoyage.create_from_seed(MAP_SEED, 5, 3, 600.0, _classes(3),
+			VoyageSetup.default_setup(3), {"vision_bonus": 9}), "malformed bonuses refused")

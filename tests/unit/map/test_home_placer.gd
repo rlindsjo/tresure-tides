@@ -17,25 +17,29 @@ func test_one_dock_per_captain_in_slot_order() -> void:
 	assert_true(m.home_docks[2].x >= 24 and m.home_docks[2].y >= 15, "slot 2 bottom-right")
 
 
-func test_docks_are_six_to_eight_tiles_from_their_edges() -> void:
+func test_docks_are_six_to_eight_tiles_from_their_edges_give_or_take_the_dock_fit_shift() -> void:
 	for s: int in 20:
 		var m: SeaMap = _place(4, s)[0]
 		for d: Vector2i in m.home_docks:
 			var ex: int = mini(d.x, m.width - 1 - d.x)
 			var ey: int = mini(d.y, m.height - 1 - d.y)
-			assert_between(ex, HomePlacer.EDGE_OFFSET_MIN, HomePlacer.EDGE_OFFSET_MAX)
-			assert_between(ey, HomePlacer.EDGE_OFFSET_MIN, HomePlacer.EDGE_OFFSET_MAX)
+			assert_between(ex, HomePlacer.EDGE_OFFSET_MIN - MapRules.DOCK_MAX_SHIFT, HomePlacer.EDGE_OFFSET_MAX + MapRules.DOCK_MAX_SHIFT)
+			assert_between(ey, HomePlacer.EDGE_OFFSET_MIN - MapRules.DOCK_MAX_SHIFT, HomePlacer.EDGE_OFFSET_MAX + MapRules.DOCK_MAX_SHIFT)
 
 
-## Land tiles in the corner quadrant of a dock, 4-connected to the dock's neighbours.
+## Land tiles 4-connected to the dock's neighbours (those of its first pier cell if it has a pier).
 func _island_of(m: SeaMap, d: Vector2i) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	var seen: Dictionary = {}
 	var queue: Array[Vector2i] = []
+	var slot: int = m.home_docks.find(d)
+	var from: Vector2i = d
+	if slot >= 0 and not (m.home_piers[slot] as Array).is_empty():
+		from = m.home_piers[slot][0]
 	for o: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-		if m.in_bounds(d + o) and not m.is_sailable(d + o) and not seen.has(d + o):
-			seen[d + o] = true
-			queue.append(d + o)
+		if m.in_bounds(from + o) and not m.is_sailable(from + o) and not seen.has(from + o):
+			seen[from + o] = true
+			queue.append(from + o)
 	var head: int = 0
 	while head < queue.size():
 		var c: Vector2i = queue[head]
@@ -47,22 +51,6 @@ func _island_of(m: SeaMap, d: Vector2i) -> Array[Vector2i]:
 				seen[n] = true
 				queue.append(n)
 	return out
-
-
-func test_dock_is_sea_with_an_orthogonal_island_tile_and_open_water_beyond() -> void:
-	for s: int in 40:
-		var m: SeaMap = _place(4, s)[0]
-		for d: Vector2i in m.home_docks:
-			assert_true(m.is_sailable(d))
-			var land: int = 0
-			var sea: int = 0
-			for o: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-				if m.is_sailable(d + o):
-					sea += 1
-				else:
-					land += 1
-			assert_gte(land, 1)
-			assert_gte(sea, 2, "dock keeps open sea")
 
 
 func test_home_island_has_twelve_to_eighteen_tiles_in_each_corner() -> void:
@@ -86,7 +74,7 @@ func test_home_island_has_grass_and_no_rock() -> void:
 			assert_gte(grass, HomePlacer.MIN_GRASS, "seed %d" % s)
 
 
-func test_home_island_is_on_the_corner_side_of_the_dock() -> void:
+func test_home_island_is_on_the_corner_side_of_the_dock_give_or_take_the_dock_fit_shift() -> void:
 	for s: int in 100:
 		var m: SeaMap = _place(4, s)[0]
 		for slot: int in 4:
@@ -94,8 +82,8 @@ func test_home_island_is_on_the_corner_side_of_the_dock() -> void:
 			var dx: int = 1 if (slot == 1 or slot == 2) else -1
 			var dy: int = 1 if (slot == 2 or slot == 3) else -1
 			for c: Vector2i in _island_of(m, d):
-				assert_gte((c.x - d.x) * dx, 0, "seed %d slot %d" % [s, slot])
-				assert_gte((c.y - d.y) * dy, 0, "seed %d slot %d" % [s, slot])
+				assert_gte((c.x - d.x) * dx, -MapRules.DOCK_MAX_SHIFT, "seed %d slot %d (a moved dock may sit a few tiles off the corner line)" % [s, slot])
+				assert_gte((c.y - d.y) * dy, -MapRules.DOCK_MAX_SHIFT, "seed %d slot %d (a moved dock may sit a few tiles off the corner line)" % [s, slot])
 
 
 func test_three_captain_maps_get_home_islands_too() -> void:
@@ -190,3 +178,51 @@ func test_island_cells_and_their_surround_are_blocked() -> void:
 		for x: int in m.width:
 			if not m.is_sailable(Vector2i(x, y)):
 				assert_eq(blocked[y * m.width + x], 1)
+
+
+func test_dock_is_sea_beside_the_island_or_at_the_end_of_a_straight_pier() -> void:
+	var piers: int = 0
+	for s: int in 40:
+		var m: SeaMap = _place(4, s)[0]
+		for slot: int in m.home_docks.size():
+			var d: Vector2i = m.home_docks[slot]
+			var pier: Array = m.home_piers[slot]
+			assert_true(m.is_sailable(d))
+			var start: Vector2i = d if pier.is_empty() else pier[0]
+			var land: int = 0
+			for o: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				if not m.is_sailable(start + o) and m.in_bounds(start + o):
+					land += 1
+			assert_gte(land, 1, "seed %d slot %d: the dock or its pier touches the island" % [s, slot])
+			assert_lte(pier.size(), MapRules.DOCK_MAX_SHIFT)
+			if not pier.is_empty():
+				piers += 1
+				var step: Vector2i = d - pier[pier.size() - 1]
+				assert_eq(absi(step.x) + absi(step.y), 1)
+				for i: int in pier.size():
+					assert_true(m.is_sailable(pier[i]))
+					assert_eq(pier[i] + step * (pier.size() - i), d, "straight")
+	assert_gt(piers, 0, "some docks needed a pier")
+
+
+func test_home_docks_have_an_approach_cell_after_fitting() -> void:
+	for s: int in 40:
+		var m: SeaMap = _place(4, s)[0]
+		for slot: int in m.home_docks.size():
+			var pier: Array[Vector2i] = []
+			pier.assign(m.home_piers[slot])
+			assert_true(DockFit.has_approach(m, m.home_docks[slot], pier), "seed %d slot %d" % [s, slot])
+
+
+func test_home_waters_are_blocked_around_the_moved_dock() -> void:
+	for s: int in 20:
+		var r: Array = _place(4, s)
+		var m: SeaMap = r[0]
+		var blocked: PackedByteArray = r[1]
+		for dock: Vector2i in m.home_docks:
+			var edge: int = HomePlacer.ISLAND_KEEPOUT
+			for dy: int in range(-edge, edge + 1):
+				for dx: int in range(-edge, edge + 1):
+					var c := Vector2i(dock.x + dx, dock.y + dy)
+					if m.in_bounds(c) and Vector2i(dx, dy).length_squared() <= edge * edge:
+						assert_eq(blocked[c.y * m.width + c.x], 1, "seed %d: %s near moved dock %s" % [s, c, dock])

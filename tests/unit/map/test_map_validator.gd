@@ -96,10 +96,55 @@ func test_wreck_tile_that_is_not_sand_is_reported() -> void:
 	assert_true(_has(_problems(m), "wreck 0 tile %s is not sand" % [m.wrecks[0].tile]))
 
 
-func test_wreck_landing_not_beside_its_tile_is_reported() -> void:
+func test_wreck_with_wrong_boat_tiles_is_reported() -> void:
 	var m: SeaMap = ValidMapBuilder.build()
-	m.wrecks[0].landing = m.wrecks[0].tile + Vector2i(1, 1)  # diagonal sea cell
-	assert_true(_has(_problems(m), "wreck 0 landing %s is not beside its tile" % [m.wrecks[0].landing]))
+	m.wrecks[0].boat_tiles = 2
+	_assert_only(m, "wreck 0 boat_tiles is 2 but the boat path is 1")
+
+
+func test_wreck_stop_cell_two_boat_steps_away_needs_boat_tiles_two() -> void:
+	var m: SeaMap = ValidMapBuilder.build()
+	m.wrecks[0].landing += Vector2i(0, -1)  # (6,8): still open, one step further
+	m.wrecks[0].boat_tiles = 2
+	assert_true(MapValidator.validate(m).valid, str(_problems(m)))
+
+
+func test_boat_tiles_zero_or_over_the_max_is_reported() -> void:
+	var m: SeaMap = ValidMapBuilder.build()
+	m.wrecks[0].boat_tiles = 0
+	assert_true(_has(_problems(m), "wreck 0 boat_tiles is 0, expected 1 to 4"))
+	m = ValidMapBuilder.build()
+	m.beach_crates[0].boat_tiles = MapRules.MAX_BOAT_TILES + 1
+	assert_true(_has(_problems(m), "beach crate 0 boat_tiles is 5, expected 1 to 4"))
+	m = ValidMapBuilder.build()
+	m.treasure_spots[0].boat_tiles = 0
+	assert_true(_has(_problems(m), "treasure spot 0 boat_tiles is 0, expected 1 to 4"))
+
+
+func test_stop_cell_beside_land_is_not_open_and_is_reported() -> void:
+	var m: SeaMap = ValidMapBuilder.build()
+	m.wrecks[0].landing = m.wrecks[0].tile + Vector2i(0, -1)  # the shore cell itself
+	m.wrecks[0].boat_tiles = 0
+	assert_true(_has(_problems(m), "wreck 0 landing %s is not an open stop cell" % [m.wrecks[0].landing]))
+
+
+func test_stop_cell_on_a_dock_is_reported() -> void:
+	var m: SeaMap = ValidMapBuilder.build()
+	m.wrecks[0].landing = m.islands[0].dock
+	assert_true(_has(_problems(m), "is not an open stop cell"))
+
+
+func test_stop_cell_in_home_waters_is_reported() -> void:
+	var m: SeaMap = ValidMapBuilder.build()
+	m.beach_crates[0].landing = m.home_docks[0] + Vector2i(3, 0)
+	assert_true(_has(_problems(m), "inside the home waters of dock"))
+
+
+func test_stop_cell_with_a_wrong_boat_tiles_count_is_reported() -> void:
+	var m: SeaMap = ValidMapBuilder.build()
+	m.wrecks[0].landing = Vector2i(10, 10)  # open sea on another side of the island, no boat path of any size match
+	m.wrecks[0].boat_tiles = 1
+	assert_true(_has(_problems(m), "wreck 0 boat_tiles is 1 but the boat path is"))
 
 
 func test_treasure_tile_that_is_not_sand_or_grass_is_reported() -> void:
@@ -120,11 +165,10 @@ func test_treasure_beach_that_is_not_sand_is_reported() -> void:
 	assert_true(_has(_problems(m), "treasure spot 0 beach %s is not sand" % [m.treasure_spots[0].beach]))
 
 
-func test_treasure_access_not_beside_its_beach_is_reported() -> void:
+func test_treasure_with_wrong_boat_tiles_is_reported() -> void:
 	var m: SeaMap = ValidMapBuilder.build()
-	var spot: TreasureSite = m.treasure_spots[0]
-	spot.access = spot.beach + Vector2i(-1, -1)  # diagonal sea cell
-	assert_true(_has(_problems(m), "treasure spot 0 access %s is not beside its beach" % [spot.access]))
+	m.treasure_spots[0].boat_tiles = 3
+	assert_true(_has(_problems(m), "treasure spot 0 boat_tiles is 3 but the boat path is 1"))
 
 
 func test_treasure_walk_tiles_that_differ_from_the_land_path_are_reported() -> void:
@@ -226,7 +270,7 @@ func test_walled_off_beach_crate_landing_is_unreachable() -> void:
 	assert_true(_has(_problems(m), "beach crate 3 landing %s is not reachable" % c))
 
 
-func test_plain_island_enclosed_by_land_has_no_reachable_sea() -> void:
+func test_island_with_no_legal_stop_cell_is_reported() -> void:
 	var m: SeaMap = ValidMapBuilder.build()
 	var isl: IslandSite = m.islands[2]
 	# Plain island, id 2: ring its two tiles (14,15),(15,15) with rock, then
@@ -236,7 +280,7 @@ func test_plain_island_enclosed_by_land_has_no_reachable_sea() -> void:
 			if m.get_kind(Vector2i(x, y)) == TileKind.Kind.SEA:
 				m.set_kind(Vector2i(x, y), TileKind.Kind.ROCK)
 	assert_true(isl.harbour == false)
-	assert_true(_has(_problems(m), "island 2 has no reachable sea tile"))
+	assert_true(_has(_problems(m), "island 2 has no legal stop cell"))
 
 
 func test_harbour_island_needs_reachable_dock_not_neighbour_sea() -> void:
@@ -308,10 +352,51 @@ func test_beach_crate_landing_on_land_is_reported() -> void:
 	assert_true(_has(_problems(m), "beach crate 0 landing"))
 
 
-func test_beach_crate_tile_that_is_not_sand_is_reported() -> void:
+func test_beach_crate_tile_that_is_not_sand_or_grass_is_reported() -> void:
 	var m: SeaMap = ValidMapBuilder.build()
-	m.set_kind(m.beach_crates[0].tile, TileKind.Kind.GRASS)
-	assert_true(_has(_problems(m), "beach crate 0 tile %s is not sand" % [m.beach_crates[0].tile]))
+	m.set_kind(m.beach_crates[0].tile, TileKind.Kind.ROCK)
+	assert_true(_has(_problems(m), "beach crate 0 tile %s is not sand or grass" % [m.beach_crates[0].tile]))
+
+
+func test_beach_crate_beach_that_is_not_sand_is_reported() -> void:
+	var m: SeaMap = ValidMapBuilder.build()
+	m.set_kind(m.beach_crates[0].beach, TileKind.Kind.GRASS)
+	assert_true(_has(_problems(m), "beach crate 0 beach %s is not sand" % [m.beach_crates[0].beach]))
+
+
+func test_beach_crate_inland_on_grass_is_valid_with_its_walk() -> void:
+	var m: SeaMap = ValidMapBuilder.build()
+	var c: BeachCrateSite = m.beach_crates[0]  # tile (16,3), a lone sand tile
+	var inland: Array[Vector2i] = [Vector2i(16, 4), Vector2i(16, 5)]
+	for t: Vector2i in inland:
+		m.set_kind(t, TileKind.Kind.GRASS)
+		m.islands[12].tiles.append(t)
+	c.tile = inland[1]
+	c.beach = Vector2i(16, 3)
+	c.walk_tiles = 2
+	assert_true(MapValidator.validate(m).valid, str(_problems(m)))
+
+
+func test_beach_crate_walk_tiles_that_differ_from_the_land_path_are_reported() -> void:
+	var m: SeaMap = ValidMapBuilder.build()
+	m.beach_crates[0].walk_tiles = 2
+	assert_true(_has(_problems(m), "beach crate 0 walk_tiles is 2 but the land path is 0"))
+
+
+func test_beach_crate_farther_inland_than_the_crate_max_walk_is_reported() -> void:
+	var m: SeaMap = ValidMapBuilder.build()
+	var c: BeachCrateSite = m.beach_crates[0]
+	var column: Array[Vector2i] = []
+	for dy: int in range(1, MapRules.CRATE_MAX_WALK + 2):
+		column.append(c.beach + Vector2i(0, dy))
+	for t: Vector2i in column:
+		m.set_kind(t, TileKind.Kind.GRASS)
+		m.islands[12].tiles.append(t)
+	c.tile = column[column.size() - 1]
+	c.walk_tiles = column.size()
+	var p: Array[String] = _problems(m)
+	assert_true(_has(p, "beach crate 0 is 4 steps inland, at most 3 allowed"))
+	assert_false(_has(p, "walk_tiles"))
 
 
 func test_beach_crate_on_a_home_island_is_reported() -> void:
@@ -323,10 +408,10 @@ func test_beach_crate_on_a_home_island_is_reported() -> void:
 	assert_true(_has(_problems(m), "beach crate 0 tile %s is not on an island" % [tile]))
 
 
-func test_beach_crate_landing_not_beside_its_tile_is_reported() -> void:
+func test_beach_crate_with_wrong_boat_tiles_is_reported() -> void:
 	var m: SeaMap = ValidMapBuilder.build()
-	m.beach_crates[0].landing = m.beach_crates[0].tile + Vector2i(1, 1)
-	assert_true(_has(_problems(m), "beach crate 0 landing %s is not beside its tile" % [m.beach_crates[0].landing]))
+	m.beach_crates[0].boat_tiles = 2
+	assert_true(_has(_problems(m), "beach crate 0 boat_tiles is 2 but the boat path is 1"))
 
 
 func test_duplicate_beach_crate_ids_are_reported() -> void:
@@ -463,19 +548,22 @@ func test_no_loot_sites_gives_no_fairness_means() -> void:
 
 
 func test_harbour_docks_and_treasure_access_count_as_loot() -> void:
-	var m: SeaMap = SeaMap.create(30, 1)
+	# A dock ends a path, so the harbour dock sits beside the lane, not in it.
+	var m: SeaMap = SeaMap.create(30, 3)
 	m.captain_count = 2
-	m.home_docks = [Vector2i(0, 0), Vector2i(29, 0)]
+	m.home_docks = [Vector2i(0, 1), Vector2i(29, 1)]
 	var isl := IslandSite.new()
 	isl.harbour = true
 	isl.dock = Vector2i(10, 0)
 	m.islands.append(isl)
 	var t := TreasureSite.new()
-	t.access = Vector2i(20, 0)
+	t.access = Vector2i(20, 1)
 	m.treasure_spots.append(t)
 	var v: MapValidation = MapValidator.validate(m)
-	assert_almost_eq(v.fairness_means[0], 15.0, 0.001)
-	assert_almost_eq(v.fairness_means[1], 14.0, 0.001)  # (19 + 9) / 2
+	var root2: float = DistanceField.DIAGONAL_COST
+	# Dock 0: to the dock 8 + diagonal to its approach cell (9,0), then one step.
+	assert_almost_eq(v.fairness_means[0], (8.0 + root2 + 1.0 + 20.0) / 2.0, 0.001)
+	assert_almost_eq(v.fairness_means[1], (17.0 + root2 + 1.0 + 9.0) / 2.0, 0.001)
 
 
 func test_validate_timing_on_full_map() -> void:
@@ -569,10 +657,12 @@ func test_harbour_dock_diagonal_to_island_is_accepted() -> void:
 	assert_false(_has(_problems(m), "not beside the island"))
 
 
-func test_treasure_access_away_from_beach_is_reported() -> void:
+func test_treasure_access_two_boat_steps_from_its_beach_needs_boat_tiles_two() -> void:
 	var m: SeaMap = ValidMapBuilder.build()
 	m.treasure_spots[0].access = Vector2i(27, 3)
-	assert_true(_has(_problems(m), "treasure spot 0 access (27, 3) is not beside its beach"))
+	assert_true(_has(_problems(m), "treasure spot 0 boat_tiles is 1 but the boat path is 2"))
+	m.treasure_spots[0].boat_tiles = 2
+	assert_true(MapValidator.validate(m).valid, str(_problems(m)))
 
 
 func test_island_without_tiles_is_reported() -> void:
@@ -654,3 +744,116 @@ func test_wreck_next_to_a_plain_islands_tiles_is_not_a_dock_problem() -> void:
 	var m: SeaMap = ValidMapBuilder.build()
 	m.wrecks[0].landing = m.islands[2].tiles[0] + Vector2i(0, 1)
 	assert_false(_has(_problems(m), "too close"))
+
+
+func test_fish_point_beside_land_is_not_open_and_is_reported() -> void:
+	var m: SeaMap = ValidMapBuilder.build()
+	m.crate_points[0] = m.wrecks[0].tile + Vector2i(0, -1)  # a shore cell: reachable? no, closed
+	var p: Array[String] = _problems(m)
+	assert_true(_has(p, "fish point 0 %s is not open" % [m.crate_points[0]]))
+
+
+func test_home_dock_without_an_approach_cell_is_reported() -> void:
+	var m: SeaMap = ValidMapBuilder.build()
+	var d: Vector2i = m.home_docks[0]
+	for c: Vector2i in [Vector2i(0, 0), Vector2i(3, 1), Vector2i(1, 3)]:  # closes all four approach cells
+		m.set_kind(c, TileKind.Kind.ROCK)
+	assert_true(_has(_problems(m), "home dock 0 %s has no approach cell" % [d]))
+
+
+func test_harbour_dock_without_an_approach_cell_is_reported() -> void:
+	var m: SeaMap = ValidMapBuilder.build()
+	var dock: Vector2i = m.islands[1].dock
+	m.set_kind(dock + Vector2i(-2, -2), TileKind.Kind.ROCK)
+	m.set_kind(dock + Vector2i(2, -2), TileKind.Kind.ROCK)
+	m.set_kind(dock + Vector2i(-2, 2), TileKind.Kind.ROCK)
+	m.set_kind(dock + Vector2i(2, 2), TileKind.Kind.ROCK)
+	m.set_kind(dock + Vector2i(0, -2), TileKind.Kind.ROCK)
+	assert_true(_has(_problems(m), "harbour island 1 dock %s has no approach cell" % [dock]))
+
+
+func test_island_with_a_dock_on_a_pier_is_attached_by_its_pier() -> void:
+	var m: SeaMap = ValidMapBuilder.build()
+	var isl: IslandSite = m.islands[1]  # tile (20,12), dock (20,11)
+	isl.dock = Vector2i(20, 9)
+	var pier: Array[Vector2i] = [Vector2i(20, 11), Vector2i(20, 10)]
+	isl.pier = pier
+	assert_true(MapValidator.validate(m).valid, str(_problems(m)))
+	var bent: Array[Vector2i] = [Vector2i(20, 11), Vector2i(21, 11)]
+	isl.pier = bent
+	assert_true(_has(_problems(m), "harbour island 1 dock %s is not beside the island or its pier" % [isl.dock]))
+	var detached: Array[Vector2i] = [Vector2i(20, 10)]
+	isl.pier = detached
+	isl.dock = Vector2i(20, 9)
+	assert_true(_has(_problems(m), "is not beside the island or its pier"))
+
+
+func test_pier_cells_are_closed_to_ships_but_the_dock_is_reachable() -> void:
+	var m: SeaMap = ValidMapBuilder.build()
+	var isl: IslandSite = m.islands[1]
+	isl.dock = Vector2i(20, 9)
+	isl.pier = [Vector2i(20, 11), Vector2i(20, 10)] as Array[Vector2i]
+	var field: DistanceField = DistanceField.from(m, m.home_docks[0])
+	assert_false(field.is_reachable(Vector2i(20, 10)), "pier cell")
+	assert_true(field.is_reachable(Vector2i(20, 9)), "the dock at the pier end")
+
+
+func test_no_open_edge_cell_for_merchants_is_reported() -> void:
+	var m: SeaMap = ValidMapBuilder.build()
+	for x: int in m.width:
+		m.set_kind(Vector2i(x, 0), TileKind.Kind.ROCK)
+		m.set_kind(Vector2i(x, m.height - 1), TileKind.Kind.ROCK)
+	for y: int in m.height:
+		m.set_kind(Vector2i(0, y), TileKind.Kind.ROCK)
+		m.set_kind(Vector2i(m.width - 1, y), TileKind.Kind.ROCK)
+	assert_true(_has(_problems(m), "no open map-edge cell"))
+
+
+func test_stop_cell_in_an_enclosed_pool_has_no_boat_path() -> void:
+	var m: SeaMap = ValidMapBuilder.build()
+	var w: WreckSite = m.wrecks[0]
+	var pool := Vector2i(2, 8)
+	for dy: int in range(-2, 3):
+		for dx: int in range(-2, 3):
+			var c: Vector2i = pool + Vector2i(dx, dy)
+			if maxi(absi(dx), absi(dy)) == 2 and m.get_kind(c) == TileKind.Kind.SEA:
+				m.set_kind(c, TileKind.Kind.ROCK)
+	w.landing = pool
+	assert_true(_has(_problems(m), "wreck 0 stop cell %s has no boat path to beach %s" % [pool, w.tile]))
+
+
+func _with_home_pier(dock: Vector2i, pier: Array[Vector2i]) -> SeaMap:
+	var m: SeaMap = ValidMapBuilder.build()
+	m.home_docks[0] = dock
+	m.home_piers = [pier, [], [], []]
+	m.set_kind(Vector2i(0, 1), TileKind.Kind.SAND)  # the home island beside the pier start
+	return m
+
+
+func test_straight_home_pier_beside_land_is_not_reported() -> void:
+	var m: SeaMap = _with_home_pier(Vector2i(3, 1), [Vector2i(1, 1), Vector2i(2, 1)] as Array[Vector2i])
+	assert_false(_has(_problems(m), "home pier 0"), str(_problems(m)))
+
+
+func test_bent_home_pier_is_reported() -> void:
+	var m: SeaMap = _with_home_pier(Vector2i(3, 1), [Vector2i(1, 1), Vector2i(2, 2)] as Array[Vector2i])
+	assert_true(_has(_problems(m), "home pier 0 is not a straight run"))
+
+
+func test_home_pier_not_beside_land_is_reported() -> void:
+	var m: SeaMap = _with_home_pier(Vector2i(4, 1), [Vector2i(2, 1), Vector2i(3, 1)] as Array[Vector2i])
+	assert_true(_has(_problems(m), "home pier 0 does not start beside land"))
+
+
+func test_home_pier_longer_than_the_dock_shift_is_reported() -> void:
+	var pier: Array[Vector2i] = [Vector2i(1, 1), Vector2i(2, 1), Vector2i(3, 1), Vector2i(4, 1)]
+	var m: SeaMap = _with_home_pier(Vector2i(5, 1), pier)
+	assert_true(_has(_problems(m), "home pier 0 is 4 cells long"))
+
+
+func test_harbour_pier_longer_than_the_dock_shift_is_reported() -> void:
+	var m: SeaMap = ValidMapBuilder.build()
+	var isl: IslandSite = m.islands[1]  # tile (20,12)
+	isl.dock = Vector2i(20, 7)
+	isl.pier = [Vector2i(20, 11), Vector2i(20, 10), Vector2i(20, 9), Vector2i(20, 8)] as Array[Vector2i]
+	assert_true(_has(_problems(m), "harbour island 1 pier is 4 cells long"))

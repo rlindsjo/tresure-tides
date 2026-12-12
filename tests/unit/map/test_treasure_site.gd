@@ -29,3 +29,20 @@ func test_treasure_json_round_trip_keeps_hash() -> void:
 func test_malformed_cell_gives_null() -> void:
 	assert_null(TreasureSite.from_dict({"access": "x"}))
 	assert_null(TreasureSite.from_dict({"beach": [1]}))
+
+
+func test_treasure_keeps_boat_tiles_through_dict_and_json() -> void:
+	var t := TreasureSite.new()
+	t.boat_tiles = 4
+	assert_eq(TreasureSite.from_dict(t.to_dict()).boat_tiles, 4)
+	var parsed: Dictionary = JSON.parse_string(JSON.stringify(t.to_dict(), "", true, true))
+	assert_eq(TreasureSite.from_dict(parsed).boat_tiles, 4)
+
+
+func test_missing_or_bad_boat_tiles_gives_null() -> void:
+	var d: Dictionary = TreasureSite.new().to_dict()
+	d.erase("boat_tiles")
+	assert_null(TreasureSite.from_dict(d))
+	for bad: Variant in [-1, 2.5, "x", null]:
+		d["boat_tiles"] = bad
+		assert_null(TreasureSite.from_dict(d), "boat_tiles %s" % [bad])

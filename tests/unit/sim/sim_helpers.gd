@@ -67,6 +67,7 @@ static func wreck_site(id: int, tile: Vector2i, cargo: Array[String], gold: int 
 	w.cargo = cargo
 	w.gold = gold
 	w.map_piece = piece
+	w.boat_tiles = 0  # fixtures row nothing; rowing has its own tests
 	return w
 
 
@@ -79,6 +80,7 @@ static func treasure_site(id: int, tile: Vector2i, access: Vector2i,
 	t.access = access
 	t.beach = tile
 	t.walk_tiles = walk_tiles
+	t.boat_tiles = 0
 	return t
 
 
@@ -87,6 +89,8 @@ static func beach_crate_site(id: int, tile: Vector2i, landing: Vector2i) -> Beac
 	b.id = id
 	b.tile = tile
 	b.landing = landing
+	b.beach = tile
+	b.boat_tiles = 0  # NB: Crate.from_dict rejects wood with 0, set 1 before any snapshot round trip
 	return b
 
 

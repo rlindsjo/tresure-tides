@@ -30,3 +30,21 @@ func test_malformed_cell_gives_null() -> void:
 
 func test_malformed_dock_gives_null() -> void:
 	assert_null(IslandSite.from_dict({"dock": [1]}))
+
+
+func test_pier_round_trips_and_defaults_to_empty() -> void:
+	var s: IslandSite = _make()
+	s.pier = [Vector2i(0, 3), Vector2i(0, 4)]
+	var r: IslandSite = IslandSite.from_dict(s.to_dict())
+	assert_eq(r.pier, [Vector2i(0, 3), Vector2i(0, 4)] as Array[Vector2i])
+	var parsed: Dictionary = JSON.parse_string(JSON.stringify(s.to_dict(), "", true, true))
+	assert_eq(StateHash.of(IslandSite.from_dict(parsed).to_dict()), StateHash.of(s.to_dict()))
+	assert_true(IslandSite.from_dict(_make().to_dict()).pier.is_empty())
+
+
+func test_malformed_pier_gives_null() -> void:
+	var d: Dictionary = _make().to_dict()
+	d["pier"] = [[1]]
+	assert_null(IslandSite.from_dict(d))
+	d["pier"] = "x"
+	assert_null(IslandSite.from_dict(d))

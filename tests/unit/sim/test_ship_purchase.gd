@@ -137,23 +137,28 @@ func test_second_purchase_gets_the_next_id_and_cell() -> void:
 # --- placement ---------------------------------------------------------------
 
 func test_placement_skips_land_to_the_next_direction() -> void:
-	var v: Voyage = _voyage([Vector2i(5, 7)] as Array[Vector2i])
+	# Rock at (5,6) touches the cells N, NE and NW of the dock, which the shore buffer closes.
+	var v: Voyage = _voyage([Vector2i(5, 6)] as Array[Vector2i])
 	_buy_now(v)
-	assert_eq(v.get_state().ships_of(1)[1].cell(), Vector2i(6, 8), "N is rock, so E")
+	assert_eq(v.get_state().ships_of(1)[1].cell(), Vector2i(6, 8), "N is closed, so E")
 
 
+## Rocks two tiles from the dock close the ring cells beside them (the shore
+## buffer), so the first open cell in direction order moves round the ring.
 func test_placement_follows_the_direction_order() -> void:
-	var ring: Array[Vector2i] = [Vector2i(5, 7), Vector2i(6, 8), Vector2i(5, 9), Vector2i(4, 8),
-		Vector2i(6, 7), Vector2i(6, 9), Vector2i(4, 9), Vector2i(4, 7)]
-	var expected: Array[Vector2i] = [Vector2i(6, 8), Vector2i(5, 9), Vector2i(4, 8),
-		Vector2i(6, 7), Vector2i(6, 9), Vector2i(4, 9), Vector2i(4, 7)]
-	for i: int in expected.size():
+	var cases: Array = [
+		[[Vector2i(5, 6)], Vector2i(6, 8)],
+		[[Vector2i(5, 6), Vector2i(7, 8)], Vector2i(5, 9)],
+		[[Vector2i(5, 6), Vector2i(7, 8), Vector2i(5, 10)], Vector2i(4, 8)],
+		# N, E, S and W all closed: only the north-east diagonal is left.
+		[[Vector2i(4, 6), Vector2i(7, 9), Vector2i(4, 10), Vector2i(3, 7)], Vector2i(6, 7)],
+	]
+	for i: int in cases.size():
 		var land: Array[Vector2i] = []
-		for j: int in i + 1:
-			land.append(ring[j])
+		land.assign(cases[i][0])
 		var v: Voyage = _voyage(land)
 		_buy_now(v)
-		assert_eq(v.get_state().ships_of(1)[1].cell(), expected[i], "direction %d" % i)
+		assert_eq(v.get_state().ships_of(1)[1].cell(), cases[i][1], "case %d" % i)
 
 
 func test_placement_skips_cells_occupied_by_ships() -> void:

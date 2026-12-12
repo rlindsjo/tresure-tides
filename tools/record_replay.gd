@@ -124,7 +124,7 @@ func _init() -> void:
 		source.ship_classes = ScriptedVoyage.SHIP_CLASSES
 		source.commands = ScriptedVoyage.commands()
 	var fresh: Replay = Replay.record(source.map_source, source.sim_seed,
-		source.duration_seconds, source.ship_classes, source.commands)
+		source.duration_seconds, source.ship_classes, source.commands, source.bonuses)
 	if fresh == null:
 		_fail("the voyage could not run")
 		return

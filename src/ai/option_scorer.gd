@@ -11,6 +11,9 @@ extends RefCounted
 const ITEM_VALUE: float = 1.0
 const TREASURE_VALUE: float = 5.0
 const MAP_PIECE_VALUE: float = 3.0
+## A bottle (M4-T7) reveals one treasure spot: a lead, worth less than the chest
+## because a sail and a dig are still ahead. Start value, decisions.md (M4-T7).
+const BOTTLE_VALUE: float = 3.0
 ## Extra value of owning one more island on top of its income (start value).
 ## Counted only while the fleet is under FleetRules.MAX_SHIPS and no harbour is held.
 const EXPANSION_BONUS: float = 6.0
@@ -26,25 +29,34 @@ const RISK_FULL_RIVALS: int = 3
 ## Spare seconds kept when deciding that a ship must head home.
 const FORCED_BANK_MARGIN_S: float = 10.0
 const FORCED_BANK_SCORE: float = 1000.0
+## A ship heads home to bank (when not forced) only with at least this load in
+## gold-equivalents (a full sloop hold). Start value, decisions.md (M3-T19).
+const BANK_MIN_LOAD: float = 3.0
+## ... or when the time left is below this many trips home. Start value,
+## decisions.md (M3-T19).
+const BANK_TIME_SHORT_FACTOR: float = 3.0
 ## An island pays this many gold every this many seconds (IncomeSystem).
 const INCOME_GOLD: float = float(IncomeSystem.GOLD_PER_PERIOD)
 const INCOME_PERIOD_S: float = float(IncomeSystem.PERIOD_TICKS) / float(SimConstants.TICKS_PER_SECOND)
 const CLAIM_WORK_S: float = float(ClaimSystem.CLAIM_TICKS) / float(SimConstants.TICKS_PER_SECOND)
 
 
-## Seconds a ship works at a target before it can sail home.
-const SALVAGE_WORK_S: float = 3.0
-const FETCH_WORK_S: float = float(SimConstants.BEACH_CRATE_FETCH_TICKS) \
+## Seconds a ship works at a target before it can sail home (rowing included, M2d).
+## Wood crates on a beach take a fetch; fish is taken by sailing over it.
+static func crate_work_s(kind: String, walk_tiles: int = 0, boat_tiles: int = 0) -> float:
+	if kind != "wood":
+		return 0.0
+	return float(SimConstants.fetch_ticks(walk_tiles, boat_tiles)) \
 		/ float(SimConstants.TICKS_PER_SECOND)
 
 
-## Wood crates on a beach take a fetch; fish is taken by sailing over it.
-static func crate_work_s(kind: String) -> float:
-	return FETCH_WORK_S if kind == "wood" else 0.0
+static func salvage_work_s(boat_tiles: int) -> float:
+	return float(SimConstants.salvage_ticks(boat_tiles)) / float(SimConstants.TICKS_PER_SECOND)
 
 
-static func dig_work_s(walk_tiles: int) -> float:
-	return float(SimConstants.dig_ticks(walk_tiles)) / float(SimConstants.TICKS_PER_SECOND)
+static func dig_work_s(walk_tiles: int, boat_tiles: int = 0) -> float:
+	return float(SimConstants.dig_ticks(walk_tiles, boat_tiles)) \
+		/ float(SimConstants.TICKS_PER_SECOND)
 
 
 ## Value divided by distance: value * weight_value / (1 + tiles * k * weight_distance_k).
@@ -70,6 +82,25 @@ static func bank_urgency_term(cargo_fill: float, time_left_s: float, total_s: fl
 ## True if sailing `path_tiles` home at `speed` plus the margin exceeds the time left.
 static func forced_bank(path_tiles: float, speed: float, time_left_s: float) -> bool:
 	return path_tiles / maxf(speed, 0.01) + FORCED_BANK_MARGIN_S > time_left_s
+
+
+## True if a non-forced BANK may be offered (M3-T19): the ship carries at
+## least bank_min_load(weights), or time is short (bank_time_short). AICaptain
+## also offers it on the home dock and when the ship has nothing else to do.
+static func bank_allowed(carried_load: float, home_steps: int, speed: float, time_left_s: float,
+		weights: Dictionary = {}) -> bool:
+	return carried_load >= bank_min_load(weights) \
+			or bank_time_short(home_steps, speed, time_left_s)
+
+
+## The personality's "bank_min_load" rule, or BANK_MIN_LOAD.
+static func bank_min_load(weights: Dictionary) -> float:
+	return float(Personality.rule(weights, "bank_min_load", BANK_MIN_LOAD))
+
+
+## True when the time left is below BANK_TIME_SHORT_FACTOR trips home.
+static func bank_time_short(home_steps: int, speed: float, time_left_s: float) -> bool:
+	return float(home_steps) / maxf(speed, 0.01) * BANK_TIME_SHORT_FACTOR > time_left_s
 
 
 ## Risk 0..1 from the number of rivals near the target.
