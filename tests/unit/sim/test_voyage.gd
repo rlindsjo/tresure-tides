@@ -7,8 +7,10 @@ const CLAIM_DOCK: Vector2i = Vector2i(6, 2)
 
 
 func _line(classes: Array[int] = [SLOOP], seconds: float = 60.0) -> Voyage:
-	return SimHelpers.voyage(["..........", "..........", ".........."] as Array[String],
+	var v: Voyage = SimHelpers.voyage(["..........", "..........", ".........."] as Array[String],
 		[Vector2i(0, 1)] as Array[Vector2i], classes, seconds)
+	v.get_state().event = null  # the seeded event plan would add events to these tests
+	return v
 
 
 func test_create_gives_each_slot_a_captain_and_a_ship_on_its_dock() -> void:
