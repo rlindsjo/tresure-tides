@@ -68,8 +68,8 @@ func _draw_plot(plot: int) -> void:
 		_draw_empty_plot(plot, rect)
 		return
 	_draw_building(b, rect)
-	draw_string(ThemeDB.fallback_font, rect.position + Vector2(-20.0, rect.size.y + 14.0),
-			HarbourLayout.label_for(b), HORIZONTAL_ALIGNMENT_CENTER, rect.size.x + 40.0, 14, Color.WHITE)
+	draw_string(ThemeDB.fallback_font, HarbourLayout.label_position(plot),
+			HarbourLayout.label_for(b), HORIZONTAL_ALIGNMENT_CENTER, HarbourLayout.LABEL_WIDTH, 14, Color.WHITE)
 
 
 func _draw_empty_plot(plot: int, rect: Rect2) -> void:

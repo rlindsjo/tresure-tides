@@ -9,6 +9,9 @@ const SIZE: Vector2 = Vector2(960.0, 600.0)
 const ISLAND_CENTER: Vector2 = Vector2(480.0, 330.0)
 const ISLAND_RADIUS: Vector2 = Vector2(400.0, 215.0)
 const PLOT_SIZE: float = 100.0
+## Width of the text under a building; wider than the plot so that
+## "Lumber camp Lv 1 > 2" is not clipped.
+const LABEL_WIDTH: float = 180.0
 
 ## Centre of each plot 0..8: dock on the south shore, building plots around the
 ## island, the two decoration plots (7, 8) inland by the middle.
@@ -46,6 +49,20 @@ static func plot_center(plot: int) -> Vector2:
 static func plot_rect(plot: int) -> Rect2:
 	var c: Vector2 = PLOT_CENTERS[plot]
 	return Rect2(c - Vector2(PLOT_SIZE, PLOT_SIZE) * 0.5, Vector2(PLOT_SIZE, PLOT_SIZE))
+
+
+## Where a plot's building label starts (left end of the baseline): centred
+## under the plot.
+static func label_position(plot: int) -> Vector2:
+	return PLOT_CENTERS[plot] + Vector2(-LABEL_WIDTH * 0.5, PLOT_SIZE * 0.5 + 14.0)
+
+
+## Height of the build panel's scrolling middle: its content, but no more than
+## what fits between the panel `top` and the bottom screen margin once the rest
+## of the panel (`chrome`) is taken off.
+static func scroll_height(content: float, viewport_height: float, top: float, chrome: float) -> float:
+	var room: float = viewport_height - PanelStyle.SCREEN_MARGIN - top - chrome
+	return minf(content, maxf(room, HarbourButton.MIN_HEIGHT))
 
 
 ## The plot under `point` (design space), or -1.

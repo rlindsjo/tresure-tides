@@ -88,3 +88,23 @@ func test_view_without_state_draws_nothing_and_does_not_crash() -> void:
 	add_child_autofree(view)
 	await wait_frames(2)
 	assert_null(view.state)
+
+
+func test_building_labels_are_wide_enough_and_stay_on_screen_apart() -> void:
+	var longest: String = "Lumber camp Lv 1 > 2"
+	var width: float = ThemeDB.fallback_font.get_string_size(longest, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+	assert_lt(width, HarbourLayout.LABEL_WIDTH)
+	var rects: Array[Rect2] = []
+	for plot: int in BuildingData.FIRST_DECOR_PLOT:
+		var at: Vector2 = HarbourLayout.label_position(plot)
+		var rect := Rect2(at - Vector2(0.0, 14.0), Vector2(HarbourLayout.LABEL_WIDTH, 18.0))
+		assert_true(Rect2(Vector2.ZERO, HarbourLayout.SIZE).encloses(rect), "plot %d" % plot)
+		for other: Rect2 in rects:
+			assert_false(rect.intersects(other), "plot %d" % plot)
+		rects.append(rect)
+
+
+func test_scroll_height_is_the_content_up_to_the_room_left() -> void:
+	assert_eq(HarbourLayout.scroll_height(100.0, 720.0, 150.0, 90.0), 100.0)
+	assert_eq(HarbourLayout.scroll_height(900.0, 720.0, 150.0, 90.0), 720.0 - 16.0 - 150.0 - 90.0)
+	assert_eq(HarbourLayout.scroll_height(900.0, 100.0, 150.0, 90.0), HarbourButton.MIN_HEIGHT)

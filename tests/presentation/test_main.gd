@@ -274,6 +274,22 @@ func test_an_abandoned_voyage_credits_nothing() -> void:
 	assert_eq(_main.harbour.state.last_credited_serial, 0)
 
 
+func test_resuming_on_the_harbour_shows_what_happened_while_away() -> void:
+	_main.show_harbour()
+	assert_false(_main.harbour_screen.away_panel.visible)
+	var now: int = HarbourScreen.system_now()
+	var tavern := HarbourBuilding.new()
+	tavern.id = BuildingData.TAVERN
+	tavern.plot = 1
+	tavern.upgrade_to = 1
+	tavern.ready_at = now - 100
+	_main.harbour.state.last_seen = 0
+	_main.harbour.state.buildings[tavern.id] = tavern
+	_main.harbour.pause(now - 3600)
+	_main.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	assert_true(_main.harbour_screen.away_panel.visible)
+
+
 func test_a_voyage_that_cannot_be_created_costs_nothing() -> void:
 	_upgrade_harbour(5)
 	_main.start_voyage(2, 5, 14)  # maps need 3 or 4 captains

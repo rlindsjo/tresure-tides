@@ -1,9 +1,10 @@
 class_name HarbourScreen
 extends Node2D
-## Interactive harbour: the HarbourView plus a build/upgrade panel. A tap on a
-## plot opens the panel (HarbourPanelState decides what it shows); buttons call
-## HarbourRules. `system_now` is the only harbour code that reads the system clock.
-## The view is scaled and centred to fill the window (HarbourLayout.fit).
+## Interactive harbour: the HarbourView, the build/upgrade panel and the "While
+## you were away" box. A tap on a plot opens the panel (HarbourPanelState decides
+## what it shows); its buttons call HarbourRules. `system_now` is the only
+## harbour code that reads the system clock. The view is scaled and centred to
+## fill the window (HarbourLayout.fit).
 
 ## A build or collect succeeded, so the state should be saved.
 signal changed
@@ -16,12 +17,12 @@ var state: HarbourState
 var view: HarbourView
 var selected_plot: int = -1
 var back_button: Button
+var build_panel: HarbourBuildPanel
+var away_panel: HarbourAwayPanel
 ## Overridable time source (whole Unix seconds); captures and tests set it.
 var clock: Callable = system_now
 
 var _layer: CanvasLayer
-var _panel: PanelContainer
-var _box: VBoxContainer
 var _since_refresh: float = 0.0
 var _message: String = ""
 
@@ -44,14 +45,15 @@ func setup(harbour: HarbourState) -> void:
 	_layer = CanvasLayer.new()
 	add_child(_layer)
 	_add_back_button()
-	_panel = PanelContainer.new()
-	_panel.add_theme_stylebox_override("panel", PanelStyle.make())
-	_panel.position = Vector2(PanelStyle.SCREEN_MARGIN, 150.0)
-	_panel.custom_minimum_size = Vector2(320.0, 0.0)
-	_panel.visible = false
-	_layer.add_child(_panel)
-	_box = VBoxContainer.new()
-	_panel.add_child(_box)
+	build_panel = HarbourBuildPanel.new()
+	build_panel.visible = false
+	build_panel.build_requested.connect(_build)
+	build_panel.collect_requested.connect(_collect)
+	build_panel.close_requested.connect(select_plot.bind(-1))
+	_layer.add_child(build_panel)
+	# Last, so that it covers the Back button and the build panel.
+	away_panel = HarbourAwayPanel.new()
+	_layer.add_child(away_panel)
 
 
 ## Sea all around the view, behind it, for windows of another shape.
@@ -67,11 +69,9 @@ func _add_backdrop() -> void:
 
 
 func _add_back_button() -> void:
-	back_button = Button.new()
-	back_button.text = "Back"
+	back_button = HarbourButton.make("Back")
 	back_button.custom_minimum_size = BACK_SIZE
 	back_button.add_theme_font_size_override("font_size", 24)
-	PanelStyle.style_button(back_button)
 	back_button.anchor_left = 1.0
 	back_button.anchor_right = 1.0
 	back_button.offset_left = -BACK_SIZE.x - PanelStyle.SCREEN_MARGIN
@@ -88,6 +88,8 @@ func _fit_view() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if away_panel != null and away_panel.visible:
+		return
 	var pos: Vector2
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		pos = event.position
@@ -101,91 +103,49 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Opens the panel for `plot`; -1 (or a tap on the sea) closes it.
 func select_plot(plot: int) -> void:
+	if plot != selected_plot:
+		build_panel.scroll.scroll_vertical = 0
 	selected_plot = plot
 	_message = ""
 	_rebuild()
 
 
+## Shows the "While you were away" box; null does nothing.
+func show_away(away: HarbourAway) -> void:
+	away_panel.show_summary(away)
+
+
+## Builds finish and show on the view whether or not the panel is open.
 func _process(delta: float) -> void:
 	_since_refresh += delta
+	if state == null or _since_refresh < REFRESH_SECONDS:
+		return
+	_since_refresh = 0.0
 	# Not while a button is held: rebuilding frees the button and drops the click.
-	if _since_refresh >= REFRESH_SECONDS and selected_plot >= 0 \
-			and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-		_since_refresh = 0.0
+	if selected_plot >= 0 and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		_advance()
+	else:
 		_rebuild()
 
 
-func _rebuild() -> void:
-	for child: Node in _box.get_children():
-		_box.remove_child(child)
-		child.queue_free()
-	if state == null:
-		return
+## Brings the state and the view up to the clock; returns the time used.
+func _advance() -> int:
 	var now: int = clock.call()
 	state.advance(now)
 	view.refresh()
-	_panel.visible = selected_plot >= 0
-	if selected_plot < 0:
+	return now
+
+
+func _rebuild() -> void:
+	if state == null:
 		return
-	var info: Dictionary = HarbourPanelState.for_plot(state, selected_plot, now)
-	if info.is_empty():
-		_panel.visible = false
-		return
-	_label(info["title"], 20)
-	match info["kind"]:
-		HarbourPanelState.KIND_DECOR:
-			_label("Statues go here later.")
-		HarbourPanelState.KIND_EMPTY:
-			for option: Dictionary in info["options"]:
-				_build_option(option, true)
-		_:
-			_building_section(info)
-	if _message != "":
-		_label(_message)
-	var close := Button.new()
-	close.text = "Close"
-	PanelStyle.style_button(close)
-	close.pressed.connect(select_plot.bind(-1))
-	_box.add_child(close)
-
-
-func _building_section(info: Dictionary) -> void:
-	_label(info["effect"])
-	var collect: Dictionary = info["collect"]
-	if collect["resource"] != "":
-		_label("Stored: %d / %d %s" % [collect["stored"], collect["cap"], collect["resource"]])
-		var btn := Button.new()
-		btn.text = collect["label"] if collect["available"] else "Nothing to collect"
-		btn.disabled = not collect["available"]
-		PanelStyle.style_button(btn)
-		btn.pressed.connect(_collect.bind(info["id"]))
-		_box.add_child(btn)
-	match info["status"]:
-		HarbourPanelState.STATUS_BUSY:
-			var bar := ProgressBar.new()
-			bar.min_value = 0.0
-			bar.max_value = 1.0
-			bar.value = info["progress"]
-			bar.show_percentage = false
-			bar.custom_minimum_size = Vector2(0.0, 16.0)
-			_box.add_child(bar)
-			var next: Dictionary = info["next"]
-			_label("%s Lv %d ready in %s" % [next["name"], next["level"], info["remaining_text"]])
-		HarbourPanelState.STATUS_MAX:
-			_label("Fully upgraded")
-		_:
-			_build_option(info["next"], false)
-
-
-func _build_option(option: Dictionary, first: bool) -> void:
-	var verb: String = "Build" if first else "Upgrade to Lv %d" % option["level"]
-	_label("%s: %s" % [option["name"], option["effect"]], 14)
-	var btn := Button.new()
-	btn.text = "%s (%s, %s)" % [verb, option["cost_text"], option["time_text"]]
-	btn.disabled = not option["affordable"]
-	PanelStyle.style_button(btn)
-	btn.pressed.connect(_build.bind(option["id"]))
-	_box.add_child(btn)
+	var now: int = _advance()
+	var info: Dictionary = {}
+	if selected_plot >= 0:
+		info = HarbourPanelState.for_plot(state, selected_plot, now)
+	build_panel.visible = not info.is_empty()
+	if build_panel.visible:
+		build_panel.show_info(info, _message)
 
 
 func _build(id: String) -> void:
@@ -202,11 +162,3 @@ func _collect(id: String) -> void:
 	if code == HarbourRules.OK:
 		changed.emit()
 	_rebuild()
-
-
-func _label(text: String, font_size: int = 16) -> void:
-	var l := Label.new()
-	l.text = text
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.add_theme_font_size_override("font_size", font_size)
-	_box.add_child(l)

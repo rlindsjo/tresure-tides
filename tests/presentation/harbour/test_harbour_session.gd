@@ -163,3 +163,62 @@ func test_credit_says_when_it_could_not_save() -> void:
 	_write(SaveStore.FILE, "{\"version\": 99}")
 	var session: HarbourSession = HarbourSession.open(_dir, NOW)
 	assert_false(session.credit_voyage(_voyage_result(1, 1, 1), 1, NOW)["saved"])
+
+
+# --- While you were away -------------------------------------------------
+
+## Saves a harbour last seen at NOW with a level 1 lumber camp (150 s per wood).
+func _save_lumber() -> void:
+	var session: HarbourSession = HarbourSession.open(_dir, NOW)
+	var lumber := HarbourBuilding.new()
+	lumber.id = BuildingData.LUMBER_CAMP
+	lumber.plot = 1
+	lumber.level = 1
+	lumber.since = NOW
+	session.state.buildings[lumber.id] = lumber
+	session.state.last_seen = NOW
+	session.save()
+
+
+func test_open_keeps_the_away_summary_and_hands_it_over_once() -> void:
+	_save_lumber()
+	var session: HarbourSession = HarbourSession.open(_dir, NOW + 300)
+	assert_eq(session.state.last_seen, NOW, "computed without advancing")
+	session.state.advance(NOW + 300)
+	assert_eq(session.take_away().wood, 2)
+	assert_null(session.take_away())
+
+
+func test_pause_marks_the_leaving_and_saves() -> void:
+	_save_lumber()
+	var session: HarbourSession = HarbourSession.open(_dir, NOW)
+	session.pause(NOW + 500)
+	assert_eq(int(_stored()["harbour"]["last_seen"]), NOW + 500)
+
+
+func test_resume_reports_the_time_since_the_pause() -> void:
+	_save_lumber()
+	var session: HarbourSession = HarbourSession.open(_dir, NOW)
+	session.pause(NOW + 150)
+	session.state.advance(NOW + 750)  # a frame before the resume must not hide anything
+	session.resume(NOW + 750)
+	assert_eq(session.take_away().wood, 4)
+
+
+func test_resume_adds_to_a_summary_still_pending() -> void:
+	_save_lumber()
+	var session: HarbourSession = HarbourSession.open(_dir, NOW + 300)
+	session.pause(NOW + 300)
+	session.resume(NOW + 600)
+	var away: HarbourAway = session.take_away()
+	assert_eq([away.wood, away.seconds], [4, 600])
+
+
+func test_a_short_pause_or_a_resume_without_pause_adds_nothing() -> void:
+	_save_lumber()
+	var session: HarbourSession = HarbourSession.open(_dir, NOW)
+	session.resume(NOW + 900)
+	assert_null(session.take_away())
+	session.pause(NOW + 900)
+	session.resume(NOW + 930)
+	assert_null(session.take_away())
