@@ -46,3 +46,9 @@ Replays re-recorded, reason "M2d rowing time: salvage, fetch and dig add rowing 
 - `m2b_fleet`: values and places unchanged, hash only.
 - `m3_ai_voyage`: c2 85 to 65, c3 54 to 55, c4 158 to 149, c1 23 (places unchanged); cause: AI work-time estimates and real trips are longer.
 `tools/simulate.sh --voyages 40 --modes 5` (post-M2d, small sample): banks/5min about 5-10 per personality against 17-20 in `m3-balance-baseline.md` (200 voyages; includes the shore buffer and new maps as well as rowing); win rates noisy. No retune in M2d; M3-T13 balance should be redone.
+
+## M2d-T4 Presentation (light-sonnet, orchestrator diff review)
+
+New pure `ShoreTrip` (`presentation/voyage/shore_trip.gd`): the boat follows `BoatPath` cell by cell from the ship to the sand edge and back; pirates ride the boat, step out, walk the `LandPath` (beach to crate, wreck or X), work, and return. Phase lengths come from `ROW_TICKS_PER_TILE`/`WALK_TICKS_PER_TILE` as fractions of the nominal total, scaled to the action's real total (bonuses). Dig now shows the boat too. `BoatView` and `CrewView` use it for salvage, fetch and dig; the island claim keeps the straight `BoatTrip`/`CrewTrip`. Dig-only `CrewTrip` code and its tests were removed. 1931 tests pass; layer check ok (presentation only reads state).
+Findings: none must-fix. Notes: a wreck needs no walk in the sim, so the pirate steps ashore in a short fixed slice (4% of the trip); pier and dock shape fit was done in M2d-T2 (map data), presentation draws the existing pier, no change needed.
+Captures (`tools/capture.sh res://presentation/capture/shore_trip_preview.tscn 300 captures/shore_dig kind=dig`, also `kind=fetch|salvage`, `seed=N`; not committed): dig frames 12 (pirate walking from boat to the X), 30/45/75 (boat waits at the sand edge three tiles from the ship, pirate at the X), 100 (done). Fetch frame 20: boat rowed around the channel to the beach, pirate at the crate.
