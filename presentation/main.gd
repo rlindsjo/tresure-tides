@@ -3,7 +3,8 @@ extends Node
 ## Playtest entry: debug start panel -> voyage -> end overlay -> start panel,
 ## or start panel -> harbour -> start panel. Rivals are AI captains (M3-T11);
 ## the real mode picker is M4. The save is loaded on start, and written after
-## every harbour change, on leaving the harbour and on app pause or quit.
+## every harbour change, on leaving the harbour and on app pause or quit. What
+## happened while the player was away shows when the harbour is next on screen.
 ## A voyage takes its bonuses (and the crew's fish) from the harbour and is
 ## credited to it when it ends; an abandoned voyage credits nothing.
 
@@ -26,9 +27,14 @@ func _ready() -> void:
 
 
 func _notification(what: int) -> void:
+	if harbour == null:
+		return
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
-		if harbour != null:
-			harbour.save()
+		harbour.pause(HarbourScreen.system_now())
+	elif what == NOTIFICATION_APPLICATION_RESUMED:
+		harbour.resume(HarbourScreen.system_now())
+		if harbour_screen != null:
+			harbour_screen.show_away(harbour.take_away())
 
 
 ## Drops any voyage, overlay or harbour screen and shows the start panel.
@@ -47,6 +53,7 @@ func show_harbour() -> void:
 	harbour_screen.name = "HarbourScreen"
 	add_child(harbour_screen)
 	harbour_screen.setup(harbour.state)
+	harbour_screen.show_away(harbour.take_away())
 	harbour_screen.changed.connect(harbour.save)
 	harbour_screen.back_requested.connect(_on_harbour_back)
 
