@@ -25,7 +25,7 @@ func _hash(v: Voyage) -> String:
 
 # --- planning ---
 
-func test_plan_over_2000_seeds_has_about_four_fifths_events_in_range() -> void:
+func test_plan_over_2000_seeds_has_about_eight_ninths_events_in_range() -> void:
 	var map: SeaMap = _map()
 	var duration: int = 1200
 	var lo: int = floori(SimConstants.EVENT_MIN_FRACTION * duration)
@@ -47,10 +47,10 @@ func test_plan_over_2000_seeds_has_about_four_fifths_events_in_range() -> void:
 			for dock: Vector2i in map.home_docks:
 				assert_gte(centre.distance_to(Vector2(dock) + Vector2(0.5, 0.5)),
 					SimConstants.EVENT_DOCK_CLEAR_TILES)
-	assert_between(float(none) / 2000.0, 0.15, 0.25)
-	assert_eq(kinds.size(), 2, "both implemented kinds are planned")
-	assert_gt(int(kinds[VoyageEvent.KIND_FOG_BANK]), 600)
-	assert_gt(int(kinds[VoyageEvent.KIND_TREASURE_REVEAL]), 600)
+	assert_between(float(none) / 2000.0, 0.08, 0.15)  # about 1/9
+	assert_eq(kinds.size(), 4, "all four kinds are planned")
+	for kind: String in EventPlanner.KINDS:
+		assert_between(int(kinds[kind]), 350, 520)  # about 2/9 of 2000 = 444 each
 
 
 func test_same_seed_plans_the_same_event() -> void:
