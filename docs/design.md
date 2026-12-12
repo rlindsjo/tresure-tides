@@ -263,7 +263,7 @@ A milestone is done only when its checks pass headless from one command; human p
 
 - No personality wins more than 40% of 4-captain voyages at equal difficulty, in any mode.
 - Raiding personalities win most 5-minute voyages and trading personalities most 15-minute voyages; at 10 minutes neither style wins more than 60%.
-- Captains bank 3 to 6 times per 5 minutes of play, so the push-or-bank choice comes up often.
+- Captains bank 3 to 8 times per 5 minutes of play, so the push-or-bank choice comes up often.
 - On average, last place banks at least 40% of what first place banks, so it stays fun for everyone.
 
 **Needs a human:** how sailing feels, whether it reads well on a phone screen, whether it is fun, and frame rate on a real mid-range phone.
