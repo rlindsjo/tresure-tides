@@ -326,6 +326,21 @@ func test_no_buy_option_when_the_urge_is_below_the_threshold() -> void:
 	assert_not_null(_buy_of(d))
 
 
+func test_urge_exactly_at_the_threshold_does_not_buy() -> void:
+	# M3-T18 probe: changing `<=` to `<` on the threshold survived. The weight is
+	# derived so that the urge equals the threshold exactly (asserted below).
+	var d: Dictionary = _saver()
+	var obs: Observation = d["obs"]
+	var left: float = float(obs.duration_ticks - obs.tick) / float(obs.duration_ticks)
+	var base: float = FleetPlanner.buy_urge(1, left, {"expansion": 1.0})
+	var w: float = FleetPlanner.BUY_URGE_THRESHOLD / base
+	assert_eq(FleetPlanner.buy_urge(1, left, {"expansion": w}), FleetPlanner.BUY_URGE_THRESHOLD,
+		"test setup: the urge equals the threshold exactly")
+	(d["ai"] as AICaptain).weights = {"expansion": w}
+	assert_null(_buy_of(d))
+	assert_false(FleetPlanner.wants_ship(obs, {"expansion": w}))
+
+
 func test_only_one_ship_heads_out_to_buy() -> void:
 	var d: Dictionary = _saver(10, 2)
 	var obs: Observation = d["obs"]
