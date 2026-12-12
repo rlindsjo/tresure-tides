@@ -33,6 +33,12 @@ const NAMES: Dictionary = {
 }
 
 
+## Places the design space in a viewport: uniform scale, as large as fits, centred.
+static func fit(viewport_size: Vector2) -> Transform2D:
+	var factor: float = minf(viewport_size.x / SIZE.x, viewport_size.y / SIZE.y)
+	return Transform2D(0.0, Vector2(factor, factor), 0.0, (viewport_size - SIZE * factor) * 0.5)
+
+
 static func plot_center(plot: int) -> Vector2:
 	return PLOT_CENTERS[plot]
 

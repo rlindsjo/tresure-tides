@@ -1,12 +1,40 @@
 extends GutTest
-## The playtest flow: start panel -> voyage -> new voyage -> voyage, no leaks.
+## The playtest flow: start panel -> voyage -> new voyage -> voyage, no leaks,
+## and start panel -> harbour -> start panel with the save file.
 
 var _main: Main
+var _dir: String = ""
 
 
 func before_each() -> void:
-	_main = Main.new()
-	add_child_autofree(_main)
+	_dir = "user://test_main_%d" % Time.get_ticks_usec()
+	_main = _new_main()
+
+
+func after_each() -> void:
+	var d := DirAccess.open(_dir)
+	if d == null:
+		return
+	for f in d.get_files():
+		d.remove(f)
+	DirAccess.remove_absolute(_dir)
+
+
+## A Main that saves into the test folder, never into the real user:// save.
+func _new_main() -> Main:
+	var main := Main.new()
+	main.save_dir = _dir
+	add_child_autofree(main)
+	return main
+
+
+## The first enabled "Build" button of the open harbour panel.
+func _build_button() -> Button:
+	for node: Node in _main.harbour_screen.find_children("*", "Button", true, false):
+		var button: Button = node
+		if button.text.begins_with("Build") and not button.disabled:
+			return button
+	return null
 
 
 func _children_after_frame() -> int:
@@ -72,6 +100,84 @@ func test_panel_choices_and_touch_targets() -> void:
 	assert_eq(panel.selected_minutes(), 5)
 	panel.minute_buttons[2].button_pressed = true
 	assert_eq(panel.selected_minutes(), 15)
-	for b: Button in [panel.start_button, panel.random_button] + panel.captain_buttons + panel.minute_buttons:
+	for b: Button in [panel.start_button, panel.random_button, panel.harbour_button] \
+			+ panel.captain_buttons + panel.minute_buttons:
 		assert_gte(b.custom_minimum_size.y, 48.0)
 		assert_gte(b.custom_minimum_size.x, 48.0)
+
+
+func test_harbour_button_opens_the_harbour() -> void:
+	_main.start_panel.harbour_button.pressed.emit()
+	await get_tree().process_frame
+	assert_not_null(_main.harbour_screen)
+	assert_null(_main.start_panel)
+	assert_eq(_main.get_child_count(), 1)
+	assert_gte(_main.harbour_screen.back_button.custom_minimum_size.y, 48.0)
+
+
+func test_back_returns_to_the_start_panel_without_extra_nodes() -> void:
+	var before: int = Performance.get_monitor(Performance.OBJECT_NODE_COUNT) as int
+	for i: int in 2:
+		_main.start_panel.harbour_button.pressed.emit()
+		await get_tree().process_frame
+		_main.harbour_screen.back_button.pressed.emit()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		assert_null(_main.harbour_screen)
+		assert_not_null(_main.start_panel)
+		assert_eq(_main.get_child_count(), 1)
+	assert_eq(Performance.get_monitor(Performance.OBJECT_NODE_COUNT) as int, before)
+
+
+func test_a_build_in_the_panel_is_saved_and_loaded_by_a_new_main() -> void:
+	_main.show_harbour()
+	_main.harbour_screen.select_plot(1)
+	var button: Button = _build_button()
+	assert_not_null(button)
+	button.pressed.emit()
+	assert_eq(_main.harbour.state.buildings.size(), 2)
+	var stored: SaveResult = SaveStore.new(_dir).load()
+	assert_eq((stored.data["harbour"]["buildings"] as Dictionary).size(), 2, "written at once")
+	var again: Main = _new_main()
+	assert_eq(again.harbour.state.to_dict(), _main.harbour.state.to_dict())
+
+
+func test_pause_and_quit_write_the_save() -> void:
+	for what: int in [Node.NOTIFICATION_APPLICATION_PAUSED, Node.NOTIFICATION_WM_CLOSE_REQUEST]:
+		_main.harbour.state.gold += 1
+		_main.notification(what)
+		var stored: SaveResult = SaveStore.new(_dir).load()
+		assert_eq(stored.data["harbour"]["gold"], _main.harbour.state.gold)
+
+
+func test_a_build_finished_while_away_shows_when_the_harbour_opens() -> void:
+	var lumber := HarbourBuilding.new()
+	lumber.id = BuildingData.LUMBER_CAMP
+	lumber.plot = 1
+	lumber.upgrade_to = 1
+	lumber.ready_at = 100
+	_main.harbour.state.buildings[lumber.id] = lumber
+	_main.show_harbour()
+	assert_eq(lumber.level, 1)
+
+
+func test_collecting_in_the_panel_writes_the_save_at_once() -> void:
+	var lumber := HarbourBuilding.new()
+	lumber.id = BuildingData.LUMBER_CAMP
+	lumber.plot = 1
+	lumber.level = 1
+	lumber.since = 1000
+	_main.harbour.state.buildings[lumber.id] = lumber
+	_main.harbour.state.last_seen = 1000
+	var wood_before: int = _main.harbour.state.wood
+	_main.show_harbour()
+	_main.harbour_screen.select_plot(1)
+	var button: Button = null
+	for node: Node in _main.harbour_screen.find_children("*", "Button", true, false):
+		if (node as Button).text.begins_with("Collect ") and not (node as Button).disabled:
+			button = node
+	assert_not_null(button)
+	button.pressed.emit()
+	assert_gt(_main.harbour.state.wood, wood_before)
+	var stored: SaveResult = SaveStore.new(_dir).load()
+	assert_eq(stored.data["harbour"]["wood"], _main.harbour.state.wood, "written at once")

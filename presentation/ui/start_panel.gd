@@ -3,6 +3,7 @@ extends CanvasLayer
 ## Debug start panel (the real mode picker is M4): captains, length, seed.
 
 signal start_requested(captain_count: int, minutes: int, seed_value: int)
+signal harbour_requested
 
 const CAPTAIN_CHOICES: Array[int] = [3, 4]
 const MINUTE_CHOICES: Array[int] = [5, 10, 15]
@@ -13,6 +14,7 @@ const BUTTON_SIZE: Vector2 = Vector2(96.0, 56.0)
 var seed_edit: LineEdit
 var random_button: Button
 var start_button: Button
+var harbour_button: Button
 var message_label: Label
 var captain_buttons: Array[Button] = []
 var minute_buttons: Array[Button] = []
@@ -45,6 +47,10 @@ func _init() -> void:
 	style_green(start_button)
 	start_button.pressed.connect(_on_start_pressed)
 	box.add_child(start_button)
+	harbour_button = _button("Harbour", Vector2(240.0, 56.0))
+	_style_button(harbour_button, Color(0.2, 0.45, 0.75), Color.WHITE, Color(0.75, 0.88, 1.0))
+	harbour_button.pressed.connect(harbour_requested.emit)
+	box.add_child(harbour_button)
 	_randomise_seed()
 
 
