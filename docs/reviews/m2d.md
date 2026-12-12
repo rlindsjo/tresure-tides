@@ -29,3 +29,20 @@ through itself (distance field).
 ## M2d-T2 loop round
 The work was already on main via the M2d-T2b retry above. This round only ran
 `tools/test.sh` (1915 passing, ALL CHECKS PASSED) and closed the row. No new code.
+
+## M2d-T3 simulation (full-opus, Opus reviewer)
+Sim state carries `boat_tiles` (Crate also `beach`, `walk_tiles`); `SalvageSystem` totals use `salvage_ticks`, `fetch_ticks`, `dig_ticks(walk, boat)`; AI `Observation` and `OptionScorer` include rowing time. 1927 tests pass. The Sonnet implementer could not run the shell, so the orchestrator fixed the tests; sim fixtures (`SimHelpers.wreck_site/treasure_site/beach_crate_site`) use `boat_tiles = 0` so older timing tests stay valid, and `test_rowing_time.gd` covers rowing explicitly.
+Review: no must-fix. Findings and outcome:
+1. should-fix: no test that a dropped crate avoids closed cells. Fixed (`test_dropped_crate_lands_only_on_open_cells`).
+2. should-fix: no test that `Observation` exposes `boat_tiles`/`walk_tiles`. Fixed (`test_observation_exposes_boat_and_walk_tiles`). AI reads keys with `.get(..., 0)` so older hand-built observation dicts keep working.
+3. should-fix: helper wood crates with `boat_tiles = 0` cannot round-trip. Documented in `sim_helpers.gd`.
+4. should-fix: per-consumer tests exist under other names (merchants `test_merchants.gd`, purchase `test_ship_purchase.gd`, order snapping `test_order_picker.gd`, unreachable order `test_voyage.gd`, NavGrid `test_nav_grid.gd`); no renames.
+5-6. nits (hash test varies only wreck; fish crate fields not enforced): skipped.
+7. nit: unused `SALVAGE_WORK_S`/`FETCH_WORK_S` removed. 8. nit: scratch logs not committed.
+
+Replays re-recorded, reason "M2d rowing time: salvage, fetch and dig add rowing both ways" (per captain value/place, before to after):
+- `m1_basic_loop`: only captain 2 moves, 15 to 14 (place 4 both); cause: a salvage/fetch takes longer. Hash changes through the new state fields.
+- `m1_generated_map`: values and places unchanged, hash only (new fields and timing).
+- `m2b_fleet`: values and places unchanged, hash only.
+- `m3_ai_voyage`: c2 85 to 65, c3 54 to 55, c4 158 to 149, c1 23 (places unchanged); cause: AI work-time estimates and real trips are longer.
+`tools/simulate.sh --voyages 40 --modes 5` (post-M2d, small sample): banks/5min about 5-10 per personality against 17-20 in `m3-balance-baseline.md` (200 voyages; includes the shore buffer and new maps as well as rowing); win rates noisy. No retune in M2d; M3-T13 balance should be redone.

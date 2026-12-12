@@ -38,7 +38,7 @@ static func run(state: VoyageState, events: Array[GameEvent]) -> void:
 		var captain: Captain = state.get_captain(ship.captain_id)
 		var wreck: Wreck = _find_wreck(state, ship)
 		if wreck != null:
-			var work_ticks: int = VoyageBonuses.scale(WORK_TICKS,
+			var work_ticks: int = VoyageBonuses.scale(SimConstants.salvage_ticks(wreck.boat_tiles),
 				VoyageBonuses.value(state, ship.captain_id, VoyageBonuses.SALVAGE_PERCENT))
 			if ship.advance_action(Ship.ActionKind.SALVAGE, wreck.id, work_ticks,
 					wreck.tile) >= work_ticks:
@@ -46,14 +46,14 @@ static func run(state: VoyageState, events: Array[GameEvent]) -> void:
 			continue
 		var crate: Crate = _find_crate(state, ship)
 		if crate != null:
-			var fetch_ticks: int = SimConstants.BEACH_CRATE_FETCH_TICKS
+			var fetch_ticks: int = SimConstants.fetch_ticks(crate.walk_tiles, crate.boat_tiles)
 			if ship.advance_action(Ship.ActionKind.FETCH, crate.id, fetch_ticks,
 					crate.tile) >= fetch_ticks:
 				_finish_fetch(state, ship, crate, events)
 			continue
 		var spot: TreasureSpot = _find_spot(state, ship, captain)
 		if spot != null:
-			var dig_ticks: int = SimConstants.dig_ticks(spot.walk_tiles, 0)
+			var dig_ticks: int = SimConstants.dig_ticks(spot.walk_tiles, spot.boat_tiles)
 			if ship.advance_action(Ship.ActionKind.DIG, spot.id, dig_ticks,
 					spot.tile) >= dig_ticks:
 				_finish_dig(state, ship, spot, events)

@@ -76,7 +76,7 @@
 	],
 	"duration_seconds": 110.55,
 	"expected": {
-		"final_hash": "a555eddf639310192cf6565c845134baecd537ca87a2853455c4242e9bc1af3c",
+		"final_hash": "e767afac48f0a4898b2c705b8a5203dddbe2b191ee510202c6a4499b231b7265",
 		"results": [
 			{
 				"captain_id": 1,
@@ -106,7 +106,7 @@
 		"generator": "v1",
 		"seed": 85
 	},
-	"recorded_because": "M3-T13a merchant roles, passers, bigger cargo, drench bounty",
+	"recorded_because": "M2d rowing time: salvage, fetch and dig add rowing both ways",
 	"recorded_with": {
 		"godot": "4.7.2"
 	},
