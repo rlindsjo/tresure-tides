@@ -24,6 +24,15 @@ func test_plot_at_finds_each_plot_by_its_centre_and_misses_the_sea() -> void:
 	assert_eq(HarbourLayout.plot_at(Vector2(5.0, 5.0)), -1)
 
 
+func test_fit_scales_uniformly_and_centres_the_design_space() -> void:
+	var window: Transform2D = HarbourLayout.fit(Vector2(1280.0, 720.0))
+	assert_almost_eq(window.get_scale(), Vector2(1.2, 1.2), Vector2(0.001, 0.001))
+	assert_almost_eq(window.origin, Vector2(64.0, 0.0), Vector2(0.001, 0.001))
+	var tall: Transform2D = HarbourLayout.fit(Vector2(960.0, 800.0))
+	assert_almost_eq(tall.get_scale(), Vector2.ONE, Vector2(0.001, 0.001))
+	assert_almost_eq(tall.origin, Vector2(0.0, 100.0), Vector2(0.001, 0.001))
+
+
 func test_label_shows_the_level_and_the_target_while_building() -> void:
 	var b := HarbourBuilding.new()
 	b.id = BuildingData.TAVERN

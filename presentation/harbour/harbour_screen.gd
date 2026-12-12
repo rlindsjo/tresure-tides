@@ -2,15 +2,22 @@ class_name HarbourScreen
 extends Node2D
 ## Interactive harbour: the HarbourView plus a build/upgrade panel. A tap on a
 ## plot opens the panel (HarbourPanelState decides what it shows); buttons call
-## HarbourRules. This is the only harbour code that reads the system clock.
+## HarbourRules. `system_now` is the only harbour code that reads the system clock.
+## The view is scaled and centred to fill the window (HarbourLayout.fit).
+
+## A build or collect succeeded, so the state should be saved.
+signal changed
+signal back_requested
 
 const REFRESH_SECONDS: float = 0.5
+const BACK_SIZE: Vector2 = Vector2(120.0, 56.0)
 
 var state: HarbourState
 var view: HarbourView
 var selected_plot: int = -1
+var back_button: Button
 ## Overridable time source (whole Unix seconds); captures and tests set it.
-var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
+var clock: Callable = system_now
 
 var _layer: CanvasLayer
 var _panel: PanelContainer
@@ -19,13 +26,24 @@ var _since_refresh: float = 0.0
 var _message: String = ""
 
 
+## The real time in whole Unix seconds.
+static func system_now() -> int:
+	return int(Time.get_unix_time_from_system())
+
+
 func setup(harbour: HarbourState) -> void:
 	state = harbour
+	# Builds that finished while away show at once.
+	state.advance(clock.call())
+	_add_backdrop()
 	view = HarbourView.new()
 	add_child(view)
 	view.setup(state)
+	_fit_view()
+	get_viewport().size_changed.connect(_fit_view)
 	_layer = CanvasLayer.new()
 	add_child(_layer)
+	_add_back_button()
 	_panel = PanelContainer.new()
 	_panel.add_theme_stylebox_override("panel", PanelStyle.make())
 	_panel.position = Vector2(PanelStyle.SCREEN_MARGIN, 150.0)
@@ -34,6 +52,39 @@ func setup(harbour: HarbourState) -> void:
 	_layer.add_child(_panel)
 	_box = VBoxContainer.new()
 	_panel.add_child(_box)
+
+
+## Sea all around the view, behind it, for windows of another shape.
+func _add_backdrop() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = -1
+	add_child(layer)
+	var sea := ColorRect.new()
+	sea.color = HarbourView.SEA
+	sea.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sea.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(sea)
+
+
+func _add_back_button() -> void:
+	back_button = Button.new()
+	back_button.text = "Back"
+	back_button.custom_minimum_size = BACK_SIZE
+	back_button.add_theme_font_size_override("font_size", 24)
+	PanelStyle.style_button(back_button)
+	back_button.anchor_left = 1.0
+	back_button.anchor_right = 1.0
+	back_button.offset_left = -BACK_SIZE.x - PanelStyle.SCREEN_MARGIN
+	back_button.offset_right = -PanelStyle.SCREEN_MARGIN
+	back_button.offset_top = PanelStyle.SCREEN_MARGIN
+	back_button.offset_bottom = PanelStyle.SCREEN_MARGIN + BACK_SIZE.y
+	back_button.pressed.connect(back_requested.emit)
+	_layer.add_child(back_button)
+
+
+func _fit_view() -> void:
+	if is_inside_tree():
+		view.transform = HarbourLayout.fit(get_viewport_rect().size)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -140,12 +191,16 @@ func _build_option(option: Dictionary, first: bool) -> void:
 func _build(id: String) -> void:
 	var code: String = HarbourRules.build(state, BuildCommand.make(id, selected_plot, clock.call()))
 	_message = "" if code == HarbourRules.OK else HarbourPanelState.error_text(code)
+	if code == HarbourRules.OK:
+		changed.emit()
 	_rebuild()
 
 
 func _collect(id: String) -> void:
 	var code: String = HarbourRules.collect(state, CollectCommand.make(id, clock.call()))
 	_message = "" if code == HarbourRules.OK else HarbourPanelState.error_text(code)
+	if code == HarbourRules.OK:
+		changed.emit()
 	_rebuild()
 
 
