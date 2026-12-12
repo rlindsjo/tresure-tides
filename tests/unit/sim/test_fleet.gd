@@ -93,6 +93,14 @@ func test_fleet_rules_constants() -> void:
 	assert_eq(FleetRules.BUYABLE_CLASS, ShipClass.Kind.SLOOP)
 
 
+func test_ship_prices_per_class_and_unknown_kinds() -> void:
+	assert_eq(FleetRules.price(ShipClass.Kind.SLOOP), 10)
+	assert_eq(FleetRules.price(ShipClass.Kind.BRIGANTINE), 25)
+	assert_eq(FleetRules.price(ShipClass.Kind.GALLEON), 45)
+	assert_eq(FleetRules.price(-1), -1)
+	assert_eq(FleetRules.price(3), -1)
+
+
 # --- snapshots ---------------------------------------------------------------
 
 func _through_json(d: Dictionary) -> Dictionary:
@@ -398,11 +406,13 @@ func test_salvage_dig_and_claim_events_carry_ship_id() -> void:
 	wreck.tile = Vector2i(3, 1)
 	wreck.landing = wreck.tile
 	wreck.gold = 4
+	wreck.boat_tiles = 0
 	m.wrecks = [wreck] as Array[WreckSite]
 	var spot := TreasureSite.new()
 	spot.id = 2
 	spot.tile = Vector2i(9, 0)
 	spot.access = Vector2i(9, 1)
+	spot.boat_tiles = 0
 	m.treasure_spots = [spot] as Array[TreasureSite]
 	m.set_kind(Vector2i(9, 0), TileKind.Kind.GRASS)
 	var v: Voyage = Voyage.create(m, 1, 100.0, [SLOOP, SLOOP] as Array[int])

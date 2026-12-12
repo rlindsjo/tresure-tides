@@ -197,3 +197,24 @@ func test_get_island_finds_by_id_or_returns_null() -> void:
 	m.islands.append(a)
 	assert_eq(m.get_island(7), a)
 	assert_null(m.get_island(1))
+
+
+func test_home_piers_round_trip() -> void:
+	var m: SeaMap = _rich_map()
+	m.home_piers = [[Vector2i(1, 1), Vector2i(2, 1)] as Array[Vector2i], [] as Array[Vector2i]]
+	var parsed: Dictionary = JSON.parse_string(JSON.stringify(m.to_dict(), "", true, true))
+	var r: SeaMap = SeaMap.from_dict(parsed)
+	assert_eq(r.home_piers.size(), 2)
+	assert_eq(r.home_piers[0], [Vector2i(1, 1), Vector2i(2, 1)] as Array[Vector2i])
+	assert_true((r.home_piers[1] as Array).is_empty())
+	assert_eq(StateHash.of(r.to_dict()), StateHash.of(m.to_dict()))
+
+
+func test_malformed_home_piers_give_null() -> void:
+	var d: Dictionary = _rich_map().to_dict()
+	d["home_piers"] = [[[1]]]
+	assert_null(SeaMap.from_dict(d))
+	d["home_piers"] = "x"
+	assert_null(SeaMap.from_dict(d))
+	d["home_piers"] = ["x"]
+	assert_null(SeaMap.from_dict(d))

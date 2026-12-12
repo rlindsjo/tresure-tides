@@ -20,7 +20,20 @@ const GUARD_STANDOFF_TILES: float = 3.0
 const GUARD_HOME_STANDOFF_TILES: float = SimConstants.HOME_ZONE_TILES + 1.0
 ## Guard value floor when safety is full and a rival is merely near.
 const GUARD_MIN_VALUE: float = 1.0
+## The guard spot snaps to the nearest open cell within this many tiles (shore buffer).
+const GUARD_SNAP_RANGE: int = 3
 const GRAB_VALUE: float = 1.0
+## A merchant within this many tiles (straight line) of the ship is "near":
+## a raid that pays (value after the port-safety cost above 0) is worth
+## RAID_NEAR_FACTOR times as much, so a close merchant outscores loot. It never
+## makes a raid that does not pay worth doing. Start values, decisions.md (M3-T19).
+const RAID_NEAR_TILES: float = 10.0
+const RAID_NEAR_FACTOR: float = 2.0
+## A target (merchant or rival ship) is sent again when the aim lead moved more than this
+## (tiles) since the last TargetCommand. Start value, decisions.md (M3-T19).
+const LEAD_RESEND_TILES: float = 0.25
+## Aim offsets stay just inside the sim's limit (TargetCommand validation).
+const MAX_AIM_TILES: float = SimConstants.MAX_AIM_OFFSET_TILES - 0.01
 
 
 static func candidates(view: Dictionary, obs: Observation, weights: Dictionary, path: AiPath,
@@ -66,18 +79,54 @@ static func raid_safety_cost(obs: Observation, weights: Dictionary, merchant_pos
 	return cost
 
 
-## True when the ship should send its target command now: the target is in
-## cannon range plus margin, outside every home zone, and not already set.
-static func should_target(view: Dictionary, option: AiOption, obs: Observation) -> bool:
+## True when the option has a target the ship may aim at now: the ship is not
+## drenched, the target is outside every home zone and within TARGET_RANGE_TILES.
+static func in_target_range(view: Dictionary, option: AiOption, obs: Observation) -> bool:
 	if option.aim_kind == "" or view["drenched"] or in_home_zone(obs, option.aim_position):
 		return false
-	if (view["position"] as Vector2).distance_to(option.aim_position) > TARGET_RANGE_TILES:
-		return false
-	return view["target_kind"] != option.aim_kind or view["target_id"] != option.aim_id
+	return (view["position"] as Vector2).distance_to(option.aim_position) <= TARGET_RANGE_TILES
 
 
+## True if the ship's current target is the option's target.
+static func aims_at(view: Dictionary, option: AiOption) -> bool:
+	return view["target_kind"] == option.aim_kind and view["target_id"] == option.aim_id
+
+
+## The drench bounty (gold, banked at once for the third hit) as a raid value:
+## the full bounty scaled by how close the merchant is to drenching, so a merchant
+## already hit twice is worth more than a fresh one. Traders and passers alike.
+static func bounty_value(m: Dictionary) -> float:
+	var bounty: float = float(int(m.get("starting_cargo", 0)) * SimConstants.MERCHANT_BOUNTY_PERCENT / 100)
+	var progress: float = float(int(m.get("hits", 0)) + 1) / float(SimConstants.MERCHANT_MAX_HITS)
+	return bounty * minf(progress, 1.0)
+
+
+## Raid value from its value after the port-safety cost (M3-T19): 0 when that
+## does not pay, times RAID_NEAR_FACTOR when the merchant is within
+## RAID_NEAR_TILES of the ship.
+static func raid_value(net: float, distance_tiles: float) -> float:
+	if net <= 0.0:
+		return 0.0
+	return net * RAID_NEAR_FACTOR if distance_tiles <= RAID_NEAR_TILES else net
+
+
+## Aim lead for a target moving at `velocity` (tiles per second) seen from
+## `shooter`: where it will be when a ball fired now lands (M3-T19). Balls aim
+## at the target's position at fire time, so a moving merchant is otherwise
+## missed beyond a few tiles. Clamped to MAX_AIM_TILES.
+static func lead_offset(shooter: Vector2, target: Vector2, velocity: Vector2) -> Vector2:
+	var flight_s: float = shooter.distance_to(target) / SimConstants.BALL_SPEED_TILES_PER_S
+	return (velocity * flight_s).limit_length(MAX_AIM_TILES)
+
+
+## Raids need a free cargo slot (a full ship could not grab what it knocks
+## off), unless the personality raids to hurt rival ports
+## ("raid_rival_port_bonus" above 1).
 static func _raids(view: Dictionary, obs: Observation, weights: Dictionary, path: AiPath,
 		taken: Dictionary, out: Array[AiOption]) -> void:
+	var spoiler: bool = float(Personality.rule(weights, "raid_rival_port_bonus", 1.0)) > 1.0
+	if not spoiler and view["slots"] - (view["cargo"] as Array).size() <= 0:
+		return
 	for m: Dictionary in obs.merchants:
 		var position: Vector2 = m["position"]
 		if m["untouchable"] or m["cargo_count"] <= 0 or in_home_zone(obs, position) \
@@ -86,10 +135,12 @@ static func _raids(view: Dictionary, obs: Observation, weights: Dictionary, path
 		var min_distance: float = float(Personality.rule(weights, "raid_min_port_distance", 0.0))
 		if min_distance > 0.0 and _near_own_port(obs, position, min_distance):
 			continue
-		var gross: float = float(m["cargo_count"]) * Personality.weight(weights, "raid_merchant")
+		var gross: float = (float(m["cargo_count"]) + bounty_value(m)) \
+				* Personality.weight(weights, "raid_merchant")
 		if _near_rival_port(obs, position, Personality.RIVAL_PORT_TILES):
 			gross *= float(Personality.rule(weights, "raid_rival_port_bonus", 1.0))
-		var value: float = gross - raid_safety_cost(obs, weights, position)
+		var value: float = raid_value(gross - raid_safety_cost(obs, weights, position),
+				(view["position"] as Vector2).distance_to(position))
 		if value <= 0.0:
 			continue
 		_add(out, obs, AiOption.Kind.RAID_MERCHANT, view, path, position, m["id"], value,
@@ -157,7 +208,10 @@ static func _guards(view: Dictionary, obs: Observation, weights: Dictionary, pat
 		var standoff: float = GUARD_HOME_STANDOFF_TILES if port["is_home"] else GUARD_STANDOFF_TILES
 		var toward: Vector2 = (rival["position"] as Vector2) - centre
 		var direction: Vector2 = toward.normalized() if toward.length() > 0.001 else Vector2.RIGHT
-		var cell := Vector2i((centre + direction * standoff).floor())
+		var cell: Vector2i = path.nearest_open(Vector2i((centre + direction * standoff).floor()),
+				GUARD_SNAP_RANGE)
+		if cell == Passability.NO_CELL:
+			continue  # no open water within reach of the guard spot
 		var steps: int = path.length(view["cell"], cell)
 		var value: float = Personality.weight(weights, "guard_port") \
 				* maxf(float(100 - port["safety"]) / 10.0, GUARD_MIN_VALUE)

@@ -48,6 +48,10 @@ var event: VoyageEvent = null
 ## recipients (see CatchUp).
 var leaders: Array[int] = []
 var trailing: Array[int] = []
+## The player's harbour bonuses (VoyageBonuses; captain slot 0 only). Empty or all
+## default means none. Serialised only when not default, so voyages without
+## bonuses hash exactly as before M5.
+var bonuses: Dictionary = {}
 ## Submitted commands not yet applied, in submission order.
 var pending: Array[Command] = []
 var ended: bool = false
@@ -148,7 +152,7 @@ func to_dict() -> Dictionary:
 	var bottle_out: Array = []
 	for b: Bottle in bottles:
 		bottle_out.append(b.to_dict())
-	return {
+	var out: Dictionary = {
 		"event": event.to_dict() if event != null else null,
 		"bottles": bottle_out, "next_bottle_id": next_bottle_id,
 		"next_bottle_tick": next_bottle_tick, "bottle_rng": bottle_rng.to_dict(),
@@ -163,6 +167,9 @@ func to_dict() -> Dictionary:
 		"rng": rng.to_dict(), "ids": ids.to_dict(), "captains": caps, "ships": shp,
 		"pending": pend, "ended": ended,
 	}
+	if not VoyageBonuses.is_default(bonuses):
+		out["bonuses"] = bonuses.duplicate(true)
+	return out
 
 
 ## Returns null on any malformed part.
@@ -209,6 +216,14 @@ static func from_dict(d: Dictionary) -> VoyageState:
 		return null
 	if not _load_event(s, d):
 		return null
+	if d.has("bonuses"):
+		# Optional (absent means none); when present it must be a full valid set.
+		var b: Variant = null
+		if d["bonuses"] is Dictionary and not (d["bonuses"] as Dictionary).is_empty():
+			b = VoyageBonuses.normalised(d["bonuses"])
+		if b == null:
+			return null
+		s.bonuses = b
 	for cmd_d: Variant in d["pending"]:
 		var cmd: Command = Command.from_dict(cmd_d) if cmd_d is Dictionary else null
 		if cmd == null:

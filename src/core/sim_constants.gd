@@ -12,6 +12,8 @@ const MODE_LONG_HAUL_SECONDS: float = 900.0
 const BEACH_CRATE_FETCH_TICKS: int = 40  # 2.0 s
 const DIG_BASE_TICKS: int = 60  # 3.0 s
 const WALK_TICKS_PER_TILE: int = 10  # 0.5 s per land tile, charged each way
+const ROW_TICKS_PER_TILE: int = 8  # 0.4 s per boat tile, charged each way (M2d)
+const SALVAGE_WORK_TICKS: int = 60  # 3.0 s working a wreck
 
 ## Paint (spec M3 T2). Coverage is in points, 0..PAINT_MAX, in multiples of 5.
 const PAINT_PER_HIT: int = 25
@@ -40,12 +42,14 @@ const MAX_AIM_OFFSET_TILES: float = 2.0
 const MERCHANT_FIRST_SPAWN_TICKS: int = 200
 const MERCHANT_SPAWN_TICKS: int = 400  # about 20 s
 const MERCHANT_SPAWN_JITTER_TICKS: int = 100
-const MERCHANT_MAX_ALIVE: int = 4
+const MERCHANT_MAX_ALIVE: int = 6
 const MERCHANT_SPEED_TILES_PER_S: float = 2.5
 const MERCHANT_FLEE_SPEED_TILES_PER_S: float = 3.0
 const MERCHANT_TRADE_TICKS: int = 40  # 2 s docked
-const MERCHANT_CARGO_MIN: int = 4
-const MERCHANT_CARGO_MAX: int = 8
+const MERCHANT_CARGO_MIN: int = 8
+const MERCHANT_CARGO_MAX: int = 16
+const MERCHANT_PASSER_PERCENT: int = 40  # chance a new merchant only passes through
+const MERCHANT_BOUNTY_PERCENT: int = 50  # of starting cargo, paid to the drencher
 const MERCHANT_MAX_HITS: int = 3
 const MERCHANT_HIT_CARGO_DROP: int = 2
 const PORT_SAFETY_START: int = 70
@@ -95,10 +99,25 @@ const CATCHUP_MIN_TILES: float = 3.0
 const CATCHUP_MAX_TILES: float = 8.0
 
 
-## Dig time in ticks for a treasure `walk_tiles` land tiles from its beach
-## (round trip: the crew walks there and back).
-static func dig_ticks(walk_tiles: int) -> int:
-	return DIG_BASE_TICKS + 2 * walk_tiles * WALK_TICKS_PER_TILE
+## Rowing time in ticks for a boat distance of `boat_tiles` (there and back).
+static func row_ticks(boat_tiles: int) -> int:
+	return 2 * boat_tiles * ROW_TICKS_PER_TILE
+
+
+## Salvage time of a wreck on the beach tile: work plus rowing both ways.
+static func salvage_ticks(boat_tiles: int) -> int:
+	return SALVAGE_WORK_TICKS + row_ticks(boat_tiles)
+
+
+## Wood fetch time: loading, the walk to the crate and back, rowing both ways.
+static func fetch_ticks(walk_tiles: int, boat_tiles: int) -> int:
+	return BEACH_CRATE_FETCH_TICKS + 2 * walk_tiles * WALK_TICKS_PER_TILE + row_ticks(boat_tiles)
+
+
+## Dig time: digging, the walk to the X and back (`walk_tiles` from the
+## beach), rowing both ways.
+static func dig_ticks(walk_tiles: int, boat_tiles: int) -> int:
+	return DIG_BASE_TICKS + 2 * walk_tiles * WALK_TICKS_PER_TILE + row_ticks(boat_tiles)
 
 
 ## Converts a duration in seconds to whole ticks (rounded to nearest).

@@ -4,6 +4,7 @@
 # income and last place as a share of first place. See tools/simulation.gd.
 # Usage: tools/simulate.sh [--voyages N] [--seed S] [--difficulty easy|normal|hard]
 #        [--modes 5,10,15] [--captains N] [--personalities a,b,c,d]
+#        tools/simulate.sh --economy   (harbour economy, 20 sessions, 5 to 8 h to full upgrade)
 # Env: GODOT=/path/to/godot overrides the Godot binary.
 set -euo pipefail
 cd "$(dirname "$0")/.."

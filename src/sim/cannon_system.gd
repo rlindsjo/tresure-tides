@@ -126,7 +126,8 @@ static func _volley(state: VoyageState, ship: Ship, target_position: Vector2,
 				"target_kind": ball.target_kind, "target_id": ball.target_id,
 				"from": [ball.from.x, ball.from.y], "to": [ball.to.x, ball.to.y],
 				"arrive_tick": ball.arrive_tick}))
-	ship.reload_ticks = ShipClass.reload_ticks(ship.ship_class)
+	ship.reload_ticks = VoyageBonuses.scale(ShipClass.reload_ticks(ship.ship_class),
+		VoyageBonuses.value(state, ship.captain_id, VoyageBonuses.RELOAD_PERCENT))
 
 
 static func _resolve(state: VoyageState, nav: NavGrid, events: Array[GameEvent]) -> void:

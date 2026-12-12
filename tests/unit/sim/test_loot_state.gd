@@ -140,7 +140,7 @@ func test_from_dict_rejects_malformed_loot() -> void:
 
 func test_each_loot_class_round_trips_and_rejects_bad_fields() -> void:
 	var c: Crate = Crate.from_dict({"id": 3, "tile": [1, 2], "landing": [1, 2], "kind": "fish",
-		"respawn_at": 40.0})
+		"respawn_at": 40.0, "beach": [1, 2], "walk_tiles": 0, "boat_tiles": 0})
 	assert_eq(c.respawn_at, 40)
 	assert_eq(c.kind, "fish")
 	assert_false(c.is_beach())
@@ -149,7 +149,7 @@ func test_each_loot_class_round_trips_and_rejects_bad_fields() -> void:
 	assert_null(Crate.from_dict({"id": 3, "tile": [1, 2], "kind": "fish", "respawn_at": 1}),
 		"landing is required")
 	var wood: Crate = Crate.from_dict({"id": 4, "tile": [1, 1], "landing": [1, 2], "kind": "wood",
-		"respawn_at": -1})
+		"respawn_at": -1, "beach": [1, 1], "walk_tiles": 0, "boat_tiles": 1})
 	assert_true(wood.is_beach())
 	var w: Wreck = Wreck.from_site(SimHelpers.wreck_site(4, Vector2i(1, 1), ["wood"] as Array[String], 2, true))
 	assert_eq(Wreck.from_dict(w.to_dict()).to_dict(), w.to_dict())

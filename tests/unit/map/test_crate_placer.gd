@@ -24,20 +24,41 @@ func _setup() -> Array:
 	return [m, reach, _scan(m)]
 
 
+## Every beach with the stop cells that are open (no reachability filter).
 func _scan(m: SeaMap) -> BeachScan:
 	var open: Dictionary = {}
-	for y: int in m.height:
-		for x: int in m.width:
-			if m.is_sailable(Vector2i(x, y)):
+	for y: int in range(1, m.height - 1):
+		for x: int in range(1, m.width - 1):
+			if Passability.is_open(m, Vector2i(x, y)):
 				open[Vector2i(x, y)] = true
 	return BeachScan.scan(m, open)
+
+
+## A 48x30 sea with one 9x9 island (sand shore, grass inside) at (20,10) and a
+## sand "home island" at (3,20) that is not in map.islands.
+func _big_island() -> Array:
+	var m: SeaMap = SeaMap.create(48, 30)
+	m.captain_count = 3
+	m.home_docks = [Vector2i(5, 5), Vector2i(42, 5), Vector2i(42, 24)]
+	var isl := IslandSite.new()
+	for dy: int in 9:
+		for dx: int in 9:
+			var c := Vector2i(20 + dx, 10 + dy)
+			var edge: bool = dx == 0 or dy == 0 or dx == 8 or dy == 8
+			m.set_kind(c, TileKind.Kind.SAND if edge else TileKind.Kind.GRASS)
+			isl.tiles.append(c)
+	m.islands.append(isl)
+	for dx: int in 4:
+		m.set_kind(Vector2i(3 + dx, 20), TileKind.Kind.SAND)
+	var reach: DistanceField = DistanceField.from(m, m.home_docks[0])
+	return [m, reach, _scan(m)]
 
 
 func _place(t: Array, s: int, loot: Array[Vector2i] = [], used: Array[Vector2i] = NO_TILES) -> void:
 	CratePlacer.place(t[0], SeededRandom.new(s), loot, used, t[2], t[1])
 
 
-func test_places_beach_crates_on_sand_with_an_orthogonal_sea_landing() -> void:
+func test_places_beach_crates_on_land_with_an_open_stop_cell_and_a_boat_path() -> void:
 	for s: int in 10:
 		var t: Array = _setup()
 		var m: SeaMap = t[0]
@@ -47,8 +68,38 @@ func test_places_beach_crates_on_sand_with_an_orthogonal_sea_landing() -> void:
 			var b: BeachCrateSite = m.beach_crates[i]
 			assert_eq(b.id, i)
 			assert_eq(m.get_kind(b.tile), TileKind.Kind.SAND)
-			assert_true(m.is_sailable(b.landing))
-			assert_eq(absi(b.tile.x - b.landing.x) + absi(b.tile.y - b.landing.y), 1)
+			assert_eq(m.get_kind(b.beach), TileKind.Kind.SAND)
+			assert_true(Passability.is_open(m, b.landing))
+			assert_between(b.boat_tiles, 1, MapRules.MAX_BOAT_TILES)
+			assert_eq(b.boat_tiles, BoatPath.tiles(m, b.landing, b.beach))
+			assert_eq(b.walk_tiles, LandPath.walk_tiles(m, b.beach, b.tile))
+
+
+func test_wood_crate_may_lie_up_to_crate_max_walk_inland() -> void:
+	var max_walk: int = 0
+	var on_grass: int = 0
+	for s: int in 20:
+		var t: Array = _big_island()
+		var m: SeaMap = t[0]
+		_place(t, s)
+		for b: BeachCrateSite in m.beach_crates:
+			assert_lte(b.walk_tiles, MapRules.CRATE_MAX_WALK, "seed %d" % s)
+			max_walk = maxi(max_walk, b.walk_tiles)
+			if m.get_kind(b.tile) == TileKind.Kind.GRASS:
+				on_grass += 1
+				assert_gt(b.walk_tiles, 0, "grass is inland")
+	assert_eq(max_walk, MapRules.CRATE_MAX_WALK, "crates do reach the full walk")
+	assert_gt(on_grass, 0)
+
+
+func test_wood_never_on_a_home_island() -> void:
+	for s: int in 20:
+		var t: Array = _big_island()
+		var m: SeaMap = t[0]
+		_place(t, s)
+		for b: BeachCrateSite in m.beach_crates:
+			assert_false(b.tile.y == 20 and b.tile.x >= 3 and b.tile.x < 7, "seed %d crate %s on the home island" % [s, b.tile])
+			assert_false(b.beach.y == 20 and b.beach.x >= 3 and b.beach.x < 7)
 
 
 func test_places_fish_points_on_distinct_reachable_sea_tiles() -> void:

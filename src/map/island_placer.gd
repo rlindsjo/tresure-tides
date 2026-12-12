@@ -2,8 +2,8 @@ class_name IslandPlacer
 extends RefCounted
 ## Scatters the 10 to 16 islands over the map. `blocked` marks cells where land
 ## may not go (edge margin, home waters, home islands plus one tile of sea
-## around them); every placed island blocks itself and its 1-tile surround, so
-## islands are always at least one sea tile apart.
+## around them); every placed island blocks itself and its ISLAND_GAP-tile surround, so
+## islands are always at least ISLAND_GAP sea tiles apart (the shore buffer keeps a lane open).
 
 const PLACE_TRIES: int = 60
 const MIN_ISLAND_TILES: int = 3
@@ -30,8 +30,27 @@ static func place(map: SeaMap, rng: SeededRandom, blocked: PackedByteArray) -> b
 			isl.tiles = cells
 			map.islands.append(isl)
 			IslandShaper.paint(map, rng, cells)
-			block_around(blocked, w, h, cells, 1)
+			block_around(blocked, w, h, cells, MapRules.ISLAND_GAP)
 			break
+	return map.islands.size() >= MapRules.ISLANDS_MIN
+
+
+## Removes every island with no beach tile that has a legal stop cell
+## (BeachScan.legal_stops under `reach`, a field from home dock 0): repaints it
+## as sea and renumbers the ids from 0. Returns false if fewer than
+## MapRules.ISLANDS_MIN islands remain. Removing land only adds open water, so
+## the islands that stay keep their stop cells.
+static func remove_without_stop(map: SeaMap, reach: DistanceField) -> bool:
+	var scan: BeachScan = BeachScan.scan(map, BeachScan.legal_stops(map, reach))
+	var keep: Array[IslandSite] = []
+	for isl: IslandSite in map.islands:
+		if scan.island_ids.has(isl.id):
+			isl.id = keep.size()
+			keep.append(isl)
+		else:
+			for t: Vector2i in isl.tiles:
+				map.set_kind(t, TileKind.Kind.SEA)
+	map.islands = keep
 	return map.islands.size() >= MapRules.ISLANDS_MIN
 
 

@@ -4,8 +4,8 @@
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				55,
-				1
+				56,
+				12
 			],
 			"tick": 1,
 			"type": "sail_to"
@@ -14,162 +14,68 @@
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				52,
-				32
+				56,
+				28
 			],
 			"tick": 2,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
-			"island_id": 0,
 			"ship_id": 8,
+			"target": [
+				4,
+				32
+			],
 			"tick": 3,
-			"type": "claim"
+			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				50,
-				32
+				56,
+				24
 			],
 			"tick": 22,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 3,
-			"island_id": 1,
-			"ship_id": 7,
-			"tick": 42,
-			"type": "claim"
-		},
-		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
 				12,
-				31
+				32
 			],
-			"tick": 93,
+			"tick": 23,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				56,
-				7
+				58,
+				14
 			],
-			"tick": 111,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				8,
-				33
-			],
-			"tick": 123,
+			"tick": 41,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
 			"ship_id": 7,
-			"target": [
-				47,
-				28
-			],
-			"tick": 142,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 163,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				56,
-				12
-			],
-			"tick": 191,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				56,
-				16
-			],
-			"tick": 211,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"island_id": 12,
-			"ship_id": 8,
-			"tick": 223,
-			"type": "claim"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
 			"target": [
 				52,
-				16
-			],
-			"tick": 231,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				48,
-				16
-			],
-			"tick": 251,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				57,
-				32
-			],
-			"tick": 262,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				50,
 				20
 			],
-			"tick": 271,
+			"tick": 42,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
+			"island_id": 0,
 			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 333,
-			"type": "sail_to"
+			"tick": 63,
+			"type": "claim"
 		},
 		{
 			"captain_id": 2,
@@ -178,57 +84,17 @@
 				56,
 				7
 			],
-			"tick": 341,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				47,
-				28
-			],
-			"tick": 392,
+			"tick": 151,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				8,
+				15,
 				33
 			],
-			"tick": 423,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				50,
-				20
-			],
-			"tick": 451,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				31
-			],
-			"tick": 503,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				48,
-				12
-			],
-			"tick": 521,
+			"tick": 153,
 			"type": "sail_to"
 		},
 		{
@@ -236,9 +102,103 @@
 			"ship_id": 7,
 			"target": [
 				57,
-				32
+				31
 			],
-			"tick": 532,
+			"tick": 172,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				16,
+				24
+			],
+			"tick": 253,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
+			],
+			"tick": 261,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				12,
+				23
+			],
+			"tick": 273,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				50,
+				25
+			],
+			"tick": 302,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"island_id": 11,
+			"ship_id": 6,
+			"tick": 311,
+			"type": "claim"
+		},
+		{
+			"captain_id": 4,
+			"island_id": 5,
+			"ship_id": 8,
+			"tick": 343,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
+			],
+			"tick": 411,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				12,
+				23
+			],
+			"tick": 433,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				57,
+				31
+			],
+			"tick": 462,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				58,
+				14
+			],
+			"tick": 531,
 			"type": "sail_to"
 		},
 		{
@@ -252,245 +212,83 @@
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				50,
-				20
-			],
-			"tick": 541,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				48,
-				12
-			],
-			"tick": 561,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 573,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				50,
-				20
-			],
-			"tick": 591,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				1,
-				31
-			],
-			"tick": 593,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				44,
-				12
-			],
-			"tick": 621,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				31
-			],
-			"tick": 623,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				50,
-				20
-			],
-			"tick": 651,
-			"type": "sail_to"
-		},
-		{
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
 				50,
-				32
+				25
 			],
-			"tick": 652,
+			"tick": 572,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				52,
+				4
+			],
+			"tick": 641,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				1,
-				31
+				15,
+				33
 			],
 			"tick": 653,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 3,
-			"ship_id": 7,
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				44,
-				24
+				55,
+				12
 			],
-			"tick": 672,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				31
-			],
-			"tick": 683,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				1,
-				31
-			],
-			"tick": 713,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 733,
+			"tick": 691,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				56,
-				7
+				52,
+				4
+			],
+			"tick": 711,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				52,
+				20
+			],
+			"tick": 732,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
 			],
 			"tick": 741,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				50,
-				32
-			],
-			"tick": 762,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				47,
-				30
-			],
-			"tick": 802,
-			"type": "sail_to"
-		},
-		{
-			"aim_offset": [
-				0.19085606932640076,
-				-0.30197131633758545
-			],
-			"captain_id": 3,
-			"ship_id": 7,
-			"target_id": 2,
-			"target_kind": "merchant",
-			"tick": 802,
-			"type": "target"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				31
-			],
-			"tick": 813,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				8,
-				33
-			],
-			"tick": 833,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				40,
-				24
-			],
-			"tick": 842,
-			"type": "sail_to"
-		},
-		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				50,
-				20
+				52,
+				4
 			],
-			"tick": 851,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 893,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				57,
-				32
-			],
-			"tick": 902,
+			"tick": 771,
 			"type": "sail_to"
 		},
 		{
@@ -498,79 +296,39 @@
 			"ship_id": 8,
 			"target": [
 				12,
-				31
+				23
 			],
-			"tick": 913,
+			"tick": 773,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				56,
-				20
+				55,
+				12
 			],
-			"tick": 921,
+			"tick": 801,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				8,
-				33
-			],
-			"tick": 943,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				60,
+				2,
 				22
 			],
-			"tick": 951,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				50,
-				32
-			],
-			"tick": 972,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				57,
-				32
-			],
-			"tick": 982,
+			"tick": 803,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				10,
-				24
+				15,
+				33
 			],
-			"tick": 993,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				1,
-				31
-			],
-			"tick": 1013,
+			"tick": 823,
 			"type": "sail_to"
 		},
 		{
@@ -578,79 +336,19 @@
 			"ship_id": 8,
 			"target": [
 				12,
-				31
+				23
 			],
-			"tick": 1043,
+			"tick": 853,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				50,
-				32
+				55,
+				12
 			],
-			"tick": 1052,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				62,
-				20
-			],
-			"tick": 1061,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				49,
-				35
-			],
-			"tick": 1072,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				1,
-				31
-			],
-			"tick": 1073,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				31
-			],
-			"tick": 1103,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				57,
-				32
-			],
-			"tick": 1122,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 1133,
+			"tick": 882,
 			"type": "sail_to"
 		},
 		{
@@ -660,17 +358,7 @@
 				56,
 				7
 			],
-			"tick": 1151,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				50,
-				32
-			],
-			"tick": 1192,
+			"tick": 921,
 			"type": "sail_to"
 		},
 		{
@@ -678,10 +366,17 @@
 			"ship_id": 7,
 			"target": [
 				48,
-				35
+				20
 			],
-			"tick": 1212,
+			"tick": 922,
 			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 942,
+			"type": "claim"
 		},
 		{
 			"captain_id": 4,
@@ -690,27 +385,178 @@
 				8,
 				33
 			],
-			"tick": 1223,
+			"tick": 973,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
+			],
+			"tick": 1001,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"island_id": 11,
+			"ship_id": 6,
+			"tick": 1031,
+			"type": "claim"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				56,
+				12
+			],
+			"tick": 1032,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				57,
-				32
+				48,
+				20
+			],
+			"tick": 1052,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				56,
+				20
+			],
+			"tick": 1082,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				15,
+				33
+			],
+			"tick": 1083,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				52,
+				8
+			],
+			"tick": 1122,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				52,
+				4
+			],
+			"tick": 1131,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 1142,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
+			],
+			"tick": 1181,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				52,
+				4
+			],
+			"tick": 1201,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				12,
+				23
+			],
+			"tick": 1203,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
+			],
+			"tick": 1231,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				9,
+				15
+			],
+			"tick": 1233,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				15,
+				33
+			],
+			"tick": 1253,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				55,
+				12
 			],
 			"tick": 1262,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
+			"island_id": 11,
 			"ship_id": 6,
+			"tick": 1271,
+			"type": "claim"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
 			"target": [
-				61,
-				15
+				2,
+				22
 			],
-			"tick": 1291,
+			"tick": 1283,
 			"type": "sail_to"
 		},
 		{
@@ -718,10 +564,37 @@
 			"ship_id": 8,
 			"target": [
 				12,
-				31
+				23
 			],
-			"tick": 1303,
+			"tick": 1323,
 			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
+			],
+			"tick": 1371,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				48,
+				4
+			],
+			"tick": 1381,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 1382,
+			"type": "claim"
 		},
 		{
 			"captain_id": 4,
@@ -730,47 +603,56 @@
 				8,
 				33
 			],
-			"tick": 1333,
+			"tick": 1403,
 			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
+			],
+			"tick": 1431,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				53,
+				13
+			],
+			"tick": 1461,
+			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				-0.31200966238975525,
+				-0.07098501920700073
+			],
+			"captain_id": 2,
+			"ship_id": 6,
+			"target_id": 7,
+			"target_kind": "ship",
+			"tick": 1461,
+			"type": "target"
+		},
+		{
+			"captain_id": 2,
+			"island_id": 11,
+			"ship_id": 6,
+			"tick": 1491,
+			"type": "claim"
 		},
 		{
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				50,
-				32
+				51,
+				15
 			],
-			"tick": 1342,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				1,
-				31
-			],
-			"tick": 1373,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				40,
-				24
-			],
-			"tick": 1392,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				1,
-				36
-			],
-			"tick": 1393,
+			"tick": 1492,
 			"type": "sail_to"
 		},
 		{
@@ -778,36 +660,16 @@
 			"ship_id": 7,
 			"target": [
 				57,
-				32
+				31
 			],
-			"tick": 1412,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				61,
-				21
-			],
-			"tick": 1431,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				40,
-				24
-			],
-			"tick": 1492,
+			"tick": 1512,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				8,
+				15,
 				33
 			],
 			"tick": 1513,
@@ -817,48 +679,124 @@
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				56,
-				7
+				48,
+				4
 			],
-			"tick": 1551,
+			"tick": 1581,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
+			"island_id": 11,
 			"ship_id": 7,
+			"tick": 1592,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				57,
-				32
+				55,
+				12
 			],
-			"tick": 1612,
+			"tick": 1631,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				1,
-				29
+				12,
+				23
 			],
-			"tick": 1643,
+			"tick": 1633,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				30,
-				32
+				48,
+				4
 			],
-			"tick": 1701,
+			"tick": 1651,
 			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				2,
+				22
+			],
+			"tick": 1663,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
+			],
+			"tick": 1681,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				15,
+				33
+			],
+			"tick": 1683,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				53,
+				13
+			],
+			"tick": 1711,
+			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				0.25152885913848877,
+				-0.22480373084545135
+			],
+			"captain_id": 2,
+			"ship_id": 6,
+			"target_id": 7,
+			"target_kind": "ship",
+			"tick": 1711,
+			"type": "target"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				12,
+				23
+			],
+			"tick": 1713,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"island_id": 11,
+			"ship_id": 6,
+			"tick": 1751,
+			"type": "claim"
 		},
 		{
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				50,
-				32
+				57,
+				31
 			],
 			"tick": 1752,
 			"type": "sail_to"
@@ -867,21 +805,23 @@
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				36,
-				24
+				51,
+				14
 			],
 			"tick": 1772,
 			"type": "sail_to"
 		},
 		{
+			"aim_offset": [
+				-0.15888983011245728,
+				0.02046402543783188
+			],
 			"captain_id": 3,
 			"ship_id": 7,
-			"target": [
-				40,
-				24
-			],
-			"tick": 1792,
-			"type": "sail_to"
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 1772,
+			"type": "target"
 		},
 		{
 			"captain_id": 4,
@@ -894,153 +834,136 @@
 			"type": "sail_to"
 		},
 		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				53,
+				13
+			],
+			"tick": 1841,
+			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				-0.1714445948600769,
+				-0.04680093377828598
+			],
 			"captain_id": 3,
 			"ship_id": 7,
-			"target": [
-				50,
-				32
-			],
-			"tick": 1852,
-			"type": "sail_to"
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 1842,
+			"type": "target"
 		},
 		{
-			"captain_id": 3,
-			"ship_id": 7,
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				40,
-				24
+				55,
+				12
 			],
-			"tick": 1882,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				57,
-				32
-			],
-			"tick": 1942,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				31
-			],
-			"tick": 1963,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				8,
-				33
-			],
-			"tick": 1993,
+			"tick": 1851,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				25,
-				32
+				48,
+				4
+			],
+			"tick": 1871,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 1912,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
+			],
+			"tick": 1921,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				15,
+				33
+			],
+			"tick": 1943,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				44,
+				4
+			],
+			"tick": 1961,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 1982,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
 			],
 			"tick": 2001,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 4,
-			"ship_id": 8,
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				2,
-				38
+				44,
+				4
 			],
-			"tick": 2033,
+			"tick": 2041,
 			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				55,
+				12
+			],
+			"tick": 2052,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"island_id": 11,
+			"ship_id": 6,
+			"tick": 2061,
+			"type": "claim"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
 				12,
-				31
+				23
 			],
-			"tick": 2053,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 2073,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				50,
-				32
-			],
-			"tick": 2092,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				40,
-				24
-			],
-			"tick": 2112,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				56,
-				7
-			],
-			"tick": 2131,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				8,
-				33
-			],
-			"tick": 2173,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				50,
-				32
-			],
-			"tick": 2192,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				40,
-				24
-			],
-			"tick": 2222,
+			"tick": 2063,
 			"type": "sail_to"
 		},
 		{
@@ -1048,19 +971,63 @@
 			"ship_id": 8,
 			"target": [
 				2,
-				38
+				22
 			],
-			"tick": 2253,
+			"tick": 2093,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				57,
-				32
+				52,
+				13
 			],
-			"tick": 2282,
+			"tick": 2112,
+			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				-0.5964126586914063,
+				-0.44823402166366577
+			],
+			"captain_id": 3,
+			"ship_id": 7,
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 2112,
+			"type": "target"
+		},
+		{
+			"aim_offset": [
+				-0.30183547735214233,
+				0.20385000109672546
+			],
+			"captain_id": 3,
+			"ship_id": 7,
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 2122,
+			"type": "target"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				12,
+				23
+			],
+			"tick": 2143,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				44,
+				8
+			],
+			"tick": 2171,
 			"type": "sail_to"
 		},
 		{
@@ -1070,67 +1037,138 @@
 				8,
 				33
 			],
-			"tick": 2363,
+			"tick": 2213,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 2242,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
+			],
+			"tick": 2251,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				62,
-				20
+				44,
+				8
+			],
+			"tick": 2281,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				48,
+				10
+			],
+			"tick": 2301,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				44,
+				4
+			],
+			"tick": 2311,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				15,
+				33
+			],
+			"tick": 2323,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
+			],
+			"tick": 2341,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 2352,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				48,
+				4
+			],
+			"tick": 2381,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				44,
+				4
+			],
+			"tick": 2401,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
 			],
 			"tick": 2421,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
+			"island_id": 11,
 			"ship_id": 7,
-			"target": [
-				50,
-				32
-			],
 			"tick": 2432,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				40,
-				24
-			],
-			"tick": 2452,
-			"type": "sail_to"
+			"type": "claim"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
 				12,
-				31
+				23
 			],
-			"tick": 2453,
+			"tick": 2443,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 4,
-			"ship_id": 8,
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				8,
-				33
+				44,
+				4
 			],
-			"tick": 2483,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				36,
-				24
-			],
-			"tick": 2532,
+			"tick": 2461,
 			"type": "sail_to"
 		},
 		{
@@ -1138,69 +1176,93 @@
 			"ship_id": 8,
 			"target": [
 				2,
-				38
+				22
 			],
-			"tick": 2533,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				50,
-				32
-			],
-			"tick": 2552,
+			"tick": 2473,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				12,
-				31
+				15,
+				33
 			],
-			"tick": 2553,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 2573,
+			"tick": 2493,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				56,
-				7
+				55,
+				12
+			],
+			"tick": 2501,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 2512,
+			"type": "claim"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				12,
+				23
+			],
+			"tick": 2523,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				44,
+				4
+			],
+			"tick": 2541,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				53,
+				13
 			],
 			"tick": 2581,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
+			"island_id": 11,
 			"ship_id": 7,
+			"tick": 2592,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				40,
-				24
+				55,
+				12
 			],
-			"tick": 2602,
+			"tick": 2601,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 3,
-			"ship_id": 7,
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				57,
-				32
+				44,
+				4
 			],
-			"tick": 2662,
+			"tick": 2621,
 			"type": "sail_to"
 		},
 		{
@@ -1210,55 +1272,96 @@
 				8,
 				33
 			],
-			"tick": 2673,
+			"tick": 2643,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				50,
-				20
+				55,
+				12
 			],
-			"tick": 2721,
+			"tick": 2661,
 			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 2672,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				44,
+				4
+			],
+			"tick": 2701,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
+			],
+			"tick": 2741,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 2752,
+			"type": "claim"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				2,
-				38
+				15,
+				33
 			],
 			"tick": 2753,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				50,
-				32
-			],
-			"tick": 2812,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				40,
-				24
-			],
-			"tick": 2832,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				56,
-				7
+				44,
+				4
+			],
+			"tick": 2781,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
+			],
+			"tick": 2821,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 2832,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				44,
+				4
 			],
 			"tick": 2861,
 			"type": "sail_to"
@@ -1267,50 +1370,65 @@
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				8,
+				12,
+				23
+			],
+			"tick": 2873,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
+			],
+			"tick": 2901,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				2,
+				22
+			],
+			"tick": 2903,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 2912,
+			"type": "claim"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				15,
 				33
 			],
-			"tick": 2863,
+			"tick": 2923,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 3,
-			"ship_id": 7,
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				50,
-				32
+				44,
+				4
 			],
-			"tick": 2912,
+			"tick": 2941,
 			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				46,
-				30
-			],
-			"tick": 2942,
-			"type": "sail_to"
-		},
-		{
-			"aim_offset": [
-				0.4622994363307953,
-				-0.3713776767253876
-			],
-			"captain_id": 3,
-			"ship_id": 7,
-			"target_id": 7,
-			"target_kind": "merchant",
-			"tick": 2942,
-			"type": "target"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
 				12,
-				31
+				23
 			],
 			"tick": 2953,
 			"type": "sail_to"
@@ -1319,11 +1437,45 @@
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				50,
-				20
+				55,
+				12
 			],
-			"tick": 2971,
+			"tick": 2981,
 			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 2992,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				44,
+				4
+			],
+			"tick": 3021,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
+			],
+			"tick": 3061,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 3072,
+			"type": "claim"
 		},
 		{
 			"captain_id": 4,
@@ -1331,148 +1483,92 @@
 			"target": [
 				8,
 				33
-			],
-			"tick": 2983,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				40,
-				24
-			],
-			"tick": 3002,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				2,
-				38
-			],
-			"tick": 3033,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				61,
-				23
-			],
-			"tick": 3041,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				57,
-				32
-			],
-			"tick": 3052,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				31
-			],
-			"tick": 3053,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				2,
-				38
 			],
 			"tick": 3073,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 4,
-			"ship_id": 8,
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				12,
-				31
+				44,
+				4
 			],
-			"tick": 3093,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 3113,
+			"tick": 3101,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				56,
-				7
+				55,
+				12
 			],
-			"tick": 3121,
+			"tick": 3141,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
+			"island_id": 11,
 			"ship_id": 7,
+			"tick": 3152,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				50,
-				32
+				44,
+				4
 			],
-			"tick": 3202,
+			"tick": 3181,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				8,
+				15,
 				33
 			],
-			"tick": 3213,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				47,
-				35
-			],
-			"tick": 3222,
+			"tick": 3183,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				50,
-				20
+				55,
+				12
 			],
-			"tick": 3251,
+			"tick": 3221,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
+			"island_id": 11,
 			"ship_id": 7,
+			"tick": 3232,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				57,
-				32
+				44,
+				4
 			],
-			"tick": 3282,
+			"tick": 3261,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
+			],
+			"tick": 3301,
 			"type": "sail_to"
 		},
 		{
@@ -1480,39 +1576,56 @@
 			"ship_id": 8,
 			"target": [
 				12,
-				31
+				23
 			],
-			"tick": 3293,
+			"tick": 3303,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				8,
-				33
-			],
-			"tick": 3323,
-			"type": "sail_to"
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 3312,
+			"type": "claim"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
 				2,
-				38
+				22
 			],
-			"tick": 3363,
+			"tick": 3333,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 3,
-			"ship_id": 7,
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				50,
-				32
+				44,
+				4
 			],
-			"tick": 3372,
+			"tick": 3341,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				15,
+				33
+			],
+			"tick": 3353,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
+			],
+			"tick": 3381,
 			"type": "sail_to"
 		},
 		{
@@ -1520,169 +1633,53 @@
 			"ship_id": 8,
 			"target": [
 				12,
-				31
+				23
 			],
 			"tick": 3383,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				56,
-				7
-			],
-			"tick": 3391,
-			"type": "sail_to"
-		},
-		{
 			"captain_id": 3,
+			"island_id": 11,
 			"ship_id": 7,
-			"target": [
-				40,
-				24
-			],
 			"tick": 3392,
-			"type": "sail_to"
+			"type": "claim"
 		},
 		{
-			"captain_id": 4,
-			"ship_id": 8,
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				10,
-				24
+				44,
+				4
 			],
-			"tick": 3403,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				47,
-				34
-			],
-			"tick": 3422,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				31
-			],
-			"tick": 3423,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				2,
-				38
-			],
-			"tick": 3433,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				50,
-				32
-			],
-			"tick": 3442,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 3453,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				57,
-				32
-			],
-			"tick": 3462,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				2,
-				38
-			],
-			"tick": 3473,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				31
-			],
-			"tick": 3493,
+			"tick": 3421,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				50,
-				20
+				55,
+				12
 			],
-			"tick": 3501,
+			"tick": 3461,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
+			"island_id": 11,
 			"ship_id": 7,
-			"target": [
-				50,
-				32
-			],
-			"tick": 3512,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 3513,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				40,
-				24
-			],
-			"tick": 3532,
-			"type": "sail_to"
+			"tick": 3472,
+			"type": "claim"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				61,
-				23
+				48,
+				4
 			],
-			"tick": 3571,
+			"tick": 3491,
 			"type": "sail_to"
 		},
 		{
@@ -1690,6 +1687,63 @@
 			"ship_id": 8,
 			"target": [
 				8,
+				33
+			],
+			"tick": 3503,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
+			],
+			"tick": 3521,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				44,
+				4
+			],
+			"tick": 3551,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 3552,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
+			],
+			"tick": 3581,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				44,
+				4
+			],
+			"tick": 3611,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				15,
 				33
 			],
 			"tick": 3613,
@@ -1697,22 +1751,56 @@
 		},
 		{
 			"captain_id": 3,
+			"island_id": 11,
 			"ship_id": 7,
+			"tick": 3632,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				57,
-				32
+				55,
+				12
 			],
-			"tick": 3642,
+			"tick": 3641,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				56,
-				7
+				44,
+				4
 			],
-			"tick": 3651,
+			"tick": 3671,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
+			],
+			"tick": 3701,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 3702,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				44,
+				4
+			],
+			"tick": 3731,
 			"type": "sail_to"
 		},
 		{
@@ -1720,19 +1808,9 @@
 			"ship_id": 8,
 			"target": [
 				12,
-				31
+				23
 			],
-			"tick": 3693,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				8,
-				33
-			],
-			"tick": 3723,
+			"tick": 3733,
 			"type": "sail_to"
 		},
 		{
@@ -1740,7 +1818,7 @@
 			"ship_id": 8,
 			"target": [
 				2,
-				38
+				22
 			],
 			"tick": 3763,
 			"type": "sail_to"
@@ -1749,60 +1827,47 @@
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				50,
-				20
+				55,
+				12
 			],
 			"tick": 3781,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				50,
-				32
-			],
-			"tick": 3782,
-			"type": "sail_to"
-		},
-		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				12,
-				31
+				15,
+				33
 			],
 			"tick": 3783,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 3803,
-			"type": "sail_to"
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 3792,
+			"type": "claim"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
 				2,
-				38
+				22
 			],
-			"tick": 3823,
+			"tick": 3813,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				57,
-				32
+				55,
+				12
 			],
-			"tick": 3832,
+			"tick": 3852,
 			"type": "sail_to"
 		},
 		{
@@ -1810,90 +1875,63 @@
 			"ship_id": 8,
 			"target": [
 				12,
-				31
+				23
 			],
-			"tick": 3843,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 3863,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				2,
-				38
-			],
-			"tick": 3873,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				50,
-				32
-			],
-			"tick": 3892,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				31
-			],
-			"tick": 3903,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				40,
-				24
-			],
-			"tick": 3912,
+			"tick": 3853,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
+			"island_id": 11,
 			"ship_id": 6,
-			"target": [
-				56,
-				7
-			],
-			"tick": 3921,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 3923,
-			"type": "sail_to"
+			"tick": 3871,
+			"type": "claim"
 		},
 		{
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				57,
-				32
+				52,
+				13
 			],
-			"tick": 4022,
+			"tick": 3902,
 			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				-1.0994013547897339,
+				0.5543510317802429
+			],
+			"captain_id": 3,
+			"ship_id": 7,
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 3902,
+			"type": "target"
+		},
+		{
+			"aim_offset": [
+				-1.079175353050232,
+				0.2389836609363556
+			],
+			"captain_id": 3,
+			"ship_id": 7,
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 3912,
+			"type": "target"
+		},
+		{
+			"aim_offset": [
+				-0.5766457915306091,
+				-0.03918849676847458
+			],
+			"captain_id": 3,
+			"ship_id": 7,
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 3922,
+			"type": "target"
 		},
 		{
 			"captain_id": 4,
@@ -1902,75 +1940,96 @@
 				8,
 				33
 			],
-			"tick": 4023,
+			"tick": 3933,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				50,
-				20
+				44,
+				8
 			],
-			"tick": 4031,
+			"tick": 3971,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 3982,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				51,
+				11
+			],
+			"tick": 4021,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				61,
-				23
+				44,
+				4
+			],
+			"tick": 4041,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				15,
+				33
+			],
+			"tick": 4043,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 4072,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
 			],
 			"tick": 4101,
 			"type": "sail_to"
 		},
 		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 4142,
+			"type": "claim"
+		},
+		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
 				12,
-				31
+				23
 			],
-			"tick": 4103,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				8,
-				33
-			],
-			"tick": 4133,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				50,
-				32
-			],
-			"tick": 4162,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 4173,
+			"tick": 4163,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				56,
-				7
+				40,
+				4
 			],
 			"tick": 4181,
 			"type": "sail_to"
@@ -1980,7 +2039,7 @@
 			"ship_id": 8,
 			"target": [
 				2,
-				38
+				22
 			],
 			"tick": 4193,
 			"type": "sail_to"
@@ -1989,100 +2048,93 @@
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				40,
-				24
+				55,
+				12
 			],
-			"tick": 4212,
+			"tick": 4202,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				12,
-				31
+				15,
+				33
 			],
-			"tick": 4223,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				57,
-				32
-			],
-			"tick": 4232,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 4253,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				2,
-				38
-			],
-			"tick": 4263,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				31
-			],
-			"tick": 4293,
+			"tick": 4213,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
+			"island_id": 11,
 			"ship_id": 6,
-			"target": [
-				50,
-				20
-			],
-			"tick": 4311,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				50,
-				32
-			],
-			"tick": 4312,
-			"type": "sail_to"
+			"tick": 4221,
+			"type": "claim"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				10,
-				24
+				12,
+				23
 			],
-			"tick": 4313,
+			"tick": 4243,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				40,
-				24
+				52,
+				13
 			],
-			"tick": 4332,
+			"tick": 4272,
+			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				-0.15290293097496033,
+				0.496385395526886
+			],
+			"captain_id": 3,
+			"ship_id": 7,
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 4272,
+			"type": "target"
+		},
+		{
+			"aim_offset": [
+				-0.34315618872642517,
+				-0.3713776767253876
+			],
+			"captain_id": 3,
+			"ship_id": 7,
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 4282,
+			"type": "target"
+		},
+		{
+			"aim_offset": [
+				0.12106321007013321,
+				0.2634710967540741
+			],
+			"captain_id": 3,
+			"ship_id": 7,
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 4292,
+			"type": "target"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				55,
+				12
+			],
+			"tick": 4302,
 			"type": "sail_to"
 		},
 		{
@@ -2092,125 +2144,189 @@
 				8,
 				33
 			],
-			"tick": 4413,
+			"tick": 4363,
 			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"island_id": 11,
+			"ship_id": 6,
+			"tick": 4371,
+			"type": "claim"
 		},
 		{
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				57,
-				32
+				50,
+				9
 			],
-			"tick": 4442,
+			"tick": 4412,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				56,
-				7
+				51,
+				15
+			],
+			"tick": 4431,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 4442,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				52,
+				11
 			],
 			"tick": 4451,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				31
+			"aim_offset": [
+				-0.5478913187980652,
+				0.0874468982219696
 			],
-			"tick": 4493,
+			"captain_id": 2,
+			"ship_id": 6,
+			"target_id": 7,
+			"target_kind": "ship",
+			"tick": 4451,
+			"type": "target"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				52,
+				12
+			],
+			"tick": 4461,
+			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				0.20536181330680847,
+				-0.27775537967681885
+			],
+			"captain_id": 2,
+			"ship_id": 6,
+			"target_id": 7,
+			"target_kind": "ship",
+			"tick": 4461,
+			"type": "target"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				53,
+				13
+			],
+			"tick": 4471,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				8,
+				15,
 				33
 			],
-			"tick": 4523,
+			"tick": 4473,
+			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				-0.701029896736145,
+				-0.2763787806034088
+			],
+			"captain_id": 2,
+			"ship_id": 6,
+			"target_id": 7,
+			"target_kind": "ship",
+			"tick": 4481,
+			"type": "target"
+		},
+		{
+			"aim_offset": [
+				0.295709490776062,
+				-0.033294327557086945
+			],
+			"captain_id": 2,
+			"ship_id": 6,
+			"target_id": 7,
+			"target_kind": "ship",
+			"tick": 4491,
+			"type": "target"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				51,
+				15
+			],
+			"tick": 4542,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				50,
+				9
+			],
+			"tick": 4572,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				12,
+				23
+			],
+			"tick": 4593,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				62,
-				20
+				50,
+				10
 			],
-			"tick": 4561,
+			"tick": 4621,
 			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				-0.19401510059833527,
+				-0.3926759660243988
+			],
+			"captain_id": 2,
+			"ship_id": 6,
+			"target_id": 7,
+			"target_kind": "ship",
+			"tick": 4621,
+			"type": "target"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
 				2,
-				38
-			],
-			"tick": 4563,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				50,
-				20
-			],
-			"tick": 4581,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				31
-			],
-			"tick": 4583,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				50,
-				32
-			],
-			"tick": 4592,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 4603,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				36,
-				24
-			],
-			"tick": 4612,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				31
+				22
 			],
 			"tick": 4623,
 			"type": "sail_to"
@@ -2219,8 +2335,8 @@
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				40,
-				24
+				57,
+				31
 			],
 			"tick": 4632,
 			"type": "sail_to"
@@ -2229,101 +2345,28 @@
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				2,
-				38
+				15,
+				33
 			],
-			"tick": 4633,
+			"tick": 4643,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 2,
-			"ship_id": 6,
+			"captain_id": 4,
+			"ship_id": 8,
 			"target": [
-				61,
+				12,
 				23
-			],
-			"tick": 4641,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 4653,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				2,
-				38
 			],
 			"tick": 4673,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				50,
-				32
-			],
-			"tick": 4692,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				31
-			],
-			"tick": 4693,
-			"type": "sail_to"
-		},
-		{
 			"captain_id": 2,
+			"island_id": 11,
 			"ship_id": 6,
-			"target": [
-				56,
-				7
-			],
-			"tick": 4711,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 4713,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				40,
-				24
-			],
-			"tick": 4722,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				57,
-				32
-			],
-			"tick": 4782,
-			"type": "sail_to"
+			"tick": 4751,
+			"type": "claim"
 		},
 		{
 			"captain_id": 4,
@@ -2332,127 +2375,105 @@
 				8,
 				33
 			],
-			"tick": 4813,
+			"tick": 4793,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				62,
-				20
+				55,
+				12
 			],
-			"tick": 4841,
+			"tick": 4851,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				50,
-				20
-			],
-			"tick": 4861,
-			"type": "sail_to"
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 4862,
+			"type": "claim"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				12,
-				31
-			],
-			"tick": 4893,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				8,
+				15,
 				33
 			],
-			"tick": 4923,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				50,
-				32
-			],
-			"tick": 4932,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				40,
-				24
-			],
-			"tick": 4952,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				2,
-				38
-			],
-			"tick": 4963,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				31
-			],
-			"tick": 4983,
+			"tick": 4903,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				56,
-				7
+				40,
+				4
 			],
-			"tick": 4991,
+			"tick": 4981,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				2,
-				38
+			"aim_offset": [
+				0.3275463283061981,
+				1.1543294191360474
 			],
-			"tick": 5003,
+			"captain_id": 3,
+			"ship_id": 7,
+			"target_id": 12,
+			"target_kind": "merchant",
+			"tick": 5012,
+			"type": "target"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				51,
+				15
+			],
+			"tick": 5022,
 			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				-0.05931977555155754,
+				0.6767292618751526
+			],
+			"captain_id": 3,
+			"ship_id": 7,
+			"target_id": 12,
+			"target_kind": "merchant",
+			"tick": 5022,
+			"type": "target"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
 				12,
-				31
+				23
 			],
 			"tick": 5023,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
+			"island_id": 11,
 			"ship_id": 7,
-			"target": [
-				50,
-				32
-			],
 			"tick": 5032,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
+			],
+			"tick": 5041,
 			"type": "sail_to"
 		},
 		{
@@ -2460,89 +2481,114 @@
 			"ship_id": 8,
 			"target": [
 				2,
-				38
+				22
 			],
-			"tick": 5043,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				40,
-				24
-			],
-			"tick": 5062,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				31
-			],
-			"tick": 5063,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 5083,
+			"tick": 5053,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				50,
-				20
+				53,
+				13
 			],
-			"tick": 5101,
+			"tick": 5071,
 			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				-0.3696897029876709,
+				-0.4459308683872223
+			],
+			"captain_id": 2,
+			"ship_id": 6,
+			"target_id": 7,
+			"target_kind": "ship",
+			"tick": 5071,
+			"type": "target"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				15,
+				33
+			],
+			"tick": 5073,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"island_id": 11,
+			"ship_id": 6,
+			"tick": 5101,
+			"type": "claim"
+		},
+		{
+			"aim_offset": [
+				0.16496455669403076,
+				0.8767109513282776
+			],
+			"captain_id": 3,
+			"ship_id": 7,
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 5102,
+			"type": "target"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
 				12,
-				31
+				23
 			],
 			"tick": 5103,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
+			"aim_offset": [
+				-0.04261356592178345,
+				0.17754487693309784
 			],
-			"tick": 5113,
+			"captain_id": 3,
+			"ship_id": 7,
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 5112,
+			"type": "target"
+		},
+		{
+			"aim_offset": [
+				0.3875281512737274,
+				0.2971240282058716
+			],
+			"captain_id": 3,
+			"ship_id": 7,
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 5132,
+			"type": "target"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				51,
+				13
+			],
+			"tick": 5192,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				57,
-				32
+				51,
+				18
 			],
-			"tick": 5122,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				61,
-				23
-			],
-			"tick": 5171,
+			"tick": 5212,
 			"type": "sail_to"
 		},
 		{
@@ -2552,57 +2598,81 @@
 				8,
 				33
 			],
-			"tick": 5193,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				56,
-				7
-			],
-			"tick": 5251,
+			"tick": 5223,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				50,
-				32
+				60,
+				12
+			],
+			"tick": 5252,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				57,
+				31
 			],
 			"tick": 5272,
 			"type": "sail_to"
 		},
 		{
+			"captain_id": 2,
+			"island_id": 11,
+			"ship_id": 6,
+			"tick": 5311,
+			"type": "claim"
+		},
+		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
 				12,
-				31
+				23
 			],
-			"tick": 5273,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				40,
-				24
-			],
-			"tick": 5292,
+			"tick": 5333,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				8,
+				15,
 				33
 			],
-			"tick": 5303,
+			"tick": 5353,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
+			],
+			"tick": 5371,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 5382,
+			"type": "claim"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				12,
+				23
+			],
+			"tick": 5463,
 			"type": "sail_to"
 		},
 		{
@@ -2610,139 +2680,144 @@
 			"ship_id": 8,
 			"target": [
 				2,
-				38
+				22
 			],
-			"tick": 5343,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				31
-			],
-			"tick": 5363,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				50,
-				32
-			],
-			"tick": 5372,
+			"tick": 5493,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				62,
-				20
+				51,
+				16
 			],
-			"tick": 5381,
+			"tick": 5501,
 			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				-0.13365408778190613,
+				-0.0736212506890297
+			],
+			"captain_id": 2,
+			"ship_id": 6,
+			"target_id": 7,
+			"target_kind": "ship",
+			"tick": 5501,
+			"type": "target"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				52,
+				12
+			],
+			"tick": 5511,
+			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				-0.07154685258865356,
+				-0.3422190546989441
+			],
+			"captain_id": 2,
+			"ship_id": 6,
+			"target_id": 7,
+			"target_kind": "ship",
+			"tick": 5511,
+			"type": "target"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				2,
-				38
+				15,
+				33
 			],
-			"tick": 5383,
+			"tick": 5513,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				50,
-				20
+				53,
+				13
 			],
-			"tick": 5401,
+			"tick": 5521,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				40,
-				24
+			"aim_offset": [
+				-0.24130287766456604,
+				-0.5317604541778564
 			],
-			"tick": 5402,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				31
-			],
-			"tick": 5403,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 5423,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				31
-			],
-			"tick": 5443,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				2,
-				38
-			],
-			"tick": 5453,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				57,
-				32
-			],
-			"tick": 5462,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 5473,
-			"type": "sail_to"
-		},
-		{
 			"captain_id": 2,
 			"ship_id": 6,
-			"target": [
-				56,
-				7
+			"target_id": 7,
+			"target_kind": "ship",
+			"tick": 5521,
+			"type": "target"
+		},
+		{
+			"aim_offset": [
+				-0.07604170590639114,
+				0.4499877691268921
 			],
+			"captain_id": 2,
+			"ship_id": 6,
+			"target_id": 7,
+			"target_kind": "ship",
 			"tick": 5531,
+			"type": "target"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				12,
+				23
+			],
+			"tick": 5543,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				51,
+				14
+			],
+			"tick": 5571,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				40,
+				4
+			],
+			"tick": 5591,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 5632,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
+			],
+			"tick": 5661,
 			"type": "sail_to"
 		},
 		{
@@ -2751,158 +2826,79 @@
 			"target": [
 				8,
 				33
-			],
-			"tick": 5583,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				50,
-				32
-			],
-			"tick": 5612,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				40,
-				24
-			],
-			"tick": 5632,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				50,
-				20
-			],
-			"tick": 5641,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				31
 			],
 			"tick": 5663,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 5693,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				2,
-				38
-			],
-			"tick": 5703,
-			"type": "sail_to"
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 5702,
+			"type": "claim"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
-			"target": [
-				61,
-				23
-			],
-			"tick": 5711,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				50,
-				32
-			],
-			"tick": 5712,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				8,
-				33
-			],
-			"tick": 5723,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
 			"target": [
 				40,
-				24
+				4
 			],
-			"tick": 5742,
+			"tick": 5721,
 			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 5772,
+			"type": "claim"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				2,
-				38
+				15,
+				33
 			],
-			"tick": 5743,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				31
-			],
-			"tick": 5763,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 5783,
+			"tick": 5773,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				56,
-				7
+				55,
+				12
 			],
-			"tick": 5791,
+			"tick": 5781,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				40,
+				4
+			],
+			"tick": 5821,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
+			"island_id": 11,
 			"ship_id": 7,
+			"tick": 5842,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				57,
-				32
+				55,
+				12
 			],
-			"tick": 5802,
+			"tick": 5881,
 			"type": "sail_to"
 		},
 		{
@@ -2910,119 +2906,46 @@
 			"ship_id": 8,
 			"target": [
 				12,
-				31
-			],
-			"tick": 5803,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				2,
-				38
-			],
-			"tick": 5813,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 5833,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				2,
-				38
-			],
-			"tick": 5853,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				31
-			],
-			"tick": 5873,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				2,
-				38
+				23
 			],
 			"tick": 5893,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				50,
-				20
-			],
-			"tick": 5921,
-			"type": "sail_to"
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 5912,
+			"type": "claim"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				12,
-				31
+				9,
+				15
 			],
 			"tick": 5923,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 3,
-			"ship_id": 7,
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				50,
-				32
+				40,
+				4
 			],
-			"tick": 5952,
+			"tick": 5941,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				10,
-				24
+				15,
+				33
 			],
-			"tick": 5953,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				40,
-				24
-			],
-			"tick": 5972,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				50,
-				32
-			],
-			"tick": 6052,
+			"tick": 5943,
 			"type": "sail_to"
 		},
 		{
@@ -3030,70 +2953,74 @@
 			"ship_id": 8,
 			"target": [
 				12,
-				31
+				23
 			],
-			"tick": 6053,
+			"tick": 5973,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				56,
-				7
+				51,
+				15
+			],
+			"tick": 5981,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 5992,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
+			],
+			"tick": 6001,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				40,
+				8
+			],
+			"tick": 6021,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
+			],
+			"tick": 6041,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				40,
+				4
 			],
 			"tick": 6061,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				8,
-				33
-			],
-			"tick": 6073,
-			"type": "sail_to"
-		},
-		{
 			"captain_id": 3,
+			"island_id": 11,
 			"ship_id": 7,
-			"target": [
-				40,
-				24
-			],
-			"tick": 6082,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				31
-			],
-			"tick": 6133,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				50,
-				32
-			],
-			"tick": 6142,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				57,
-				32
-			],
-			"tick": 6162,
-			"type": "sail_to"
+			"tick": 6072,
+			"type": "claim"
 		},
 		{
 			"captain_id": 4,
@@ -3102,125 +3029,116 @@
 				8,
 				33
 			],
-			"tick": 6163,
+			"tick": 6093,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				50,
-				20
+				55,
+				12
 			],
-			"tick": 6171,
+			"tick": 6101,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				40,
+				4
+			],
+			"tick": 6131,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 6142,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
+			],
+			"tick": 6161,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				40,
+				4
+			],
+			"tick": 6201,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				2,
-				38
+				15,
+				33
 			],
 			"tick": 6203,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				31
-			],
-			"tick": 6223,
-			"type": "sail_to"
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 6212,
+			"type": "claim"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				61,
-				23
+				55,
+				12
 			],
 			"tick": 6241,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 6243,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				31
-			],
-			"tick": 6263,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				2,
-				38
-			],
-			"tick": 6273,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				50,
-				32
-			],
-			"tick": 6292,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 6293,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
 				40,
-				24
+				4
 			],
-			"tick": 6312,
+			"tick": 6271,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 4,
-			"ship_id": 8,
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 6282,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				2,
-				38
+				55,
+				12
 			],
-			"tick": 6313,
+			"tick": 6291,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				56,
-				7
+				40,
+				4
 			],
 			"tick": 6321,
 			"type": "sail_to"
@@ -3230,49 +3148,56 @@
 			"ship_id": 8,
 			"target": [
 				12,
-				31
+				23
 			],
-			"tick": 6333,
+			"tick": 6323,
 			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 6352,
+			"type": "claim"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				10,
-				24
+				2,
+				22
 			],
 			"tick": 6353,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 3,
-			"ship_id": 7,
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				50,
-				32
+				55,
+				12
 			],
-			"tick": 6392,
+			"tick": 6361,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 3,
-			"ship_id": 7,
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				15,
+				33
+			],
+			"tick": 6373,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
 				40,
-				24
+				4
 			],
-			"tick": 6422,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				50,
-				20
-			],
-			"tick": 6451,
+			"tick": 6391,
 			"type": "sail_to"
 		},
 		{
@@ -3280,40 +3205,54 @@
 			"ship_id": 8,
 			"target": [
 				12,
-				31
+				23
 			],
-			"tick": 6453,
+			"tick": 6403,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 4,
-			"ship_id": 8,
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				8,
-				33
+				55,
+				12
 			],
-			"tick": 6473,
+			"tick": 6421,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
+			"island_id": 11,
 			"ship_id": 7,
+			"tick": 6422,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				57,
-				32
+				40,
+				4
 			],
-			"tick": 6482,
+			"tick": 6461,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 4,
-			"ship_id": 8,
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				12,
-				31
+				51,
+				13
 			],
-			"tick": 6533,
+			"tick": 6511,
 			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 6512,
+			"type": "claim"
 		},
 		{
 			"captain_id": 4,
@@ -3322,97 +3261,128 @@
 				8,
 				33
 			],
-			"tick": 6563,
+			"tick": 6523,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				56,
-				7
+				55,
+				12
+			],
+			"tick": 6531,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				40,
+				8
+			],
+			"tick": 6561,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
 			],
 			"tick": 6591,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 4,
-			"ship_id": 8,
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 6612,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				2,
-				38
+				40,
+				4
 			],
-			"tick": 6603,
+			"tick": 6621,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 3,
-			"ship_id": 7,
+			"captain_id": 4,
+			"ship_id": 8,
 			"target": [
-				40,
-				24
+				15,
+				33
 			],
-			"tick": 6632,
+			"tick": 6633,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				50,
-				20
+				55,
+				12
+			],
+			"tick": 6661,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 6682,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				40,
+				4
 			],
 			"tick": 6701,
 			"type": "sail_to"
 		},
 		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
+			],
+			"tick": 6721,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 6752,
+			"type": "claim"
+		},
+		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				8,
-				33
+				12,
+				23
 			],
-			"tick": 6713,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				36,
-				24
-			],
-			"tick": 6722,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				50,
-				32
-			],
-			"tick": 6742,
+			"tick": 6753,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				61,
-				23
-			],
-			"tick": 6771,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
 				40,
-				24
+				4
 			],
-			"tick": 6782,
+			"tick": 6761,
 			"type": "sail_to"
 		},
 		{
@@ -3420,19 +3390,29 @@
 			"ship_id": 8,
 			"target": [
 				2,
-				38
+				22
+			],
+			"tick": 6783,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				15,
+				33
 			],
 			"tick": 6803,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 3,
-			"ship_id": 7,
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				57,
-				32
+				55,
+				12
 			],
-			"tick": 6832,
+			"tick": 6821,
 			"type": "sail_to"
 		},
 		{
@@ -3440,7 +3420,7 @@
 			"ship_id": 8,
 			"target": [
 				12,
-				31
+				23
 			],
 			"tick": 6833,
 			"type": "sail_to"
@@ -3449,110 +3429,138 @@
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				56,
-				7
+				40,
+				4
 			],
 			"tick": 6851,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				8,
-				33
-			],
-			"tick": 6893,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				2,
-				38
-			],
-			"tick": 6943,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				31
-			],
-			"tick": 6963,
-			"type": "sail_to"
-		},
-		{
 			"captain_id": 3,
+			"island_id": 11,
 			"ship_id": 7,
+			"tick": 6852,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				50,
-				32
+				55,
+				12
 			],
-			"tick": 6972,
+			"tick": 6871,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				50,
-				20
+				40,
+				4
 			],
-			"tick": 6981,
+			"tick": 6901,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 6922,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
+			],
+			"tick": 6941,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				10,
-				24
+				8,
+				33
 			],
-			"tick": 6983,
+			"tick": 6953,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 3,
-			"ship_id": 7,
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
 				40,
-				24
+				4
 			],
-			"tick": 6992,
+			"tick": 6971,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
+			"island_id": 11,
 			"ship_id": 7,
+			"tick": 6992,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
+			],
+			"tick": 7001,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				40,
+				4
+			],
+			"tick": 7041,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				15,
+				33
+			],
+			"tick": 7063,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 7092,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
 				36,
-				24
+				4
 			],
-			"tick": 7072,
+			"tick": 7111,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 4,
-			"ship_id": 8,
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				8,
-				33
+				35,
+				6
 			],
-			"tick": 7083,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				50,
-				32
-			],
-			"tick": 7112,
+			"tick": 7131,
 			"type": "sail_to"
 		},
 		{
@@ -3562,97 +3570,54 @@
 				56,
 				7
 			],
-			"tick": 7121,
+			"tick": 7151,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				40,
-				24
+				55,
+				12
 			],
-			"tick": 7142,
+			"tick": 7152,
 			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"island_id": 11,
+			"ship_id": 6,
+			"tick": 7171,
+			"type": "claim"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				2,
-				38
-			],
-			"tick": 7163,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				57,
-				32
-			],
-			"tick": 7172,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				50,
-				20
-			],
-			"tick": 7231,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				8,
-				33
-			],
-			"tick": 7273,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				61,
+				12,
 				23
 			],
-			"tick": 7301,
+			"tick": 7183,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 3,
-			"ship_id": 7,
+			"captain_id": 4,
+			"ship_id": 8,
 			"target": [
-				50,
-				32
+				2,
+				22
 			],
-			"tick": 7322,
+			"tick": 7213,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 3,
-			"ship_id": 7,
+			"captain_id": 4,
+			"ship_id": 8,
 			"target": [
-				40,
-				32
+				15,
+				33
 			],
-			"tick": 7342,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				40,
-				24
-			],
-			"tick": 7362,
+			"tick": 7233,
 			"type": "sail_to"
 		},
 		{
@@ -3660,10 +3625,73 @@
 			"ship_id": 8,
 			"target": [
 				12,
-				31
+				23
 			],
-			"tick": 7363,
+			"tick": 7263,
 			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				52,
+				13
+			],
+			"tick": 7282,
+			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				-1.215367078781128,
+				-0.2639524042606354
+			],
+			"captain_id": 3,
+			"ship_id": 7,
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 7282,
+			"type": "target"
+		},
+		{
+			"aim_offset": [
+				-0.11890995502471924,
+				-0.21309581398963928
+			],
+			"captain_id": 3,
+			"ship_id": 7,
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 7292,
+			"type": "target"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				53,
+				13
+			],
+			"tick": 7341,
+			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				-0.35331228375434875,
+				0.13690654933452606
+			],
+			"captain_id": 2,
+			"ship_id": 6,
+			"target_id": 7,
+			"target_kind": "ship",
+			"tick": 7341,
+			"type": "target"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 7352,
+			"type": "claim"
 		},
 		{
 			"captain_id": 2,
@@ -3672,17 +3700,7 @@
 				56,
 				7
 			],
-			"tick": 7381,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 7393,
+			"tick": 7361,
 			"type": "sail_to"
 		},
 		{
@@ -3692,55 +3710,42 @@
 				8,
 				33
 			],
-			"tick": 7413,
+			"tick": 7383,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				50,
-				32
+				60,
+				12
 			],
-			"tick": 7422,
+			"tick": 7432,
 			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"island_id": 11,
+			"ship_id": 6,
+			"tick": 7441,
+			"type": "claim"
 		},
 		{
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				40,
-				24
+				48,
+				20
 			],
-			"tick": 7452,
+			"tick": 7472,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				2,
-				38
-			],
-			"tick": 7453,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				31
-			],
-			"tick": 7473,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
+				15,
+				33
 			],
 			"tick": 7493,
 			"type": "sail_to"
@@ -3749,40 +3754,10 @@
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				57,
-				32
-			],
-			"tick": 7502,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				50,
+				48,
 				20
 			],
-			"tick": 7511,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				8,
-				33
-			],
-			"tick": 7593,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				50,
-				32
-			],
-			"tick": 7642,
+			"tick": 7552,
 			"type": "sail_to"
 		},
 		{
@@ -3792,17 +3767,64 @@
 				56,
 				7
 			],
-			"tick": 7651,
+			"tick": 7581,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				12,
+				23
+			],
+			"tick": 7613,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				40,
-				24
+				48,
+				20
 			],
-			"tick": 7662,
+			"tick": 7622,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 7632,
+			"type": "claim"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				9,
+				15
+			],
+			"tick": 7643,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				15,
+				33
+			],
+			"tick": 7663,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
+			],
+			"tick": 7691,
 			"type": "sail_to"
 		},
 		{
@@ -3810,39 +3832,36 @@
 			"ship_id": 8,
 			"target": [
 				2,
-				38
+				22
 			],
-			"tick": 7673,
+			"tick": 7693,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				50,
-				32
+				55,
+				12
 			],
-			"tick": 7742,
+			"tick": 7702,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
+			"island_id": 11,
 			"ship_id": 6,
-			"target": [
-				50,
-				20
-			],
-			"tick": 7761,
-			"type": "sail_to"
+			"tick": 7721,
+			"type": "claim"
 		},
 		{
-			"captain_id": 3,
-			"ship_id": 7,
+			"captain_id": 4,
+			"ship_id": 8,
 			"target": [
-				40,
-				24
+				12,
+				23
 			],
-			"tick": 7772,
+			"tick": 7733,
 			"type": "sail_to"
 		},
 		{
@@ -3852,67 +3871,128 @@
 				8,
 				33
 			],
-			"tick": 7783,
+			"tick": 7813,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				60,
-				22
+				55,
+				12
+			],
+			"tick": 7821,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				35,
+				6
 			],
 			"tick": 7831,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
+			"island_id": 11,
 			"ship_id": 7,
-			"target": [
-				57,
-				32
-			],
 			"tick": 7832,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
+			],
+			"tick": 7871,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				61,
-				23
+				36,
+				12
 			],
-			"tick": 7851,
+			"tick": 7901,
 			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				35,
+				6
+			],
+			"tick": 7921,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				15,
+				33
+			],
+			"tick": 7923,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
+			],
+			"tick": 7951,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 7962,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				35,
+				6
+			],
+			"tick": 7991,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
+			],
+			"tick": 8031,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 8042,
+			"type": "claim"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
 				12,
-				31
+				23
 			],
-			"tick": 7873,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				8,
-				33
-			],
-			"tick": 7903,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				56,
-				7
-			],
-			"tick": 7911,
+			"tick": 8043,
 			"type": "sail_to"
 		},
 		{
@@ -3920,76 +4000,26 @@
 			"ship_id": 8,
 			"target": [
 				2,
-				38
+				22
 			],
-			"tick": 7953,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				31
-			],
-			"tick": 7973,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				50,
-				32
-			],
-			"tick": 7982,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 7993,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				40,
-				24
-			],
-			"tick": 8002,
+			"tick": 8073,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				50,
-				20
+				35,
+				6
 			],
-			"tick": 8041,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				50,
-				32
-			],
-			"tick": 8082,
+			"tick": 8081,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				8,
+				15,
 				33
 			],
 			"tick": 8093,
@@ -3997,43 +4027,47 @@
 		},
 		{
 			"captain_id": 3,
+			"island_id": 11,
 			"ship_id": 7,
-			"target": [
-				40,
-				24
-			],
-			"tick": 8112,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				57,
-				32
-			],
-			"tick": 8172,
-			"type": "sail_to"
+			"tick": 8122,
+			"type": "claim"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				2,
-				38
+				12,
+				23
 			],
-			"tick": 8173,
+			"tick": 8123,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				56,
-				7
+				55,
+				12
 			],
-			"tick": 8181,
+			"tick": 8131,
 			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				35,
+				6
+			],
+			"tick": 8171,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 8232,
+			"type": "claim"
 		},
 		{
 			"captain_id": 4,
@@ -4042,15 +4076,25 @@
 				8,
 				33
 			],
-			"tick": 8283,
+			"tick": 8243,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				50,
-				20
+				32,
+				4
+			],
+			"tick": 8281,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				28,
+				4
 			],
 			"tick": 8291,
 			"type": "sail_to"
@@ -4059,80 +4103,133 @@
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				50,
-				32
+				55,
+				12
 			],
-			"tick": 8322,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				40,
-				24
-			],
-			"tick": 8342,
+			"tick": 8292,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
+			"island_id": 11,
 			"ship_id": 6,
-			"target": [
-				61,
-				23
-			],
-			"tick": 8361,
-			"type": "sail_to"
+			"tick": 8311,
+			"type": "claim"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				12,
-				31
-			],
-			"tick": 8373,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				8,
+				15,
 				33
 			],
-			"tick": 8403,
+			"tick": 8353,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				50,
-				32
+				60,
+				12
 			],
 			"tick": 8422,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 2,
-			"ship_id": 6,
+			"captain_id": 3,
+			"ship_id": 7,
 			"target": [
-				56,
-				7
+				48,
+				4
 			],
-			"tick": 8441,
+			"tick": 8432,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				40,
-				24
+				52,
+				12
 			],
-			"tick": 8452,
+			"tick": 8462,
+			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				-0.5535902380943298,
+				1.183030605316162
+			],
+			"captain_id": 3,
+			"ship_id": 7,
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 8462,
+			"type": "target"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				52,
+				13
+			],
+			"tick": 8472,
+			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				-1.2430410385131836,
+				0.493343710899353
+			],
+			"captain_id": 3,
+			"ship_id": 7,
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 8472,
+			"type": "target"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				2,
+				22
+			],
+			"tick": 8473,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				53,
+				13
+			],
+			"tick": 8482,
+			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				-0.3611454963684082,
+				-0.13180527091026306
+			],
+			"captain_id": 3,
+			"ship_id": 7,
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 8482,
+			"type": "target"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				12,
+				23
+			],
+			"tick": 8493,
 			"type": "sail_to"
 		},
 		{
@@ -4140,49 +4237,109 @@
 			"ship_id": 8,
 			"target": [
 				2,
-				38
+				22
 			],
-			"tick": 8453,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				31
-			],
-			"tick": 8473,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 8493,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				57,
-				32
-			],
-			"tick": 8512,
+			"tick": 8503,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				50,
-				20
+				53,
+				13
 			],
+			"tick": 8531,
+			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				0.3253384828567505,
+				0.17101341485977173
+			],
+			"captain_id": 2,
+			"ship_id": 6,
+			"target_id": 7,
+			"target_kind": "ship",
+			"tick": 8531,
+			"type": "target"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				15,
+				33
+			],
+			"tick": 8533,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 8542,
+			"type": "claim"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				12,
+				23
+			],
+			"tick": 8563,
+			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				-1.0006721019744873,
+				-0.03083302080631256
+			],
+			"captain_id": 2,
+			"ship_id": 6,
+			"target_id": 7,
+			"target_kind": "ship",
 			"tick": 8571,
+			"type": "target"
+		},
+		{
+			"aim_offset": [
+				-0.003916755318641663,
+				-0.47251617908477783
+			],
+			"captain_id": 2,
+			"ship_id": 6,
+			"target_id": 7,
+			"target_kind": "ship",
+			"tick": 8581,
+			"type": "target"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				35,
+				6
+			],
+			"tick": 8621,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 8682,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
+			],
+			"tick": 8691,
 			"type": "sail_to"
 		},
 		{
@@ -4192,137 +4349,108 @@
 				8,
 				33
 			],
-			"tick": 8593,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				40,
-				24
-			],
-			"tick": 8662,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				2,
-				38
-			],
-			"tick": 8673,
+			"tick": 8703,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				61,
-				23
-			],
-			"tick": 8711,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				56,
-				7
+				35,
+				6
 			],
 			"tick": 8731,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
+			"island_id": 11,
 			"ship_id": 7,
-			"target": [
-				40,
-				32
-			],
 			"tick": 8752,
-			"type": "sail_to"
+			"type": "claim"
 		},
 		{
-			"captain_id": 3,
-			"ship_id": 7,
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				50,
-				32
+				55,
+				12
 			],
-			"tick": 8772,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				8,
-				33
-			],
-			"tick": 8783,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				40,
-				35
-			],
-			"tick": 8792,
+			"tick": 8771,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				50,
-				20
+				35,
+				6
 			],
-			"tick": 8831,
+			"tick": 8811,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				15,
+				33
+			],
+			"tick": 8813,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				35,
+				6
+			],
+			"tick": 8881,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
+			"island_id": 11,
 			"ship_id": 7,
-			"target": [
-				57,
-				32
-			],
-			"tick": 8832,
-			"type": "sail_to"
+			"tick": 8882,
+			"type": "claim"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
 				12,
-				31
+				23
 			],
-			"tick": 8873,
+			"tick": 8933,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				61,
-				23
+				35,
+				6
 			],
-			"tick": 8901,
+			"tick": 8951,
 			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 8952,
+			"type": "claim"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				8,
-				33
+				9,
+				15
 			],
-			"tick": 8903,
+			"tick": 8963,
 			"type": "sail_to"
 		},
 		{
@@ -4330,19 +4458,9 @@
 			"ship_id": 8,
 			"target": [
 				2,
-				38
+				22
 			],
-			"tick": 8953,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				50,
-				32
-			],
-			"tick": 8972,
+			"tick": 8983,
 			"type": "sail_to"
 		},
 		{
@@ -4350,70 +4468,27 @@
 			"ship_id": 8,
 			"target": [
 				12,
-				31
+				23
 			],
-			"tick": 8973,
+			"tick": 9013,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				56,
-				7
+				35,
+				6
 			],
-			"tick": 8981,
+			"tick": 9021,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
+			"island_id": 11,
 			"ship_id": 7,
-			"target": [
-				40,
-				35
-			],
-			"tick": 8992,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 8993,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				40,
-				24
-			],
-			"tick": 9052,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				50,
-				32
-			],
-			"tick": 9072,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				40,
-				35
-			],
-			"tick": 9092,
-			"type": "sail_to"
+			"tick": 9022,
+			"type": "claim"
 		},
 		{
 			"captain_id": 4,
@@ -4422,95 +4497,145 @@
 				8,
 				33
 			],
-			"tick": 9093,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				40,
-				24
-			],
-			"tick": 9102,
+			"tick": 9083,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				50,
-				20
+				35,
+				6
 			],
-			"tick": 9111,
+			"tick": 9091,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 9092,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				51,
+				9
+			],
+			"tick": 9101,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				35,
+				6
+			],
+			"tick": 9141,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				40,
-				35
+				51,
+				12
 			],
-			"tick": 9122,
+			"tick": 9152,
 			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				-0.39155852794647217,
+				-0.16879847645759583
+			],
+			"captain_id": 3,
+			"ship_id": 7,
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 9152,
+			"type": "target"
 		},
 		{
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				57,
-				32
+				48,
+				4
 			],
 			"tick": 9162,
 			"type": "sail_to"
 		},
 		{
+			"captain_id": 2,
+			"island_id": 11,
+			"ship_id": 6,
+			"tick": 9171,
+			"type": "claim"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				51,
+				11
+			],
+			"tick": 9192,
+			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				-0.07673057913780212,
+				0.36491522192955017
+			],
+			"captain_id": 3,
+			"ship_id": 7,
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 9192,
+			"type": "target"
+		},
+		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				2,
-				38
-			],
-			"tick": 9173,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				61,
-				23
-			],
-			"tick": 9251,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				56,
-				7
-			],
-			"tick": 9271,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				8,
+				15,
 				33
 			],
-			"tick": 9283,
+			"tick": 9193,
+			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				-0.011735737323760986,
+				0.7743260860443115
+			],
+			"captain_id": 3,
+			"ship_id": 7,
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 9202,
+			"type": "target"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				48,
+				20
+			],
+			"tick": 9212,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				50,
-				32
+				44,
+				20
 			],
 			"tick": 9292,
 			"type": "sail_to"
@@ -4519,30 +4644,10 @@
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				40,
-				24
+				55,
+				12
 			],
 			"tick": 9312,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				40,
-				35
-			],
-			"tick": 9332,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				50,
-				20
-			],
-			"tick": 9371,
 			"type": "sail_to"
 		},
 		{
@@ -4550,100 +4655,108 @@
 			"ship_id": 8,
 			"target": [
 				12,
-				31
-			],
-			"tick": 9373,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				36,
-				20
-			],
-			"tick": 9382,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				50,
-				32
-			],
-			"tick": 9402,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				8,
-				33
-			],
-			"tick": 9403,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				40,
-				35
-			],
-			"tick": 9422,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				40,
-				24
-			],
-			"tick": 9432,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				61,
 				23
 			],
-			"tick": 9441,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 9453,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				57,
-				32
-			],
-			"tick": 9492,
+			"tick": 9313,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				56,
-				7
+				55,
+				12
 			],
-			"tick": 9521,
+			"tick": 9321,
 			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 9332,
+			"type": "claim"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				2,
+				22
+			],
+			"tick": 9343,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				15,
+				33
+			],
+			"tick": 9363,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				12,
+				23
+			],
+			"tick": 9393,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				53,
+				13
+			],
+			"tick": 9401,
+			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				-0.4494500458240509,
+				-0.40134409070014954
+			],
+			"captain_id": 2,
+			"ship_id": 6,
+			"target_id": 7,
+			"target_kind": "ship",
+			"tick": 9401,
+			"type": "target"
+		},
+		{
+			"aim_offset": [
+				-0.27865031361579895,
+				-0.2991357147693634
+			],
+			"captain_id": 2,
+			"ship_id": 6,
+			"target_id": 7,
+			"target_kind": "ship",
+			"tick": 9411,
+			"type": "target"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				55,
+				12
+			],
+			"tick": 9462,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"island_id": 11,
+			"ship_id": 6,
+			"tick": 9501,
+			"type": "claim"
 		},
 		{
 			"captain_id": 4,
@@ -4652,17 +4765,64 @@
 				8,
 				33
 			],
-			"tick": 9563,
+			"tick": 9513,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				50,
-				32
+				55,
+				12
 			],
-			"tick": 9632,
+			"tick": 9562,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
+			],
+			"tick": 9591,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				15,
+				33
+			],
+			"tick": 9623,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				55,
+				12
+			],
+			"tick": 9692,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 9702,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				35,
+				6
+			],
+			"tick": 9721,
 			"type": "sail_to"
 		},
 		{
@@ -4670,59 +4830,9 @@
 			"ship_id": 8,
 			"target": [
 				2,
-				38
+				22
 			],
-			"tick": 9643,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				50,
-				20
-			],
-			"tick": 9651,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				40,
-				35
-			],
-			"tick": 9652,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				57,
-				32
-			],
-			"tick": 9742,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				8,
-				33
-			],
-			"tick": 9753,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				56,
-				7
-			],
-			"tick": 9791,
+			"tick": 9743,
 			"type": "sail_to"
 		},
 		{
@@ -4730,27 +4840,74 @@
 			"ship_id": 8,
 			"target": [
 				12,
-				31
+				23
 			],
-			"tick": 9843,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				50,
-				32
-			],
-			"tick": 9862,
+			"tick": 9763,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				8,
+				2,
+				22
+			],
+			"tick": 9773,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
+			],
+			"tick": 9801,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 9822,
+			"type": "claim"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				15,
 				33
+			],
+			"tick": 9823,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				35,
+				6
+			],
+			"tick": 9831,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
+			],
+			"tick": 9861,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				12,
+				23
 			],
 			"tick": 9873,
 			"type": "sail_to"
@@ -4759,101 +4916,99 @@
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				50,
-				20
+				35,
+				6
 			],
-			"tick": 9901,
+			"tick": 9891,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
+			"island_id": 11,
 			"ship_id": 7,
-			"target": [
-				57,
-				32
-			],
-			"tick": 9912,
-			"type": "sail_to"
+			"tick": 9892,
+			"type": "claim"
 		},
 		{
-			"captain_id": 4,
-			"ship_id": 8,
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				2,
-				38
+				55,
+				12
 			],
-			"tick": 9923,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				31
-			],
-			"tick": 9943,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				2,
-				38
-			],
-			"tick": 9963,
+			"tick": 9921,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				61,
-				23
+				35,
+				6
 			],
-			"tick": 9971,
+			"tick": 9951,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
+			"island_id": 11,
 			"ship_id": 7,
+			"tick": 9962,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				50,
-				32
+				55,
+				12
 			],
-			"tick": 9972,
+			"tick": 9981,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				36,
+				12
+			],
+			"tick": 10011,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				12,
-				31
+				8,
+				33
 			],
-			"tick": 9983,
+			"tick": 10013,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				35,
+				6
+			],
+			"tick": 10031,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
+			"island_id": 11,
 			"ship_id": 7,
-			"target": [
-				40,
-				35
-			],
-			"tick": 9992,
-			"type": "sail_to"
+			"tick": 10032,
+			"type": "claim"
 		},
 		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 10003,
-			"type": "sail_to"
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 10102,
+			"type": "claim"
 		},
 		{
 			"captain_id": 2,
@@ -4862,117 +5017,108 @@
 				56,
 				7
 			],
-			"tick": 10051,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				57,
-				32
-			],
-			"tick": 10082,
+			"tick": 10111,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				8,
+				15,
 				33
 			],
-			"tick": 10103,
+			"tick": 10123,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				48,
+				4
+			],
+			"tick": 10162,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				55,
+				12
+			],
+			"tick": 10182,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
+			"island_id": 11,
 			"ship_id": 6,
-			"target": [
-				50,
-				20
-			],
-			"tick": 10181,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				2,
-				38
-			],
-			"tick": 10183,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				40,
-				35
-			],
-			"tick": 10202,
-			"type": "sail_to"
+			"tick": 10201,
+			"type": "claim"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
 				12,
-				31
+				23
 			],
-			"tick": 10203,
+			"tick": 10243,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				50,
-				32
+				52,
+				13
 			],
-			"tick": 10222,
+			"tick": 10262,
 			"type": "sail_to"
 		},
 		{
+			"aim_offset": [
+				-0.35040169954299927,
+				0.04896475374698639
+			],
 			"captain_id": 3,
 			"ship_id": 7,
-			"target": [
-				57,
-				32
-			],
-			"tick": 10252,
-			"type": "sail_to"
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 10262,
+			"type": "target"
 		},
 		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				8,
-				33
+			"aim_offset": [
+				-0.543595552444458,
+				0.03255724534392357
 			],
-			"tick": 10253,
-			"type": "sail_to"
+			"captain_id": 3,
+			"ship_id": 7,
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 10272,
+			"type": "target"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
 				2,
-				38
+				22
 			],
-			"tick": 10303,
+			"tick": 10273,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 3,
-			"ship_id": 7,
+			"captain_id": 4,
+			"ship_id": 8,
 			"target": [
-				50,
-				32
+				15,
+				33
 			],
-			"tick": 10312,
+			"tick": 10293,
 			"type": "sail_to"
 		},
 		{
@@ -4990,89 +5136,33 @@
 			"ship_id": 8,
 			"target": [
 				12,
-				31
+				23
 			],
 			"tick": 10323,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
+			"island_id": 11,
 			"ship_id": 7,
-			"target": [
-				40,
-				35
-			],
-			"tick": 10332,
-			"type": "sail_to"
+			"tick": 10362,
+			"type": "claim"
 		},
 		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 10343,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				31
-			],
-			"tick": 10363,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				2,
-				38
-			],
-			"tick": 10373,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 10393,
-			"type": "sail_to"
+			"captain_id": 2,
+			"island_id": 11,
+			"ship_id": 6,
+			"tick": 10441,
+			"type": "claim"
 		},
 		{
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				57,
-				32
+				55,
+				12
 			],
-			"tick": 10422,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				50,
-				20
-			],
-			"tick": 10431,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				61,
-				23
-			],
-			"tick": 10501,
+			"tick": 10442,
 			"type": "sail_to"
 		},
 		{
@@ -5082,87 +5172,86 @@
 				8,
 				33
 			],
-			"tick": 10503,
+			"tick": 10443,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				15,
+				33
+			],
+			"tick": 10553,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
+			"island_id": 11,
 			"ship_id": 7,
-			"target": [
-				50,
-				32
-			],
-			"tick": 10542,
-			"type": "sail_to"
+			"tick": 10572,
+			"type": "claim"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				56,
-				7
+				35,
+				6
 			],
 			"tick": 10581,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 4,
-			"ship_id": 8,
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				12,
-				31
+				53,
+				13
 			],
-			"tick": 10583,
+			"tick": 10611,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				57,
-				32
+			"aim_offset": [
+				-0.6497930288314819,
+				0.4570665657520294
 			],
-			"tick": 10592,
+			"captain_id": 2,
+			"ship_id": 6,
+			"target_id": 7,
+			"target_kind": "ship",
+			"tick": 10611,
+			"type": "target"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				51,
+				13
+			],
+			"tick": 10621,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 4,
-			"ship_id": 8,
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				8,
-				33
+				36,
+				12
 			],
-			"tick": 10613,
+			"tick": 10631,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 3,
-			"ship_id": 7,
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				50,
-				32
+				55,
+				12
 			],
-			"tick": 10652,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				2,
-				38
-			],
-			"tick": 10653,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				40,
-				35
-			],
-			"tick": 10672,
+			"tick": 10661,
 			"type": "sail_to"
 		},
 		{
@@ -5170,79 +5259,90 @@
 			"ship_id": 8,
 			"target": [
 				12,
-				31
+				23
 			],
 			"tick": 10673,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 4,
-			"ship_id": 8,
+			"captain_id": 3,
+			"ship_id": 7,
 			"target": [
-				10,
-				24
+				52,
+				13
 			],
-			"tick": 10693,
+			"tick": 10682,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
+			"island_id": 11,
 			"ship_id": 6,
+			"tick": 10691,
+			"type": "claim"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
 			"target": [
 				50,
-				20
+				14
 			],
-			"tick": 10711,
+			"tick": 10692,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				31
+			"aim_offset": [
+				0.23382268846035004,
+				-0.1894281804561615
 			],
-			"tick": 10713,
-			"type": "sail_to"
+			"captain_id": 3,
+			"ship_id": 7,
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 10692,
+			"type": "target"
+		},
+		{
+			"aim_offset": [
+				0.06543515622615814,
+				0.09862080216407776
+			],
+			"captain_id": 3,
+			"ship_id": 7,
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 10702,
+			"type": "target"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
 				2,
-				38
+				22
 			],
-			"tick": 10723,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 10743,
+			"tick": 10703,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				57,
-				32
+				51,
+				15
 			],
-			"tick": 10762,
+			"tick": 10722,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 4,
-			"ship_id": 8,
+			"captain_id": 3,
+			"ship_id": 7,
 			"target": [
-				2,
-				38
+				48,
+				4
 			],
-			"tick": 10763,
+			"tick": 10742,
 			"type": "sail_to"
 		},
 		{
@@ -5250,50 +5350,71 @@
 			"ship_id": 8,
 			"target": [
 				12,
-				31
-			],
-			"tick": 10783,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 10803,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				61,
 				23
 			],
-			"tick": 10851,
+			"tick": 10753,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				56,
-				7
+				51,
+				11
 			],
-			"tick": 10871,
+			"tick": 10781,
+			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				-0.22265663743019104,
+				-1.1525206565856934
+			],
+			"captain_id": 2,
+			"ship_id": 6,
+			"target_id": 7,
+			"target_kind": "ship",
+			"tick": 10781,
+			"type": "target"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				35,
+				6
+			],
+			"tick": 10791,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
+			"island_id": 11,
 			"ship_id": 7,
+			"tick": 10792,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				50,
-				32
+				51,
+				11
 			],
-			"tick": 10882,
+			"tick": 10821,
 			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				0.1144196018576622,
+				0.7283180952072144
+			],
+			"captain_id": 2,
+			"ship_id": 6,
+			"target_id": 7,
+			"target_kind": "ship",
+			"tick": 10821,
+			"type": "target"
 		},
 		{
 			"captain_id": 4,
@@ -5302,75 +5423,123 @@
 				8,
 				33
 			],
-			"tick": 10903,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				57,
-				32
-			],
-			"tick": 10932,
+			"tick": 10823,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				50,
-				20
+				52,
+				12
+			],
+			"tick": 10831,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				53,
+				13
+			],
+			"tick": 10841,
+			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				-0.17684334516525269,
+				-0.3453444540500641
+			],
+			"captain_id": 2,
+			"ship_id": 6,
+			"target_id": 7,
+			"target_kind": "ship",
+			"tick": 10851,
+			"type": "target"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				35,
+				6
+			],
+			"tick": 10861,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
+			],
+			"tick": 10881,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 10922,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				53,
+				13
+			],
+			"tick": 10931,
+			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				-0.43049395084381104,
+				-0.2547113001346588
+			],
+			"captain_id": 2,
+			"ship_id": 6,
+			"target_id": 7,
+			"target_kind": "ship",
+			"tick": 10931,
+			"type": "target"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				15,
+				33
+			],
+			"tick": 10933,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
 			],
 			"tick": 10971,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				2,
-				38
-			],
-			"tick": 10983,
-			"type": "sail_to"
-		},
-		{
 			"captain_id": 3,
+			"island_id": 11,
 			"ship_id": 7,
-			"target": [
-				50,
-				32
-			],
-			"tick": 10992,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				31
-			],
-			"tick": 11003,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				40,
-				35
-			],
-			"tick": 11012,
-			"type": "sail_to"
+			"tick": 11032,
+			"type": "claim"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				61,
-				23
+				53,
+				13
 			],
 			"tick": 11041,
 			"type": "sail_to"
@@ -5379,28 +5548,38 @@
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				8,
-				33
+				12,
+				23
 			],
 			"tick": 11053,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 3,
-			"ship_id": 7,
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				57,
-				32
+				35,
+				6
 			],
-			"tick": 11102,
+			"tick": 11081,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				2,
-				38
+				9,
+				15
+			],
+			"tick": 11083,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				15,
+				33
 			],
 			"tick": 11103,
 			"type": "sail_to"
@@ -5409,8 +5588,8 @@
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				56,
-				7
+				55,
+				12
 			],
 			"tick": 11121,
 			"type": "sail_to"
@@ -5420,91 +5599,26 @@
 			"ship_id": 8,
 			"target": [
 				12,
-				31
+				23
 			],
-			"tick": 11123,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 11143,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				31
-			],
-			"tick": 11163,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				2,
-				38
-			],
-			"tick": 11173,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 11193,
+			"tick": 11133,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
+			"island_id": 11,
 			"ship_id": 7,
-			"target": [
-				50,
-				32
-			],
-			"tick": 11222,
-			"type": "sail_to"
+			"tick": 11202,
+			"type": "claim"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				50,
-				20
+				53,
+				13
 			],
-			"tick": 11251,
-			"type": "sail_to"
-		},
-		{
-			"aim_offset": [
-				-0.2151157110929489,
-				0.05327603220939636
-			],
-			"captain_id": 3,
-			"ship_id": 7,
-			"target_id": 29,
-			"target_kind": "merchant",
-			"tick": 11272,
-			"type": "target"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				57,
-				32
-			],
-			"tick": 11302,
+			"tick": 11221,
 			"type": "sail_to"
 		},
 		{
@@ -5514,87 +5628,71 @@
 				8,
 				33
 			],
-			"tick": 11303,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				50,
-				32
-			],
-			"tick": 11362,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				47,
-				33
-			],
-			"tick": 11382,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				31
-			],
-			"tick": 11383,
+			"tick": 11253,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				56,
-				7
+				55,
+				12
 			],
-			"tick": 11391,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 11413,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				8,
-				33
-			],
-			"tick": 11423,
+			"tick": 11261,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
+			"island_id": 11,
 			"ship_id": 7,
+			"tick": 11322,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				57,
-				32
+				53,
+				13
 			],
+			"tick": 11331,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				15,
+				33
+			],
+			"tick": 11363,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				55,
+				12
+			],
+			"tick": 11371,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
 			"tick": 11432,
-			"type": "sail_to"
+			"type": "claim"
 		},
 		{
-			"captain_id": 4,
-			"ship_id": 8,
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				2,
-				38
+				51,
+				13
 			],
-			"tick": 11463,
+			"tick": 11481,
 			"type": "sail_to"
 		},
 		{
@@ -5602,49 +5700,36 @@
 			"ship_id": 8,
 			"target": [
 				12,
-				31
+				23
 			],
 			"tick": 11483,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 2,
-			"ship_id": 6,
+			"captain_id": 3,
+			"ship_id": 7,
 			"target": [
-				50,
-				20
+				51,
+				13
 			],
-			"tick": 11501,
+			"tick": 11492,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 11503,
-			"type": "sail_to"
+			"captain_id": 2,
+			"island_id": 11,
+			"ship_id": 6,
+			"tick": 11511,
+			"type": "claim"
 		},
 		{
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				50,
-				32
+				53,
+				13
 			],
-			"tick": 11522,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				31
-			],
-			"tick": 11523,
+			"tick": 11512,
 			"type": "sail_to"
 		},
 		{
@@ -5652,7 +5737,17 @@
 			"ship_id": 8,
 			"target": [
 				2,
-				38
+				22
+			],
+			"tick": 11513,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				15,
+				33
 			],
 			"tick": 11533,
 			"type": "sail_to"
@@ -5661,8 +5756,8 @@
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				48,
-				34
+				57,
+				31
 			],
 			"tick": 11542,
 			"type": "sail_to"
@@ -5671,80 +5766,71 @@
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				10,
-				24
-			],
-			"tick": 11553,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				61,
+				12,
 				23
 			],
-			"tick": 11571,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				2,
-				38
-			],
-			"tick": 11573,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				10,
-				24
-			],
-			"tick": 11593,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				57,
-				32
-			],
-			"tick": 11602,
+			"tick": 11563,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				56,
-				7
+				51,
+				17
 			],
-			"tick": 11651,
+			"tick": 11591,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				50,
-				32
+			"aim_offset": [
+				0.4262382686138153,
+				0.7896360158920288
 			],
-			"tick": 11692,
+			"captain_id": 2,
+			"ship_id": 6,
+			"target_id": 7,
+			"target_kind": "ship",
+			"tick": 11591,
+			"type": "target"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 11,
+			"ship_id": 7,
+			"tick": 11602,
+			"type": "claim"
+		},
+		{
+			"aim_offset": [
+				0.08177732676267624,
+				0.29775962233543396
+			],
+			"captain_id": 2,
+			"ship_id": 6,
+			"target_id": 7,
+			"target_kind": "ship",
+			"tick": 11611,
+			"type": "target"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				16,
+				20
+			],
+			"tick": 11673,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				12,
-				31
+				4,
+				32
 			],
-			"tick": 11703,
+			"tick": 11683,
 			"type": "sail_to"
 		},
 		{
@@ -5754,42 +5840,42 @@
 				8,
 				33
 			],
-			"tick": 11723,
+			"tick": 11693,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 3,
-			"ship_id": 7,
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				57,
-				32
+				51,
+				17
 			],
-			"tick": 11742,
+			"tick": 11991,
 			"type": "sail_to"
 		}
 	],
 	"duration_seconds": 600.0,
 	"expected": {
-		"final_hash": "37628210985ac13b560f9782359021d0cc0d7131a7ab52149421b809780c3e8c",
+		"final_hash": "a39f1e6e0e8c6054fae244e9a403eef6ff318033441991121f5b5f412229acb1",
 		"results": [
 			{
 				"captain_id": 1,
 				"place": 4,
-				"value": 44
+				"value": 23
 			},
 			{
 				"captain_id": 2,
-				"place": 3,
-				"value": 113
+				"place": 2,
+				"value": 65
 			},
 			{
 				"captain_id": 3,
-				"place": 1,
-				"value": 150
+				"place": 3,
+				"value": 55
 			},
 			{
 				"captain_id": 4,
-				"place": 2,
+				"place": 1,
 				"value": 149
 			}
 		]
@@ -5800,7 +5886,7 @@
 		"generator": "v1",
 		"seed": 85
 	},
-	"recorded_because": "M4 event plan in hash",
+	"recorded_because": "M2d rowing time: salvage, fetch and dig add rowing both ways",
 	"recorded_with": {
 		"godot": "4.7.2"
 	},

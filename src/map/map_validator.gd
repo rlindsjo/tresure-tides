@@ -21,6 +21,9 @@ class SiteCell extends RefCounted:
 		landing = is_landing
 
 
+const _ORTHO: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
+
+
 static func validate(map: SeaMap) -> MapValidation:
 	var result := MapValidation.new()
 	var problems: Array[String] = result.problems
@@ -63,6 +66,8 @@ static func _check_structure(map: SeaMap, sites: Array[SiteCell], problems: Arra
 				problems.append("island %d tile %s is not land" % [isl.id, tile])
 	_check_unique_ids(map, problems)
 	_check_adjacency(map, problems)
+	_check_docks(map, problems)
+	_check_stop_cells(map, problems)
 	_check_home_corners(map, problems)
 	_check_loot_clear_of_docks(map, problems)
 	_check_distinct_tiles(map, sites, problems)
@@ -76,37 +81,58 @@ static func _check_beach_sites(map: SeaMap, problems: Array[String]) -> void:
 		_require_sailable(map, "wreck %d landing" % w.id, w.landing, problems)
 		if map.get_kind(w.tile) != TileKind.Kind.SAND:
 			problems.append("wreck %d tile %s is not sand" % [w.id, w.tile])
-		elif not _orthogonal(w.tile, w.landing):
-			problems.append("wreck %d landing %s is not beside its tile %s" % [w.id, w.landing, w.tile])
+		else:
+			_check_boat(map, "wreck %d" % w.id, w.landing, w.tile, w.boat_tiles, problems)
 	for b: BeachCrateSite in map.beach_crates:
 		_require_sailable(map, "beach crate %d landing" % b.id, b.landing, problems)
-		if map.get_kind(b.tile) != TileKind.Kind.SAND:
-			problems.append("beach crate %d tile %s is not sand" % [b.id, b.tile])
+		var crate_kind: int = map.get_kind(b.tile)
+		if crate_kind != TileKind.Kind.SAND and crate_kind != TileKind.Kind.GRASS:
+			problems.append("beach crate %d tile %s is not sand or grass" % [b.id, b.tile])
 		elif not land.has(b.tile):
 			problems.append("beach crate %d tile %s is not on an island" % [b.id, b.tile])
-		if not _orthogonal(b.tile, b.landing):
-			problems.append("beach crate %d landing %s is not beside its tile %s" % [b.id, b.landing, b.tile])
+		_check_beach_walk(map, "beach crate %d" % b.id, b.tile, b.beach, b.walk_tiles,
+				MapRules.CRATE_MAX_WALK, land, problems)
+		_check_boat(map, "beach crate %d" % b.id, b.landing, b.beach, b.boat_tiles, problems)
 	for t: TreasureSite in map.treasure_spots:
 		_require_sailable(map, "treasure spot %d access tile" % t.id, t.access, problems)
 		var kind: int = map.get_kind(t.tile)
 		if kind != TileKind.Kind.SAND and kind != TileKind.Kind.GRASS:
 			problems.append("treasure spot %d tile %s is not sand or grass" % [t.id, t.tile])
-		if map.get_kind(t.beach) != TileKind.Kind.SAND:
-			problems.append("treasure spot %d beach %s is not sand" % [t.id, t.beach])
-		elif not _orthogonal(t.beach, t.access):
-			problems.append("treasure spot %d access %s is not beside its beach %s" % [t.id, t.access, t.beach])
-		var walk: int = LandPath.walk_tiles(map, t.beach, t.tile, land)
-		if walk < 0:
-			problems.append("treasure spot %d tile %s cannot be walked to from beach %s" % [t.id, t.tile, t.beach])
-		elif walk != t.walk_tiles:
-			problems.append("treasure spot %d walk_tiles is %d but the land path is %d" % [t.id, t.walk_tiles, walk])
-		if walk > MapRules.TREASURE_MAX_WALK:
-			problems.append("treasure spot %d is %d steps inland, at most %d allowed"
-					% [t.id, walk, MapRules.TREASURE_MAX_WALK])
+		_check_beach_walk(map, "treasure spot %d" % t.id, t.tile, t.beach, t.walk_tiles,
+				MapRules.TREASURE_MAX_WALK, land, problems)
+		_check_boat(map, "treasure spot %d" % t.id, t.access, t.beach, t.boat_tiles, problems)
 
 
-static func _orthogonal(a: Vector2i, b: Vector2i) -> bool:
-	return absi(a.x - b.x) + absi(a.y - b.y) == 1
+## The beach must be SAND and the land walk from it to `tile` as stored and
+## within `max_walk`.
+static func _check_beach_walk(map: SeaMap, label: String, tile: Vector2i, beach: Vector2i,
+		stored: int, max_walk: int, land: Dictionary, problems: Array[String]) -> void:
+	if map.get_kind(beach) != TileKind.Kind.SAND:
+		problems.append("%s beach %s is not sand" % [label, beach])
+		return
+	var walk: int = LandPath.walk_tiles(map, beach, tile, land)
+	if walk < 0:
+		problems.append("%s tile %s cannot be walked to from beach %s" % [label, tile, beach])
+		return
+	if walk != stored:
+		problems.append("%s walk_tiles is %d but the land path is %d" % [label, stored, walk])
+	if walk > max_walk:
+		problems.append("%s is %d steps inland, at most %d allowed" % [label, walk, max_walk])
+
+
+## `boat_tiles` is the BoatPath distance from the stop cell to the beach, from
+## 1 to MapRules.MAX_BOAT_TILES.
+static func _check_boat(map: SeaMap, label: String, stop: Vector2i, beach: Vector2i,
+		stored: int, problems: Array[String]) -> void:
+	if stored < 1 or stored > MapRules.MAX_BOAT_TILES:
+		problems.append("%s boat_tiles is %d, expected 1 to %d" % [label, stored, MapRules.MAX_BOAT_TILES])
+	if not map.is_sailable(stop):
+		return  # reported as not sea
+	var path: int = BoatPath.tiles(map, stop, beach)
+	if path < 0:
+		problems.append("%s stop cell %s has no boat path to beach %s" % [label, stop, beach])
+	elif path != stored:
+		problems.append("%s boat_tiles is %d but the boat path is %d" % [label, stored, path])
 
 
 static func _require_sailable(map: SeaMap, label: String, cell: Vector2i, problems: Array[String]) -> void:
@@ -175,30 +201,131 @@ static func _check_reachability(map: SeaMap, from0: DistanceField, sites: Array[
 	for t: SiteCell in sites:
 		if t.must_reach and map.is_sailable(t.cell) and not from0.is_reachable(t.cell):
 			problems.append("%s %s is not reachable from home dock 0" % [t.label, t.cell])
+	var legal: Dictionary = BeachScan.legal_stops(map, from0)
+	var scan: BeachScan = BeachScan.scan(map, legal)
 	for isl: IslandSite in map.islands:
-		if not isl.harbour and not _touches_reachable_sea(isl, from0):
-			problems.append("island %d has no reachable sea tile beside it" % isl.id)
+		if not scan.island_ids.has(isl.id):
+			problems.append("island %d has no legal stop cell for any beach tile" % isl.id)
+	_check_merchant_spawn(map, from0, problems)
 
 
-static func _touches_reachable_sea(isl: IslandSite, field: DistanceField) -> bool:
-	for tile: Vector2i in isl.tiles:
-		for dy: int in range(-1, 2):
-			for dx: int in range(-1, 2):
-				if field.is_reachable(tile + Vector2i(dx, dy)):
-					return true
-	return false
+## Merchants spawn on open map-edge cells and sail to harbour docks, so at
+## least one open edge cell must connect to the sea of home dock 0.
+static func _check_merchant_spawn(map: SeaMap, from0: DistanceField, problems: Array[String]) -> void:
+	var harbours: int = 0
+	for isl: IslandSite in map.islands:
+		if isl.harbour:
+			harbours += 1
+	if harbours == 0:
+		return
+	for x: int in map.width:
+		for y: int in [0, map.height - 1]:
+			if Passability.is_open(map, Vector2i(x, y)) and from0.is_reachable(Vector2i(x, y)):
+				return
+	for y: int in map.height:
+		for x: int in [0, map.width - 1]:
+			if Passability.is_open(map, Vector2i(x, y)) and from0.is_reachable(Vector2i(x, y)):
+				return
+	problems.append("no open map-edge cell connects to home dock 0, so merchants cannot reach the harbours")
+
+
+## Every dock (home and harbour) needs an approach cell; a dock whose pier
+## does not touch the island, or one that does not touch it, is reported.
+static func _check_docks(map: SeaMap, problems: Array[String]) -> void:
+	for i: int in map.home_docks.size():
+		var pier: Array[Vector2i] = []
+		if i < map.home_piers.size():
+			pier.assign(map.home_piers[i])
+		if map.is_sailable(map.home_docks[i]) and not DockFit.has_approach(map, map.home_docks[i], pier):
+			problems.append("home dock %d %s has no approach cell" % [i, map.home_docks[i]])
+		if not pier.is_empty():
+			_check_home_pier(map, i, pier, problems)
+	for isl: IslandSite in map.islands:
+		if isl.harbour and map.is_sailable(isl.dock) and not DockFit.has_approach(map, isl.dock, isl.pier):
+			problems.append("harbour island %d dock %s has no approach cell" % [isl.id, isl.dock])
+		if isl.harbour and isl.pier.size() > MapRules.DOCK_MAX_SHIFT:
+			problems.append("harbour island %d pier is %d cells long, at most %d allowed"
+				% [isl.id, isl.pier.size(), MapRules.DOCK_MAX_SHIFT])
+
+
+## A home pier is a straight orthogonal run of at most DOCK_MAX_SHIFT cells
+## ending at the home dock, and starts beside the home island: the cell before
+## its first cell (against the run) must be land.
+static func _check_home_pier(map: SeaMap, slot: int, pier: Array[Vector2i], problems: Array[String]) -> void:
+	if pier.size() > MapRules.DOCK_MAX_SHIFT:
+		problems.append("home pier %d is %d cells long, at most %d allowed"
+			% [slot, pier.size(), MapRules.DOCK_MAX_SHIFT])
+	var cells: Array[Vector2i] = pier.duplicate()
+	cells.append(map.home_docks[slot])
+	var step: Vector2i = cells[1] - cells[0]
+	var straight: bool = absi(step.x) + absi(step.y) == 1
+	for k: int in range(1, cells.size()):
+		if cells[k] - cells[k - 1] != step:
+			straight = false
+	if not straight:
+		problems.append("home pier %d is not a straight run to dock %s" % [slot, map.home_docks[slot]])
+		return
+	var shore: Vector2i = pier[0] - step
+	if not map.in_bounds(shore) or map.is_sailable(shore):
+		problems.append("home pier %d does not start beside land (cell %s is not land)" % [slot, shore])
+
+
+## Stop cells (wreck, beach crate, treasure) must be open and outside home waters.
+static func _check_stop_cells(map: SeaMap, problems: Array[String]) -> void:
+	var stops: Array[SiteCell] = []
+	for w: WreckSite in map.wrecks:
+		stops.append(SiteCell.new("wreck %d landing" % w.id, w.landing))
+	for b: BeachCrateSite in map.beach_crates:
+		stops.append(SiteCell.new("beach crate %d landing" % b.id, b.landing))
+	for t: TreasureSite in map.treasure_spots:
+		stops.append(SiteCell.new("treasure spot %d access" % t.id, t.access))
+	var limit: int = HomePlacer.HOME_RADIUS * HomePlacer.HOME_RADIUS
+	for s: SiteCell in stops:
+		if not map.is_sailable(s.cell):
+			continue  # reported as not sea
+		if not Passability.is_open(map, s.cell) or Passability.is_dock(map, s.cell):
+			problems.append("%s %s is not an open stop cell" % [s.label, s.cell])
+		for dock: Vector2i in map.home_docks:
+			if (s.cell - dock).length_squared() <= limit:
+				problems.append("%s %s is inside the home waters of dock %s" % [s.label, s.cell, dock])
+	for i: int in map.crate_points.size():
+		var c: Vector2i = map.crate_points[i]
+		if map.is_sailable(c) and not Passability.is_open(map, c):
+			problems.append("fish point %d %s is not open" % [i, c])
 
 
 static func _adjacent(a: Vector2i, b: Vector2i) -> bool:
 	return a != b and absi(a.x - b.x) <= 1 and absi(a.y - b.y) <= 1
 
 
+## A dock touches its island, or its pier ends orthogonally beside an island
+## tile (pier[0]) and runs straight to the dock.
 static func _check_adjacency(map: SeaMap, problems: Array[String]) -> void:
 	for isl: IslandSite in map.islands:
 		if isl.tiles.is_empty():
 			problems.append("island %d has no tiles" % isl.id)
-		elif isl.harbour and not _touches_any(isl, isl.dock):
-			problems.append("harbour island %d dock %s is not beside the island" % [isl.id, isl.dock])
+		elif isl.harbour and not _dock_attached(isl, isl.dock, isl.pier):
+			problems.append("harbour island %d dock %s is not beside the island or its pier" % [isl.id, isl.dock])
+
+
+## True if `dock` touches the island (8 neighbours) with an empty `pier`, or the
+## pier is a straight orthogonal run of water cells from beside an island tile
+## to the dock.
+static func _dock_attached(isl: IslandSite, dock: Vector2i, pier: Array[Vector2i]) -> bool:
+	if pier.is_empty():
+		return _touches_any(isl, dock)
+	var cells: Array[Vector2i] = pier.duplicate()
+	cells.append(dock)
+	var step: Vector2i = cells[1] - cells[0]
+	if absi(step.x) + absi(step.y) != 1:
+		return false
+	for i: int in range(1, cells.size()):
+		if cells[i] - cells[i - 1] != step:
+			return false
+	for d: Vector2i in _ORTHO:
+		if isl.tiles.has(cells[0] + d):
+			return true
+	return false
 
 
 static func _touches_any(isl: IslandSite, cell: Vector2i) -> bool:

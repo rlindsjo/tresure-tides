@@ -15,6 +15,11 @@ extends RefCounted
 ## at what the captain last saw (`wreck_memory`, kept by the caller, e.g.
 ## AiVoyage). Claims and known undug treasure are live on revealed cells, as for
 ## the player (owner, 2026-12-05: explored tiles show claims live).
+##
+## M4-T7: bottles only while in sight now (Visibility.can_see, so a bottle inside
+## an active fog bank shows only within FOG_BANK_VISION); whether this captain is
+## trailing (public: the ranking is on the HUD); the active fog bank's cell and
+## radius (event params are public in `event_started`).
 
 var tick: int = 0
 var duration_ticks: int = 0
@@ -29,7 +34,8 @@ var banked: Dictionary = {}
 var own_ships: Array[Dictionary] = []
 ## {id, captain_id, ship_class, position, cargo_count, drenched}
 var other_ships: Array[Dictionary] = []
-## {id, position, port_key, untouchable, cargo_count}; untouchable merchants
+## {id, position, port_key, untouchable, cargo_count, starting_cargo, hits,
+## role}; untouchable merchants
 ## (fleeing or leaving) cannot be shot
 var merchants: Array[Dictionary] = []
 ## {id, tile, landing, kind, present}
@@ -38,7 +44,7 @@ var crates: Array[Dictionary] = []
 var wrecks: Array[Dictionary] = []
 ## {id, position, kind, expires_tick}
 var dropped: Array[Dictionary] = []
-## {id, tile, access, walk_tiles}: known and not yet dug
+## {id, tile, access, walk_tiles, boat_tiles}: known and not yet dug
 var treasure: Array[Dictionary] = []
 ## {island_id, owner, dock, harbour}: owner -1 is unclaimed; dock is where a ship
 ## claims it; ships can be bought at the dock of a held harbour island
@@ -52,6 +58,12 @@ var ports: Array[Dictionary] = []
 var frontier: Array[Dictionary] = []
 ## Every captain's home dock (no shooting within HOME_ZONE_TILES of any)
 var home_docks: Array[Vector2i] = []
+## {id, tile, expires_tick}: bottles in sight now
+var bottles: Array[Dictionary] = []
+## True if this captain is in state.trailing (last place, catch-up)
+var trailing: bool = false
+## The active fog bank {cell, radius}, or empty when none is active
+var fog_bank: Dictionary = {}
 
 ## 30 s: a raid this recent counts as "just happened".
 const RECENT_RAID_TICKS: int = 600
@@ -84,12 +96,14 @@ static func build(state: VoyageState, captain_id_in: int,
 	for m: Merchant in state.merchants:
 		if Visibility.can_see(state, captain.id, m.position):
 			o.merchants.append({"id": m.id, "position": m.position, "port_key": m.port_key,
-				"untouchable": m.is_untouchable(), "cargo_count": m.cargo.size()})
+				"untouchable": m.is_untouchable(), "cargo_count": m.cargo.size(),
+				"starting_cargo": m.starting_cargo, "hits": m.hits, "role": m.role})
 	for crate: Crate in state.crates:
 		if Visibility.is_revealed(state, captain.id, crate.tile):
 			var in_sight: bool = Visibility.can_see(state, captain.id, _centre(crate.tile))
 			o.crates.append({"id": crate.id, "tile": crate.tile, "landing": crate.landing,
-				"kind": crate.kind, "present": crate.is_present() or not in_sight})
+				"kind": crate.kind, "walk_tiles": crate.walk_tiles,
+				"boat_tiles": crate.boat_tiles, "present": crate.is_present() or not in_sight})
 	for wreck: Wreck in state.wrecks:
 		if Visibility.is_revealed(state, captain.id, wreck.tile):
 			if Visibility.can_see(state, captain.id, _centre(wreck.tile)) \
@@ -98,6 +112,7 @@ static func build(state: VoyageState, captain_id_in: int,
 					"map_piece": wreck.map_piece}
 			var seen: Dictionary = wreck_memory[wreck.id]
 			o.wrecks.append({"id": wreck.id, "tile": wreck.tile, "landing": wreck.landing,
+				"boat_tiles": wreck.boat_tiles,
 				"cargo": seen["cargo"].duplicate(), "gold": seen["gold"],
 				"map_piece": seen["map_piece"]})
 	for drop: DroppedCrate in state.dropped:
@@ -110,7 +125,7 @@ static func build(state: VoyageState, captain_id_in: int,
 	for spot: TreasureSpot in state.treasure:
 		if not spot.dug and captain.known_treasure.has(spot.id):
 			o.treasure.append({"id": spot.id, "tile": spot.tile, "access": spot.access,
-				"walk_tiles": spot.walk_tiles})
+				"walk_tiles": spot.walk_tiles, "boat_tiles": spot.boat_tiles})
 	for claim: IslandClaim in state.claims:
 		var island: IslandSite = state.map.get_island(claim.island_id)
 		if island != null and Visibility.is_revealed(state, captain.id, island.dock):
@@ -121,6 +136,14 @@ static func build(state: VoyageState, captain_id_in: int,
 			"safety": Ports.safety(state, port.key),
 			"recent_raid": state.port_last_raid_tick.has(port.key)
 				and state.tick - int(state.port_last_raid_tick[port.key]) < RECENT_RAID_TICKS})
+	for bottle: Bottle in state.bottles:  # sorted by id
+		if Visibility.can_see(state, captain.id, _centre(bottle.tile)):
+			o.bottles.append({"id": bottle.id, "tile": bottle.tile,
+				"expires_tick": bottle.expires_tick})
+	o.trailing = state.trailing.has(captain.id)
+	var bank: VoyageEvent = FogBank.active(state)
+	if bank != null:
+		o.fog_bank = {"cell": bank.params["cell"], "radius": SimConstants.FOG_BANK_RADIUS_TILES}
 	o.home_docks = state.map.home_docks.duplicate()
 	o.frontier = _frontier(state, captain)
 	return o
@@ -133,7 +156,7 @@ static func _frontier(state: VoyageState, captain: Captain) -> Array[Dictionary]
 		Vector2i(0, FRONTIER_STRIDE), Vector2i(0, -FRONTIER_STRIDE)]
 	for y: int in range(0, m.height, FRONTIER_STRIDE):
 		for x: int in range(0, m.width, FRONTIER_STRIDE):
-			if captain.fog[y * m.width + x] != 1 or not m.is_sailable(Vector2i(x, y)):
+			if captain.fog[y * m.width + x] != 1 or not Passability.is_open(m, Vector2i(x, y)):
 				continue
 			var fresh: int = 0
 			for p: Vector2i in probes:
@@ -151,6 +174,14 @@ func own_ship(ship_id: int) -> Dictionary:
 		if s["id"] == ship_id:
 			return s
 	return {}
+
+
+## True if `position` (tile units) lies inside the active fog bank (boundary
+## included, as FogBank.contains); false when none is active.
+func in_fog_bank(position: Vector2) -> bool:
+	if fog_bank.is_empty():
+		return false
+	return position.distance_to(_centre(fog_bank["cell"])) <= float(fog_bank["radius"])
 
 
 static func _own_ship(ship: Ship, lane_factor: float) -> Dictionary:

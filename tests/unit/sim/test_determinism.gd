@@ -134,7 +134,7 @@ func test_snapshot_mid_dig_through_json_resumes_to_the_same_final_hash() -> void
 const CUTS: Dictionary = {
 	1: [0, Ship.ActionKind.NONE],
 	150: [0, Ship.ActionKind.SALVAGE],
-	375: [0, Ship.ActionKind.BANK],
+	366: [0, Ship.ActionKind.BANK],
 	750: [0, Ship.ActionKind.CLAIM],
 	1600: [0, Ship.ActionKind.DIG],
 	3380: [0, Ship.ActionKind.CLAIM],
@@ -186,8 +186,9 @@ func test_generated_three_captain_map_runs_twice_to_the_same_hashes() -> void:
 func _two_ships_fetching() -> Voyage:
 	var m: SeaMap = SimHelpers.map(SimHelpers.empty_sea(12, 3),
 		[Vector2i(0, 0), Vector2i(0, 2)] as Array[Vector2i])
-	m.beach_crates = [SimHelpers.beach_crate_site(0, Vector2i(5, 0), Vector2i(5, 1))] \
-		as Array[BeachCrateSite]
+	var site: BeachCrateSite = SimHelpers.beach_crate_site(0, Vector2i(5, 0), Vector2i(5, 1))
+	site.boat_tiles = 1  # a wood crate must be rowed to (state round trip requires it)
+	m.beach_crates = [site] as Array[BeachCrateSite]
 	m.crate_points = [Vector2i(3, 1)] as Array[Vector2i]
 	var v: Voyage = Voyage.create(m, 3, 60.0,
 		[ShipClass.Kind.SLOOP, ShipClass.Kind.SLOOP] as Array[int])
