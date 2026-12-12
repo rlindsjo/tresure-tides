@@ -640,6 +640,52 @@ func test_a_full_strip_stays_clear_of_the_status_panel_at_1280x720() -> void:
 	assert_lt(column.get_rect().end.x, hud.buy_button.get_rect().position.x)
 
 
+func _unlock_all(hud: VoyageHud) -> void:
+	hud.runner.voyage.get_state().bonuses[VoyageBonuses.BUYABLE_CLASSES] = \
+		["sloop", "brigantine", "galleon"]
+	hud.refresh()
+
+
+func test_bigger_ships_have_no_button_without_a_shipyard() -> void:
+	var hud: VoyageHud = _harbour_hud(100)["hud"]
+	assert_false(hud.brigantine_button.visible)
+	assert_false(hud.galleon_button.visible)
+
+
+func test_pressing_a_bigger_ships_button_buys_that_class() -> void:
+	var s: Dictionary = _harbour_hud(45)
+	var hud: VoyageHud = s["hud"]
+	var runner: VoyageRunner = s["runner"]
+	_unlock_all(hud)
+	assert_true(hud.brigantine_button.visible)
+	assert_eq(hud.galleon_button.text, BuyButtonState.text("galleon"))
+	hud.galleon_button.pressed.emit()
+	var state: VoyageState = runner.voyage.get_state()
+	assert_eq((state.pending[0] as BuyShipCommand).ship_class, "galleon")
+	runner.step_once()
+	assert_eq(state.ships_of(1)[1].ship_class, ShipClass.Kind.GALLEON)
+
+
+func test_stacked_buy_buttons_overlap_nothing_at_1280x720() -> void:
+	var hud: VoyageHud = _hud_at_1280x720(10)  # the bigger ships show a second line
+	await wait_process_frames(2)
+	_unlock_all(hud)
+	hud.recentre_button.visible = true
+	hud._place_corners()
+	var column: Control = hud.strip_box.get_parent().get_parent()
+	var others: Array[Control] = [hud.recentre_button, hud.minimap, hud._status_panel,
+		hud._timer_panel, hud.new_voyage_button, column]
+	var buys: Array[Button] = [hud.buy_button, hud.brigantine_button, hud.galleon_button]
+	for buy: Button in buys:
+		assert_true(buy.visible)
+		assert_gte(buy.size.y, 48.0)
+		assert_true(Rect2(Vector2.ZERO, Vector2(1280, 720)).encloses(buy.get_rect()))
+		for other: Control in others:
+			assert_false(buy.get_rect().intersects(other.get_rect()))
+	assert_lt(hud.brigantine_button.get_rect().end.y, hud.buy_button.position.y)
+	assert_lt(hud.galleon_button.get_rect().end.y, hud.brigantine_button.position.y)
+
+
 func test_minimap_draws_every_own_ship() -> void:
 	var s: Dictionary = _harbour_hud(10)
 	var runner: VoyageRunner = s["runner"]

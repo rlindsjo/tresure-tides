@@ -2,9 +2,11 @@ class_name EndOverlay
 extends CanvasLayer
 ## Minimal results when the voyage ends (the real end screen is M4): per
 ## captain the place, banked value, bonus and total in aligned columns, the
-## player's row highlighted as "You", and a "New voyage" button.
+## player's row highlighted as "You", what was added to the harbour, and "New
+## voyage" and "Harbour" buttons.
 
 signal new_voyage_requested
+signal harbour_requested
 
 const SLOT_NAMES: Array[String] = ["Red", "Blue", "Green", "Yellow"]
 const FONT_SIZE: int = 24
@@ -12,12 +14,17 @@ const COLUMN_WIDTHS: Array[float] = [80.0, 170.0, 100.0, 200.0, 150.0, 100.0, 10
 const HEADERS: Array[String] = ["Place", "Captain", "Banked", "Gold/Wood/Fish", "Bonus", "Total", "At sea"]
 
 var new_voyage_button: Button
+var harbour_button: Button
+## Null when there was nothing to credit.
+var credit_label: Label
 ## One entry per displayed row: [place, name, banked, gold/wood/fish, bonus, total, at sea].
 var row_cells: Array[Array] = []
 
 
-## `slots` maps captain id -> slot (names, colours); `player_id` is the viewer.
-func setup(result: VoyageResult, slots: Dictionary, player_id: int, mode_name: String = "") -> void:
+## `slots` maps captain id -> slot (names, colours); `player_id` is the viewer;
+## `credit` is what the harbour got (see credit_text), empty for no line.
+func setup(result: VoyageResult, slots: Dictionary, player_id: int, mode_name: String = "",
+		credit: Dictionary = {}) -> void:
 	layer = 15
 	var dim := ColorRect.new()
 	dim.color = Color(0.02, 0.05, 0.1, 0.8)
@@ -43,13 +50,39 @@ func setup(result: VoyageResult, slots: Dictionary, player_id: int, mode_name: S
 		row_cells.append(cells)
 		var colour: Color = ViewConstants.slot_color(slot).lightened(0.35)
 		rows_box.add_child(_row_panel(cells, colour, is_player, is_player))
-	new_voyage_button = Button.new()
-	new_voyage_button.text = "New voyage"
-	new_voyage_button.custom_minimum_size = Vector2(240.0, 64.0)
-	new_voyage_button.add_theme_font_size_override("font_size", FONT_SIZE)
+	if not credit.is_empty():
+		credit_label = _label(credit_text(credit), FONT_SIZE)
+		credit_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		box.add_child(credit_label)
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override("separation", 16)
+	box.add_child(buttons)
+	new_voyage_button = _button("New voyage")
 	StartPanel.style_green(new_voyage_button)
 	new_voyage_button.pressed.connect(func() -> void: new_voyage_requested.emit())
-	box.add_child(new_voyage_button)
+	buttons.add_child(new_voyage_button)
+	harbour_button = _button("Harbour")
+	StartPanel.style_blue(harbour_button)
+	harbour_button.pressed.connect(func() -> void: harbour_requested.emit())
+	buttons.add_child(harbour_button)
+
+
+## The harbour line for `credit`: {gold, wood, fish, saved, fed, crew_ate,
+## crew_cost}; "" for an empty one.
+static func credit_text(credit: Dictionary) -> String:
+	if credit.is_empty():
+		return ""
+	var text: String = "Added to the harbour: +%d gold, +%d wood, +%d fish" % [
+		credit["gold"], credit["wood"], credit["fish"]]
+	if int(credit["crew_cost"]) > 0:
+		if credit["fed"]:
+			text += " (crew ate %d fish)" % credit["crew_ate"]
+		else:
+			text += " (no fish to feed the crew: no tavern perks)"
+	if not credit["saved"]:
+		text += "\nNot saved!"
+	return text
 
 
 ## Rows by place, ties by captain id.
@@ -106,6 +139,14 @@ func _row_panel(cells: Array, colour: Color, bold: bool, band: bool) -> PanelCon
 			label.add_theme_font_override("font", font)
 		line.add_child(label)
 	return panel
+
+
+func _button(text: String) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.custom_minimum_size = Vector2(240.0, 64.0)
+	button.add_theme_font_size_override("font_size", FONT_SIZE)
+	return button
 
 
 func _label(text: String, size: int) -> Label:
