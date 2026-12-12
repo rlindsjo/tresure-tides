@@ -146,7 +146,24 @@ static func summarize(records: Array[Dictionary]) -> Dictionary:
 	return out
 
 
-## The report text for a summary made by `summarize`.
+## One line of win rate per personality over all modes: total wins / total slots.
+static func win_rate_line(summary: Dictionary) -> String:
+	var slots: Dictionary = {}
+	var wins: Dictionary = {}
+	for mode: float in summary:
+		var personalities: Dictionary = summary[mode]["personalities"]
+		for name: String in personalities:
+			slots[name] = int(slots.get(name, 0)) + int(personalities[name]["slots"])
+			wins[name] = float(wins.get(name, 0.0)) + float(personalities[name]["wins"])
+	var names: Array = slots.keys()
+	names.sort()
+	var parts: PackedStringArray = []
+	for name: String in names:
+		parts.append("%s %.1f%%" % [name, 100.0 * wins[name] / slots[name]])
+	return "win rate all modes: " + ", ".join(parts)
+
+
+## The report text for a summary made by `summarize`, ending with `win_rate_line`.
 static func format(summary: Dictionary, difficulty: String) -> String:
 	var lines: Array[String] = []
 	var modes: Array = summary.keys()
@@ -166,6 +183,7 @@ static func format(summary: Dictionary, difficulty: String) -> String:
 				p["banks_per_5min"], p["trade"], p["raid"], p["other"]])
 		lines.append("last place banks %.1f%% of first place on average" % (100.0 * m["last_share"]))
 		lines.append("")
+	lines.append(win_rate_line(summary))
 	return "\n".join(lines)
 
 

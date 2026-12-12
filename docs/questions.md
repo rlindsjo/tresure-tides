@@ -3,6 +3,7 @@
 Open questions first. When answered, move the question to "Answered" with the answer, and record the outcome in `decisions.md`.
 
 ## Open
+- Harbour economy is too fast with real voyage rewards (BAL-2, 2026-12-12). The model assumes Sprint/Standard/Long pay 14/29/44 gold and 5/10/15 each of wood and fish; AI captains now average 62/114/169 gold, 9/16/24 wood and 14/24/34 fish (20 voyages per mode). With those, full upgrade takes 3.65 h against the 5 to 8 h target. Options: A. raise building costs; B. credit only a share of the voyage result to the harbour; C. accept about 4 h. Recommendation: A, as a new task that sets the costs with the model and the measured rewards, so the end screen matches what is credited. The measurement is from AI captains; a person may earn more or less.
 - Shore-loot rules, after Playtest 1b (owner 2026-12-06, scope answered, see decisions.md): big ships never closer than one water tile to land (check one-tile channels stay passable), the small boat does the shore trip, wood crates further inland with a walk time like the dig; longer fetch timings are fine. Needs a spec, Opus review and re-recorded replays.
 - Fog ideas, to decide after Playtest 1 (owner wants to see the plain fog first, 2026-12-05):
   - A wider see-through fog edge (1 to 2 tiles of partly transparent fog beyond vision); presentation only.
@@ -47,3 +48,12 @@ Baseline: `docs/reviews/m3-balance-baseline.md`. Misses: explorer wins 42-48% (l
 Numbers: `docs/reviews/bal-1.md` (5 min 200 voyages; 10 and 15 min 100 voyages, because 200 takes over an hour per mode). Much better than the M3-T13 baseline (no personality above 40%, banks per 5 min down from 16-20 to about 3-9, raid income and fleets now non-zero). Still missing: (1) bully, turtle, opportunist bank 6.5-9.2 times per 5 min (target 3-6; explorer 2.9 at 15 min); (2) at 15 min trader wins 23.8% vs bully 26.2% and explorer 36.2%, so traders do not win most; (3) at 15 min last place banks 37.6% of first (target 40%). Question: should these become AI/catch-up tasks (higher minimum load before banking for bully/turtle, stronger trader scaling at long modes, stronger catch-up at 15 min), or should the targets be relaxed (e.g. banks 3 to 8 per 5 min)? Recommendation: relax the bank cadence target to 3-8 and add one task for trader strength and 15 min catch-up, since simulation runs are slow and tuning blind is expensive.
 
 **Answer 2026-12-12 (owner, BAL-1):** relax bank cadence target to 3 to 8 per 5 min; add one task (BAL-3) for trader strength at 15 min and 15 min catch-up. See `decisions.md`.
+
+## 2026-12-12 BAL-3 Traders do not win most 15 minute voyages
+Numbers: `docs/reviews/bal-3.md` (100 voyages per mode). After two AI tuning rounds, at 15 min traders (Trader + Turtle) reach 41% summed win rate against raiders 50% and Explorer 34% (round 2; main today: 43%, 46%, 36%). Trader alone is 20% (main 24%). Explorer's edge is island income from taking islands back; merchant payouts are about equal for all. Catch-up (last place at least 40% of first) is reachable: 41.0% and 41.5% in the two rounds, main is 37.6%; it is not merged.
+Options:
+- A. Add a sim rule that rewards trading in long voyages, for example merchant payouts 50% higher for a captain who has not hit a merchant this voyage. This is a new gameplay rule, and its numbers would need tuning.
+- B. Relax the 15 minute target to "no personality above 40% and neither raiders nor traders above 60%" (as at 10 min). Main already meets this; the remaining work is catch-up only, without worsening Turtle's bank cadence.
+- C. Keep the target and allow a larger AI rework (how captains value claiming, holding and buying ships). Cost and result are uncertain; a check of all three modes takes about 20 min with runs in parallel, and well over an hour one at a time.
+Recommendation: B, then judge the mode's feel in Playtest 2. AI weights moved results only a few points, and the AI-only numbers may not reflect how people play.
+Also for information: treasure spots never respawn, so catch-up bottles can have nothing to reveal late in a long voyage.

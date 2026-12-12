@@ -77,6 +77,17 @@ func test_ties_share_the_win() -> void:
 	assert_almost_eq(s[300.0]["personalities"]["bully"]["win_rate"], 0.5, 0.0001)
 
 
+func test_report_ends_with_win_rates_pooled_over_modes() -> void:
+	# trader: 1 win of 1 slot at 5 min, 0 of 3 at 10 min: pooled 25%, mean of rates 50%.
+	var recs: Array[Dictionary] = [
+		_rec(300.0, [["trader", 9, 0, 1, 0, 0], ["bully", 1, 0, 1, 0, 0]]),
+	]
+	for i: int in 3:
+		recs.append(_rec(600.0, [["trader", 1, 0, 1, 0, 0], ["bully", 9, 0, 1, 0, 0]]))
+	var text: String = Simulation.format(Simulation.summarize(recs), "normal")
+	assert_eq(text.split("\n")[-1], "win rate all modes: bully 75.0%, trader 25.0%")
+
+
 func test_failed_records_are_skipped() -> void:
 	assert_true(Simulation.summarize([{}] as Array[Dictionary]).is_empty())
 
