@@ -219,6 +219,10 @@ func test_from_dict_rejects_malformed_respawn_fields() -> void:
 	dug.dug = true
 	dug.respawn_at = 500
 	assert_eq(TreasureSpot.from_dict(dug.to_dict()).respawn_at, 500)
+	var undug: Dictionary = dug.to_dict()
+	undug["dug"] = false
+	undug["respawn_at"] = -1
+	assert_not_null(TreasureSpot.from_dict(undug))
 	var missing: Dictionary = dug.to_dict()
 	missing.erase("respawn_at")
 	assert_null(TreasureSpot.from_dict(missing))

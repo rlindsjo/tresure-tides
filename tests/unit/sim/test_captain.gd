@@ -46,4 +46,6 @@ func test_from_dict_rejects_malformed_input() -> void:
 	bad = d.duplicate(true)
 	bad["known_treasure"] = ["x"]
 	assert_null(Captain.from_dict(bad))
+	bad["known_treasure"] = [7, 9, 7.0]
+	assert_null(Captain.from_dict(bad), "duplicate known treasure")
 	assert_null(Captain.from_dict({}))
