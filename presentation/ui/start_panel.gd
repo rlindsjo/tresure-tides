@@ -15,14 +15,18 @@ var seed_edit: LineEdit
 var random_button: Button
 var start_button: Button
 var harbour_button: Button
+var sound_button: Button
 var message_label: Label
 var captain_buttons: Array[Button] = []
 var minute_buttons: Array[Button] = []
 
 var _rng := RandomNumberGenerator.new()
+var _audio: AudioDirector
 
 
-func _init() -> void:
+## `audio` is the session's director, muted by the sound button; none gives a private one.
+func _init(audio: AudioDirector = null) -> void:
+	_audio = audio if audio != null else AudioDirector.new()
 	layer = 20
 	_rng.randomize()
 	var backdrop := ColorRect.new()
@@ -51,7 +55,20 @@ func _init() -> void:
 	style_blue(harbour_button)
 	harbour_button.pressed.connect(harbour_requested.emit)
 	box.add_child(harbour_button)
+	sound_button = _button(_sound_text(), Vector2(240.0, 56.0))
+	style_blue(sound_button)
+	sound_button.pressed.connect(_on_sound_pressed)
+	box.add_child(sound_button)
 	_randomise_seed()
+
+
+func _sound_text() -> String:
+	return "Sound: Off" if _audio.muted else "Sound: On"
+
+
+func _on_sound_pressed() -> void:
+	_audio.muted = not _audio.muted
+	sound_button.text = _sound_text()
 
 
 func selected_captains() -> int:

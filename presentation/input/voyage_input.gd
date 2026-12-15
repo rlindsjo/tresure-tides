@@ -5,6 +5,9 @@ extends Node
 ## = cancel, drag = pan, pinch or wheel = zoom. Uses _unhandled_input so taps
 ## on HUD controls never reach the map.
 
+## A tap gave the selected ship an order that the runner accepted (once per tap).
+signal order_given
+
 var runner: VoyageRunner
 var camera: VoyageCamera
 var _tracker := GestureTracker.new()
@@ -94,7 +97,7 @@ func _order_at(screen: Vector2) -> void:
 		return
 	var hit: int = ShipHitTest.pick(screen, ship_screen_positions())
 	if hit >= 0:
-		runner.selection.select(state, hit)
+		runner.selection.pick(state, hit)
 		return
 	var ship: Ship = runner.selected_ship()
 	if ship == null:
@@ -103,6 +106,8 @@ func _order_at(screen: Vector2) -> void:
 	for cmd: Command in OrderPicker.pick_all(state, runner.player_captain_id, ship.id,
 			camera.screen_to_world(screen) / float(ViewConstants.TILE_PX)):
 		sent = runner.submit_player(cmd) or sent
-	if sent and CameraFollowRule.recentre_on_order(
-			state.ships_of(runner.player_captain_id).size()):
+	if not sent:
+		return
+	order_given.emit()
+	if CameraFollowRule.recentre_on_order(state.ships_of(runner.player_captain_id).size()):
 		camera.recentre()
