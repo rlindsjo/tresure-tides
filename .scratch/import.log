@@ -1,0 +1,1166 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started Project initialization (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Scanning file structure...[39m[0m
+[  16% ] [90m[1mfirst_scan_filesystem[22m | Loading global class names...[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | Verifying GDExtensions...[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | Creating autoload scripts...[39m[0m
+[  66% ] [90m[1mfirst_scan_filesystem[22m | Initializing plugins...[39m[0m
+[  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | Started Registering global classes... (454 steps)[39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   1% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   1% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   1% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   1% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   1% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   2% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   2% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   2% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   2% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   3% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   3% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   3% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   3% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   3% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   4% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   4% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   4% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   4% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   5% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   5% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   5% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   5% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   5% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   6% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   6% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   6% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   6% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   7% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   7% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   7% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   7% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   7% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   8% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   8% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   8% ] [90m[1mupdate_scripts_classes[22m | GutErrorTracker[39m[0m
+[   8% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   9% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   9% ] [90m[1mupdate_scripts_classes[22m | GutMain[39m[0m
+[   9% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   9% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   9% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  10% ] [90m[1mupdate_scripts_classes[22m | GutConstants[39m[0m
+[  10% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  10% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  10% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  10% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  11% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  11% ] [90m[1mupdate_scripts_classes[22m | GutTrackedError[39m[0m
+[  11% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  11% ] [90m[1mupdate_scripts_classes[22m | GutHookScript[39m[0m
+[  12% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  12% ] [90m[1mupdate_scripts_classes[22m | GutInputFactory[39m[0m
+[  12% ] [90m[1mupdate_scripts_classes[22m | GutInputSender[39m[0m
+[  12% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  12% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  13% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  13% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  13% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  13% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  14% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  14% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  14% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  14% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  14% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  15% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  15% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  15% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  15% ] [90m[1mupdate_scripts_classes[22m | GutStringUtils[39m[0m
+[  16% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  16% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  16% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  16% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  16% ] [90m[1mupdate_scripts_classes[22m | GutTest[39m[0m
+[  17% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  17% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  17% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  17% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  18% ] [90m[1mupdate_scripts_classes[22m | GutUtils[39m[0m
+[  18% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  18% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  18% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  18% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  19% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  19% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  19% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  19% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  20% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  20% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  20% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  20% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  20% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  21% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  21% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  21% ] [90m[1mupdate_scripts_classes[22m | ReplayCapture[39m[0m
+[  21% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  21% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  22% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  22% ] [90m[1mupdate_scripts_classes[22m | HarbourAway[39m[0m
+[  22% ] [90m[1mupdate_scripts_classes[22m | HarbourAwayPanel[39m[0m
+[  22% ] [90m[1mupdate_scripts_classes[22m | HarbourBuildPanel[39m[0m
+[  23% ] [90m[1mupdate_scripts_classes[22m | HarbourButton[39m[0m
+[  23% ] [90m[1mupdate_scripts_classes[22m | HarbourLayout[39m[0m
+[  23% ] [90m[1mupdate_scripts_classes[22m | HarbourPanelState[39m[0m
+[  23% ] [90m[1mupdate_scripts_classes[22m | HarbourScreen[39m[0m
+[  23% ] [90m[1mupdate_scripts_classes[22m | HarbourSession[39m[0m
+[  24% ] [90m[1mupdate_scripts_classes[22m | HarbourView[39m[0m
+[  24% ] [90m[1mupdate_scripts_classes[22m | GestureTracker[39m[0m
+[  24% ] [90m[1mupdate_scripts_classes[22m | ShipHitTest[39m[0m
+[  24% ] [90m[1mupdate_scripts_classes[22m | VoyageInput[39m[0m
+[  25% ] [90m[1mupdate_scripts_classes[22m | BuyButtonState[39m[0m
+[  25% ] [90m[1mupdate_scripts_classes[22m | EndOverlay[39m[0m
+[  25% ] [90m[1mupdate_scripts_classes[22m | VoyageHud[39m[0m
+[  25% ] [90m[1mupdate_scripts_classes[22m | HudFormat[39m[0m
+[  25% ] [90m[1mupdate_scripts_classes[22m | Minimap[39m[0m
+[  26% ] [90m[1mupdate_scripts_classes[22m | MinimapGeometry[39m[0m
+[  26% ] [90m[1mupdate_scripts_classes[22m | PaintBar[39m[0m
+[  26% ] [90m[1mupdate_scripts_classes[22m | PanelStyle[39m[0m
+[  26% ] [90m[1mupdate_scripts_classes[22m | RankingRows[39m[0m
+[  27% ] [90m[1mupdate_scripts_classes[22m | SafetyStyle[39m[0m
+[  27% ] [90m[1mupdate_scripts_classes[22m | ShipStripRows[39m[0m
+[  27% ] [90m[1mupdate_scripts_classes[22m | StartPanel[39m[0m
+[  27% ] [90m[1mupdate_scripts_classes[22m | ToastLayer[39m[0m
+[  27% ] [90m[1mupdate_scripts_classes[22m | ToastPlanner[39m[0m
+[  28% ] [90m[1mupdate_scripts_classes[22m | AmbienceLayer[39m[0m
+[  28% ] [90m[1mupdate_scripts_classes[22m | AmbienceMotion[39m[0m
+[  28% ] [90m[1mupdate_scripts_classes[22m | BattleEffects[39m[0m
+[  28% ] [90m[1mupdate_scripts_classes[22m | BattleLayer[39m[0m
+[  29% ] [90m[1mupdate_scripts_classes[22m | BoatTrip[39m[0m
+[  29% ] [90m[1mupdate_scripts_classes[22m | BoatView[39m[0m
+[  29% ] [90m[1mupdate_scripts_classes[22m | CameraClamp[39m[0m
+[  29% ] [90m[1mupdate_scripts_classes[22m | CameraFollowRule[39m[0m
+[  29% ] [90m[1mupdate_scripts_classes[22m | CoastLayer[39m[0m
+[  30% ] [90m[1mupdate_scripts_classes[22m | CoastShape[39m[0m
+[  30% ] [90m[1mupdate_scripts_classes[22m | CommandSource[39m[0m
+[  30% ] [90m[1mupdate_scripts_classes[22m | CrewTrip[39m[0m
+[  30% ] [90m[1mupdate_scripts_classes[22m | CrewView[39m[0m
+[  30% ] [90m[1mupdate_scripts_classes[22m | EventLayer[39m[0m
+[  31% ] [90m[1mupdate_scripts_classes[22m | EventLook[39m[0m
+[  31% ] [90m[1mupdate_scripts_classes[22m | FogImage[39m[0m
+[  31% ] [90m[1mupdate_scripts_classes[22m | FogLayer[39m[0m
+[  31% ] [90m[1mupdate_scripts_classes[22m | FogStyle[39m[0m
+[  32% ] [90m[1mupdate_scripts_classes[22m | HarbourPropArt[39m[0m
+[  32% ] [90m[1mupdate_scripts_classes[22m | HarbourPropLayer[39m[0m
+[  32% ] [90m[1mupdate_scripts_classes[22m | HarbourPropPlan[39m[0m
+[  32% ] [90m[1mupdate_scripts_classes[22m | LootLayer[39m[0m
+[  32% ] [90m[1mupdate_scripts_classes[22m | LootMarkers[39m[0m
+[  33% ] [90m[1mupdate_scripts_classes[22m | LootVisibility[39m[0m
+[  33% ] [90m[1mupdate_scripts_classes[22m | MerchantLayer[39m[0m
+[  33% ] [90m[1mupdate_scripts_classes[22m | PaintMask[39m[0m
+[  33% ] [90m[1mupdate_scripts_classes[22m | ReplayCommandSource[39m[0m
+[  34% ] [90m[1mupdate_scripts_classes[22m | RouteLine[39m[0m
+[  34% ] [90m[1mupdate_scripts_classes[22m | ShipSelection[39m[0m
+[  34% ] [90m[1mupdate_scripts_classes[22m | ShipView[39m[0m
+[  34% ] [90m[1mupdate_scripts_classes[22m | ShoreTrip[39m[0m
+[  34% ] [90m[1mupdate_scripts_classes[22m | TerrainLayer[39m[0m
+[  35% ] [90m[1mupdate_scripts_classes[22m | TerrainTiles[39m[0m
+[  35% ] [90m[1mupdate_scripts_classes[22m | ViewConstants[39m[0m
+[  35% ] [90m[1mupdate_scripts_classes[22m | VoyageArt[39m[0m
+[  35% ] [90m[1mupdate_scripts_classes[22m | VoyageCamera[39m[0m
+[  36% ] [90m[1mupdate_scripts_classes[22m | VoyageRunner[39m[0m
+[  36% ] [90m[1mupdate_scripts_classes[22m | VoyageScene[39m[0m
+[  36% ] [90m[1mupdate_scripts_classes[22m | VoyageView[39m[0m
+[  36% ] [90m[1mupdate_scripts_classes[22m | Main[39m[0m
+[  36% ] [90m[1mupdate_scripts_classes[22m | AICaptain[39m[0m
+[  37% ] [90m[1mupdate_scripts_classes[22m | AiOption[39m[0m
+[  37% ] [90m[1mupdate_scripts_classes[22m | AiPath[39m[0m
+[  37% ] [90m[1mupdate_scripts_classes[22m | AiVoyage[39m[0m
+[  37% ] [90m[1mupdate_scripts_classes[22m | CaptainRoster[39m[0m
+[  38% ] [90m[1mupdate_scripts_classes[22m | CombatOptions[39m[0m
+[  38% ] [90m[1mupdate_scripts_classes[22m | Difficulty[39m[0m
+[  38% ] [90m[1mupdate_scripts_classes[22m | FleetPlanner[39m[0m
+[  38% ] [90m[1mupdate_scripts_classes[22m | Observation[39m[0m
+[  38% ] [90m[1mupdate_scripts_classes[22m | OptionScorer[39m[0m
+[  39% ] [90m[1mupdate_scripts_classes[22m | Personality[39m[0m
+[  39% ] [90m[1mupdate_scripts_classes[22m | VoyageSetup[39m[0m
+[  39% ] [90m[1mupdate_scripts_classes[22m | BuyShipCommand[39m[0m
+[  39% ] [90m[1mupdate_scripts_classes[22m | CancelCommand[39m[0m
+[  40% ] [90m[1mupdate_scripts_classes[22m | ClaimCommand[39m[0m
+[  40% ] [90m[1mupdate_scripts_classes[22m | Command[39m[0m
+[  40% ] [90m[1mupdate_scripts_classes[22m | GameEvent[39m[0m
+[  40% ] [90m[1mupdate_scripts_classes[22m | IdAllocator[39m[0m
+[  40% ] [90m[1mupdate_scripts_classes[22m | SailToCommand[39m[0m
+[  41% ] [90m[1mupdate_scripts_classes[22m | SeededRandom[39m[0m
+[  41% ] [90m[1mupdate_scripts_classes[22m | ShipCommand[39m[0m
+[  41% ] [90m[1mupdate_scripts_classes[22m | SimConstants[39m[0m
+[  41% ] [90m[1mupdate_scripts_classes[22m | StateHash[39m[0m
+[  41% ] [90m[1mupdate_scripts_classes[22m | TargetCommand[39m[0m
+[  42% ] [90m[1mupdate_scripts_classes[22m | VoyageMode[39m[0m
+[  42% ] [90m[1mupdate_scripts_classes[22m | BuildingData[39m[0m
+[  42% ] [90m[1mupdate_scripts_classes[22m | BuildCommand[39m[0m
+[  42% ] [90m[1mupdate_scripts_classes[22m | BuyCosmeticCommand[39m[0m
+[  43% ] [90m[1mupdate_scripts_classes[22m | ChartOffer[39m[0m
+[  43% ] [90m[1mupdate_scripts_classes[22m | CollectCommand[39m[0m
+[  43% ] [90m[1mupdate_scripts_classes[22m | CosmeticCommand[39m[0m
+[  43% ] [90m[1mupdate_scripts_classes[22m | CosmeticData[39m[0m
+[  43% ] [90m[1mupdate_scripts_classes[22m | CosmeticRules[39m[0m
+[  44% ] [90m[1mupdate_scripts_classes[22m | FixedClock[39m[0m
+[  44% ] [90m[1mupdate_scripts_classes[22m | HarbourBuilding[39m[0m
+[  44% ] [90m[1mupdate_scripts_classes[22m | HarbourClock[39m[0m
+[  44% ] [90m[1mupdate_scripts_classes[22m | HarbourCommand[39m[0m
+[  45% ] [90m[1mupdate_scripts_classes[22m | HarbourDict[39m[0m
+[  45% ] [90m[1mupdate_scripts_classes[22m | HarbourEffects[39m[0m
+[  45% ] [90m[1mupdate_scripts_classes[22m | HarbourRules[39m[0m
+[  45% ] [90m[1mupdate_scripts_classes[22m | HarbourState[39m[0m
+[  45% ] [90m[1mupdate_scripts_classes[22m | PlaceStatueCommand[39m[0m
+[  46% ] [90m[1mupdate_scripts_classes[22m | SetFlagCommand[39m[0m
+[  46% ] [90m[1mupdate_scripts_classes[22m | SetSailCommand[39m[0m
+[  46% ] [90m[1mupdate_scripts_classes[22m | BeachCrateSite[39m[0m
+[  46% ] [90m[1mupdate_scripts_classes[22m | BeachScan[39m[0m
+[  47% ] [90m[1mupdate_scripts_classes[22m | BoatPath[39m[0m
+[  47% ] [90m[1mupdate_scripts_classes[22m | CellCodec[39m[0m
+[  47% ] [90m[1mupdate_scripts_classes[22m | CratePlacer[39m[0m
+[  47% ] [90m[1mupdate_scripts_classes[22m | DistanceField[39m[0m
+[  47% ] [90m[1mupdate_scripts_classes[22m | DockFit[39m[0m
+[  48% ] [90m[1mupdate_scripts_classes[22m | GeneratedMap[39m[0m
+[  48% ] [90m[1mupdate_scripts_classes[22m | HomePlacer[39m[0m
+[  48% ] [90m[1mupdate_scripts_classes[22m | IslandPlacer[39m[0m
+[  48% ] [90m[1mupdate_scripts_classes[22m | IslandShaper[39m[0m
+[  49% ] [90m[1mupdate_scripts_classes[22m | IslandSite[39m[0m
+[  49% ] [90m[1mupdate_scripts_classes[22m | LandPath[39m[0m
+[  49% ] [90m[1mupdate_scripts_classes[22m | LootBalancer[39m[0m
+[  49% ] [90m[1mupdate_scripts_classes[22m | MapFairness[39m[0m
+[  49% ] [90m[1mupdate_scripts_classes[22m | MapGenerator[39m[0m
+[  50% ] [90m[1mupdate_scripts_classes[22m | MapRules[39m[0m
+[  50% ] [90m[1mupdate_scripts_classes[22m | MapValidation[39m[0m
+[  50% ] [90m[1mupdate_scripts_classes[22m | MapValidator[39m[0m
+[  50% ] [90m[1mupdate_scripts_classes[22m | NavGrid[39m[0m
+[  50% ] [90m[1mupdate_scripts_classes[22m | Passability[39m[0m
+[  51% ] [90m[1mupdate_scripts_classes[22m | SeaMap[39m[0m
+[  51% ] [90m[1mupdate_scripts_classes[22m | SitePlacer[39m[0m
+[  51% ] [90m[1mupdate_scripts_classes[22m | SiteWriter[39m[0m
+[  51% ] [90m[1mupdate_scripts_classes[22m | TileKind[39m[0m
+[  52% ] [90m[1mupdate_scripts_classes[22m | TreasureOptions[39m[0m
+[  52% ] [90m[1mupdate_scripts_classes[22m | TreasureSite[39m[0m
+[  52% ] [90m[1mupdate_scripts_classes[22m | WreckSite[39m[0m
+[  52% ] [90m[1mupdate_scripts_classes[22m | Migrations[39m[0m
+[  52% ] [90m[1mupdate_scripts_classes[22m | Profile[39m[0m
+[  53% ] [90m[1mupdate_scripts_classes[22m | SaveCodec[39m[0m
+[  53% ] [90m[1mupdate_scripts_classes[22m | SaveResult[39m[0m
+[  53% ] [90m[1mupdate_scripts_classes[22m | SaveStore[39m[0m
+[  53% ] [90m[1mupdate_scripts_classes[22m | BankingSystem[39m[0m
+[  54% ] [90m[1mupdate_scripts_classes[22m | Bottle[39m[0m
+[  54% ] [90m[1mupdate_scripts_classes[22m | BottleSystem[39m[0m
+[  54% ] [90m[1mupdate_scripts_classes[22m | CannonSystem[39m[0m
+[  54% ] [90m[1mupdate_scripts_classes[22m | Captain[39m[0m
+[  54% ] [90m[1mupdate_scripts_classes[22m | Cargo[39m[0m
+[  55% ] [90m[1mupdate_scripts_classes[22m | CatchUp[39m[0m
+[  55% ] [90m[1mupdate_scripts_classes[22m | ClaimSystem[39m[0m
+[  55% ] [90m[1mupdate_scripts_classes[22m | CommandSystem[39m[0m
+[  55% ] [90m[1mupdate_scripts_classes[22m | Crate[39m[0m
+[  56% ] [90m[1mupdate_scripts_classes[22m | CrateSystem[39m[0m
+[  56% ] [90m[1mupdate_scripts_classes[22m | DockWork[39m[0m
+[  56% ] [90m[1mupdate_scripts_classes[22m | DroppedCrate[39m[0m
+[  56% ] [90m[1mupdate_scripts_classes[22m | DroppedCrateSystem[39m[0m
+[  56% ] [90m[1mupdate_scripts_classes[22m | EventPlanner[39m[0m
+[  57% ] [90m[1mupdate_scripts_classes[22m | EventSystem[39m[0m
+[  57% ] [90m[1mupdate_scripts_classes[22m | FleetRules[39m[0m
+[  57% ] [90m[1mupdate_scripts_classes[22m | FogBank[39m[0m
+[  57% ] [90m[1mupdate_scripts_classes[22m | FogSystem[39m[0m
+[  58% ] [90m[1mupdate_scripts_classes[22m | IncomeSystem[39m[0m
+[  58% ] [90m[1mupdate_scripts_classes[22m | IslandClaim[39m[0m
+[  58% ] [90m[1mupdate_scripts_classes[22m | Merchant[39m[0m
+[  58% ] [90m[1mupdate_scripts_classes[22m | MerchantSystem[39m[0m
+[  58% ] [90m[1mupdate_scripts_classes[22m | MovementSystem[39m[0m
+[  59% ] [90m[1mupdate_scripts_classes[22m | OrderPicker[39m[0m
+[  59% ] [90m[1mupdate_scripts_classes[22m | PaintBall[39m[0m
+[  59% ] [90m[1mupdate_scripts_classes[22m | PaintRules[39m[0m
+[  59% ] [90m[1mupdate_scripts_classes[22m | PaintSystem[39m[0m
+[  60% ] [90m[1mupdate_scripts_classes[22m | Ports[39m[0m
+[  60% ] [90m[1mupdate_scripts_classes[22m | PortSafety[39m[0m
+[  60% ] [90m[1mupdate_scripts_classes[22m | Replay[39m[0m
+[  60% ] [90m[1mupdate_scripts_classes[22m | SalvageSystem[39m[0m
+[  60% ] [90m[1mupdate_scripts_classes[22m | SerpentEvent[39m[0m
+[  61% ] [90m[1mupdate_scripts_classes[22m | Ship[39m[0m
+[  61% ] [90m[1mupdate_scripts_classes[22m | ShipClass[39m[0m
+[  61% ] [90m[1mupdate_scripts_classes[22m | ShipPurchase[39m[0m
+[  61% ] [90m[1mupdate_scripts_classes[22m | SimDict[39m[0m
+[  61% ] [90m[1mupdate_scripts_classes[22m | Tailwind[39m[0m
+[  62% ] [90m[1mupdate_scripts_classes[22m | TimerSystem[39m[0m
+[  62% ] [90m[1mupdate_scripts_classes[22m | TreasureRespawn[39m[0m
+[  62% ] [90m[1mupdate_scripts_classes[22m | TreasureReveal[39m[0m
+[  62% ] [90m[1mupdate_scripts_classes[22m | TreasureRevealEvent[39m[0m
+[  63% ] [90m[1mupdate_scripts_classes[22m | TreasureSpot[39m[0m
+[  63% ] [90m[1mupdate_scripts_classes[22m | Visibility[39m[0m
+[  63% ] [90m[1mupdate_scripts_classes[22m | Voyage[39m[0m
+[  63% ] [90m[1mupdate_scripts_classes[22m | VoyageBonuses[39m[0m
+[  63% ] [90m[1mupdate_scripts_classes[22m | VoyageEvent[39m[0m
+[  64% ] [90m[1mupdate_scripts_classes[22m | VoyageResult[39m[0m
+[  64% ] [90m[1mupdate_scripts_classes[22m | VoyageState[39m[0m
+[  64% ] [90m[1mupdate_scripts_classes[22m | Wreck[39m[0m
+[  64% ] [90m[1mupdate_scripts_classes[22m | AiVoyageScript[39m[0m
+[  65% ] [90m[1mupdate_scripts_classes[22m | FleetVoyage[39m[0m
+[  65% ] [90m[1mupdate_scripts_classes[22m | M4Voyages[39m[0m
+[  65% ] [90m[1mupdate_scripts_classes[22m | ScriptedVoyage[39m[0m
+[  65% ] [90m[1mupdate_scripts_classes[22m | ValidMapBuilder[39m[0m
+[  65% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  66% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  66% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  66% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  66% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  67% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  67% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  67% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  67% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  67% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  68% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  68% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  68% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  68% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  69% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  69% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  69% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  69% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  69% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  70% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  70% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  70% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  70% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  70% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  71% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  71% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  71% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  71% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  72% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  72% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  72% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  72% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  72% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  73% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  73% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  73% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  73% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  74% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  74% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  74% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  74% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  74% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  75% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  75% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  75% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  75% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  76% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  76% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  76% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  76% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  76% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  77% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  77% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  77% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  77% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  78% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  78% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  78% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  78% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  78% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  79% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  79% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  79% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  79% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  80% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  80% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  80% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  80% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  80% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  81% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  81% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  81% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  81% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  81% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  82% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  82% ] [90m[1mupdate_scripts_classes[22m | MapFixtures[39m[0m
+[  82% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  82% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  83% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  83% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  83% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  83% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  83% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  84% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  84% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  84% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  84% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  85% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  85% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  85% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  85% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  85% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  86% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  86% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  86% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  86% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  87% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  87% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  87% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  87% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  87% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  88% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  88% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  88% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  88% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  89% ] [90m[1mupdate_scripts_classes[22m | SimHelpers[39m[0m
+[  89% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  89% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  89% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  89% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  90% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  90% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  90% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  90% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  90% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  91% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  91% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  91% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  91% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  92% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  92% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  92% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  92% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  92% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  93% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  93% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  93% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  93% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  94% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  94% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  94% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  94% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  94% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  95% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  95% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  95% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  95% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  96% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  96% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  96% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  96% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  96% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  97% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  97% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  97% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  97% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  98% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  98% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  98% ] [90m[1mupdate_scripts_classes[22m | EconomySimulation[39m[0m
+[  98% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  98% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  99% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  99% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  99% ] [90m[1mupdate_scripts_classes[22m | Simulation[39m[0m
+[92m[ DONE ][39m [1mupdate_scripts_classes[22m
+[0m
+[   0% ] [90m[1m_update_scan_actions[22m | Started Scanning actions... (227 steps)[39m[0m
+[   0% ] [90m[1m_update_scan_actions[22m | AnonymousPro-Bold.ttf[39m[0m
+[   0% ] [90m[1m_update_scan_actions[22m | AnonymousPro-BoldItalic.ttf[39m[0m
+[   0% ] [90m[1m_update_scan_actions[22m | AnonymousPro-Italic.ttf[39m[0m
+[   1% ] [90m[1m_update_scan_actions[22m | AnonymousPro-Regular.ttf[39m[0m
+[   1% ] [90m[1m_update_scan_actions[22m | CourierPrime-Bold.ttf[39m[0m
+[   2% ] [90m[1m_update_scan_actions[22m | CourierPrime-BoldItalic.ttf[39m[0m
+[   2% ] [90m[1m_update_scan_actions[22m | CourierPrime-Italic.ttf[39m[0m
+[   3% ] [90m[1m_update_scan_actions[22m | CourierPrime-Regular.ttf[39m[0m
+[   3% ] [90m[1m_update_scan_actions[22m | LobsterTwo-Bold.ttf[39m[0m
+[   3% ] [90m[1m_update_scan_actions[22m | LobsterTwo-BoldItalic.ttf[39m[0m
+[   4% ] [90m[1m_update_scan_actions[22m | LobsterTwo-Italic.ttf[39m[0m
+[   4% ] [90m[1m_update_scan_actions[22m | LobsterTwo-Regular.ttf[39m[0m
+[   5% ] [90m[1m_update_scan_actions[22m | arrow.png[39m[0m
+[   5% ] [90m[1m_update_scan_actions[22m | play.png[39m[0m
+[   6% ] [90m[1m_update_scan_actions[22m | eyey.png[39m[0m
+[   6% ] [90m[1m_update_scan_actions[22m | Folder.svg[39m[0m
+[   7% ] [90m[1m_update_scan_actions[22m | green.png[39m[0m
+[   7% ] [90m[1m_update_scan_actions[22m | GutIconV2_base.png[39m[0m
+[   7% ] [90m[1m_update_scan_actions[22m | GutIconV2_no_shine.png[39m[0m
+[   8% ] [90m[1m_update_scan_actions[22m | HSplitContainer.svg[39m[0m
+[   8% ] [90m[1m_update_scan_actions[22m | red.png[39m[0m
+[   9% ] [90m[1m_update_scan_actions[22m | Script.svg[39m[0m
+[   9% ] [90m[1m_update_scan_actions[22m | VSplitContainer.svg[39m[0m
+[  10% ] [90m[1m_update_scan_actions[22m | yellow.png[39m[0m
+[  10% ] [90m[1m_update_scan_actions[22m | icon.png[39m[0m
+[  10% ] [90m[1m_update_scan_actions[22m | source_code_pro.fnt[39m[0m
+[  11% ] [90m[1m_update_scan_actions[22m | explosion1.png[39m[0m
+[  11% ] [90m[1m_update_scan_actions[22m | explosion2.png[39m[0m
+[  12% ] [90m[1m_update_scan_actions[22m | explosion3.png[39m[0m
+[  12% ] [90m[1m_update_scan_actions[22m | fire1.png[39m[0m
+[  13% ] [90m[1m_update_scan_actions[22m | fire2.png[39m[0m
+[  13% ] [90m[1m_update_scan_actions[22m | cannon.png[39m[0m
+[  14% ] [90m[1m_update_scan_actions[22m | cannonBall.png[39m[0m
+[  14% ] [90m[1m_update_scan_actions[22m | cannonLoose.png[39m[0m
+[  14% ] [90m[1m_update_scan_actions[22m | cannonMobile.png[39m[0m
+[  15% ] [90m[1m_update_scan_actions[22m | crew (1).png[39m[0m
+[  15% ] [90m[1m_update_scan_actions[22m | crew (2).png[39m[0m
+[  16% ] [90m[1m_update_scan_actions[22m | crew (3).png[39m[0m
+[  16% ] [90m[1m_update_scan_actions[22m | crew (4).png[39m[0m
+[  17% ] [90m[1m_update_scan_actions[22m | crew (5).png[39m[0m
+[  17% ] [90m[1m_update_scan_actions[22m | crew (6).png[39m[0m
+[  17% ] [90m[1m_update_scan_actions[22m | flag (1).png[39m[0m
+[  18% ] [90m[1m_update_scan_actions[22m | flag (2).png[39m[0m
+[  18% ] [90m[1m_update_scan_actions[22m | flag (3).png[39m[0m
+[  19% ] [90m[1m_update_scan_actions[22m | flag (4).png[39m[0m
+[  19% ] [90m[1m_update_scan_actions[22m | flag (5).png[39m[0m
+[  20% ] [90m[1m_update_scan_actions[22m | flag (6).png[39m[0m
+[  20% ] [90m[1m_update_scan_actions[22m | hullLarge (1).png[39m[0m
+[  21% ] [90m[1m_update_scan_actions[22m | hullLarge (2).png[39m[0m
+[  21% ] [90m[1m_update_scan_actions[22m | hullLarge (3).png[39m[0m
+[  21% ] [90m[1m_update_scan_actions[22m | hullLarge (4).png[39m[0m
+[  22% ] [90m[1m_update_scan_actions[22m | hullSmall (1).png[39m[0m
+[  22% ] [90m[1m_update_scan_actions[22m | hullSmall (2).png[39m[0m
+[  23% ] [90m[1m_update_scan_actions[22m | hullSmall (3).png[39m[0m
+[  23% ] [90m[1m_update_scan_actions[22m | hullSmall (4).png[39m[0m
+[  24% ] [90m[1m_update_scan_actions[22m | nest.png[39m[0m
+[  24% ] [90m[1m_update_scan_actions[22m | pole.png[39m[0m
+[  25% ] [90m[1m_update_scan_actions[22m | sailLarge (1).png[39m[0m
+[  25% ] [90m[1m_update_scan_actions[22m | sailLarge (2).png[39m[0m
+[  25% ] [90m[1m_update_scan_actions[22m | sailLarge (3).png[39m[0m
+[  26% ] [90m[1m_update_scan_actions[22m | sailLarge (4).png[39m[0m
+[  26% ] [90m[1m_update_scan_actions[22m | sailLarge (5).png[39m[0m
+[  27% ] [90m[1m_update_scan_actions[22m | sailLarge (6).png[39m[0m
+[  27% ] [90m[1m_update_scan_actions[22m | sailLarge (7).png[39m[0m
+[  28% ] [90m[1m_update_scan_actions[22m | sailLarge (8).png[39m[0m
+[  28% ] [90m[1m_update_scan_actions[22m | sailLarge (9).png[39m[0m
+[  28% ] [90m[1m_update_scan_actions[22m | sailLarge (10).png[39m[0m
+[  29% ] [90m[1m_update_scan_actions[22m | sailLarge (11).png[39m[0m
+[  29% ] [90m[1m_update_scan_actions[22m | sailLarge (12).png[39m[0m
+[  30% ] [90m[1m_update_scan_actions[22m | sailLarge (13).png[39m[0m
+[  30% ] [90m[1m_update_scan_actions[22m | sailLarge (14).png[39m[0m
+[  31% ] [90m[1m_update_scan_actions[22m | sailLarge (15).png[39m[0m
+[  31% ] [90m[1m_update_scan_actions[22m | sailLarge (16).png[39m[0m
+[  32% ] [90m[1m_update_scan_actions[22m | sailLarge (17).png[39m[0m
+[  32% ] [90m[1m_update_scan_actions[22m | sailLarge (18).png[39m[0m
+[  32% ] [90m[1m_update_scan_actions[22m | sailLarge (19).png[39m[0m
+[  33% ] [90m[1m_update_scan_actions[22m | sailLarge (20).png[39m[0m
+[  33% ] [90m[1m_update_scan_actions[22m | sailLarge (21).png[39m[0m
+[  34% ] [90m[1m_update_scan_actions[22m | sailLarge (22).png[39m[0m
+[  34% ] [90m[1m_update_scan_actions[22m | sailLarge (23).png[39m[0m
+[  35% ] [90m[1m_update_scan_actions[22m | sailLarge (24).png[39m[0m
+[  35% ] [90m[1m_update_scan_actions[22m | sailSmall (1).png[39m[0m
+[  35% ] [90m[1m_update_scan_actions[22m | sailSmall (2).png[39m[0m
+[  36% ] [90m[1m_update_scan_actions[22m | sailSmall (3).png[39m[0m
+[  36% ] [90m[1m_update_scan_actions[22m | sailSmall (4).png[39m[0m
+[  37% ] [90m[1m_update_scan_actions[22m | sailSmall (5).png[39m[0m
+[  37% ] [90m[1m_update_scan_actions[22m | sailSmall (6).png[39m[0m
+[  38% ] [90m[1m_update_scan_actions[22m | sailSmall (7).png[39m[0m
+[  38% ] [90m[1m_update_scan_actions[22m | sailSmall (8).png[39m[0m
+[  39% ] [90m[1m_update_scan_actions[22m | sailSmall (9).png[39m[0m
+[  39% ] [90m[1m_update_scan_actions[22m | sailSmall (10).png[39m[0m
+[  39% ] [90m[1m_update_scan_actions[22m | sailSmall (11).png[39m[0m
+[  40% ] [90m[1m_update_scan_actions[22m | sailSmall (12).png[39m[0m
+[  40% ] [90m[1m_update_scan_actions[22m | sailSmall (13).png[39m[0m
+[  41% ] [90m[1m_update_scan_actions[22m | wood (1).png[39m[0m
+[  41% ] [90m[1m_update_scan_actions[22m | wood (2).png[39m[0m
+[  42% ] [90m[1m_update_scan_actions[22m | wood (3).png[39m[0m
+[  42% ] [90m[1m_update_scan_actions[22m | wood (4).png[39m[0m
+[  42% ] [90m[1m_update_scan_actions[22m | dinghyLarge1.png[39m[0m
+[  43% ] [90m[1m_update_scan_actions[22m | dinghyLarge2.png[39m[0m
+[  43% ] [90m[1m_update_scan_actions[22m | dinghyLarge3.png[39m[0m
+[  44% ] [90m[1m_update_scan_actions[22m | dinghySmall1.png[39m[0m
+[  44% ] [90m[1m_update_scan_actions[22m | dinghySmall2.png[39m[0m
+[  45% ] [90m[1m_update_scan_actions[22m | dinghySmall3.png[39m[0m
+[  45% ] [90m[1m_update_scan_actions[22m | ship (1).png[39m[0m
+[  46% ] [90m[1m_update_scan_actions[22m | ship (2).png[39m[0m
+[  46% ] [90m[1m_update_scan_actions[22m | ship (3).png[39m[0m
+[  46% ] [90m[1m_update_scan_actions[22m | ship (4).png[39m[0m
+[  47% ] [90m[1m_update_scan_actions[22m | ship (5).png[39m[0m
+[  47% ] [90m[1m_update_scan_actions[22m | ship (6).png[39m[0m
+[  48% ] [90m[1m_update_scan_actions[22m | ship (7).png[39m[0m
+[  48% ] [90m[1m_update_scan_actions[22m | ship (8).png[39m[0m
+[  49% ] [90m[1m_update_scan_actions[22m | ship (9).png[39m[0m
+[  49% ] [90m[1m_update_scan_actions[22m | ship (10).png[39m[0m
+[  50% ] [90m[1m_update_scan_actions[22m | ship (11).png[39m[0m
+[  50% ] [90m[1m_update_scan_actions[22m | ship (12).png[39m[0m
+[  50% ] [90m[1m_update_scan_actions[22m | ship (13).png[39m[0m
+[  51% ] [90m[1m_update_scan_actions[22m | ship (14).png[39m[0m
+[  51% ] [90m[1m_update_scan_actions[22m | ship (15).png[39m[0m
+[  52% ] [90m[1m_update_scan_actions[22m | ship (16).png[39m[0m
+[  52% ] [90m[1m_update_scan_actions[22m | ship (17).png[39m[0m
+[  53% ] [90m[1m_update_scan_actions[22m | ship (18).png[39m[0m
+[  53% ] [90m[1m_update_scan_actions[22m | ship (19).png[39m[0m
+[  53% ] [90m[1m_update_scan_actions[22m | ship (20).png[39m[0m
+[  54% ] [90m[1m_update_scan_actions[22m | ship (21).png[39m[0m
+[  54% ] [90m[1m_update_scan_actions[22m | ship (22).png[39m[0m
+[  55% ] [90m[1m_update_scan_actions[22m | ship (23).png[39m[0m
+[  55% ] [90m[1m_update_scan_actions[22m | ship (24).png[39m[0m
+[  56% ] [90m[1m_update_scan_actions[22m | shipsMiscellaneous_sheet.png[39m[0m
+[  56% ] [90m[1m_update_scan_actions[22m | tile_01.png[39m[0m
+[  57% ] [90m[1m_update_scan_actions[22m | tile_02.png[39m[0m
+[  57% ] [90m[1m_update_scan_actions[22m | tile_03.png[39m[0m
+[  57% ] [90m[1m_update_scan_actions[22m | tile_04.png[39m[0m
+[  58% ] [90m[1m_update_scan_actions[22m | tile_05.png[39m[0m
+[  58% ] [90m[1m_update_scan_actions[22m | tile_06.png[39m[0m
+[  59% ] [90m[1m_update_scan_actions[22m | tile_07.png[39m[0m
+[  59% ] [90m[1m_update_scan_actions[22m | tile_08.png[39m[0m
+[  60% ] [90m[1m_update_scan_actions[22m | tile_09.png[39m[0m
+[  60% ] [90m[1m_update_scan_actions[22m | tile_10.png[39m[0m
+[  60% ] [90m[1m_update_scan_actions[22m | tile_11.png[39m[0m
+[  61% ] [90m[1m_update_scan_actions[22m | tile_12.png[39m[0m
+[  61% ] [90m[1m_update_scan_actions[22m | tile_13.png[39m[0m
+[  62% ] [90m[1m_update_scan_actions[22m | tile_14.png[39m[0m
+[  62% ] [90m[1m_update_scan_actions[22m | tile_15.png[39m[0m
+[  63% ] [90m[1m_update_scan_actions[22m | tile_16.png[39m[0m
+[  63% ] [90m[1m_update_scan_actions[22m | tile_17.png[39m[0m
+[  64% ] [90m[1m_update_scan_actions[22m | tile_18.png[39m[0m
+[  64% ] [90m[1m_update_scan_actions[22m | tile_19.png[39m[0m
+[  64% ] [90m[1m_update_scan_actions[22m | tile_20.png[39m[0m
+[  65% ] [90m[1m_update_scan_actions[22m | tile_21.png[39m[0m
+[  65% ] [90m[1m_update_scan_actions[22m | tile_22.png[39m[0m
+[  66% ] [90m[1m_update_scan_actions[22m | tile_23.png[39m[0m
+[  66% ] [90m[1m_update_scan_actions[22m | tile_24.png[39m[0m
+[  67% ] [90m[1m_update_scan_actions[22m | tile_25.png[39m[0m
+[  67% ] [90m[1m_update_scan_actions[22m | tile_26.png[39m[0m
+[  67% ] [90m[1m_update_scan_actions[22m | tile_27.png[39m[0m
+[  68% ] [90m[1m_update_scan_actions[22m | tile_28.png[39m[0m
+[  68% ] [90m[1m_update_scan_actions[22m | tile_29.png[39m[0m
+[  69% ] [90m[1m_update_scan_actions[22m | tile_30.png[39m[0m
+[  69% ] [90m[1m_update_scan_actions[22m | tile_31.png[39m[0m
+[  70% ] [90m[1m_update_scan_actions[22m | tile_32.png[39m[0m
+[  70% ] [90m[1m_update_scan_actions[22m | tile_33.png[39m[0m
+[  71% ] [90m[1m_update_scan_actions[22m | tile_34.png[39m[0m
+[  71% ] [90m[1m_update_scan_actions[22m | tile_35.png[39m[0m
+[  71% ] [90m[1m_update_scan_actions[22m | tile_36.png[39m[0m
+[  72% ] [90m[1m_update_scan_actions[22m | tile_37.png[39m[0m
+[  72% ] [90m[1m_update_scan_actions[22m | tile_38.png[39m[0m
+[  73% ] [90m[1m_update_scan_actions[22m | tile_39.png[39m[0m
+[  73% ] [90m[1m_update_scan_actions[22m | tile_40.png[39m[0m
+[  74% ] [90m[1m_update_scan_actions[22m | tile_41.png[39m[0m
+[  74% ] [90m[1m_update_scan_actions[22m | tile_42.png[39m[0m
+[  75% ] [90m[1m_update_scan_actions[22m | tile_43.png[39m[0m
+[  75% ] [90m[1m_update_scan_actions[22m | tile_44.png[39m[0m
+[  75% ] [90m[1m_update_scan_actions[22m | tile_45.png[39m[0m
+[  76% ] [90m[1m_update_scan_actions[22m | tile_46.png[39m[0m
+[  76% ] [90m[1m_update_scan_actions[22m | tile_47.png[39m[0m
+[  77% ] [90m[1m_update_scan_actions[22m | tile_48.png[39m[0m
+[  77% ] [90m[1m_update_scan_actions[22m | tile_49.png[39m[0m
+[  78% ] [90m[1m_update_scan_actions[22m | tile_50.png[39m[0m
+[  78% ] [90m[1m_update_scan_actions[22m | tile_51.png[39m[0m
+[  78% ] [90m[1m_update_scan_actions[22m | tile_52.png[39m[0m
+[  79% ] [90m[1m_update_scan_actions[22m | tile_53.png[39m[0m
+[  79% ] [90m[1m_update_scan_actions[22m | tile_54.png[39m[0m
+[  80% ] [90m[1m_update_scan_actions[22m | tile_55.png[39m[0m
+[  80% ] [90m[1m_update_scan_actions[22m | tile_56.png[39m[0m
+[  81% ] [90m[1m_update_scan_actions[22m | tile_57.png[39m[0m
+[  81% ] [90m[1m_update_scan_actions[22m | tile_58.png[39m[0m
+[  82% ] [90m[1m_update_scan_actions[22m | tile_59.png[39m[0m
+[  82% ] [90m[1m_update_scan_actions[22m | tile_60.png[39m[0m
+[  82% ] [90m[1m_update_scan_actions[22m | tile_61.png[39m[0m
+[  83% ] [90m[1m_update_scan_actions[22m | tile_62.png[39m[0m
+[  83% ] [90m[1m_update_scan_actions[22m | tile_63.png[39m[0m
+[  84% ] [90m[1m_update_scan_actions[22m | tile_64.png[39m[0m
+[  84% ] [90m[1m_update_scan_actions[22m | tile_65.png[39m[0m
+[  85% ] [90m[1m_update_scan_actions[22m | tile_66.png[39m[0m
+[  85% ] [90m[1m_update_scan_actions[22m | tile_67.png[39m[0m
+[  85% ] [90m[1m_update_scan_actions[22m | tile_68.png[39m[0m
+[  86% ] [90m[1m_update_scan_actions[22m | tile_69.png[39m[0m
+[  86% ] [90m[1m_update_scan_actions[22m | tile_70.png[39m[0m
+[  87% ] [90m[1m_update_scan_actions[22m | tile_71.png[39m[0m
+[  87% ] [90m[1m_update_scan_actions[22m | tile_72.png[39m[0m
+[  88% ] [90m[1m_update_scan_actions[22m | tile_73.png[39m[0m
+[  88% ] [90m[1m_update_scan_actions[22m | tile_74.png[39m[0m
+[  89% ] [90m[1m_update_scan_actions[22m | tile_75.png[39m[0m
+[  89% ] [90m[1m_update_scan_actions[22m | tile_76.png[39m[0m
+[  89% ] [90m[1m_update_scan_actions[22m | tile_77.png[39m[0m
+[  90% ] [90m[1m_update_scan_actions[22m | tile_78.png[39m[0m
+[  90% ] [90m[1m_update_scan_actions[22m | tile_79.png[39m[0m
+[  91% ] [90m[1m_update_scan_actions[22m | tile_80.png[39m[0m
+[  91% ] [90m[1m_update_scan_actions[22m | tile_81.png[39m[0m
+[  92% ] [90m[1m_update_scan_actions[22m | tile_82.png[39m[0m
+[  92% ] [90m[1m_update_scan_actions[22m | tile_83.png[39m[0m
+[  92% ] [90m[1m_update_scan_actions[22m | tile_84.png[39m[0m
+[  93% ] [90m[1m_update_scan_actions[22m | tile_85.png[39m[0m
+[  93% ] [90m[1m_update_scan_actions[22m | tile_86.png[39m[0m
+[  94% ] [90m[1m_update_scan_actions[22m | tile_87.png[39m[0m
+[  94% ] [90m[1m_update_scan_actions[22m | tile_88.png[39m[0m
+[  95% ] [90m[1m_update_scan_actions[22m | tile_89.png[39m[0m
+[  95% ] [90m[1m_update_scan_actions[22m | tile_90.png[39m[0m
+[  96% ] [90m[1m_update_scan_actions[22m | tile_91.png[39m[0m
+[  96% ] [90m[1m_update_scan_actions[22m | tile_92.png[39m[0m
+[  96% ] [90m[1m_update_scan_actions[22m | tile_93.png[39m[0m
+[  97% ] [90m[1m_update_scan_actions[22m | tile_94.png[39m[0m
+[  97% ] [90m[1m_update_scan_actions[22m | tile_95.png[39m[0m
+[  98% ] [90m[1m_update_scan_actions[22m | tile_96.png[39m[0m
+[  98% ] [90m[1m_update_scan_actions[22m | tiles_sheet.png[39m[0m
+[  99% ] [90m[1m_update_scan_actions[22m | Preview.png[39m[0m
+[92m[ DONE ][39m [1m_update_scan_actions[22m
+[0m
+[   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (227 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   0% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   0% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   1% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   1% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   2% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   2% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   3% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   3% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   3% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   4% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   4% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   5% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   5% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   6% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   6% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   7% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   7% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   7% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   8% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   8% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   9% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   9% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  10% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  10% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  10% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  11% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  11% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  12% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  12% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  13% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  13% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  14% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  14% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  14% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  15% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  15% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  16% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  16% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  17% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  17% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  17% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  18% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  18% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  19% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  19% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  20% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  20% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  21% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  21% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  21% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  22% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  22% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  23% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  23% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  24% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  24% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  25% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  25% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  25% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  26% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  26% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  27% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  27% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  28% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  28% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  28% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  29% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  29% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  30% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  30% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  31% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  31% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  32% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  32% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  32% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  33% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  33% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  34% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  34% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  35% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  35% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  35% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  36% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  36% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  37% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  37% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  38% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  38% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  39% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  39% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  39% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  40% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  40% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  41% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  41% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  42% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  42% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  42% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  43% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  43% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  44% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  44% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  45% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  45% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  46% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  46% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  46% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  47% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  47% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  48% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  48% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  49% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  49% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  50% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  50% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  50% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  51% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  51% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  52% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  52% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  53% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  53% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  53% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  54% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  54% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  55% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  55% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  56% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  56% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  57% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  57% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  57% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  58% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  58% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  59% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  59% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  60% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  60% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  60% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  61% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  61% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  62% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  62% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  63% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  63% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  64% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  64% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  64% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  65% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  65% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  66% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  66% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  67% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  67% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  67% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  68% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  68% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  69% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  69% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  70% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  70% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  71% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  71% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  71% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  72% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  72% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  73% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  73% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  74% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  74% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  75% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  75% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  75% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  76% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  76% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  77% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  77% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  78% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  78% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  78% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  79% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  79% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  80% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  80% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  81% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  81% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  82% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  82% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  82% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  83% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  83% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  84% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  84% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  85% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  85% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  85% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  86% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  86% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  87% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  87% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  88% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  88% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  89% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  89% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  89% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  90% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  90% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  91% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  91% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  92% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  92% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  92% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  93% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  93% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  94% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  94% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  95% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  95% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  96% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  96% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  96% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  97% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  97% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  98% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  98% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  99% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   0% ] [90m[1mreimport[22m | Executing pre-reimport operations...[39m[0m
+[   0% ] [90m[1mreimport[22m | source_code_pro.fnt[39m[0m
+[   0% ] [90m[1mreimport[22m | source_code_pro.fnt[39m[0m
+[   0% ] [90m[1mreimport[22m | LobsterTwo-Regular.ttf[39m[0m
+[   1% ] [90m[1mreimport[22m | LobsterTwo-Italic.ttf[39m[0m
+[   1% ] [90m[1mreimport[22m | LobsterTwo-BoldItalic.ttf[39m[0m
+[   2% ] [90m[1mreimport[22m | LobsterTwo-Bold.ttf[39m[0m
+[   2% ] [90m[1mreimport[22m | CourierPrime-Regular.ttf[39m[0m
+[   3% ] [90m[1mreimport[22m | AnonymousPro-Bold.ttf[39m[0m
+[   3% ] [90m[1mreimport[22m | AnonymousPro-BoldItalic.ttf[39m[0m
+[   3% ] [90m[1mreimport[22m | AnonymousPro-Italic.ttf[39m[0m
+[   4% ] [90m[1mreimport[22m | CourierPrime-Italic.ttf[39m[0m
+[   4% ] [90m[1mreimport[22m | CourierPrime-BoldItalic.ttf[39m[0m
+[   5% ] [90m[1mreimport[22m | CourierPrime-Bold.ttf[39m[0m
+[   5% ] [90m[1mreimport[22m | source_code_pro.fnt[39m[0m
+[   6% ] [90m[1mreimport[22m | LobsterTwo-Regular.ttf[39m[0m
+[   6% ] [90m[1mreimport[22m | LobsterTwo-Italic.ttf[39m[0m
+[   7% ] [90m[1mreimport[22m | LobsterTwo-BoldItalic.ttf[39m[0m
+[   7% ] [90m[1mreimport[22m | LobsterTwo-Bold.ttf[39m[0m
+[   7% ] [90m[1mreimport[22m | CourierPrime-Regular.ttf[39m[0m
+[   8% ] [90m[1mreimport[22m | AnonymousPro-Bold.ttf[39m[0m
+[   8% ] [90m[1mreimport[22m | AnonymousPro-BoldItalic.ttf[39m[0m
+[   9% ] [90m[1mreimport[22m | AnonymousPro-Italic.ttf[39m[0m
+[   9% ] [90m[1mreimport[22m | CourierPrime-Italic.ttf[39m[0m
+[  10% ] [90m[1mreimport[22m | CourierPrime-BoldItalic.ttf[39m[0m
+[  10% ] [90m[1mreimport[22m | CourierPrime-Bold.ttf[39m[0m
+[  10% ] [90m[1mreimport[22m | AnonymousPro-Regular.ttf[39m[0m
+[  11% ] [90m[1mreimport[22m | tile_19.png[39m[0m
+[  11% ] [90m[1mreimport[22m | tile_20.png[39m[0m
+[  12% ] [90m[1mreimport[22m | tile_21.png[39m[0m
+[  12% ] [90m[1mreimport[22m | tile_22.png[39m[0m
+[  13% ] [90m[1mreimport[22m | tile_23.png[39m[0m
+[  13% ] [90m[1mreimport[22m | tile_24.png[39m[0m
+[  14% ] [90m[1mreimport[22m | tile_25.png[39m[0m
+[  14% ] [90m[1mreimport[22m | tile_26.png[39m[0m
+[  14% ] [90m[1mreimport[22m | tile_27.png[39m[0m
+[  15% ] [90m[1mreimport[22m | tile_28.png[39m[0m
+[  15% ] [90m[1mreimport[22m | tile_29.png[39m[0m
+[  16% ] [90m[1mreimport[22m | tile_30.png[39m[0m
+[  16% ] [90m[1mreimport[22m | tile_31.png[39m[0m
+[  17% ] [90m[1mreimport[22m | tile_32.png[39m[0m
+[  17% ] [90m[1mreimport[22m | tile_33.png[39m[0m
+[  17% ] [90m[1mreimport[22m | tile_34.png[39m[0m
+[  18% ] [90m[1mreimport[22m | tile_35.png[39m[0m
+[  18% ] [90m[1mreimport[22m | tile_36.png[39m[0m
+[  19% ] [90m[1mreimport[22m | tile_37.png[39m[0m
+[  19% ] [90m[1mreimport[22m | tile_38.png[39m[0m
+[  20% ] [90m[1mreimport[22m | tile_39.png[39m[0m
+[  20% ] [90m[1mreimport[22m | tile_40.png[39m[0m
+[  21% ] [90m[1mreimport[22m | tile_41.png[39m[0m
+[  21% ] [90m[1mreimport[22m | tile_42.png[39m[0m
+[  21% ] [90m[1mreimport[22m | tile_43.png[39m[0m
+[  22% ] [90m[1mreimport[22m | tile_44.png[39m[0m
+[  22% ] [90m[1mreimport[22m | ship (17).png[39m[0m
+[  23% ] [90m[1mreimport[22m | ship (18).png[39m[0m
+[  23% ] [90m[1mreimport[22m | ship (19).png[39m[0m
+[  24% ] [90m[1mreimport[22m | ship (20).png[39m[0m
+[  24% ] [90m[1mreimport[22m | ship (21).png[39m[0m
+[  25% ] [90m[1mreimport[22m | ship (22).png[39m[0m
+[  25% ] [90m[1mreimport[22m | ship (23).png[39m[0m
+[  25% ] [90m[1mreimport[22m | ship (24).png[39m[0m
+[  26% ] [90m[1mreimport[22m | shipsMiscellaneous_sheet.png[39m[0m
+[  26% ] [90m[1mreimport[22m | tile_01.png[39m[0m
+[  27% ] [90m[1mreimport[22m | tile_02.png[39m[0m
+[  27% ] [90m[1mreimport[22m | tile_03.png[39m[0m
+[  28% ] [90m[1mreimport[22m | tile_04.png[39m[0m
+[  28% ] [90m[1mreimport[22m | tile_05.png[39m[0m
+[  28% ] [90m[1mreimport[22m | tile_06.png[39m[0m
+[  29% ] [90m[1mreimport[22m | tile_07.png[39m[0m
+[  29% ] [90m[1mreimport[22m | tile_08.png[39m[0m
+[  30% ] [90m[1mreimport[22m | tile_09.png[39m[0m
+[  30% ] [90m[1mreimport[22m | tile_10.png[39m[0m
+[  31% ] [90m[1mreimport[22m | tile_11.png[39m[0m
+[  31% ] [90m[1mreimport[22m | tile_12.png[39m[0m
+[  32% ] [90m[1mreimport[22m | tile_13.png[39m[0m
+[  32% ] [90m[1mreimport[22m | tile_14.png[39m[0m
+[  32% ] [90m[1mreimport[22m | tile_15.png[39m[0m
+[  33% ] [90m[1mreimport[22m | tile_16.png[39m[0m
+[  33% ] [90m[1mreimport[22m | tile_17.png[39m[0m
+[  34% ] [90m[1mreimport[22m | tile_18.png[39m[0m
+[  34% ] [90m[1mreimport[22m | tile_72.png[39m[0m
+[  35% ] [90m[1mreimport[22m | tile_73.png[39m[0m
+[  35% ] [90m[1mreimport[22m | tile_74.png[39m[0m
+[  35% ] [90m[1mreimport[22m | tile_75.png[39m[0m
+[  36% ] [90m[1mreimport[22m | tile_76.png[39m[0m
+[  36% ] [90m[1mreimport[22m | tile_77.png[39m[0m
+[  37% ] [90m[1mreimport[22m | tile_78.png[39m[0m
+[  37% ] [90m[1mreimport[22m | tile_79.png[39m[0m
+[  38% ] [90m[1mreimport[22m | tile_80.png[39m[0m
+[  38% ] [90m[1mreimport[22m | tile_81.png[39m[0m
+[  39% ] [90m[1mreimport[22m | tile_82.png[39m[0m
+[  39% ] [90m[1mreimport[22m | tile_83.png[39m[0m
+[  39% ] [90m[1mreimport[22m | tile_84.png[39m[0m
+[  40% ] [90m[1mreimport[22m | tile_85.png[39m[0m
+[  40% ] [90m[1mreimport[22m | tile_86.png[39m[0m
+[  41% ] [90m[1mreimport[22m | tile_87.png[39m[0m
+[  41% ] [90m[1mreimport[22m | tile_88.png[39m[0m
+[  42% ] [90m[1mreimport[22m | tile_89.png[39m[0m
+[  42% ] [90m[1mreimport[22m | tile_90.png[39m[0m
+[  42% ] [90m[1mreimport[22m | tile_91.png[39m[0m
+[  43% ] [90m[1mreimport[22m | tile_92.png[39m[0m
+[  43% ] [90m[1mreimport[22m | tile_93.png[39m[0m
+[  44% ] [90m[1mreimport[22m | tile_94.png[39m[0m
+[  44% ] [90m[1mreimport[22m | tile_95.png[39m[0m
+[  45% ] [90m[1mreimport[22m | tile_96.png[39m[0m
+[  45% ] [90m[1mreimport[22m | tiles_sheet.png[39m[0m
+[  46% ] [90m[1mreimport[22m | Preview.png[39m[0m
+[  46% ] [90m[1mreimport[22m | tile_45.png[39m[0m
+[  46% ] [90m[1mreimport[22m | tile_46.png[39m[0m
+[  47% ] [90m[1mreimport[22m | tile_47.png[39m[0m
+[  47% ] [90m[1mreimport[22m | tile_48.png[39m[0m
+[  48% ] [90m[1mreimport[22m | tile_49.png[39m[0m
+[  48% ] [90m[1mreimport[22m | tile_50.png[39m[0m
+[  49% ] [90m[1mreimport[22m | tile_51.png[39m[0m
+[  49% ] [90m[1mreimport[22m | tile_52.png[39m[0m
+[  50% ] [90m[1mreimport[22m | tile_53.png[39m[0m
+[  50% ] [90m[1mreimport[22m | tile_54.png[39m[0m
+[  50% ] [90m[1mreimport[22m | tile_55.png[39m[0m
+[  51% ] [90m[1mreimport[22m | tile_56.png[39m[0m
+[  51% ] [90m[1mreimport[22m | tile_57.png[39m[0m
+[  52% ] [90m[1mreimport[22m | tile_58.png[39m[0m
+[  52% ] [90m[1mreimport[22m | tile_59.png[39m[0m
+[  53% ] [90m[1mreimport[22m | tile_60.png[39m[0m
+[  53% ] [90m[1mreimport[22m | tile_61.png[39m[0m
+[  53% ] [90m[1mreimport[22m | tile_62.png[39m[0m
+[  54% ] [90m[1mreimport[22m | tile_63.png[39m[0m
+[  54% ] [90m[1mreimport[22m | tile_64.png[39m[0m
+[  55% ] [90m[1mreimport[22m | tile_65.png[39m[0m
+[  55% ] [90m[1mreimport[22m | tile_66.png[39m[0m
+[  56% ] [90m[1mreimport[22m | tile_67.png[39m[0m
+[  56% ] [90m[1mreimport[22m | tile_68.png[39m[0m
+[  57% ] [90m[1mreimport[22m | tile_69.png[39m[0m
+[  57% ] [90m[1mreimport[22m | tile_70.png[39m[0m
+[  57% ] [90m[1mreimport[22m | tile_71.png[39m[0m
+[  58% ] [90m[1mreimport[22m | crew (6).png[39m[0m
+[  58% ] [90m[1mreimport[22m | flag (1).png[39m[0m
+[  59% ] [90m[1mreimport[22m | flag (2).png[39m[0m
+[  59% ] [90m[1mreimport[22m | flag (3).png[39m[0m
+[  60% ] [90m[1mreimport[22m | flag (4).png[39m[0m
+[  60% ] [90m[1mreimport[22m | flag (5).png[39m[0m
+[  60% ] [90m[1mreimport[22m | flag (6).png[39m[0m
+[  61% ] [90m[1mreimport[22m | hullLarge (1).png[39m[0m
+[  61% ] [90m[1mreimport[22m | hullLarge (2).png[39m[0m
+[  62% ] [90m[1mreimport[22m | hullLarge (3).png[39m[0m
+[  62% ] [90m[1mreimport[22m | hullLarge (4).png[39m[0m
+[  63% ] [90m[1mreimport[22m | hullSmall (1).png[39m[0m
+[  63% ] [90m[1mreimport[22m | hullSmall (2).png[39m[0m
+[  64% ] [90m[1mreimport[22m | hullSmall (3).png[39m[0m
+[  64% ] [90m[1mreimport[22m | hullSmall (4).png[39m[0m
+[  64% ] [90m[1mreimport[22m | nest.png[39m[0m
+[  65% ] [90m[1mreimport[22m | pole.png[39m[0m
+[  65% ] [90m[1mreimport[22m | sailLarge (1).png[39m[0m
+[  66% ] [90m[1mreimport[22m | sailLarge (2).png[39m[0m
+[  66% ] [90m[1mreimport[22m | sailLarge (3).png[39m[0m
+[  67% ] [90m[1mreimport[22m | sailLarge (4).png[39m[0m
+[  67% ] [90m[1mreimport[22m | sailLarge (5).png[39m[0m
+[  67% ] [90m[1mreimport[22m | sailLarge (6).png[39m[0m
+[  68% ] [90m[1mreimport[22m | sailLarge (7).png[39m[0m
+[  68% ] [90m[1mreimport[22m | sailLarge (8).png[39m[0m
+[  69% ] [90m[1mreimport[22m | sailLarge (9).png[39m[0m
+[  69% ] [90m[1mreimport[22m | arrow.png[39m[0m
+[  70% ] [90m[1mreimport[22m | play.png[39m[0m
+[  70% ] [90m[1mreimport[22m | eyey.png[39m[0m
+[  71% ] [90m[1mreimport[22m | Folder.svg[39m[0m
+[  71% ] [90m[1mreimport[22m | green.png[39m[0m
+[  71% ] [90m[1mreimport[22m | GutIconV2_base.png[39m[0m
+[  72% ] [90m[1mreimport[22m | GutIconV2_no_shine.png[39m[0m
+[  72% ] [90m[1mreimport[22m | HSplitContainer.svg[39m[0m
+[  73% ] [90m[1mreimport[22m | red.png[39m[0m
+[  73% ] [90m[1mreimport[22m | Script.svg[39m[0m
+[  74% ] [90m[1mreimport[22m | VSplitContainer.svg[39m[0m
+[  74% ] [90m[1mreimport[22m | yellow.png[39m[0m
+[  75% ] [90m[1mreimport[22m | icon.png[39m[0m
+[  75% ] [90m[1mreimport[22m | explosion1.png[39m[0m
+[  75% ] [90m[1mreimport[22m | explosion2.png[39m[0m
+[  76% ] [90m[1mreimport[22m | explosion3.png[39m[0m
+[  76% ] [90m[1mreimport[22m | fire1.png[39m[0m
+[  77% ] [90m[1mreimport[22m | fire2.png[39m[0m
+[  77% ] [90m[1mreimport[22m | cannon.png[39m[0m
+[  78% ] [90m[1mreimport[22m | cannonBall.png[39m[0m
+[  78% ] [90m[1mreimport[22m | cannonLoose.png[39m[0m
+[  78% ] [90m[1mreimport[22m | cannonMobile.png[39m[0m
+[  79% ] [90m[1mreimport[22m | crew (1).png[39m[0m
+[  79% ] [90m[1mreimport[22m | crew (2).png[39m[0m
+[  80% ] [90m[1mreimport[22m | crew (3).png[39m[0m
+[  80% ] [90m[1mreimport[22m | crew (4).png[39m[0m
+[  81% ] [90m[1mreimport[22m | crew (5).png[39m[0m
+[  81% ] [90m[1mreimport[22m | sailSmall (13).png[39m[0m
+[  82% ] [90m[1mreimport[22m | wood (1).png[39m[0m
+[  82% ] [90m[1mreimport[22m | wood (2).png[39m[0m
+[  82% ] [90m[1mreimport[22m | wood (3).png[39m[0m
+[  83% ] [90m[1mreimport[22m | wood (4).png[39m[0m
+[  83% ] [90m[1mreimport[22m | dinghyLarge1.png[39m[0m
+[  84% ] [90m[1mreimport[22m | dinghyLarge2.png[39m[0m
+[  84% ] [90m[1mreimport[22m | dinghyLarge3.png[39m[0m
+[  85% ] [90m[1mreimport[22m | dinghySmall1.png[39m[0m
+[  85% ] [90m[1mreimport[22m | dinghySmall2.png[39m[0m
+[  85% ] [90m[1mreimport[22m | dinghySmall3.png[39m[0m
+[  86% ] [90m[1mreimport[22m | ship (1).png[39m[0m
+[  86% ] [90m[1mreimport[22m | ship (2).png[39m[0m
+[  87% ] [90m[1mreimport[22m | ship (3).png[39m[0m
+[  87% ] [90m[1mreimport[22m | ship (4).png[39m[0m
+[  88% ] [90m[1mreimport[22m | ship (5).png[39m[0m
+[  88% ] [90m[1mreimport[22m | ship (6).png[39m[0m
+[  89% ] [90m[1mreimport[22m | ship (7).png[39m[0m
+[  89% ] [90m[1mreimport[22m | ship (8).png[39m[0m
+[  89% ] [90m[1mreimport[22m | ship (9).png[39m[0m
+[  90% ] [90m[1mreimport[22m | ship (10).png[39m[0m
+[  90% ] [90m[1mreimport[22m | ship (11).png[39m[0m
+[  91% ] [90m[1mreimport[22m | ship (12).png[39m[0m
+[  91% ] [90m[1mreimport[22m | ship (13).png[39m[0m
+[  92% ] [90m[1mreimport[22m | ship (14).png[39m[0m
+[  92% ] [90m[1mreimport[22m | ship (15).png[39m[0m
+[  92% ] [90m[1mreimport[22m | ship (16).png[39m[0m
+[  93% ] [90m[1mreimport[22m | sailLarge (10).png[39m[0m
+[  93% ] [90m[1mreimport[22m | sailLarge (11).png[39m[0m
+[  94% ] [90m[1mreimport[22m | sailLarge (12).png[39m[0m
+[  94% ] [90m[1mreimport[22m | sailLarge (13).png[39m[0m
+[  95% ] [90m[1mreimport[22m | sailLarge (14).png[39m[0m
+[  95% ] [90m[1mreimport[22m | sailLarge (15).png[39m[0m
+[  96% ] [90m[1mreimport[22m | sailLarge (16).png[39m[0m
+[  96% ] [90m[1mreimport[22m | sailLarge (17).png[39m[0m
+[  96% ] [90m[1mreimport[22m | sailLarge (18).png[39m[0m
+[  97% ] [90m[1mreimport[22m | sailLarge (19).png[39m[0m
+[  97% ] [90m[1mreimport[22m | sailLarge (20).png[39m[0m
+[  98% ] [90m[1mreimport[22m | sailLarge (21).png[39m[0m
+[  98% ] [90m[1mreimport[22m | sailLarge (22).png[39m[0m
+[  99% ] [90m[1mreimport[22m | sailLarge (23).png[39m[0m
+[  99% ] [90m[1mreimport[22m | Finalizing Asset Import...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (227 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | Executing post-reimport operations...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Started Loading editor (5 steps)[39m[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Loading editor layout...[39m[0m
+[  16% ] [90m[1mloading_editor_layout[22m | Loading docks...[39m[0m
+[92m[ DONE ][39m [1mloading_editor_layout[22m
+[0m
