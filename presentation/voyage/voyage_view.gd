@@ -1,7 +1,7 @@
 class_name VoyageView
 extends Node2D
 ## Assembles the voyage layers under one node, in a fixed draw order:
-## terrain, loot, ships, route, fog, camera (later children draw on top).
+## terrain, loot, ships, route, fog, camera, captions (later children draw on top).
 ##
 ## Each layer has its own _add_*_layer() method, called in that order from
 ## setup(). A task adds its layer by filling in only its own method, so
@@ -37,6 +37,7 @@ func setup(new_runner: VoyageRunner, new_art: VoyageArt) -> void:
 	_add_event_layer()
 	_add_fog_layer()
 	_add_camera()
+	_add_caption_layer()
 
 
 ## Adds a layer as the next (topmost so far) child.
@@ -149,3 +150,11 @@ func _add_camera() -> void:
 	input.name = "Input"
 	_add_layer(input)
 	input.setup(runner, camera)
+
+
+## After the camera: it needs the camera's zoom and the input's signal.
+func _add_caption_layer() -> void:
+	var layer := CaptionLayer.new()
+	layer.name = "Captions"
+	_add_layer(layer)
+	layer.bind(runner, camera, input)
