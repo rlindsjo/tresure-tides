@@ -20,6 +20,10 @@ var state: HarbourState
 var _tiles: Dictionary = {}
 
 
+func _init() -> void:
+	add_child(HarbourAmbience.new())
+
+
 func setup(harbour: HarbourState) -> void:
 	state = harbour
 	queue_redraw()

@@ -56,6 +56,7 @@ func _add_ambience_layer() -> void:
 		return
 	var layer := AmbienceLayer.new()
 	layer.build(runner.voyage.get_state().map)
+	layer.bind(runner)
 	_add_layer(layer)
 
 
