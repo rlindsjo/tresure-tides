@@ -7,6 +7,8 @@ extends PanelContainer
 
 signal build_requested(id: String)
 signal collect_requested(id: String)
+## action is CosmeticLook.ACT_BUY or ACT_SELECT; plot is -1 for flags and sails.
+signal cosmetic_requested(action: String, id: String, plot: int)
 signal close_requested
 
 const TOP: float = 150.0
@@ -60,7 +62,12 @@ func show_info(info: Dictionary, message: String) -> void:
 	_message.visible = message != ""
 	match info["kind"]:
 		HarbourPanelState.KIND_DECOR:
-			_label("Statues go here later.")
+			_cosmetic_rows(info["rows"], info["plot"])
+		HarbourPanelState.KIND_COSMETICS:
+			_label("Flags", 18)
+			_cosmetic_rows(info["flags"], -1)
+			_label("Sails", 18)
+			_cosmetic_rows(info["sails"], -1)
 		HarbourPanelState.KIND_EMPTY:
 			for option: Dictionary in info["options"]:
 				_build_option(option, true)
@@ -77,6 +84,13 @@ func fit() -> void:
 	scroll.custom_minimum_size.y = HarbourLayout.scroll_height(
 			_content.get_combined_minimum_size().y, get_viewport_rect().size.y, TOP, chrome)
 	reset_size()
+
+
+## One button per CosmeticLook row; `plot` is the decoration plot for statues.
+func _cosmetic_rows(rows: Array, plot: int) -> void:
+	for row: Dictionary in rows:
+		_button("%s: %s" % [row["name"], row["text"]], row["enabled"],
+				cosmetic_requested.emit.bind(row["action"], row["id"], plot))
 
 
 func _building_section(info: Dictionary) -> void:

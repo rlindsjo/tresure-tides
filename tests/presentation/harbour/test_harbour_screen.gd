@@ -69,7 +69,8 @@ func test_the_free_plot_panel_fits_the_window_and_a_short_one_is_not_stretched()
 	assert_true(_screen.build_panel.close_button.is_visible_in_tree())
 	_screen.select_plot(7)
 	await wait_frames(3)
-	assert_lt(_screen.build_panel.size.y, 200.0)
+	# Four statue rows, shorter than the window (it was 200 before statues).
+	assert_lt(_screen.build_panel.size.y, 400.0)
 
 
 func test_the_scroll_position_survives_the_refresh() -> void:

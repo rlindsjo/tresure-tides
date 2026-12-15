@@ -17,6 +17,7 @@ var state: HarbourState
 var view: HarbourView
 var selected_plot: int = -1
 var back_button: Button
+var cosmetics_button: Button
 var build_panel: HarbourBuildPanel
 var away_panel: HarbourAwayPanel
 ## Overridable time source (whole Unix seconds); captures and tests set it.
@@ -25,6 +26,8 @@ var clock: Callable = system_now
 var _layer: CanvasLayer
 var _since_refresh: float = 0.0
 var _message: String = ""
+## The flags and sails panel shows instead of a plot's panel.
+var _cosmetics_open: bool = false
 
 
 ## The real time in whole Unix seconds.
@@ -45,10 +48,12 @@ func setup(harbour: HarbourState) -> void:
 	_layer = CanvasLayer.new()
 	add_child(_layer)
 	_add_back_button()
+	_add_cosmetics_button()
 	build_panel = HarbourBuildPanel.new()
 	build_panel.visible = false
 	build_panel.build_requested.connect(_build)
 	build_panel.collect_requested.connect(_collect)
+	build_panel.cosmetic_requested.connect(_cosmetic)
 	build_panel.close_requested.connect(select_plot.bind(-1))
 	_layer.add_child(build_panel)
 	# Last, so that it covers the Back button and the build panel.
@@ -82,6 +87,20 @@ func _add_back_button() -> void:
 	_layer.add_child(back_button)
 
 
+func _add_cosmetics_button() -> void:
+	cosmetics_button = HarbourButton.make("Flags")
+	cosmetics_button.custom_minimum_size = BACK_SIZE
+	cosmetics_button.add_theme_font_size_override("font_size", 24)
+	cosmetics_button.anchor_left = 1.0
+	cosmetics_button.anchor_right = 1.0
+	cosmetics_button.offset_left = -BACK_SIZE.x - PanelStyle.SCREEN_MARGIN
+	cosmetics_button.offset_right = -PanelStyle.SCREEN_MARGIN
+	cosmetics_button.offset_top = PanelStyle.SCREEN_MARGIN * 2.0 + BACK_SIZE.y
+	cosmetics_button.offset_bottom = PanelStyle.SCREEN_MARGIN * 2.0 + BACK_SIZE.y * 2.0
+	cosmetics_button.pressed.connect(show_cosmetics)
+	_layer.add_child(cosmetics_button)
+
+
 func _fit_view() -> void:
 	if is_inside_tree():
 		view.transform = HarbourLayout.fit(get_viewport_rect().size)
@@ -106,7 +125,17 @@ func select_plot(plot: int) -> void:
 	if plot != selected_plot:
 		build_panel.scroll.scroll_vertical = 0
 	selected_plot = plot
+	_cosmetics_open = false
 	_message = ""
+	_rebuild()
+
+
+## Opens the flags and sails panel.
+func show_cosmetics() -> void:
+	selected_plot = -1
+	_cosmetics_open = true
+	_message = ""
+	build_panel.scroll.scroll_vertical = 0
 	_rebuild()
 
 
@@ -122,7 +151,7 @@ func _process(delta: float) -> void:
 		return
 	_since_refresh = 0.0
 	# Not while a button is held: rebuilding frees the button and drops the click.
-	if selected_plot >= 0 and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+	if (selected_plot >= 0 or _cosmetics_open) and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		_advance()
 	else:
 		_rebuild()
@@ -141,7 +170,9 @@ func _rebuild() -> void:
 		return
 	var now: int = _advance()
 	var info: Dictionary = {}
-	if selected_plot >= 0:
+	if _cosmetics_open:
+		info = HarbourPanelState.for_cosmetics(state)
+	elif selected_plot >= 0:
 		info = HarbourPanelState.for_plot(state, selected_plot, now)
 	build_panel.visible = not info.is_empty()
 	if build_panel.visible:
@@ -158,6 +189,24 @@ func _build(id: String) -> void:
 
 func _collect(id: String) -> void:
 	var code: String = HarbourRules.collect(state, CollectCommand.make(id, clock.call()))
+	_message = "" if code == HarbourRules.OK else HarbourPanelState.error_text(code)
+	if code == HarbourRules.OK:
+		changed.emit()
+	_rebuild()
+
+
+## Buys, selects or places a cosmetic; `plot` is the decoration plot for statues.
+func _cosmetic(action: String, id: String, plot: int) -> void:
+	var now: int = clock.call()
+	var code: String
+	if action == CosmeticLook.ACT_BUY:
+		code = CosmeticRules.buy(state, BuyCosmeticCommand.make(id, now))
+	elif CosmeticData.is_kind(id, CosmeticData.FLAG):
+		code = CosmeticRules.set_flag(state, SetFlagCommand.make(id, now))
+	elif CosmeticData.is_kind(id, CosmeticData.SAIL):
+		code = CosmeticRules.set_sail(state, SetSailCommand.make(id, now))
+	else:
+		code = CosmeticRules.place_statue(state, PlaceStatueCommand.make(id, plot, now))
 	_message = "" if code == HarbourRules.OK else HarbourPanelState.error_text(code)
 	if code == HarbourRules.OK:
 		changed.emit()
