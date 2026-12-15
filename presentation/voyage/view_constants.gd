@@ -24,6 +24,8 @@ const Z_SHIPS: int = 20
 const Z_FOG: int = 30
 ## The player's known treasure X shows through the fog: above it.
 const Z_KNOWN_TREASURE: int = 35
+## Ship captions ("Ahoy!"): above the fog and what shows through it.
+const Z_CAPTIONS: int = 40
 
 ## Ship sprites point bow-down (the pointed hull end at the bottom of the png).
 ## Sim heading 0 is +x and grows clockwise on screen (+y is down), so a bow-down
