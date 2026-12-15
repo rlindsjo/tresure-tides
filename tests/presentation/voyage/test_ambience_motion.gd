@@ -69,6 +69,45 @@ func test_pick_points_is_capped_and_deterministic() -> void:
 		assert_true(loop.has(p))
 
 
+func test_time_from_tick_counts_twenty_ticks_per_second() -> void:
+	assert_eq(AmbienceMotion.time_from_tick(0), 0.0)
+	assert_eq(AmbienceMotion.time_from_tick(40), 2.0)
+	assert_almost_eq(AmbienceMotion.time_from_tick(10, 0.5), 0.525, 0.000001)
+
+
+func test_time_from_tick_clamps_alpha() -> void:
+	assert_eq(AmbienceMotion.time_from_tick(20, -1.0), AmbienceMotion.time_from_tick(20))
+	assert_eq(AmbienceMotion.time_from_tick(20, 9.0), AmbienceMotion.time_from_tick(21))
+
+
+func test_sparkle_alpha_is_deterministic_in_range_and_twinkles() -> void:
+	var lo: float = 1.0
+	var hi: float = 0.0
+	for tick in 400:
+		var t: float = AmbienceMotion.time_from_tick(tick)
+		var a: float = AmbienceMotion.sparkle_alpha(3, t, 14)
+		assert_eq(a, AmbienceMotion.sparkle_alpha(3, t, 14))
+		lo = minf(lo, a)
+		hi = maxf(hi, a)
+	assert_eq(lo, 0.0)
+	assert_between(hi, 0.9, 1.0)
+
+
+func test_foam_alpha_stays_in_range() -> void:
+	for tick in 300:
+		for band in 2:
+			for group in 3:
+				var a: float = AmbienceMotion.foam_alpha(band, group, AmbienceMotion.time_from_tick(tick))
+				assert_between(a, 0.0, AmbienceMotion.FOAM_MAX_ALPHA)
+
+
+func test_foam_bands_crossfade() -> void:
+	var out_t: float = PI * 0.5 / 0.9
+	var in_t: float = PI * 1.5 / 0.9
+	assert_gt(AmbienceMotion.foam_alpha(1, 0, out_t), AmbienceMotion.foam_alpha(1, 0, in_t))
+	assert_lt(AmbienceMotion.foam_alpha(0, 0, out_t), AmbienceMotion.foam_alpha(0, 0, in_t))
+
+
 func test_pick_points_handles_empty_and_small_input() -> void:
 	var none: Array[PackedVector2Array] = []
 	assert_eq(AmbienceMotion.pick_points(none, 10, 1).size(), 0)

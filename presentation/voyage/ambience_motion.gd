@@ -7,10 +7,17 @@ extends RefCounted
 const MAX_CLOUDS: int = 6
 const MAX_GULLS: int = 8
 const MAX_SHIMMERS: int = 120
+const MAX_SPARKLES: int = 150
+const FOAM_MAX_ALPHA: float = 0.7
 
 const CLOUD_DRIFT: Vector2 = Vector2(14.0, 5.0)  ## world px per second
 const GULL_RADIUS_MIN: float = 70.0
 const GULL_RADIUS_MAX: float = 180.0
+
+
+## Ambience time in seconds for a tick plus the fraction of the next one.
+static func time_from_tick(tick: int, alpha: float = 0.0) -> float:
+	return (float(tick) + clampf(alpha, 0.0, 1.0)) / float(SimConstants.TICKS_PER_SECOND)
 
 
 ## Stable pseudo-random value in [0, 1) from three ints.
@@ -60,6 +67,23 @@ static func gull_flap(index: int, t: float, seed_value: int) -> float:
 static func shimmer_alpha(index: int, t: float, seed_value: int) -> float:
 	var s: float = sin(t * 1.3 + hash01(index, seed_value, 11) * TAU)
 	return clampf(s, 0.0, 1.0)
+
+
+## Glint brightness in [0, 1]: mostly dark, with a short flash at a per-spot rate and phase.
+static func sparkle_alpha(index: int, t: float, seed_value: int) -> float:
+	var rate: float = 1.4 + 1.6 * hash01(index, seed_value, 12)
+	var s: float = sin(t * rate + hash01(index, seed_value, 13) * TAU)
+	var peak: float = clampf((s - 0.6) / 0.4, 0.0, 1.0)
+	return peak * peak
+
+
+## Alpha of one foam group. Band 0 hugs the coast and band 1 lies further out; they
+## crossfade, so the foam seems to wash out and back in. Groups are out of phase.
+static func foam_alpha(band: int, group: int, t: float) -> float:
+	var out_amount: float = 0.5 + 0.5 * sin(t * 0.9 + float(group) * TAU / 3.0)
+	if band == 0:
+		return lerpf(FOAM_MAX_ALPHA, 0.15, out_amount)
+	return 0.55 * out_amount
 
 
 ## Up to `count` points spread evenly along the loops (world px), picked by hash
