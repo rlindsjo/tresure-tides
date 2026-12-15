@@ -9,7 +9,8 @@ var hud: VoyageHud
 
 
 ## Builds and wires the three parts. `source` may be null (no commands).
-func setup(voyage: Voyage, source: CommandSource = null, ai: AiVoyage = null) -> void:
+## `look` is the player's ship cosmetics, see CosmeticLook.ship_look.
+func setup(voyage: Voyage, source: CommandSource = null, ai: AiVoyage = null, look: Dictionary = {}) -> void:
 	runner = VoyageRunner.new()
 	runner.name = "Runner"
 	add_child(runner)
@@ -18,6 +19,7 @@ func setup(voyage: Voyage, source: CommandSource = null, ai: AiVoyage = null) ->
 	view = VoyageView.new()
 	view.name = "View"
 	add_child(view)
+	view.player_look = look
 	view.setup(runner, VoyageArt.new())
 	hud = VoyageHud.new()
 	hud.name = "Hud"

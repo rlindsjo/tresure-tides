@@ -5,7 +5,8 @@ extends RefCounted
 ## HarbourRules itself when a button is pressed.
 ##
 ## for_plot() returns a Dictionary with "kind":
-##   "decor"    plots 7/8 (statues): "title" only
+##   "decor"    plots 7/8 (statues): "title", "rows" (CosmeticLook.statue_rows)
+##   "cosmetics" flags and sails (for_cosmetics): "title", "flags", "sails"
 ##   "empty"    a free building plot: "options" = one entry per building not built yet
 ##   "building" a built plot: title, level, status (idle/busy/max), effect,
 ##              progress (0..1), remaining, remaining_text, next, collect
@@ -13,6 +14,7 @@ extends RefCounted
 ## time_text, effect, affordable.
 
 const KIND_DECOR: String = "decor"
+const KIND_COSMETICS: String = "cosmetics"
 const KIND_EMPTY: String = "empty"
 const KIND_BUILDING: String = "building"
 const STATUS_IDLE: String = "idle"
@@ -35,11 +37,19 @@ static func for_plot(state: HarbourState, plot: int, now: int) -> Dictionary:
 	if not BuildingData.is_plot(plot):
 		return {}
 	if BuildingData.is_decor_plot(plot):
-		return {"kind": KIND_DECOR, "plot": plot, "title": "Decoration spot"}
+		return {"kind": KIND_DECOR, "plot": plot, "title": "Decoration spot",
+			"rows": CosmeticLook.statue_rows(state, plot)}
 	var b: HarbourBuilding = state.building_on_plot(plot)
 	if b == null:
 		return _empty_info(state, plot)
 	return _building_info(state, b, now)
+
+
+## The flags and sails panel (not tied to a plot).
+static func for_cosmetics(state: HarbourState) -> Dictionary:
+	return {"kind": KIND_COSMETICS, "title": "Flags and sails",
+		"flags": CosmeticLook.rows(state, CosmeticData.FLAG),
+		"sails": CosmeticLook.rows(state, CosmeticData.SAIL)}
 
 
 static func _empty_info(state: HarbourState, plot: int) -> Dictionary:
@@ -141,6 +151,10 @@ static func error_text(code: String) -> String:
 			return "Already being built"
 		HarbourRules.MAX_LEVEL:
 			return "Already at the top level"
+		CosmeticRules.ALREADY_OWNED:
+			return "You already own that"
+		CosmeticRules.NOT_OWNED:
+			return "Buy it first"
 		HarbourRules.PLOT_OCCUPIED:
 			return "Something already stands there"
 		_:

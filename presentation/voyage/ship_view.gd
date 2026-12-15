@@ -30,7 +30,9 @@ var _shown_threshold: float = 0.0
 var _wobble_time: float = 0.0
 
 
-func setup(new_runner: VoyageRunner, art: VoyageArt, new_ship_id: int) -> void:
+## `look` is the harbour cosmetics ({"flag", "sail"}, see CosmeticLook), applied
+## to the player's ships only.
+func setup(new_runner: VoyageRunner, art: VoyageArt, new_ship_id: int, look: Dictionary = {}) -> void:
 	runner = new_runner
 	ship_id = new_ship_id
 	var own: Ship = runner.voyage.get_state().get_ship(ship_id)
@@ -41,6 +43,8 @@ func setup(new_runner: VoyageRunner, art: VoyageArt, new_ship_id: int) -> void:
 	_sprite.texture = art.ship_texture(captain.slot if captain != null else 0)
 	_sprite.scale = Vector2.ONE * ViewConstants.SHIP_SCALE
 	add_child(_sprite)
+	if captain_id == runner.player_captain_id:
+		_apply_look(art, look)
 	_paint = Sprite2D.new()
 	_paint.texture = _sprite.texture
 	_paint.scale = _sprite.scale
@@ -60,6 +64,25 @@ func setup(new_runner: VoyageRunner, art: VoyageArt, new_ship_id: int) -> void:
 
 func _process(delta: float) -> void:
 	refresh(delta)
+
+
+## Player cosmetics: a custom sail recolours the red ship's sail, a custom flag
+## flies as a pennant at the stern. Both hang on the sprite, so they turn with
+## it. The default flag and sail leave the captain's own colours.
+func _apply_look(art: VoyageArt, look: Dictionary) -> void:
+	if CosmeticLook.has_custom_sail(look):
+		_sprite.texture = art.ship_texture(0)
+		var mat := ShaderMaterial.new()
+		mat.shader = load("res://presentation/voyage/sail_tint.gdshader")
+		mat.set_shader_parameter("sail", CosmeticLook.color_of(look["sail"]))
+		_sprite.material = mat
+	if CosmeticLook.has_custom_flag(look):
+		var pennant := Polygon2D.new()
+		pennant.name = "Pennant"
+		pennant.polygon = PackedVector2Array([Vector2(0.0, 30.0), Vector2(16.0, 36.0),
+			Vector2(0.0, 46.0)])
+		pennant.color = CosmeticLook.color_of(look["flag"])
+		_sprite.add_child(pennant)
 
 
 ## Moves and rotates to the smoothed values, and sets visibility.

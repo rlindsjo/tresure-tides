@@ -16,6 +16,8 @@ var art: VoyageArt
 var layers: Array[Node] = []
 var camera: VoyageCamera
 var input: VoyageInput
+## Harbour cosmetics of the player's ships ({"flag", "sail"}); set before setup().
+var player_look: Dictionary = {}
 var _ships_node: Node2D
 ## ship_id -> ShipView
 var ship_views: Dictionary = {}
@@ -89,7 +91,7 @@ func _add_ship_view(ship: Ship) -> void:
 	# The player's ships are drawn above the rivals.
 	if ship.captain_id == runner.player_captain_id:
 		ship_view.z_index = 1
-	ship_view.setup(runner, art, ship.id)
+	ship_view.setup(runner, art, ship.id, player_look)
 	ship_views[ship.id] = ship_view
 
 

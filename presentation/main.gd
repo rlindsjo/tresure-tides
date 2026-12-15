@@ -82,7 +82,7 @@ func start_voyage(captain_count: int, minutes: int, seed_value: int) -> void:
 	voyage_scene = VoyageScene.new()
 	voyage_scene.name = "VoyageScene"
 	add_child(voyage_scene)
-	voyage_scene.setup(ai_voyage.voyage, null, ai_voyage)
+	voyage_scene.setup(ai_voyage.voyage, null, ai_voyage, CosmeticLook.ship_look(harbour.state))
 	voyage_scene.hud.new_voyage_requested.connect(show_start)
 	voyage_scene.runner.ended.connect(_on_ended)
 
