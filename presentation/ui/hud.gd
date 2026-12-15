@@ -277,7 +277,7 @@ func _strip_button(row: Dictionary) -> Button:
 
 func _on_strip_pressed(ship_id: int) -> void:
 	_pressing_strip = true
-	runner.selection.select(runner.voyage.get_state(), ship_id)
+	runner.selection.pick(runner.voyage.get_state(), ship_id)
 	_pressing_strip = false
 	view.camera.recentre()
 

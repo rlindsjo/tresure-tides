@@ -4,6 +4,8 @@ extends RefCounted
 ## selected; `changed` tells views to redraw.
 
 signal changed
+## The player actively chose a ship (see pick); never emitted by start or validate.
+signal picked(ship_id: int)
 
 var captain_id: int = -1
 var selected_id: int = -1
@@ -24,6 +26,14 @@ func select(state: VoyageState, ship_id: int) -> bool:
 	if ship_id != selected_id:
 		selected_id = ship_id
 		changed.emit()
+	return true
+
+
+## The player's own act of selecting (map tap, ship strip): select, then `picked`.
+func pick(state: VoyageState, ship_id: int) -> bool:
+	if not select(state, ship_id):
+		return false
+	picked.emit(ship_id)
 	return true
 
 

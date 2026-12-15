@@ -15,6 +15,8 @@ var start_panel: StartPanel
 var voyage_scene: VoyageScene
 var end_overlay: EndOverlay
 var harbour_screen: HarbourScreen
+## One for the session, so muting survives voyages and the start panel.
+var audio := AudioDirector.new(NullAudioPlayer.new())
 
 ## The running voyage's HarbourSession plan and serial, for crediting it.
 var _plan: Dictionary = {}
@@ -40,7 +42,7 @@ func _notification(what: int) -> void:
 ## Drops any voyage, overlay or harbour screen and shows the start panel.
 func show_start() -> void:
 	_clear_voyage()
-	start_panel = StartPanel.new()
+	start_panel = StartPanel.new(audio)
 	start_panel.name = "StartPanel"
 	start_panel.start_requested.connect(start_voyage)
 	start_panel.harbour_requested.connect(show_harbour)
@@ -82,7 +84,7 @@ func start_voyage(captain_count: int, minutes: int, seed_value: int) -> void:
 	voyage_scene = VoyageScene.new()
 	voyage_scene.name = "VoyageScene"
 	add_child(voyage_scene)
-	voyage_scene.setup(ai_voyage.voyage, null, ai_voyage, CosmeticLook.ship_look(harbour.state))
+	voyage_scene.setup(ai_voyage.voyage, null, ai_voyage, CosmeticLook.ship_look(harbour.state), audio)
 	voyage_scene.hud.new_voyage_requested.connect(show_start)
 	voyage_scene.runner.ended.connect(_on_ended)
 
