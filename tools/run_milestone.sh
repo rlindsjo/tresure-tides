@@ -12,9 +12,11 @@ set -u
 cd "$(dirname "$0")/.." || exit 1
 
 CLAUDE_BIN="${CLAUDE:-claude}"
-LOGDIR="${LOOP_LOG_DIR:-${TMPDIR:-/tmp}/tt-loop}"
+LOGDIR="${LOOP_LOG_DIR:-$PWD/.worktrees/loop}"   # git-ignored; holds worktrees, round output, state, events and the loop log
 STATUS=docs/status.md
-LOOPLOG=docs/loop-log.md
+LOOPLOG="$LOGDIR/loop-log.md"   # local, never committed (docs/loop-log.md keeps the rounds up to 2026-12-15)
+STATE_FILE="$LOGDIR/state"      # local bookkeeping: "ID doing" lines, so main gets no status commits
+EVENTS="$LOGDIR/events.log"
 MAX_ROUNDS="${LOOP_MAX_ROUNDS:-40}"
 LIMIT_WAIT_S="${LOOP_LIMIT_WAIT_S:-1800}"
 LIMIT_WAITS_MAX="${LOOP_LIMIT_WAITS:-30}"
@@ -31,8 +33,13 @@ while [ $# -gt 0 ]; do
   esac
 done
 mkdir -p "$LOGDIR"
+touch "$STATE_FILE"
+ev() { printf '%s %s\n' "$(date +%FT%T)" "$*" >> "$EVENTS"; }
+mark_doing() { clear_doing "$1"; echo "$1 doing" >> "$STATE_FILE"; }
+clear_doing() { grep -vx "$1 doing" "$STATE_FILE" > "$STATE_FILE.tmp"; mv "$STATE_FILE.tmp" "$STATE_FILE"; }
+is_doing() { grep -qx "$1 doing" "$STATE_FILE"; }
 
-make_prompt() { echo "You are a loop orchestrator round for Treasure Tides. Your working directory is a git worktree on branch $2, created from main; the supervisor script already set row $1 to doing. Read CLAUDE.md (Loop rules) and docs/status.md. Do exactly one task: the row $1 in the Tasks table (the script chose it; ignore other todo rows). Work and commit only in this worktree: never cd to the repo folder, never check out or merge into main, never create worktrees; the script merges your branch into main when you report done. If your branch is behind main, run git merge main first. Commit everything on this branch: code, tests, review log, notes, and the row set to done in docs/status.md. Run tests in this directory. On failure or NEEDS_OWNER, commit what you have, set the row as the Loop rules say, and end. Follow the Loop rules otherwise, then end your final message with one line \`LOOP_RESULT: done|failed|needs_owner\`."; }
+make_prompt() { echo "You are a loop orchestrator round for Treasure Tides. Your working directory is a git worktree on branch $2, created from main; the supervisor script is running row $1 (status.md on main still shows its earlier state; the script tracks doing locally). Read CLAUDE.md (Loop rules) and docs/status.md. Do exactly one task: the row $1 in the Tasks table (the script chose it; ignore other todo rows). Work and commit only in this worktree: never cd to the repo folder, never check out or merge into main, never create worktrees; the script merges your branch into main when you report done. If your branch is behind main, run git merge main first. Commit everything on this branch: code, tests, review log, notes, and the row set to done in docs/status.md. Run tests in this directory. On failure or NEEDS_OWNER, commit what you have, set the row as the Loop rules say, and end. Follow the Loop rules otherwise, then end your final message with one line \`LOOP_RESULT: done|failed|needs_owner\`."; }
 
 finish() { echo "LOOP_EXIT: $1 $2"; exit "$1"; }
 
@@ -42,7 +49,10 @@ task_rows() {
     awk -F'|' '{id=$2; gsub(/^ +| +$/,"",id); if (id!="id" && id !~ /^-+$/ && id !~ /^:?-+:?$/) print}'
 }
 # field N (1=id, 2=state ...) of the row with the given id
-row_field() { task_rows | awk -F'|' -v id="$1" -v n="$(( $2 + 2 ))" '{k=$2; gsub(/^ +| +$/,"",k); if (k==id){v=$n; gsub(/^ +| +$/,"",v); print v; exit}}'; }
+row_field() {
+  # `doing` lives in the local state file, not in status.md (unless STATUS_SRC names another file).
+  if [ "$2" = 1 ] && [ -z "${STATUS_SRC:-}" ] && is_doing "$1"; then echo doing; return; fi
+  task_rows | awk -F'|' -v id="$1" -v n="$(( $2 + 2 ))" '{k=$2; gsub(/^ +| +$/,"",k); if (k==id){v=$n; gsub(/^ +| +$/,"",v); print v; exit}}'; }
 # Eligible: state todo/retry/doing and every id in an optional leading `[needs: A,B]` is done.
 next_task() {
   local line id st needs n ok
@@ -131,8 +141,8 @@ while :; do
   [ "$prior" = doing ] && prior=retry   # a leftover doing row counts as a retry
   out="$LOGDIR/round-$round.json"
   model="${LOOP_MODEL:-sonnet}"; [ "$prior" = retry ] && model=opus   # a retried task gets the stronger orchestrator
-  set_state "$task" doing; git add "$STATUS"; git commit -q -m "Loop: $task doing" || true
-  make_worktree "$task" || { set_state "$task" "$prior"; git add "$STATUS"; git commit -q -m "Loop: $task back to $prior (no worktree)"; finish 3 "could not create the worktree for $task"; }
+  mark_doing "$task"; ev "round $round $task doing ($prior, $model)"
+  make_worktree "$task" || { clear_doing "$task"; ev "$task no worktree"; finish 3 "could not create the worktree for $task"; }
   echo "round $round: $task ($prior, $model) started $(date +%H:%M:%S) in $WT"
   ( cd "$WT" && "$CLAUDE_BIN" -p "$(make_prompt "$task" "$BR")" "${run_args[@]}" --model "$model" ) > "$out" 2> "$LOGDIR/round-$round.err"
   rc=$?
@@ -141,15 +151,14 @@ while :; do
   if limit_hit "$out" "$LOGDIR/round-$round.err" && [ "$limit_waits" -lt "$LIMIT_WAITS_MAX" ]; then
     limit_waits=$((limit_waits + 1)); round=$((round - 1))
     wip=0
-    commit_leftovers "WIP: $task interrupted by a usage limit"
+    commit_leftovers "$task: WIP interrupted by a usage limit"
     [ "$(git rev-list --count "main..$BR")" -gt 0 ] && wip=1   # the branch holds work: the retry continues it
     drop_worktree
     if [ -n "$(git status --porcelain)" ]; then git stash push -u -q -m "loop: $task interrupted by a usage limit"; fi   # main should be clean; free it if not
     on_clean_main || finish 3 "main not clean after a usage limit recovery (task $task)"
-    if [ "$(row_field "$task" 1)" = doing ]; then
-      if [ "$wip" = 1 ]; then set_state "$task" retry; else set_state "$task" "$prior"; fi   # retry reuses the task branch
-    fi
-    git add "$STATUS"; git commit -q -m "Loop: $task back to $(row_field "$task" 1) after a usage limit" || true
+    # A task branch with work counts as a retry (a leftover doing); without work the row is as it was. Nothing is committed.
+    if [ "$wip" = 1 ]; then mark_doing "$task"; else clear_doing "$task"; fi
+    ev "$task back to $([ "$wip" = 1 ] && echo retry || echo "$prior") after a usage limit"
     wait_s="$(limit_wait_seconds "$out" "$LOGDIR/round-$round.err")"
     echo "round: usage limit hit ($limit_waits/$LIMIT_WAITS_MAX), waiting ${wait_s}s until $(date -v+"${wait_s}"S +%H:%M)"
     sleep "$wait_s"; continue
@@ -181,7 +190,7 @@ while :; do
     if [ "$trc" -ne 0 ]; then
       echo "round $round: tests red on $BR (exit $trc), not merging"; grep -E 'Passing Tests|Failing|ALL CHECKS|FAIL|ERROR' "$LOGDIR/test-$round.log" | tail -10
       result=failed
-    elif ! git merge -q --no-ff -m "Merge $BR ($task)" "$BR"; then
+    elif ! git merge -q --no-ff -m "$task: merge $BR" -m "$(git log --reverse --format='- %s' "main..$BR" | head -15)" "$BR"; then
       git merge --abort 2>/dev/null; echo "round $round: merge of $BR conflicts, not merging"; result=failed
     else
       drop_worktree; git branch -q -d "$BR"
@@ -191,6 +200,7 @@ while :; do
     for f in docs/status.md docs/questions.md docs/reviews; do git checkout -q "$BR" -- "$f" 2>/dev/null; done
     drop_worktree
   fi
+  clear_doing "$task"   # from here on the row state is whatever status.md says
   # needs_owner: pause the row (the question is in questions.md), drop the NEEDS_OWNER line, carry on with other rows.
   if [ "$result" = needs_owner ] && [ "$(row_field "$task" 1)" != done ]; then
     set_state "$task" paused
@@ -205,12 +215,16 @@ while :; do
     case "$cur" in doing|todo|retry|done) set_state "$task" "$new" ;; esac   # done: the branch said so, but it was not merged
   fi
 
+  # Notes, questions and reviews from a round that did not merge, plus the row's new state: one commit with a message that says what it is.
+  if [ "$result" != done ]; then
+    for f in "$STATUS" docs/questions.md docs/reviews; do [ -e "$f" ] && git add "$f"; done
+    git diff --cached --quiet || git commit -q -m "$task: round ended $result, row now $(row_field "$task" 1) (notes, questions, reviews)"
+  fi
   if [ ! -f "$LOOPLOG" ]; then
     printf '# Loop log\n\nOne row per headless round of `tools/run_milestone.sh`. Tokens: input/output/cache-read/cache-creation.\n\n| date | task | result | cost USD | tokens (in/out/cache read/cache write) | turns | minutes |\n|---|---|---|---|---|---|---|\n' > "$LOOPLOG"
   fi
   printf '| %s | %s | %s | %s | %s | %s | %s |\n' "$(date +%F)" "$task" "$result" "$cost" "$tokens" "$turns" "$mins" >> "$LOOPLOG"
-  git add "$LOOPLOG" "$STATUS"
-  git commit -q -m "Loop log: $task $result" || true
+  ev "round $round $task -> $result, \$$cost, $turns turns, $mins min"
   echo "round $round: $task -> $result, \$$cost, tokens $tokens, $turns turns, $mins min"
 
   if [ -n "$(git status --porcelain)" ]; then
