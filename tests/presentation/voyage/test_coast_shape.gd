@@ -95,6 +95,18 @@ func test_shape_stays_close_to_the_cell_edges() -> void:
 		assert_lt(Vector2(dx, dy).length(), limit, "point %s" % p)
 
 
+func test_foliage_only_pushes_outwards_within_the_leaf_height() -> void:
+	var square := PackedVector2Array([Vector2(0, 0), Vector2(128, 0), Vector2(128, 128), Vector2(0, 128)])
+	var leafy: PackedVector2Array = CoastShape.foliage(square)
+	assert_eq(leafy, CoastShape.foliage(square), "same outline, same leaves")
+	var highest: float = 0.0
+	for p: Vector2 in leafy:
+		var out: float = maxf(maxf(-p.x, p.x - 128.0), maxf(-p.y, p.y - 128.0))
+		assert_between(out, -0.01, CoastShape.LEAF_HEIGHT_PX + 0.01, "point %s" % p)
+		highest = maxf(highest, out)
+	assert_gt(highest, 2.0, "there are visible lobes")
+
+
 func test_coast_tiles_are_the_sea_facing_pieces() -> void:
 	for t: int in [1, 2, 3, 17, 19, 33, 34, 35, 4, 5, 20, 21]:
 		assert_true(TerrainTiles.is_coast_tile(t), "tile %d" % t)

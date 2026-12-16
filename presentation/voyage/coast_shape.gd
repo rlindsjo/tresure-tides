@@ -18,6 +18,9 @@ const ROUND_TILES: float = 0.7
 ## Grass edge: inner corners filled and outer corners rounded with these radii, in tiles.
 const GRASS_FILL_TILES: float = 0.8
 const GRASS_ROUND_TILES: float = 0.4
+## Leafy grass edge: target length of one lobe and the largest lobe height, in pixels.
+const LEAF_PX: float = 15.0
+const LEAF_HEIGHT_PX: float = 7.0
 ## Largest outward push of the wobble, in tiles.
 const WOBBLE_TILES: float = 0.12
 ## The whole outline is grown by this much, in tiles, so it always covers the land cells.
@@ -79,6 +82,36 @@ static func grass_shape(loop: PackedVector2Array) -> PackedVector2Array:
 	pts = _offset(pts, -GRASS_FILL_TILES - GRASS_ROUND_TILES, Geometry2D.JOIN_ROUND)
 	pts = _offset(pts, GRASS_ROUND_TILES, Geometry2D.JOIN_ROUND)
 	return _finish(pts)
+
+
+## A grass_shape() outline with round leaf lobes pushed outwards along it. Lobe height
+## varies with position, so leafy clumps alternate with calmer stretches.
+static func foliage(outline: PackedVector2Array) -> PackedVector2Array:
+	var n: int = outline.size()
+	var length: float = 0.0
+	for i in n:
+		length += outline[i].distance_to(outline[(i + 1) % n])
+	if n < 3 or length <= 0.0:
+		return outline
+	var lobes: int = maxi(3, int(round(length / LEAF_PX)))
+	var lobe_len: float = length / float(lobes)
+	var samples: int = lobes * 8
+	var out := PackedVector2Array()
+	var seg: int = 0
+	var seg_start: float = 0.0
+	for k in samples:
+		var s: float = length * float(k) / float(samples)
+		while seg < n - 1 and seg_start + outline[seg].distance_to(outline[(seg + 1) % n]) < s:
+			seg_start += outline[seg].distance_to(outline[(seg + 1) % n])
+			seg += 1
+		var a: Vector2 = outline[seg]
+		var b: Vector2 = outline[(seg + 1) % n]
+		var p: Vector2 = a.lerp(b, clampf((s - seg_start) / maxf(a.distance_to(b), 0.001), 0.0, 1.0))
+		var clump: float = 0.6 + 0.4 * sin(p.x * 0.043 + p.y * 0.061) + 0.25 * sin(p.x * 0.097 - p.y * 0.083 + 2.0)
+		var height: float = LEAF_HEIGHT_PX * clampf(clump, 0.15, 1.0)
+		var arc: float = sqrt(absf(sin(PI * s / lobe_len)))
+		out.append(p + _outward(b - a) * height * arc)
+	return out
 
 
 static func _finish(tiles: PackedVector2Array) -> PackedVector2Array:
