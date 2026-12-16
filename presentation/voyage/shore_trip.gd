@@ -12,10 +12,6 @@ extends RefCounted
 ## Fewest ticks the party is shown walking when the site needs no walking
 ## (a wreck on the beach), so they still step ashore instead of jumping.
 const MIN_STEP_TICKS: int = 6
-## Distance (tiles) from a shore cell centre to where the boat's bow touches
-## the drawn sand edge: SAND_EDGE_TILES minus the bow length.
-const BEACH_STEP: float = BoatTrip.SAND_EDGE_TILES - BoatTrip.BOW_TILES
-
 ## Boat route: ship centre, shore-cell centres, the point at the sand edge.
 var water: Array[Vector2] = []
 ## Pirate route: the sand-edge point, the beach tile centre, then the land path
@@ -90,12 +86,9 @@ func _build(map: SeaMap, ship: Ship, beach: Vector2i, target: Vector2i) -> bool:
 	water.append(ship.position)
 	for i: int in range(1, cells.size()):
 		water.append(Vector2(cells[i]) + Vector2(0.5, 0.5))
-	var shore_centre: Vector2 = water[water.size() - 1] if cells.size() > 1 \
-			else Vector2(cells[0]) + Vector2(0.5, 0.5)
-	var beach_centre: Vector2 = Vector2(beach) + Vector2(0.5, 0.5)
-	var step: Vector2 = (beach_centre - shore_centre).normalized() * BEACH_STEP
-	water.append(shore_centre + step)
-	land.append(shore_centre + step)
+	water.append(Vector2(beach) + Vector2(0.5, 0.5))
+	water = CoastShape.clip_route(map, water, BoatTrip.BEACH_BOW_TILES)
+	land.append(water[water.size() - 1])
 	var on_land: Array[Vector2i] = LandPath.find(map, beach, target)
 	if on_land.is_empty():
 		on_land = [beach] as Array[Vector2i]

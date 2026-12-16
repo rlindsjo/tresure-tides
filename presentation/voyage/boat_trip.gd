@@ -8,9 +8,12 @@ const OUT_END: float = 0.3
 const BACK_START: float = 0.7
 ## Distance (tiles) from the centre of the sea cell straight to the drawn sand
 ## edge: half a cell plus the coast outline's average outward growth.
-const SAND_EDGE_TILES: float = 0.74
+const SAND_EDGE_TILES: float = 0.6
 ## Distance (tiles) from the boat's centre to its bow tip (16 px of 64).
 const BOW_TILES: float = 0.25
+## How far ahead of the boat's centre (tiles) the drawn coast stops it. Less than
+## BOW_TILES, so the bow runs up onto the sand a little.
+const BEACH_BOW_TILES: float = 0.1
 
 
 ## True for the actions that send a boat (dig sends crew on foot instead).
@@ -73,7 +76,9 @@ static func offset(state: VoyageState, ship: Ship) -> Variant:
 	if full == null:
 		return null
 	var target: Vector2 = full
-	return landing_offset(target) * r
+	var route: Array[Vector2] = [ship.position, ship.position + landing_offset(target)]
+	route = CoastShape.clip_route(state.map, route, BEACH_BOW_TILES)
+	return (route[route.size() - 1] - ship.position) * r
 
 
 ## True on the leg back to the ship, when the boat must face the ship.

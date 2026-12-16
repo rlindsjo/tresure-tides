@@ -140,6 +140,52 @@ static func _offset(pts: PackedVector2Array, delta: float, join: Geometry2D.Poly
 	return best
 
 
+static var _cached_map_id: int = 0
+static var _cached_shapes: Array[PackedVector2Array] = []
+
+
+## The drawn coast outlines of `map` in world pixels. Kept for the last map asked for;
+## a map's land does not change during a voyage.
+static func shapes_for(map: SeaMap) -> Array[PackedVector2Array]:
+	if map.get_instance_id() != _cached_map_id:
+		_cached_map_id = map.get_instance_id()
+		_cached_shapes = []
+		for loop: PackedVector2Array in loops(map):
+			_cached_shapes.append(shape(loop))
+	return _cached_shapes
+
+
+## `route` (tile units) cut where a boat rowing along it first touches the drawn coast
+## with its bow, `bow` tiles ahead of its centre. Unchanged if it never does.
+static func clip_route(map: SeaMap, route: Array[Vector2], bow: float) -> Array[Vector2]:
+	var shapes: Array[PackedVector2Array] = shapes_for(map)
+	var out: Array[Vector2] = [route[0]]
+	for i: int in range(route.size() - 1):
+		var a: Vector2 = route[i]
+		var b: Vector2 = route[i + 1]
+		var length: float = a.distance_to(b)
+		if length < 0.0001:
+			continue
+		var dir: Vector2 = (b - a) / length
+		var steps: int = int(ceil(length / 0.02))
+		var clear: Vector2 = a
+		for k in range(steps + 1):
+			var p: Vector2 = a.lerp(b, float(k) / float(steps))
+			if _on_land(shapes, p + dir * bow):
+				out.append(clear)
+				return out
+			clear = p
+		out.append(b)
+	return out
+
+
+static func _on_land(shapes: Array[PackedVector2Array], p: Vector2) -> bool:
+	for outline: PackedVector2Array in shapes:
+		if Geometry2D.is_point_in_polygon(p * float(ViewConstants.TILE_PX), outline):
+			return true
+	return false
+
+
 ## Outward push (0..WOBBLE_TILES) at a point in tile units. Same point, same value.
 static func wobble_at(p: Vector2) -> float:
 	var n: float = 0.5 * sin(p.x * 2.1 + p.y * 1.3) + 0.5 * sin(p.x * 3.7 - p.y * 2.9 + 1.7)

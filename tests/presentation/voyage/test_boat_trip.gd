@@ -44,7 +44,7 @@ func test_offset_points_from_ship_to_the_action_tile() -> void:
 	ship.action_progress_ticks = 20
 	var off: Variant = BoatTrip.offset(state, ship)
 	assert_not_null(off)
-	assert_eq(off, Vector2(BoatTrip.SAND_EDGE_TILES - BoatTrip.BOW_TILES, 0.0))
+	assert_almost_eq(off, Vector2(BoatTrip.SAND_EDGE_TILES - BoatTrip.BOW_TILES, 0.0), Vector2(0.001, 0.001))
 	ship.action_progress_ticks = 0
 	assert_eq(BoatTrip.offset(state, ship), Vector2.ZERO)
 

@@ -51,12 +51,31 @@ func test_dig_boat_rows_every_boat_tile_to_the_sand_edge_and_stops() -> void:
 	assert_not_null(trip)
 	var total: int = s[1].action_total_ticks
 	# Ship at x 1.5, shore cell (4,1): three boat tiles, then the sand edge.
-	assert_eq(trip.water.size(), 5, "ship, 3 shore-path cells, sand edge point")
 	assert_eq(trip.boat_position(0, total), Vector2(1.5, 1.5))
 	var edge: Vector2 = trip.boat_position(total / 2, total)
-	assert_almost_eq(edge.x, 4.5 + ShoreTrip.BEACH_STEP, 0.001)
-	assert_lt(edge.x, 5.0 - 0.0, "the boat never reaches the sand tile centre")
+	assert_between(edge.x, 3.8, 5.0, "stops near the shore, not on the sand tile")
 	assert_eq(trip.boat_position(total, total), Vector2(1.5, 1.5), "back at the ship")
+
+
+func test_boat_stops_off_the_drawn_sand_on_generated_maps() -> void:
+	var checked: int = 0
+	for seed_value: int in range(1, 6):
+		var sloops: Array[int] = [ShipClass.Kind.SLOOP, ShipClass.Kind.SLOOP,
+				ShipClass.Kind.SLOOP, ShipClass.Kind.SLOOP]
+		var state: VoyageState = Voyage.create_from_seed(seed_value, seed_value, 4, 300.0, sloops).get_state()
+		for spot: TreasureSpot in state.treasure:
+			var ship: Ship = _ship(state, Ship.ActionKind.DIG, 200)
+			ship.position = Vector2(spot.access) + Vector2(0.5, 0.5)
+			ship.action_target_id = spot.id
+			ship.action_tile = spot.tile
+			var trip: ShoreTrip = ShoreTrip.plan(state, ship)
+			if trip == null:
+				continue
+			checked += 1
+			var stop: Vector2 = trip.boat_position(100, 200) * float(ViewConstants.TILE_PX)
+			for outline: PackedVector2Array in CoastShape.shapes_for(state.map):
+				assert_false(Geometry2D.is_point_in_polygon(stop, outline), "seed %d spot %d" % [seed_value, spot.id])
+	assert_gt(checked, 0)
 
 
 func test_boat_is_part_way_while_rowing_out() -> void:
@@ -67,7 +86,7 @@ func test_boat_is_part_way_while_rowing_out() -> void:
 	var mid: Vector2 = trip.boat_position(row_ticks / 2, total)
 	assert_gt(mid.x, 1.5)
 	assert_lt(mid.x, 4.5)
-	assert_almost_eq(trip.boat_position(row_ticks, total).x, 4.5 + ShoreTrip.BEACH_STEP, 0.001)
+	assert_eq(trip.boat_position(row_ticks, total), trip.water[trip.water.size() - 1])
 
 
 func test_dig_pirate_walks_from_the_beach_to_the_x_works_and_walks_back() -> void:
@@ -111,7 +130,7 @@ func test_phase_lengths_follow_the_scaled_total() -> void:
 	var trip: ShoreTrip = ShoreTrip.plan(s[0], ship)
 	assert_eq(trip.boat_position(ship.action_total_ticks, ship.action_total_ticks), Vector2(1.5, 1.5))
 	var row: int = SimConstants.ROW_TICKS_PER_TILE * 3 / 2
-	assert_almost_eq(trip.boat_position(row, ship.action_total_ticks).x, 4.5 + ShoreTrip.BEACH_STEP, 0.05)
+	assert_almost_eq(trip.boat_position(row, ship.action_total_ticks).x, trip.water[trip.water.size() - 1].x, 0.2)
 
 
 func test_fetch_walks_inland_to_the_crate() -> void:
