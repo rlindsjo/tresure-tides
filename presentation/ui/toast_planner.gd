@@ -12,6 +12,11 @@ const IDLE_TICKS: int = BankingSystem.ITEM_TICKS * 2
 const REJECTED_TEXT: String = "Can't sail there"
 const BOUGHT_TEXT: String = "New sloop!"
 
+## Debug builds (the window title says DEBUG): rejection toasts also name the command and
+## reason key, an unknown reason never falls back to the sailing text, and each rejection
+## is printed with its tick and ids so it can be pasted as feedback.
+var debug_text: bool = false
+
 var _bank_gold: int = 0
 var _bank_wood: int = 0
 var _bank_fish: int = 0
@@ -67,7 +72,12 @@ func _toast_for(state: VoyageState, e: GameEvent, player_id: int) -> Dictionary:
 		CommandSystem.EVENT_ORDER_REJECTED:
 			var ship: Ship = _ship_of(state, e, player_id)
 			if ship != null:
-				return _toast(rejected_text(String(e.data.get("reason", ""))), ship.position)
+				var reason: String = String(e.data.get("reason", ""))
+				var command: String = String(e.data.get("command", ""))
+				if debug_text:
+					print("order_rejected tick=%d ship=%s command=%s reason=%s" % [
+						state.tick, str(e.data.get("ship_id", -1)), command, reason])
+				return _toast(rejected_text(reason, command, debug_text), ship.position)
 		ShipPurchase.EVENT_SHIP_BOUGHT:
 			var cell: Array = e.data.get("cell", [])
 			if cell.size() == 2:
@@ -81,9 +91,33 @@ func _ship_of(state: VoyageState, e: GameEvent, player_id: int) -> Ship:
 	return ship if ship != null else state.first_ship_of(player_id)
 
 
-## Readable text for an order_rejected reason.
-static func rejected_text(reason: String) -> String:
+## Readable text for an order_rejected reason. With `debug`, the command and reason key
+## are added, and a reason without a text shows only that key.
+static func rejected_text(reason: String, command: String = "", debug: bool = false) -> String:
+	var key: String = "%s / %s" % [command, reason]
+	var text: String = _known_rejected_text(reason)
+	if not debug:
+		return text if text != "" else REJECTED_TEXT
+	return "%s [%s]" % [text, key] if text != "" else "rejected: %s" % key
+
+
+## "" for a reason without its own text.
+static func _known_rejected_text(reason: String) -> String:
 	match reason:
+		"unreachable":
+			return REJECTED_TEXT
+		"not_visible":
+			return "Target out of sight"
+		"no_target":
+			return "Target is gone"
+		"own_ship":
+			return "That's your ship"
+		"drenched":
+			return "Ship is drenched"
+		ShipPurchase.REASON_CLASS_LOCKED:
+			return "Ship class locked"
+		"not_a_harbour_island":
+			return "Not a harbour"
 		ShipPurchase.REASON_NOT_ENOUGH_GOLD:
 			return "Not enough gold"
 		ShipPurchase.REASON_FLEET_FULL:
@@ -92,7 +126,7 @@ static func rejected_text(reason: String) -> String:
 			return "Go to your harbour first"
 		"not_your_ship":
 			return "That's not your ship"
-	return REJECTED_TEXT
+	return ""
 
 
 func _salvage_text(data: Dictionary) -> String:

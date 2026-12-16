@@ -239,3 +239,33 @@ func test_buy_rejections_have_readable_texts() -> void:
 	assert_eq(ToastPlanner.rejected_text("not_at_own_harbour"), "Go to your harbour first")
 	assert_eq(ToastPlanner.rejected_text("not_your_ship"), "That's not your ship")
 	assert_eq(ToastPlanner.rejected_text("unreachable"), "Can't sail there")
+
+
+func test_attack_rejections_have_readable_texts() -> void:
+	assert_eq(ToastPlanner.rejected_text("not_visible"), "Target out of sight")
+	assert_eq(ToastPlanner.rejected_text("no_target"), "Target is gone")
+	assert_eq(ToastPlanner.rejected_text("own_ship"), "That's your ship")
+	assert_eq(ToastPlanner.rejected_text("drenched"), "Ship is drenched")
+	assert_eq(ToastPlanner.rejected_text("class_locked"), "Ship class locked")
+	assert_eq(ToastPlanner.rejected_text("not_a_harbour_island"), "Not a harbour")
+
+
+func test_an_unknown_reason_falls_back_to_the_sailing_text_outside_debug() -> void:
+	assert_eq(ToastPlanner.rejected_text("brand_new_reason", "target"), "Can't sail there")
+
+
+func test_debug_text_adds_the_command_and_reason_key() -> void:
+	assert_eq(ToastPlanner.rejected_text("drenched", "target", true),
+		"Ship is drenched [target / drenched]")
+
+
+func test_debug_text_never_falls_back_to_the_sailing_text() -> void:
+	assert_eq(ToastPlanner.rejected_text("brand_new_reason", "target", true),
+		"rejected: target / brand_new_reason")
+
+
+func test_a_rejection_toast_in_debug_mode_shows_the_key() -> void:
+	_planner.debug_text = true
+	var toasts: Array[Dictionary] = _plan([_event(CommandSystem.EVENT_ORDER_REJECTED,
+		{"captain_id": _player, "ship_id": -1, "command": "target", "reason": "not_visible"})] as Array[GameEvent])
+	assert_eq(toasts[0]["text"], "Target out of sight [target / not_visible]")
