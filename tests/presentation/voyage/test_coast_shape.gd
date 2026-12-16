@@ -55,7 +55,7 @@ func test_wobble_is_position_based_and_only_pushes_outwards() -> void:
 		assert_between(w, 0.0, CoastShape.WOBBLE_TILES)
 
 
-func test_shape_covers_the_land_cells_and_leaves_sea_cells_clear() -> void:
+func test_shape_covers_the_land_cells_and_only_fills_inner_corners() -> void:
 	var m: SeaMap = _map(["......", ".sss..", ".sss..", ".s....", "......"])
 	var loops: Array[PackedVector2Array] = CoastShape.loops(m)
 	var shape: PackedVector2Array = CoastShape.shape(loops[0])
@@ -63,7 +63,40 @@ func test_shape_covers_the_land_cells_and_leaves_sea_cells_clear() -> void:
 		for x in m.width:
 			var centre := (Vector2(x, y) + Vector2(0.5, 0.5)) * PX
 			var is_land: bool = m.get_kind(Vector2i(x, y)) != TileKind.Kind.SEA
+			if not is_land and _land_neighbours(m, Vector2i(x, y)) >= 2:
+				continue
 			assert_eq(Geometry2D.is_point_in_polygon(centre, shape), is_land, "cell %d,%d" % [x, y])
+
+
+func _land_neighbours(m: SeaMap, cell: Vector2i) -> int:
+	var n: int = 0
+	for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+		if m.in_bounds(cell + d) and m.get_kind(cell + d) != TileKind.Kind.SEA:
+			n += 1
+	return n
+
+
+func test_no_drawn_sand_under_water_that_ships_can_sail() -> void:
+	# Seeds where the full corner filling used to cover a sailable cell.
+	for seed_value: int in [43, 63, 80, 90, 91]:
+		var m: SeaMap = MapGenerator.generate(seed_value, 4)
+		var covered: Array[Vector2i] = []
+		for outline: PackedVector2Array in CoastShape.shapes_for(m):
+			for y in m.height:
+				for x in m.width:
+					if Passability.is_open(m, Vector2i(x, y)) and CoastShape.contains(
+							outline, (Vector2(x, y) + Vector2(0.5, 0.5)) * PX):
+						covered.append(Vector2i(x, y))
+		assert_eq(covered, [] as Array[Vector2i], "seed %d" % seed_value)
+
+
+func test_single_grass_cell_stays_about_one_tile_big() -> void:
+	var m: SeaMap = _map([".....", ".sss.", ".sss.", ".sss.", "....."])
+	m.set_kind(Vector2i(2, 2), TileKind.Kind.GRASS)
+	var loops: Array[PackedVector2Array] = CoastShape.grass_loops(m)
+	assert_eq(loops.size(), 1)
+	for p: Vector2 in CoastShape.grass_shape(loops[0]):
+		assert_lt(p.distance_to(Vector2(2.5, 2.5) * PX), 0.85 * PX, "point %s" % p)
 
 
 func test_shape_stays_close_to_the_cell_edges() -> void:
@@ -74,6 +107,18 @@ func test_shape_stays_close_to_the_cell_edges() -> void:
 		var dx: float = maxf(maxf(PX - p.x, p.x - 2.0 * PX), 0.0)
 		var dy: float = maxf(maxf(PX - p.y, p.y - 2.0 * PX), 0.0)
 		assert_lt(Vector2(dx, dy).length(), limit, "point %s" % p)
+
+
+func test_foliage_only_pushes_outwards_within_the_leaf_height() -> void:
+	var square := PackedVector2Array([Vector2(0, 0), Vector2(128, 0), Vector2(128, 128), Vector2(0, 128)])
+	var leafy: PackedVector2Array = CoastShape.foliage(square)
+	assert_eq(leafy, CoastShape.foliage(square), "same outline, same leaves")
+	var highest: float = 0.0
+	for p: Vector2 in leafy:
+		var out: float = maxf(maxf(-p.x, p.x - 128.0), maxf(-p.y, p.y - 128.0))
+		assert_between(out, -0.01, CoastShape.LEAF_HEIGHT_PX + 0.01, "point %s" % p)
+		highest = maxf(highest, out)
+	assert_gt(highest, 2.0, "there are visible lobes")
 
 
 func test_coast_tiles_are_the_sea_facing_pieces() -> void:

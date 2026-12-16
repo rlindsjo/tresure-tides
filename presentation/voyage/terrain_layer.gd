@@ -1,7 +1,7 @@
 class_name TerrainLayer
 extends TileMapLayer
-## Draws a SeaMap with the Kenney tilesheet. This node is the land layer; a
-## child TileMapLayer under it holds the sea, and another holds rock decorations.
+## Draws a SeaMap. Sea and rock decorations are Kenney tiles in two child TileMapLayers;
+## the land is drawn by a child CoastLayer. This node itself holds no tiles.
 ## All three share one TileSet built in code from tiles_sheet.png cut into 32 px quarters (32 x 12 cells).
 
 const SHEET_PATH: String = "res://assets/kenney_pirate-pack/Tilesheet/tiles_sheet.png"
@@ -51,7 +51,6 @@ func build(map: SeaMap) -> void:
 			_put_quarters(_sea, cell, _quarters_of(TerrainTiles.SEA))
 			if is_sea:
 				continue
-			_put_quarters(self, cell, TerrainTiles.quarters_for(map, cell))
 			var deco: int = TerrainTiles.decoration_for(map, cell)
 			if deco > 0:
 				_put_quarters(_decor, cell, _quarters_of(deco))
@@ -60,8 +59,6 @@ func build(map: SeaMap) -> void:
 func _put_quarters(layer: TileMapLayer, cell: Vector2i, quarters: Array[Vector3i]) -> void:
 	for i in quarters.size():
 		var q: Vector3i = quarters[i]
-		if layer == self and TerrainTiles.is_coast_tile(q.x):
-			continue
 		var layer_cell := Vector2i(cell.x * 2 + i % 2, cell.y * 2 + i / 2)
 		layer.set_cell(layer_cell, SOURCE_ID, TerrainTiles.atlas_coords(q.x, q.y, q.z))
 

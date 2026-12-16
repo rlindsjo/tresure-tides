@@ -11,6 +11,9 @@ const BACK_START: float = 0.7
 const SAND_EDGE_TILES: float = 0.6
 ## Distance (tiles) from the boat's centre to its bow tip (16 px of 64).
 const BOW_TILES: float = 0.25
+## How far ahead of the boat's centre (tiles) the drawn coast stops it. Less than
+## BOW_TILES, so the bow runs up onto the sand a little.
+const BEACH_BOW_TILES: float = 0.1
 
 
 ## True for the actions that send a boat (dig sends crew on foot instead).
@@ -73,7 +76,23 @@ static func offset(state: VoyageState, ship: Ship) -> Variant:
 	if full == null:
 		return null
 	var target: Vector2 = full
-	return landing_offset(target) * r
+	return clipped_landing(state.map, ship.position, target) * r
+
+
+static var _landing_key: Array = []
+static var _landing: Vector2 = Vector2.ZERO
+
+
+## landing_offset() cut at the drawn coast: where the boat stops and the pirates step out.
+## The last answer is kept, as this is asked for every frame of a claim.
+static func clipped_landing(map: SeaMap, from: Vector2, full: Vector2) -> Vector2:
+	var key: Array = [map.get_instance_id(), from, full]
+	if key != _landing_key:
+		var route: Array[Vector2] = [from, from + landing_offset(full)]
+		route = CoastShape.clip_route(map, route, BEACH_BOW_TILES)
+		_landing = route[route.size() - 1] - from
+		_landing_key = key
+	return _landing
 
 
 ## True on the leg back to the ship, when the boat must face the ship.
