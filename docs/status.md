@@ -5,13 +5,13 @@ The orchestrator's starting point and the handoff between sessions. Keep it shor
 owner decides something. Start a fresh session per milestone—or mid-milestone right before presentation/capture tasks—using docs/status.md as the handoff.
 Before a split, make sure the task table and the notes say exactly what is in flight.
 
-**Updated:** 2026-12-15
+**Updated:** 2026-12-16
 
 ## Milestones
 - Done: M0 Setup, M1 Simulation core, M2 Playable voyage (Playtest 1 and its fixes done).
 - Done: M2b Fleet (2026-12-06; spec `docs/specs/m2b.md`, reviews `docs/reviews/m2b.md`).
 - Built by the loop: M2c, M2d, M3, M4, M5 (balance history and paused rows in the table and notes).
-- **Next: M6 Platforms** (not planned yet), then Playtest 3 on a real phone.
+- **In progress: M6 Platforms**, Android skipped for now (owner, 2026-12-16). Done: presets and `tools/export_all.sh` for macos, windows, linux, web, ios (`docs/export.md`, reviews `docs/reviews/m6.md`). Left: check the web build in a browser, run the iOS build on the owner's phone, safe areas and touch (landscape only assumed), then Playtest 3. Owner is doing Playtest 2 in parallel.
 
 
 ## Tasks (loop)
