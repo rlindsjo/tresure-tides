@@ -1,8 +1,7 @@
 class_name CoastLayer
 extends Node2D
-## Draws every island's coast as one smooth outline: dark edge, sand rim, light sand.
-## It sits under the tile layer, which leaves the coast quarters empty
-## (see TerrainTiles.is_coast_tile), so the sand seen at the coast comes from here.
+## Draws all the land of a map: each island's sand as one smooth outline, its grass as a
+## leafy shape on top, then freckles and bushes. No land tiles are used.
 
 const OUTLINE_COLOR: Color = Color("bba982")
 const RIM_COLOR: Color = Color("eeddb9")

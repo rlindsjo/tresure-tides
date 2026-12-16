@@ -76,6 +76,20 @@ func _land_neighbours(m: SeaMap, cell: Vector2i) -> int:
 	return n
 
 
+func test_no_drawn_sand_under_water_that_ships_can_sail() -> void:
+	# Seeds where the full corner filling used to cover a sailable cell.
+	for seed_value: int in [43, 63, 80, 90, 91]:
+		var m: SeaMap = MapGenerator.generate(seed_value, 4)
+		var covered: Array[Vector2i] = []
+		for outline: PackedVector2Array in CoastShape.shapes_for(m):
+			for y in m.height:
+				for x in m.width:
+					if Passability.is_open(m, Vector2i(x, y)) and CoastShape.contains(
+							outline, (Vector2(x, y) + Vector2(0.5, 0.5)) * PX):
+						covered.append(Vector2i(x, y))
+		assert_eq(covered, [] as Array[Vector2i], "seed %d" % seed_value)
+
+
 func test_single_grass_cell_stays_about_one_tile_big() -> void:
 	var m: SeaMap = _map([".....", ".sss.", ".sss.", ".sss.", "....."])
 	m.set_kind(Vector2i(2, 2), TileKind.Kind.GRASS)

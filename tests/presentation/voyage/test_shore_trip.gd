@@ -74,7 +74,7 @@ func test_boat_stops_off_the_drawn_sand_on_generated_maps() -> void:
 			checked += 1
 			var stop: Vector2 = trip.boat_position(100, 200) * float(ViewConstants.TILE_PX)
 			for outline: PackedVector2Array in CoastShape.shapes_for(state.map):
-				assert_false(Geometry2D.is_point_in_polygon(stop, outline), "seed %d spot %d" % [seed_value, spot.id])
+				assert_false(CoastShape.contains(outline, stop), "seed %d spot %d" % [seed_value, spot.id])
 	assert_gt(checked, 0)
 
 

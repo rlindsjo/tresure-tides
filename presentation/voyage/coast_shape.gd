@@ -67,13 +67,26 @@ static func _loops_of(map: SeaMap, inside: Callable) -> Array[PackedVector2Array
 
 
 ## Smooth world-pixel outline of one loop from loops().
-static func shape(loop: PackedVector2Array) -> PackedVector2Array:
-	var pts: PackedVector2Array = _offset(loop, FILL_TILES, Geometry2D.JOIN_ROUND)
-	pts = _offset(pts, -FILL_TILES, Geometry2D.JOIN_ROUND)
+static func shape(loop: PackedVector2Array, fill: float = FILL_TILES) -> PackedVector2Array:
+	var pts: PackedVector2Array = _offset(loop, fill, Geometry2D.JOIN_ROUND)
+	pts = _offset(pts, -fill, Geometry2D.JOIN_ROUND)
 	pts = _offset(pts, GROW_TILES, Geometry2D.JOIN_MITER)
 	pts = _offset(pts, -ROUND_TILES, Geometry2D.JOIN_ROUND)
 	pts = _offset(pts, ROUND_TILES, Geometry2D.JOIN_ROUND)
 	return _finish(pts)
+
+
+## True if the world-pixel point is inside the outline. Use this instead of
+## Geometry2D.is_point_in_polygon alone, which can report points far outside as inside.
+static func contains(outline: PackedVector2Array, point: Vector2) -> bool:
+	return bounds(outline).has_point(point) and Geometry2D.is_point_in_polygon(point, outline)
+
+
+static func bounds(outline: PackedVector2Array) -> Rect2:
+	var box := Rect2(outline[0], Vector2.ZERO)
+	for p: Vector2 in outline:
+		box = box.expand(p)
+	return box
 
 
 ## Smooth world-pixel outline of one loop from grass_loops(). Not grown: it sits in the sand.
@@ -142,6 +155,7 @@ static func _offset(pts: PackedVector2Array, delta: float, join: Geometry2D.Poly
 
 static var _cached_map_id: int = 0
 static var _cached_shapes: Array[PackedVector2Array] = []
+static var _cached_bounds: Array[Rect2] = []
 
 
 ## The drawn coast outlines of `map` in world pixels. Kept for the last map asked for;
@@ -150,8 +164,10 @@ static func shapes_for(map: SeaMap) -> Array[PackedVector2Array]:
 	if map.get_instance_id() != _cached_map_id:
 		_cached_map_id = map.get_instance_id()
 		_cached_shapes = []
+		_cached_bounds = []
 		for loop: PackedVector2Array in loops(map):
 			_cached_shapes.append(shape(loop))
+			_cached_bounds.append(bounds(_cached_shapes[-1]))
 	return _cached_shapes
 
 
@@ -180,8 +196,9 @@ static func clip_route(map: SeaMap, route: Array[Vector2], bow: float) -> Array[
 
 
 static func _on_land(shapes: Array[PackedVector2Array], p: Vector2) -> bool:
-	for outline: PackedVector2Array in shapes:
-		if Geometry2D.is_point_in_polygon(p * float(ViewConstants.TILE_PX), outline):
+	var q: Vector2 = p * float(ViewConstants.TILE_PX)
+	for i: int in shapes.size():
+		if _cached_bounds[i].has_point(q) and Geometry2D.is_point_in_polygon(q, shapes[i]):
 			return true
 	return false
 
