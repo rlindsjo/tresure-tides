@@ -116,6 +116,8 @@ static func _known_rejected_text(reason: String) -> String:
 			return "Ship is drenched"
 		ShipPurchase.REASON_CLASS_LOCKED:
 			return "Ship class locked"
+		"not_a_harbour_island":
+			return "Not a harbour"
 		ShipPurchase.REASON_NOT_ENOUGH_GOLD:
 			return "Not enough gold"
 		ShipPurchase.REASON_FLEET_FULL:

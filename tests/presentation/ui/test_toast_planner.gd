@@ -246,6 +246,8 @@ func test_attack_rejections_have_readable_texts() -> void:
 	assert_eq(ToastPlanner.rejected_text("no_target"), "Target is gone")
 	assert_eq(ToastPlanner.rejected_text("own_ship"), "That's your ship")
 	assert_eq(ToastPlanner.rejected_text("drenched"), "Ship is drenched")
+	assert_eq(ToastPlanner.rejected_text("class_locked"), "Ship class locked")
+	assert_eq(ToastPlanner.rejected_text("not_a_harbour_island"), "Not a harbour")
 
 
 func test_an_unknown_reason_falls_back_to_the_sailing_text_outside_debug() -> void:
