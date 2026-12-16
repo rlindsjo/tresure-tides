@@ -17,6 +17,7 @@ var planner := ToastPlanner.new()
 func setup(new_runner: VoyageRunner, new_camera: VoyageCamera) -> void:
 	runner = new_runner
 	camera = new_camera
+	planner.debug_text = OS.is_debug_build()
 	z_index = ViewConstants.Z_KNOWN_TREASURE + 10
 	runner.ticked.connect(_on_ticked)
 
