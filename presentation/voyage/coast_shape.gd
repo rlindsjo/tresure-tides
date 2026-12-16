@@ -10,10 +10,18 @@ extends RefCounted
 ## on the position, never on the loop, so neighbouring coast agrees; it only pushes
 ## outwards, and the result is grown by GROW_TILES, so the shape always covers the land cells.
 
+## Inner corners and notches are filled with this radius, in tiles.
+const FILL_TILES: float = 1.0
+## Outer corners are rounded with this radius, in tiles. Must stay under 3.4 * GROW_TILES
+## (or land corners stick out) and under 0.5 + GROW_TILES (or one-tile arms vanish).
+const ROUND_TILES: float = 0.7
+## Grass edge: inner corners filled and outer corners rounded with these radii, in tiles.
+const GRASS_FILL_TILES: float = 0.8
+const GRASS_ROUND_TILES: float = 0.4
 ## Largest outward push of the wobble, in tiles.
 const WOBBLE_TILES: float = 0.12
 ## The whole outline is grown by this much, in tiles, so it always covers the land cells.
-const GROW_TILES: float = 0.08
+const GROW_TILES: float = 0.25
 ## Edges are cut into pieces of this length (tiles) before the wobble is applied.
 const STEP_TILES: float = 0.5
 const SMOOTH_ROUNDS: int = 2
@@ -21,19 +29,28 @@ const SMOOTH_ROUNDS: int = 2
 
 ## Outer boundary loops of the land (every cell that is not sea), in tile units.
 static func loops(map: SeaMap) -> Array[PackedVector2Array]:
+	return _loops_of(map, _is_land)
+
+
+## Outer boundary loops of the grass (grass and rock cells), in tile units.
+static func grass_loops(map: SeaMap) -> Array[PackedVector2Array]:
+	return _loops_of(map, _is_grass)
+
+
+static func _loops_of(map: SeaMap, inside: Callable) -> Array[PackedVector2Array]:
 	var next: Dictionary = {}
 	for y in map.height:
 		for x in map.width:
 			var c := Vector2i(x, y)
-			if not _is_land(map, c):
+			if not inside.call(map, c):
 				continue
-			if not _is_land(map, c + Vector2i(0, -1)):
+			if not inside.call(map, c + Vector2i(0, -1)):
 				_add_edge(next, Vector2i(x, y), Vector2i(x + 1, y))
-			if not _is_land(map, c + Vector2i(1, 0)):
+			if not inside.call(map, c + Vector2i(1, 0)):
 				_add_edge(next, Vector2i(x + 1, y), Vector2i(x + 1, y + 1))
-			if not _is_land(map, c + Vector2i(0, 1)):
+			if not inside.call(map, c + Vector2i(0, 1)):
 				_add_edge(next, Vector2i(x + 1, y + 1), Vector2i(x, y + 1))
-			if not _is_land(map, c + Vector2i(-1, 0)):
+			if not inside.call(map, c + Vector2i(-1, 0)):
 				_add_edge(next, Vector2i(x, y + 1), Vector2i(x, y))
 	var out: Array[PackedVector2Array] = []
 	var starts: Array = next.keys()
@@ -48,17 +65,46 @@ static func loops(map: SeaMap) -> Array[PackedVector2Array]:
 
 ## Smooth world-pixel outline of one loop from loops().
 static func shape(loop: PackedVector2Array) -> PackedVector2Array:
-	var pts: PackedVector2Array = _wobbled(loop)
+	var pts: PackedVector2Array = _offset(loop, FILL_TILES, Geometry2D.JOIN_ROUND)
+	pts = _offset(pts, -FILL_TILES, Geometry2D.JOIN_ROUND)
+	pts = _offset(pts, GROW_TILES, Geometry2D.JOIN_MITER)
+	pts = _offset(pts, -ROUND_TILES, Geometry2D.JOIN_ROUND)
+	pts = _offset(pts, ROUND_TILES, Geometry2D.JOIN_ROUND)
+	return _finish(pts)
+
+
+## Smooth world-pixel outline of one loop from grass_loops(). Not grown: it sits in the sand.
+static func grass_shape(loop: PackedVector2Array) -> PackedVector2Array:
+	var pts: PackedVector2Array = _offset(loop, GRASS_FILL_TILES, Geometry2D.JOIN_ROUND)
+	pts = _offset(pts, -GRASS_FILL_TILES - GRASS_ROUND_TILES, Geometry2D.JOIN_ROUND)
+	pts = _offset(pts, GRASS_ROUND_TILES, Geometry2D.JOIN_ROUND)
+	return _finish(pts)
+
+
+static func _finish(tiles: PackedVector2Array) -> PackedVector2Array:
+	var pts: PackedVector2Array = _wobbled(tiles)
 	for i in SMOOTH_ROUNDS:
 		pts = _chaikin(pts)
-	var px: float = float(ViewConstants.TILE_PX)
 	var out := PackedVector2Array()
 	for p: Vector2 in pts:
-		out.append(p * px)
-	var grown: Array[PackedVector2Array] = Geometry2D.offset_polygon(out, GROW_TILES * px, Geometry2D.JOIN_ROUND)
-	if grown.is_empty():
-		return out
-	return grown[0]
+		out.append(p * float(ViewConstants.TILE_PX))
+	return out
+
+
+## Largest outer polygon of the offset (holes and slivers dropped), clockwise on screen.
+static func _offset(pts: PackedVector2Array, delta: float, join: Geometry2D.PolyJoinType) -> PackedVector2Array:
+	var best := PackedVector2Array()
+	var best_area: float = 0.0
+	for poly: PackedVector2Array in Geometry2D.offset_polygon(pts, delta, join):
+		var area: float = absf(_signed_area(poly))
+		if area > best_area:
+			best_area = area
+			best = poly
+	if best.is_empty():
+		return pts
+	if _signed_area(best) < 0.0:
+		best.reverse()
+	return best
 
 
 ## Outward push (0..WOBBLE_TILES) at a point in tile units. Same point, same value.
@@ -69,6 +115,13 @@ static func wobble_at(p: Vector2) -> float:
 
 static func _is_land(map: SeaMap, cell: Vector2i) -> bool:
 	return map.in_bounds(cell) and map.get_kind(cell) != TileKind.Kind.SEA
+
+
+static func _is_grass(map: SeaMap, cell: Vector2i) -> bool:
+	if not map.in_bounds(cell):
+		return false
+	var kind: int = map.get_kind(cell)
+	return kind == TileKind.Kind.GRASS or kind == TileKind.Kind.ROCK
 
 
 static func _add_edge(next: Dictionary, from: Vector2i, to: Vector2i) -> void:

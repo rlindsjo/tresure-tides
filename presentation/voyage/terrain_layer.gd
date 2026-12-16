@@ -51,7 +51,6 @@ func build(map: SeaMap) -> void:
 			_put_quarters(_sea, cell, _quarters_of(TerrainTiles.SEA))
 			if is_sea:
 				continue
-			_put_quarters(self, cell, TerrainTiles.quarters_for(map, cell))
 			var deco: int = TerrainTiles.decoration_for(map, cell)
 			if deco > 0:
 				_put_quarters(_decor, cell, _quarters_of(deco))

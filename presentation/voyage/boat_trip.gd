@@ -8,7 +8,7 @@ const OUT_END: float = 0.3
 const BACK_START: float = 0.7
 ## Distance (tiles) from the centre of the sea cell straight to the drawn sand
 ## edge: half a cell plus the coast outline's average outward growth.
-const SAND_EDGE_TILES: float = 0.6
+const SAND_EDGE_TILES: float = 0.74
 ## Distance (tiles) from the boat's centre to its bow tip (16 px of 64).
 const BOW_TILES: float = 0.25
 
