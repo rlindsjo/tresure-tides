@@ -21,6 +21,7 @@ SCENE_ARGS=()
 if [ "$#" -gt 3 ]; then
     SCENE_ARGS=("${@:4}")
 fi
+[ -n "${GODOT:-}" ] && GODOT_OVERRIDDEN=1
 GODOT="${GODOT:-godot}"
 
 case "$FRAMES" in
@@ -73,9 +74,19 @@ LIMIT=$((FRAMES / FPS + 60))
 # Movie Maker needs a real renderer, so no --headless; a window may open briefly.
 # perl alarm gives a hard time limit without needing coreutils' timeout.
 status=0
-perl -e 'alarm shift; exec @ARGV' "$LIMIT" "$GODOT" --path "$ROOT" \
-    --write-movie "$OUT_DIR/frame.png" --fixed-fps "$FPS" --disable-vsync \
-    --quit-after "$FRAMES" "$SCENE" ${SCENE_ARGS[@]+-- "${SCENE_ARGS[@]}"} || status=$?
+GODOT_ARGS=(--path "$ROOT" --write-movie "$OUT_DIR/frame.png" --fixed-fps "$FPS" --disable-vsync
+    --quit-after "$FRAMES" "$SCENE" ${SCENE_ARGS[@]+-- "${SCENE_ARGS[@]}"})
+# On macOS the default Godot is started with `open -g -j`, so its window does not take the focus
+# or pop up over other work (frames are identical). `open` hides Godot's exit status; the frame
+# count check below catches a failed run. CAPTURE_FOREGROUND=1, a GODOT override or no
+# /Applications/Godot.app (GODOT_APP) use the plain launch.
+GODOT_APP="${GODOT_APP:-/Applications/Godot.app}"
+if [ "$(uname)" = Darwin ] && [ -d "$GODOT_APP" ] && [ -z "${CAPTURE_FOREGROUND:-}" ] && [ -z "${GODOT_OVERRIDDEN:-}" ]; then
+    perl -e 'alarm shift; exec @ARGV' "$LIMIT" open -W -g -j -n -a "$GODOT_APP" \
+        --stdout "$OUT_DIR/godot.log" --stderr "$OUT_DIR/godot.log" --args "${GODOT_ARGS[@]}" || status=$?
+else
+    perl -e 'alarm shift; exec @ARGV' "$LIMIT" "$GODOT" "${GODOT_ARGS[@]}" || status=$?
+fi
 if [ "$status" -eq 142 ] || [ "$status" -eq 14 ]; then
     echo "capture failed: Godot exceeded the ${LIMIT}s time limit and was killed" >&2
     exit 1
