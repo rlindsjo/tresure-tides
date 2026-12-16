@@ -36,6 +36,7 @@ Needs a Mac with Xcode and an Apple ID (a free one is enough for your own phone)
 
 1. Build with your team id, which is only written into the git-ignored project:
    `TT_APPLE_TEAM_ID=XXXXXXXXXX tools/export_all.sh ios`
+   The `ios` preset fails if the id could not be written into every place.
    Without it the project has the placeholder `TTPLACEHLD`; pick your team in step 3.
 2. `open build/ios/TreasureTides.xcodeproj`
 3. Select the TreasureTides target > Signing & Capabilities, tick "Automatically

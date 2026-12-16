@@ -96,9 +96,20 @@ for p in "${presets[@]}"; do
         done
     fi
     if [ -z "$reason" ] && [ "$p" = "ios" ] && [ -n "$team_id" ]; then
+        rewritten=0
         while IFS= read -r -d '' f; do
-            sed "s/$TEAM_PLACEHOLDER/$team_id/g" "$f" >"$f.tmp" && cat "$f.tmp" >"$f" && rm -f "$f.tmp"
-        done < <(grep -rlIZ "$TEAM_PLACEHOLDER" "$dir" || true)
+            if sed "s/$TEAM_PLACEHOLDER/$team_id/g" "$f" >"$f.tmp" && cat "$f.tmp" >"$f"; then
+                rewritten=$((rewritten + 1))
+            else
+                reason="could not write the team id into $f"
+            fi
+            rm -f "$f.tmp"
+        done < <(grep -rlI --null "$TEAM_PLACEHOLDER" "$dir" || true)
+        if [ -z "$reason" ] && [ "$rewritten" -eq 0 ]; then
+            reason="TT_APPLE_TEAM_ID is set but no file with $TEAM_PLACEHOLDER was found"
+        elif [ -z "$reason" ] && grep -rqI "$TEAM_PLACEHOLDER" "$dir"; then
+            reason="$TEAM_PLACEHOLDER is still in $dir"
+        fi
     fi
     if [ -z "$reason" ]; then
         echo "OK   $p  $(export_path_of "$p")"
