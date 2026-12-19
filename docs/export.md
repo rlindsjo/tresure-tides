@@ -16,8 +16,7 @@ tools/export_all.sh web macos  # only these
 Output goes to `build/<preset>/` and logs to `build/logs/`, both git-ignored. Each
 build empties its own `build/<preset>/` first, so keep nothing of your own there.
 
-The bundle id `com.example.treasuretides` and the icon `presentation/app_icon.png`
-(made from a CC0 Kenney ship sprite) are placeholders. The macOS build is ad-hoc
+The bundle id `com.example.treasuretides` is a placeholder. The macOS build is ad-hoc
 signed and not notarised: it runs on this Mac, but Gatekeeper will warn on others.
 
 ## Web
@@ -48,3 +47,32 @@ Needs a Mac with Xcode and an Apple ID (a free one is enough for your own phone)
    Management > trust your developer certificate, and the app expires after 7 days.
 
 A rebuild replaces `build/ios/`, including changes made in Xcode.
+
+## Logo, splash screens and app icon
+
+The owner's art lives in `assets/branding/`:
+
+| File | Size | Used for |
+|------|------|----------|
+| `logo_source.png` | 1536x1024, transparent | The source: title lockup on the left, ship badge on the right. Never edited by hand. |
+| `logo_title.png` | 962x870 | Title logo: Godot boot splash, web loading page (Godot exports it as `index.png`), iOS launch image @3x |
+| `logo_title_2x.png` | 640x579 | iOS launch image @2x (the same logo scaled down) |
+| `icon_badge.png` | 502x522 | Trimmed badge, kept for reference |
+| `../presentation/app_icon.png` | 1024x1024, opaque | App icon (`config/icon`), cut from the badge on its sky blue so there are no transparent corners (iOS requires that) |
+
+Splash background is ocean blue #144775 (the start panel colour) in `project.godot`
+(`application/boot_splash/*`), the iOS preset (`storyboard/*`) and `export/web_shell.html`
+(the web preset's custom HTML shell: Godot's default shell with the logo, progress bar
+and error box restyled; the status and progress logic is unchanged).
+
+To swap in a new logo: replace `logo_source.png`, crop the title lockup and the badge again
+(Godot `Image.get_region` in a headless `-s` script works; remove pixels with alpha below
+0.1), save `logo_title.png` and `icon_badge.png`, make `logo_title_2x.png` at 640 px wide, cut
+`app_icon.png` as above, then run `godot --headless --path . --import` and
+`tools/export_all.sh`. If the title's size changes, no setting needs editing; the splash scales to fit.
+
+Resolution limit: the badge is only about 490 px wide in the source, so the 1024 px app
+icon is an upscale and looks soft. Ask for a 1024 px (or larger) badge when the art is redone.
+The engine logs `WARNING: Property not found: application/boot_splash/fullsize` for the iOS
+export; the iOS exporter in 4.7.2 still reads a setting the engine removed. It is harmless
+and cannot be silenced from the project.

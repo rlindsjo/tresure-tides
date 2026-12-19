@@ -14,6 +14,11 @@ config/name="Treasure Tides"
 run/main_scene="res://presentation/main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://presentation/app_icon.png"
+boot_splash/show_image=true
+boot_splash/image="res://assets/branding/logo_title.png"
+boot_splash/stretch_mode=1
+boot_splash/use_filter=true
+boot_splash/bg_color=Color(0.0784314, 0.278431, 0.458824, 1)
 
 [display]
 
