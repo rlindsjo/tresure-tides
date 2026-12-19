@@ -11,7 +11,7 @@ Before a split, make sure the task table and the notes say exactly what is in fl
 - Done: M0 Setup, M1 Simulation core, M2 Playable voyage (Playtest 1 and its fixes done).
 - Done: M2b Fleet (2026-12-06; spec `docs/specs/m2b.md`, reviews `docs/reviews/m2b.md`).
 - Built by the loop: M2c, M2d, M3, M4, M5 (balance history and paused rows in the table and notes).
-- **In progress: M6 Platforms**, Android skipped for now (owner, 2026-12-16). Done: presets and `tools/export_all.sh` for macos, windows, linux, web, ios (`docs/export.md`, reviews `docs/reviews/m6.md`). Left: check the web build in a browser, run the iOS build on the owner's phone, safe areas and touch (landscape only assumed), then Playtest 3. Owner is doing Playtest 2 in parallel.
+- **In progress: M6 Platforms**, Android skipped for now (owner, 2026-12-16). Done: presets and `tools/export_all.sh` for macos, windows, linux, web, ios (`docs/export.md`, reviews `docs/reviews/m6.md`). Web build checked in Chrome and hosted by the owner (2026-12-19). Left: splash screens (M6-T2), run the iOS build on the owner's phone, safe areas and touch (landscape only assumed), then Playtest 3. Owner is doing Playtest 2 in parallel.
 
 
 ## Tasks (loop)
@@ -89,6 +89,7 @@ States: todo, doing, retry, done, failed, paused, retired (dropped by the owner;
 | AMB-1 | done | sonnet | light-sonnet | Ambience, presentation only: sea sparkle and foam at coasts, drifting cloud shadows, seagulls over islands and the harbour, all deterministic from tick and cheap on mobile. Check `presentation/capture/ambience_preview.gd` first for what exists. |
 | AMB-2 | done | sonnet | light-sonnet | Sound-ready audio layer without assets: `presentation/audio` event-to-cue mapping (pure, tested) for cannon, hit, drench, bank, claim, merchant trade, ship select and order, plus a null player and mute toggle. The real sound source stays an owner question in questions.md. |
 | AMB-3 | done | sonnet | light-sonnet | [needs: AMB-2] Short captions by the ship ("Ahoy!" on select, "Aye aye!" on order, owner idea 2026-12-06) fading after 1 s, presentation only, pure planner test. |
+| M6-T2 | todo | sonnet | light-sonnet | Splash screens (owner, 2026-12-19), placeholder art built in code and from Kenney pieces (title, ship on waves, ocean blue), easy to swap for an owner-supplied transparent PNG logo: Godot boot splash in `project.godot` (`application/boot_splash`, no default Godot logo), a branded web loading page (custom HTML shell in the web preset, title and progress bar), iOS launch screen options in the ios preset (also fix the `boot_splash/fullsize` warning). Presentation and export settings only. Document the logo file name and size in `docs/export.md`. Verify with `tools/export_all.sh` and the web build in a browser. |
 
 The auto-loop (`tools/run_milestone.sh`, rules in CLAUDE.md) exists and is being piloted on M2c Session 1; compare its token use (`docs/loop-log.md`) with interactive sessions.
 
