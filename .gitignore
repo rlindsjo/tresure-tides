@@ -22,3 +22,7 @@ export_presets.cfg.bak
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Stray local capture and test output
+/cap*/
+/test.log
