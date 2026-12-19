@@ -61,7 +61,7 @@ The owner's art lives in `assets/branding/`:
 | `../presentation/app_icon.png` | 1024x1024, opaque | App icon (`config/icon`), cut from the badge on its sky blue so there are no transparent corners (iOS requires that) |
 
 Splash background is ocean blue #144775 (the start panel colour) in `project.godot`
-(`application/boot_splash/*`), the iOS preset (`storyboard/*`) and `export/web_shell.html`
+(`application/boot_splash/*`), the iOS preset (`storyboard/*`) and `tools/web_shell.html`
 (the web preset's custom HTML shell: Godot's default shell with the logo, progress bar
 and error box restyled; the status and progress logic is unchanged).
 
@@ -73,6 +73,7 @@ To swap in a new logo: replace `logo_source.png`, crop the title lockup and the 
 
 Resolution limit: the badge is only about 490 px wide in the source, so the 1024 px app
 icon is an upscale and looks soft. Ask for a 1024 px (or larger) badge when the art is redone.
-The engine logs `WARNING: Property not found: application/boot_splash/fullsize` for the iOS
-export; the iOS exporter in 4.7.2 still reads a setting the engine removed. It is harmless
-and cannot be silenced from the project.
+The iOS export logs `WARNING: Property not found: application/boot_splash/fullsize`
+(from `core/config/project_settings.cpp`). It appears the same with and without a
+`boot_splash/fullsize` line in `project.godot` (tried in 4.7.2), and the export still succeeds.
+It is not from `export_presets.cfg`. We left it as it is.
