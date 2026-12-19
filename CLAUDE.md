@@ -122,7 +122,7 @@ round's findings, with severity and outcome, in `docs/reviews/<milestone>.md`
 
 ## Commands
 
-`simulate.sh` and `export_all.sh` are placeholders until M3 and M6.
+See `docs/export.md` for export templates and running the builds.
 
 | Command | What it does |
 |---------|--------------|
