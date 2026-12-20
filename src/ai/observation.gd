@@ -104,7 +104,8 @@ static func build(state: VoyageState, captain_id_in: int,
 			var in_sight: bool = Visibility.can_see(state, captain.id, _centre(crate.tile))
 			o.crates.append({"id": crate.id, "tile": crate.tile, "landing": crate.landing,
 				"kind": crate.kind, "walk_tiles": crate.walk_tiles,
-				"boat_tiles": crate.boat_tiles, "present": crate.is_present() or not in_sight})
+				"boat_tiles": crate.boat_tiles, "present": crate.is_present() or not in_sight,
+				"in_sight": in_sight})
 	for wreck: Wreck in state.wrecks:
 		if Visibility.is_revealed(state, captain.id, wreck.tile):
 			if Visibility.can_see(state, captain.id, _centre(wreck.tile)) \

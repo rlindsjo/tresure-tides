@@ -27,6 +27,8 @@ extends RefCounted
 ## works the site.
 
 const DECISION_TICKS: int = 10
+## How long a site the ship found gone is not chosen again (30 s).
+const GONE_TICKS: int = 600
 ## A target's (merchant or rival ship) velocity is estimated from its sightings
 ## on consecutive decisions, DECISION_TICKS apart. A sighting is kept for one
 ## decision the target is out of sight, so one missed decision still gives an
@@ -72,6 +74,14 @@ var _dead_bottles: Dictionary = {}
 ## M2e, per voyage (the map never changes): "kind:id" -> Array[BeachOption] and
 ## site tile -> IslandSite (or null).
 var _candidates: Dictionary = {}
+## M2e: "kind:id" of a work site this captain's ship ordered and then found idle
+## without a plan (taken, rejected or finished) -> the tick it was noticed. Such a
+## site is not chosen again for GONE_TICKS, or until a crate is seen present again;
+## otherwise a crate fetched out of sight keeps looking present and the ship stalls.
+var _gone: Dictionary = {}
+## ship id -> "kind:id" of the work site last ordered or observed planned.
+var _last_work: Dictionary = {}
+var _now: int = 0
 var _islands: Dictionary = {}
 
 
@@ -108,7 +118,9 @@ func think(tick: int, observation: Observation) -> Array[Command]:
 	_note_dead_bottles(observation)  # every tick: a ship may pass over a bottle between decisions
 	if not is_decision_tick(tick):
 		return out
+	_now = tick
 	_track_targets(tick, observation)
+	_note_gone_sites(observation)
 	_remember_bottles(observation)
 	var buyer_id: int = FleetPlanner.buyer(observation, weights)
 	var reserved: Dictionary = {}
@@ -158,6 +170,7 @@ func think(tick: int, observation: Observation) -> Array[Command]:
 			# Already planned or running for this site: leave it, so progress is kept.
 			if not _works_site(view, option) and (changed or idle_ship):
 				out.append(_work(tick, view["id"], option.work_kind, option.target_id))
+				_last_work[view["id"]] = option.work_kind + ":" + str(option.target_id)
 			continue
 		var is_claim: bool = option.kind == AiOption.Kind.CLAIM_ISLAND
 		var there: bool = view["stopped"] and view["cell"] == option.cell
@@ -457,6 +470,8 @@ func build_options(view: Dictionary, observation: Observation, taken: Dictionary
 			continue
 		if t.has("work_kind"):
 			var site_key: String = t["work_kind"] + ":" + str(t["id"])
+			if _is_gone(site_key):
+				continue
 			if closest.has(site_key):
 				var plan: BeachOption = closest[site_key]
 				if plan == null:
@@ -513,6 +528,29 @@ func build_options(view: Dictionary, observation: Observation, taken: Dictionary
 	elif bank != null:
 		_spare_bank[view["id"]] = bank
 	return out
+
+
+## Learns which ordered sites are gone: a ship with no order and no action whose
+## last work site is no longer its plan finished it, or the order was refused.
+## A crate seen present again is forgotten.
+func _note_gone_sites(observation: Observation) -> void:
+	for view: Dictionary in observation.own_ships:
+		var key: String = ""
+		if view["work_kind"] != "":
+			key = view["work_kind"] + ":" + str(view["work_id"])
+		var last: String = _last_work.get(view["id"], "")
+		if key != "":
+			_last_work[view["id"]] = key
+		elif last != "" and not view["has_order"] and view["action_kind"] == Ship.ActionKind.NONE:
+			_gone[last] = _now
+			_last_work.erase(view["id"])
+	for crate: Dictionary in observation.crates:
+		if crate["present"] and crate.get("in_sight", false):
+			_gone.erase(WorkSiteCommand.KIND_CRATE + ":" + str(crate["id"]))
+
+
+func _is_gone(site_key: String) -> bool:
+	return _gone.has(site_key) and _now - _gone[site_key] < GONE_TICKS
 
 
 ## For the work targets close to the ship (BeachPlanner.is_close): "kind:id" -> the

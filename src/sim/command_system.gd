@@ -52,6 +52,8 @@ func _apply(state: VoyageState, cmd: Command, events: Array[GameEvent]) -> void:
 		var work_reason: String = WorkOrders.order(state, _nav, ship, cmd as WorkSiteCommand)
 		if work_reason != "":
 			_reject(state, cmd, work_reason, events)
+		else:
+			WorkOrders.check_at_order(state, ship, events)
 	elif cmd is CancelCommand:
 		ship.clear_order()
 		ship.clear_target()

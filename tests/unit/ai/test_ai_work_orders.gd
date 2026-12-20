@@ -143,3 +143,47 @@ func test_observation_exposes_each_own_ships_work_plan() -> void:
 	obs = _obs(v)
 	assert_eq(obs.own_ships[0]["work_kind"], "wreck")
 	assert_eq(obs.own_ships[0]["work_id"], 1)
+
+
+## Wood crate on the ring island: a ship fetches it once and must not keep
+## re-ordering it while the crate looks present from out of sight.
+func test_ai_does_not_idle_resending_a_crate_it_just_fetched() -> void:
+	var m: SeaMap = MapFixtures.ring_island([Vector2i(1, 14), Vector2i(22, 1)] as Array[Vector2i])
+	var c: BeachCrateSite = SimHelpers.beach_crate_site(0, Vector2i(11, 7), Vector2i(11, 10))
+	c.beach = Vector2i(11, 8)
+	c.walk_tiles = 1
+	c.boat_tiles = 1
+	m.beach_crates = [c] as Array[BeachCrateSite]
+	var v: Voyage = SimHelpers.quiet(Voyage.create(m, 1, 300.0, [SLOOP, SLOOP] as Array[int]))
+	var ship: Ship = SimHelpers.put(v, 1, CLOSE_CELL)
+	var ai: AICaptain = _ai(v)
+	var rejected: int = 0
+	var fetched: bool = false
+	for i: int in 1500:
+		v.get_state().captains[0].fog.fill(1)
+		for cmd: Command in ai.think(v.get_state().tick, _obs(v)):
+			v.submit(cmd)
+		v.step()
+		for e: GameEvent in v.drain_events():
+			if e.type == CommandSystem.EVENT_ORDER_REJECTED and e.data["ship_id"] == ship.id:
+				rejected += 1
+			if e.type == CrateSystem.EVENT_CRATE_COLLECTED:
+				fetched = true
+	assert_true(fetched, "the crate was fetched")
+	assert_lte(rejected, 3, "no run of rejected re-orders")
+
+
+## The M3 AI voyage: no ship is refused over and over (the stall that re-ordered a
+## crate it had just fetched gave hundreds of order_rejected).
+func test_ai_voyage_has_no_runs_of_rejected_orders_per_ship() -> void:
+	var av: AiVoyage = AiVoyage.create(Replay.build_map_from(AiVoyageScript.map_source()),
+		AiVoyageScript.SIM_SEED, AiVoyageScript.DURATION_SECONDS, AiVoyageScript.SHIP_CLASSES,
+		AiVoyageScript.setup())
+	var per_ship: Dictionary = {}
+	while not av.voyage.get_state().ended:
+		av.step()
+		for e: GameEvent in av.voyage.drain_events():
+			if e.type == CommandSystem.EVENT_ORDER_REJECTED:
+				per_ship[e.data["ship_id"]] = int(per_ship.get(e.data["ship_id"], 0)) + 1
+	for ship_id: Variant in per_ship:
+		assert_lte(per_ship[ship_id], 3, "ship %s rejected orders" % ship_id)

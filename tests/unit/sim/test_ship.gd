@@ -237,7 +237,7 @@ func test_ship_from_dict_rejects_work_without_plan_plan_without_work_and_bad_cel
 	assert_null(Ship.from_dict(no_work), "a plan without WORK")
 	var changes: Array = [["site_kind", "fish"], ["boat_tiles", 0], ["boat_tiles", 5],
 		["walk_tiles", -1], ["stop", [-1, 3]], ["beach", [4, -2]], ["stop", [1]],
-		["site_id", "x"]]
+		["site_id", "x"], ["site_id", 1.5]]
 	for change: Array in changes:
 		var bad: Dictionary = good.duplicate(true)
 		bad["order"]["work"][change[0]] = change[1]

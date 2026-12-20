@@ -26,7 +26,9 @@ func is_site(kind: String, id: int) -> bool:
 static func from_dict(d: Variant) -> WorkPlan:
 	if not d is Dictionary:
 		return null
-	if not SimDict.has_num(d, "site_id") or not d.get("site_kind", null) is String \
+	var id: Variant = d.get("site_id", null)
+	if not (id is int or (id is float and id == floorf(id))) \
+			or not d.get("site_kind", null) is String \
 			or not WorkSiteCommand.KINDS.has(d["site_kind"]) \
 			or not CellCodec.is_cell(d.get("stop", null)) \
 			or not CellCodec.is_cell(d.get("beach", null)) \

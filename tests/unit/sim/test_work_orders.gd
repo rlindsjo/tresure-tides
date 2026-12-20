@@ -257,6 +257,41 @@ func test_leaving_the_stop_resets_progress() -> void:
 	assert_eq(ship.action_progress_ticks, 1, "started over")
 
 
+func test_hold_filling_en_route_is_refused_only_on_arrival() -> void:
+	var v: Voyage = _voyage()
+	var ship: Ship = SimHelpers.put(v, 1, FAR_CELL)
+	SimHelpers.order_work(v, ship, "crate", 0)
+	SimHelpers.step_n(v, 2)
+	v.drain_events()
+	assert_not_null(ship.work)
+	ship.cargo = ["fish", "fish", "fish"] as Array[String]
+	var cancelled: Array[GameEvent] = []
+	var sailed_ticks: int = 0
+	for i: int in 3000:
+		v.step()
+		var events: Array[GameEvent] = v.drain_events()
+		cancelled.append_array(_cancelled(events))
+		if ship.work != null:
+			sailed_ticks += 1
+		if not cancelled.is_empty():
+			break
+	assert_gt(sailed_ticks, 20, "kept sailing with a full hold")
+	assert_eq(cancelled.size(), 1)
+	assert_eq(cancelled[0].data["reason"], "no_space")
+	assert_eq(ship.cell(), CRATE_STOP, "refused at the stop")
+
+
+func test_full_hold_at_order_time_is_refused_at_once() -> void:
+	var v: Voyage = _voyage()
+	var ship: Ship = SimHelpers.put(v, 1, FAR_CELL)
+	ship.cargo = ["fish", "fish", "fish"] as Array[String]
+	SimHelpers.order_work(v, ship, "crate", 0)
+	v.step()
+	var events: Array[GameEvent] = v.drain_events()
+	assert_eq(_cancelled(events).size(), 1)
+	assert_null(ship.work)
+
+
 func test_dig_with_a_full_hold_still_works() -> void:
 	var v: Voyage = _voyage()
 	var ship: Ship = SimHelpers.put(v, 1, WRECK_STOP)

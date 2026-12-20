@@ -58,14 +58,27 @@ static func order(state: VoyageState, nav: NavGrid, ship: Ship, cmd: WorkSiteCom
 	return ""
 
 
-## Ends the work order of every ship whose site is gone or does not fit.
+## Ends the work order of every ship whose site is gone (every tick) or does not
+## fit the hold (only on arrival at the stop: a hold that fills en route does not
+## end the sail, the ship is refused at the stop).
 static func run(state: VoyageState, events: Array[GameEvent]) -> void:
 	for ship: Ship in state.ships:
-		if ship.work == null:
-			continue
-		var reason: String = status(state, ship, ship.work)
-		if reason == "":
-			continue
+		if ship.work != null:
+			cancel_if_unworkable(state, ship, ship.cell() == ship.work.stop, events)
+
+
+## Order time: a site that does not fit the hold is refused at once.
+static func check_at_order(state: VoyageState, ship: Ship, events: Array[GameEvent]) -> void:
+	if ship.work != null:
+		cancel_if_unworkable(state, ship, true, events)
+
+
+static func cancel_if_unworkable(state: VoyageState, ship: Ship, check_space: bool,
+		events: Array[GameEvent]) -> void:
+	var reason: String = status(state, ship, ship.work)
+	if reason == REASON_NO_SPACE and not check_space:
+		return
+	if reason != "":
 		var plan: WorkPlan = ship.work
 		ship.clear_order()
 		ship.clear_action()
