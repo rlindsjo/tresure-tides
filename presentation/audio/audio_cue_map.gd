@@ -45,6 +45,14 @@ static func _cue_of(event: GameEvent, state: VoyageState, player_id: int) -> Str
 			return AudioCue.BANK if own else ""
 		ClaimSystem.EVENT_ISLAND_CLAIMED:
 			return AudioCue.CLAIM if own else ""
+		CrateSystem.EVENT_CRATE_COLLECTED, DroppedCrateSystem.EVENT_CRATE_GRABBED:
+			if not own:
+				return ""
+			return AudioCue.LOOT_FISH if data.get("kind", "") == "fish" else AudioCue.LOOT_TREASURE
+		SalvageSystem.EVENT_WRECK_SALVAGED, SalvageSystem.EVENT_TREASURE_DUG:
+			return AudioCue.LOOT_TREASURE if own else ""
+		BottleSystem.EVENT_BOTTLE_COLLECTED:
+			return AudioCue.BOTTLE if own else ""
 	return ""
 
 

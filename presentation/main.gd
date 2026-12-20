@@ -18,14 +18,29 @@ var harbour_screen: HarbourScreen
 ## One for the session, so muting survives voyages and the start panel.
 var audio := AudioDirector.new(NullAudioPlayer.new())
 
+## Present only when real sound plays (not headless, not a capture run).
+var audio_host: AudioHost
+
 ## The running voyage's HarbourSession plan and serial, for crediting it.
 var _plan: Dictionary = {}
 var _serial: int = 0
 
 
 func _ready() -> void:
+	if real_audio_wanted():
+		audio_host = AudioHost.new(audio)
+		audio_host.name = "AudioHost"
+		add_child(audio_host)
+		audio.player = SfxCuePlayer.new(audio_host)
 	harbour = HarbourSession.open(save_dir, HarbourScreen.system_now())
 	show_start()
+
+
+## Real sound plays only in a normal run: headless tests and Movie Maker
+## captures stay silent.
+static func real_audio_wanted() -> bool:
+	return DisplayServer.get_name() != "headless" \
+			and not OS.get_cmdline_args().has("--write-movie")
 
 
 func _notification(what: int) -> void:
