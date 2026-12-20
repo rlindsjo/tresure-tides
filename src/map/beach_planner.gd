@@ -132,6 +132,19 @@ static func pick(options: Array[BeachOption], from_cell: Vector2i, reachable: Ca
 	return null
 
 
+## One flood from `from_cell` that answers "can the ship sail to this stop" for every
+## stop of `options` (read only those cells: `is_reachable`). It stops once all the
+## stops are settled, so a ship near its site floods only a small area.
+static func reach_field(map: SeaMap, from_cell: Vector2i, options: Array[BeachOption]) -> DistanceField:
+	var stops: Array[Vector2i] = []
+	var seen: Dictionary = {}
+	for o: BeachOption in options:
+		if not seen.has(o.stop):
+			seen[o.stop] = true
+			stops.append(o.stop)
+	return DistanceField.from_until(map, from_cell, stops, stops.size())
+
+
 ## True if `from_pos` (tile units) is within MapRules.DIRECT_CONTACT_TILES of the
 ## centre of any tile of `island` (exactly that far counts). False for null.
 static func is_close(_map: SeaMap, island: IslandSite, from_pos: Vector2) -> bool:

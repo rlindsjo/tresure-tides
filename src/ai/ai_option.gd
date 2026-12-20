@@ -17,6 +17,10 @@ var target_id: int = -1
 ## Where the ship sails to.
 var cell: Vector2i = Vector2i.ZERO
 var ship_id: int = -1
+## "wreck", "crate" or "treasure" when this option is ordered with a WorkSiteCommand
+## (M2e: `cell` is then the planned stop, only used for scoring); "" for the rest
+## (fish are taken by sailing over them).
+var work_kind: String = ""
 ## Score and its parts, for tests and tuning.
 var score: float = 0.0
 var value: float = 0.0
@@ -41,10 +45,14 @@ static func make(kind_in: int, cell_in: Vector2i, target_id_in: int = -1,
 	return o
 
 
-## Same decision (kind, target, cell); score and ship do not matter.
+## Same decision (kind, target, cell); score and ship do not matter. Work options
+## compare by site only: their planned stop moves with the ship (M2e).
 func same_as(other: AiOption) -> bool:
-	return other != null and kind == other.kind and target_id == other.target_id \
-			and cell == other.cell
+	if other == null or kind != other.kind or target_id != other.target_id:
+		return false
+	if work_kind != "" or other.work_kind != "":
+		return work_kind == other.work_kind
+	return cell == other.cell
 
 
 ## True for the T8 options (raid, chase, guard, grab).

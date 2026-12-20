@@ -33,7 +33,7 @@ static func order(state: VoyageState, nav: NavGrid, ship: Ship, cmd: WorkSiteCom
 			cmd.site_kind != WorkSiteCommand.KIND_CRATE)
 		if options.is_empty():
 			return "no_stop"
-		var field: DistanceField = DistanceField.from(map, ship.cell())
+		var field: DistanceField = BeachPlanner.reach_field(map, ship.cell(), options)
 		chosen = BeachPlanner.pick(options, ship.cell(),
 			func(cell: Vector2i) -> bool: return field.is_reachable(cell))
 		if chosen == null:

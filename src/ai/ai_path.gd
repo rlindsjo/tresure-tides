@@ -14,6 +14,11 @@ func _init(map: SeaMap) -> void:
 	_map = map
 
 
+## The map this helper routes over (static terrain, the same for every captain).
+func map() -> SeaMap:
+	return _map
+
+
 ## Cells from `from_cell` to `to_cell`, both included; empty if unreachable.
 func route(from_cell: Vector2i, to_cell: Vector2i) -> Array[Vector2i]:
 	var key: Vector4i = Vector4i(from_cell.x, from_cell.y, to_cell.x, to_cell.y)
