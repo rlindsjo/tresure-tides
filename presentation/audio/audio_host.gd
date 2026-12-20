@@ -45,12 +45,20 @@ func _ready() -> void:
 	_gull_in = AmbienceSchedule.next_gull_delay(_rng)
 	_creak_in = AmbienceSchedule.next_creak_delay(_rng)
 	set_process(_has_ambience())
+	if director != null:
+		director.mute_changed.connect(_apply_mute)
+		_apply_mute(director.muted)
 
 
 static func ensure_bus(bus_name: String) -> void:
 	if AudioServer.get_bus_index(bus_name) < 0:
 		AudioServer.add_bus()
 		AudioServer.set_bus_name(AudioServer.bus_count - 1, bus_name)
+
+
+func _apply_mute(is_muted: bool) -> void:
+	for bus: String in [SFX_BUS, AMBIENCE_BUS]:
+		AudioServer.set_bus_mute(AudioServer.get_bus_index(bus), is_muted)
 
 
 func _new_player(bus: String) -> AudioStreamPlayer:
@@ -80,10 +88,7 @@ func _has_ambience() -> bool:
 
 
 func _process(delta: float) -> void:
-	var muted: bool = director != null and director.muted
-	for bus: String in [SFX_BUS, AMBIENCE_BUS]:
-		AudioServer.set_bus_mute(AudioServer.get_bus_index(bus), muted)
-	if muted:
+	if director != null and director.muted:
 		return
 	_clock += delta
 	if _wind.stream != null:

@@ -4,7 +4,13 @@ extends RefCounted
 ## player unless muted. Lives for the session; attach it to each new voyage.
 
 var player: AudioCuePlayer
-var muted: bool = false
+signal mute_changed(is_muted: bool)
+
+var muted: bool = false:
+	set(value):
+		if value != muted:
+			muted = value
+			mute_changed.emit(muted)
 
 
 func _init(new_player: AudioCuePlayer = null) -> void:

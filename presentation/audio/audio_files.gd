@@ -13,10 +13,7 @@ static func list_sounds(dir: String) -> Array[String]:
 	if not DirAccess.dir_exists_absolute(dir):
 		return []
 	for file: String in DirAccess.get_files_at(dir):
-		var name: String = file
-		for suffix: String in [".import", ".remap"]:
-			if name.ends_with(suffix):
-				name = name.trim_suffix(suffix)
+		var name: String = source_name(file)
 		if name.get_extension().to_lower() in EXTENSIONS:
 			found[dir.path_join(name)] = true
 	var out: Array[String] = []
@@ -24,6 +21,14 @@ static func list_sounds(dir: String) -> Array[String]:
 		out.append(path)
 	out.sort()
 	return out
+
+
+## `file` without a trailing .import or .remap (exported builds list those).
+static func source_name(file: String) -> String:
+	for suffix: String in [".import", ".remap"]:
+		if file.ends_with(suffix):
+			return file.trim_suffix(suffix)
+	return file
 
 
 ## The streams of `dir` that load; empty if none.
@@ -48,7 +53,7 @@ static func looped(stream: AudioStream) -> AudioStream:
 			bytes_per_sample *= 2
 		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		wav.loop_begin = 0
-		wav.loop_end = wav.data.size() / bytes_per_sample
+		wav.loop_end = int(wav.data.size() / bytes_per_sample)
 		return wav
 	if stream is AudioStreamOggVorbis:
 		var ogg: AudioStreamOggVorbis = (stream as AudioStreamOggVorbis).duplicate()
