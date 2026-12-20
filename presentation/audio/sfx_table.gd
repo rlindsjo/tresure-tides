@@ -17,6 +17,8 @@ const FOLDERS: Dictionary = {
 	AudioCue.LOOT_FISH: ["fish"],
 	AudioCue.LOOT_TREASURE: ["loot", "bank"],
 	AudioCue.BOTTLE: ["fish"],
+	AudioCue.ARRR: ["arrr"],
+	AudioCue.VICTORY_JINGLE: ["victory"],
 }
 
 ## Per-cue volume offset in dB.
@@ -32,11 +34,15 @@ const VOLUME_DB: Dictionary = {
 	AudioCue.LOOT_FISH: -4.0,
 	AudioCue.LOOT_TREASURE: -3.0,
 	AudioCue.BOTTLE: -4.0,
+	AudioCue.ARRR: -4.0,
+	AudioCue.VICTORY_JINGLE: -4.0,
 }
 
 const WIDE_PITCH_CUES: Array[String] = [AudioCue.CANNON, AudioCue.HIT, AudioCue.DRENCH]
 const WIDE_PITCH: Vector2 = Vector2(0.90, 1.10)
 const NARROW_PITCH: Vector2 = Vector2(0.95, 1.05)
+const NO_PITCH: Vector2 = Vector2(1.0, 1.0)
+const ARRR_PITCH: Vector2 = Vector2(0.97, 1.03)
 const VOLUME_JITTER_DB: float = 1.0
 
 
@@ -52,6 +58,10 @@ static func volume_db(cue: String) -> float:
 
 
 static func pitch_range(cue: String) -> Vector2:
+	if cue == AudioCue.VICTORY_JINGLE:
+		return NO_PITCH
+	if cue == AudioCue.ARRR:
+		return ARRR_PITCH
 	return WIDE_PITCH if cue in WIDE_PITCH_CUES else NARROW_PITCH
 
 

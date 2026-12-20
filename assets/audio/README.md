@@ -7,3 +7,9 @@
 | `sfx/hit`, `bank`, `claim`, `loot`, `select`, `order`, `trade` (`.ogg`) | Kenney "Impact Sounds" (kenney.nl), unmodified, only the families used | CC0, see `kenney_impact-sounds_LICENSE.txt` |
 
 Regenerate the generated files with `python3 tools/make_audio.py` (stdlib only, about 2 seconds).
+
+## arrr (voice)
+`sfx/arrr/arrr_000.wav`: a pirate "Arrr!", CC0, downloaded by the owner from opengameart.org (exact page and author not recorded). Played rarely on ship orders and when the player wins a voyage.
+
+## victory (Kenney Music Jingles, CC0)
+`sfx/victory/jingles_SAX09.ogg` from Kenney's Music Jingles (licence in `kenney_music-jingles_LICENSE.txt`), picked by the owner. Plays when the player wins a voyage.

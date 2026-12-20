@@ -67,3 +67,12 @@ func test_variant_picker_never_repeats_and_uses_all_variants() -> void:
 		seen[pick] = true
 		last = pick
 	assert_eq(seen.size(), 3)
+
+
+func test_arrr_has_a_small_pitch_range() -> void:
+	assert_eq(SfxTable.pitch_range(AudioCue.ARRR), Vector2(0.97, 1.03))
+
+
+func test_victory_jingle_has_no_pitch_jitter_and_uses_the_victory_folder() -> void:
+	assert_eq(SfxTable.pitch_range(AudioCue.VICTORY_JINGLE), Vector2(1.0, 1.0))
+	assert_eq(SfxTable.folders_for(AudioCue.VICTORY_JINGLE), ["victory"] as Array[String])
