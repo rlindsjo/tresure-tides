@@ -5,7 +5,7 @@ The orchestrator's starting point and the handoff between sessions. Keep it shor
 owner decides something. Start a fresh session per milestone—or mid-milestone right before presentation/capture tasks—using docs/status.md as the handoff.
 Before a split, make sure the task table and the notes say exactly what is in flight.
 
-**Updated:** 2026-12-16
+**Updated:** 2026-12-20
 
 ## Milestones
 - Done: M0 Setup, M1 Simulation core, M2 Playable voyage (Playtest 1 and its fixes done).
@@ -90,7 +90,7 @@ States: todo, doing, retry, done, failed, paused, retired (dropped by the owner;
 | AMB-2 | done | sonnet | light-sonnet | Sound-ready audio layer without assets: `presentation/audio` event-to-cue mapping (pure, tested) for cannon, hit, drench, bank, claim, merchant trade, ship select and order, plus a null player and mute toggle. The real sound source stays an owner question in questions.md. |
 | AMB-3 | done | sonnet | light-sonnet | [needs: AMB-2] Short captions by the ship ("Ahoy!" on select, "Aye aye!" on order, owner idea 2026-12-06) fading after 1 s, presentation only, pure planner test. |
 | M6-T2 | done | sonnet | light-sonnet | Splash screens (owner, 2026-12-19), placeholder art built in code and from Kenney pieces (title, ship on waves, ocean blue), easy to swap for an owner-supplied transparent PNG logo: Godot boot splash in `project.godot` (`application/boot_splash`, no default Godot logo), a branded web loading page (custom HTML shell in the web preset, title and progress bar), iOS launch screen options in the ios preset (also fix the `boot_splash/fullsize` warning). Presentation and export settings only. Document the logo file name and size in `docs/export.md`. Verify with `tools/export_all.sh` and the web build in a browser. |
-| AMB-4 | doing | sonnet | light-sonnet | Real sound (owner 2026-12-20): generated ambience and SFX (`tools/make_audio.py` -> `assets/audio/`), Kenney Impact Sounds (CC0, from `~/Downloads/kenney_impact-sounds`), a pooled `AudioCuePlayer` with pitch jitter, loot pickup cues, looping waves/wind and random gull and creak one-shots. Presentation and assets only. |
+| AMB-4 | done | sonnet | light-sonnet | Real sound (owner 2026-12-20): generated ambience and SFX (`tools/make_audio.py` -> `assets/audio/`), Kenney Impact Sounds (CC0, from `~/Downloads/kenney_impact-sounds`), a pooled `AudioCuePlayer` with pitch jitter, loot pickup cues, looping waves/wind and random gull and creak one-shots. Presentation and assets only. |
 
 The auto-loop (`tools/run_milestone.sh`, rules in CLAUDE.md) exists and is being piloted on M2c Session 1; compare its token use (`docs/loop-log.md`) with interactive sessions.
 

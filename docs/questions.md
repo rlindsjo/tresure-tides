@@ -11,7 +11,7 @@ Open questions first. When answered, move the question to "Answered" with the an
   - Parrot scouts: a command that sends a parrot ahead to reveal fog; rivals could scout too (new sim unit; M4 or M7; balance against the Explorer captain).
 - Check at Playtest 3 (real phone): is tapping the home port (dock plus 1 tile of slop) easy enough with a finger, or should the slop widen, or should a tap anywhere on the home island go home? Owner tested on a laptop (2026-12-06).
 - Harbour buildings art (needed by M5; HARB-P4 used drawn shapes plus one Kenney tower tile, owner may still want real sprites): render the pirate kit's 3D models to sprites, assemble from tiles, or use another Kenney 2D pack?
-- Sound and music (needed by M4): which source? (AMB-2 built the cue layer with a silent player; the cues to source are cannon, hit, drench, bank, claim, merchant trade, ship select, ship order.)
+- Sound and music (needed by M4): which source? (AMB-2 built the cue layer with a silent player; the cues to source are cannon, hit, drench, bank, claim, merchant trade, ship select, ship order.) **Answered 2026-12-20: generated ambience and SFX plus Kenney Impact Sounds (AMB-4), owner listened and approved.**
   - Owner idea (2026-12-06): a voice "Ahoy!" when a ship is selected and "Aye aye!" when it is given a target (fits the M2b ship selection). Even without sound, a short caption by the ship could show the line; explore later.
 - Landscape only, or portrait on phones as well?
 - Final captain names and personalities.
