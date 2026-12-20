@@ -59,21 +59,21 @@ close" is a player decision, not a planner mode.
 
 ### Interaction model (who sends what)
 
-- **Island not visible (far away, fog)**: wrecks and crates cannot be tapped
-  (unchanged: only on revealed cells). Tapping the sea is a plain SailTo.
-  Treasure the captain knows without seeing (map piece, bottle) can be
-  selected: `OrderPicker` sends today's `SailTo` to the spot's reference stop
-  (`spot.access`), the sea cell nearest it. No plan, no work.
-- **Loot visible ("close")**: the tap decides. Tap the water: plain SailTo, the
+- **Far** (ship more than 8 tiles from the site's island): the player can see
+  the island on the scrolled map, but the captain cannot. Tapping loot sails
+  to the sea cell nearest to it: today's `SailTo` to the reference stop
+  (`landing`, or `access` for treasure). No plan, no work. Tapping the sea is a
+  plain SailTo. Fog rules for what may be tapped are unchanged (wrecks and
+  crates only on revealed cells, known treasure under fog).
+- **Close** (within 8 tiles): the tap decides. Tap the water: plain SailTo, the
   ship stops, the player then taps the loot. Tap the beach, X, crate or wreck
   (the site tile, or a treasure's beach): a `WorkSiteCommand`, the direct
   route.
-- **"Visible"** = `Visibility.can_see(state, captain_id, site_position)` (the
-  vision and fog rule that already gates tapping rival ships, merchants and
-  dropped crates in `OrderPicker`), with `site_position` the tile centre. Known
-  treasure counts as visible only when `can_see` is true for its tile.
-  `Visibility.is_revealed` (explored) is not enough for a work order; it still
-  gates showing a wreck or crate as tappable, as today.
+- **"Close"** = Euclidean distance from the ship's position (stopped or
+  moving) to the nearest tile of the site's island <= `MapRules.
+  DIRECT_CONTACT_TILES` = 8.0, measured when the order is picked and again when
+  the command runs. Pure helper `BeachPlanner.is_close(map, island, pos)`.
+  Vision and fog play no part in it (owner 2026-12-20).
 
 ### Order lifecycle
 
@@ -83,8 +83,8 @@ close" is a player decision, not a planner mode.
    returns null for an unknown kind, a missing id, or a non-integer id.
 2. `CommandSystem` checks, in order, with rejection events as for SailTo:
    `unknown_site` (no such wreck, crate or spot, or a crate that is fish or
-   absent); `not_known` (treasure the captain has not revealed); `not_visible`
-   (`Visibility.can_see` false for the site tile at command time); `no_stop` (no
+   absent); `not_known` (treasure the captain has not revealed); `not_close`
+   (the ship is farther than 8 tiles from the site's island at command time); `no_stop` (no
    candidate at all); `unreachable` (candidates exist, none pathable). On
    success it sets the ship's path to the stop cell (like SailTo), sets
    `order_kind = WORK` and stores the **work plan** on the ship.
@@ -142,7 +142,7 @@ Wood at walk 2, boat 1: 40 + 80 + 20 = 140 (7 s). Helpers keep their names.
 - **Drenched ship, dock work, banking**: unchanged precedence (`DockWork`
   goes first and drops work in progress).
 - **Unreachable or no candidate**: rejected as above; the AI skips the site.
-- **Loot on another island than the ship**: the same order works if the site is visible; the stop is then the nearest legal one to the ship, possibly far. Normally the player sails first.
+- **Loot on another island than the ship**: the same order works only if the ship is within 8 tiles of that island, else it is rejected `not_close`.
 - **Home waters**: stops stay out of home waters, so no ship works loot from
   beside another captain's dock.
 
@@ -178,7 +178,7 @@ nothing; the planner needs only the map.
   (beaches by y then x, stops by boat steps then y then x; stops from a
   multi-source BFS of depth 4 over SEA cells from the beach's shore cells,
   using `BoatPath.STEPS`), `pick(candidates, from_cell, reachable:
-  Callable) -> BeachOption` (null if none). `BeachOption` is a small `RefCounted` with the fields
+  Callable) -> BeachOption` (null if none), `is_close(map, island, from_pos)`. `BeachOption` is a small `RefCounted` with the fields
   above, `to_dict`/`from_dict`. Reuses `Passability`, `LandPath.steps_from`
   (once per site, land set passed in), `BoatPath`, `BeachScan`.
 - `src/map/beach_scan.gd`: add `is_legal_stop(map, cell)`.
@@ -196,29 +196,28 @@ nothing; the planner needs only the map.
 ## OrderPicker
 
 `src/sim/order_picker.gd`: `_loot_landing` and `_known_treasure_access` are
-split by visibility. In `pick`: (1) a tap on a wreck, present beach crate or
-known undug treasure site (tile, or for treasure its beach) that is visible
-(`Visibility.can_see`) returns a `WorkSiteCommand`; (2) a known treasure that
-is not visible returns `SailTo(spot.access)` as today; (3) a wreck or crate on
-a revealed but not visible cell still returns today's SailTo to its reference
-`landing` (nearest sea); (4) water and everything else are unchanged. Fish
-are unchanged. No `pick_mode`, no long press, no override UI: the choice is
-which thing the player taps. Presentation only needs the tap to land on the
-loot or on the water (LOOT-3 checks hit areas of beach, X, crate and wreck).
+split by distance. In `pick`, for a tap on a wreck, present beach crate or
+known undug treasure site (tile, or for treasure its beach): (1) ship within 8
+tiles of the site's island (`BeachPlanner.is_close`) returns a
+`WorkSiteCommand`; (2) otherwise today's `SailTo` to the reference stop
+(`landing` or `access`, the sea nearest the site). Water and everything else
+are unchanged, fish too. No `pick_mode`, no long press, no override UI: the
+choice is which thing the player taps. Presentation only needs the tap to land
+on the loot or on the water (LOOT-3 checks hit areas of beach, X, crate and
+wreck).
 
 ## AI
 
-- When the AI's captain can see the site (`Visibility.can_see`, via
-  `Observation`'s existing sight data), the option cell is the planned stop
+- When the ship is within 8 tiles of the site's island
+  (`BeachPlanner.is_close`, from the ship position and the map), the option cell is the planned stop
   from `BeachPlanner.pick(candidates, ship_cell, nav reach)` and the order is a
-  `WorkSiteCommand`; when it cannot, the option stays the reference stop and the
-  order a `SailTo` (then, on arrival in view, the next decision sends the work
-  order). `work_s` from the plan's `boat` and `walk` via
+  `WorkSiteCommand`; else the option stays the reference stop and the order
+  a `SailTo` (once within 8 tiles the next decision sends the work order). `work_s` from the plan's `boat` and `walk` via
   `OptionScorer.salvage_work_s`, `crate_work_s`, `dig_work_s` (follow the new
   constants; no signature change). Candidates are cached per site id for the
   voyage; the pick is per ship per decision.
 - Target keys stay `kind:id`, so two ships of a captain never chase one site;
-  they may stand on one cell. `unreachable`, `no_stop` and `not_visible` skip
+  they may stand on one cell. `unreachable`, `no_stop` and `not_close` skip
   the site for that decision.
 - `ai_path.gd` and `ai_voyage.gd` issue the work order where they sailed to a
   landing and had line of sight. `FleetPlanner` and `Observation` need no new
@@ -229,7 +228,7 @@ loot or on the water (LOOT-3 checks hit areas of beach, X, crate and wreck).
 **LOOT-2 (sim, map, ai, tests; Sonnet, full-Opus review)**:
 `src/core/sim_constants.gd`, `src/core/work_site_command.gd`,
 `src/core/command.gd` (decode),
-`src/map/beach_scan.gd`, `src/map/beach_planner.gd`, `src/map/beach_option.gd`,
+`src/map/map_rules.gd` (`DIRECT_CONTACT_TILES`), `src/map/beach_scan.gd`, `src/map/beach_planner.gd`, `src/map/beach_option.gd`,
 `src/map/map_validator.gd`, `src/sim/ship.gd`, `src/sim/command_system.gd`,
 `src/sim/work_orders.gd`, `src/sim/salvage_system.gd`,
 `src/sim/order_picker.gd`, `src/sim/voyage_state.gd`, `src/sim/replay.gd`
@@ -266,7 +265,7 @@ change.
 `tests/unit/core` and `tests/unit/sim`:
 `test_work_site_command_round_trips`,
 `test_work_site_command_from_dict_rejects_bad_kind_or_id`,
-`test_work_site_rejects_unknown_unknown_treasure_not_visible_and_unreachable`,
+`test_work_site_rejects_unknown_unknown_treasure_not_close_and_unreachable`,
 `test_work_order_sets_path_plan_and_order_kind`,
 `test_ship_on_a_stop_cell_without_a_plan_works_nothing`,
 `test_work_total_ticks_follow_the_plan_boat_and_walk`,
@@ -280,10 +279,12 @@ against sloop and galleon), `test_dig_tick_examples_220_and_460`,
 `test_full_hold_clears_plan_with_no_space`, `test_new_sail_order_drops_plan`,
 `test_ship_work_plan_round_trips_and_old_ship_dicts_load`,
 `test_ship_from_dict_rejects_bad_work_plan`,
-`test_picker_tap_on_visible_loot_sends_work_site_order`,
-`test_picker_tap_on_water_near_visible_loot_is_a_plain_sail_to`,
-`test_picker_known_treasure_not_visible_sails_to_nearest_sea_cell`,
-`test_picker_revealed_but_not_visible_wreck_sails_to_its_reference_stop`,
+`test_picker_tap_on_loot_within_eight_tiles_sends_work_site_order`,
+`test_picker_tap_on_loot_beyond_eight_tiles_sails_to_nearest_sea_cell`,
+`test_picker_tap_on_water_near_loot_is_a_plain_sail_to`,
+`test_picker_known_treasure_far_away_sails_to_its_reference_stop`,
+`test_picker_close_is_measured_to_the_loots_own_island`,
+`test_is_close_uses_ship_position_stopped_or_moving`,
 `test_picker_unrevealed_wreck_is_not_a_site`,
 `test_picker_fish_is_still_a_sail_to`.
 Updated existing: `test_salvage_system`, `test_shore_loot`, `test_rowing_time`,
@@ -313,7 +314,7 @@ spec; `docs/design.md` loot text is updated by the orchestrator.
 ## Numbers to log as orchestrator choices (decisions.md)
 
 `ROW_TICKS_PER_TILE` 10 (2.0 tiles/s), `WALK_TICKS_PER_TILE` 20 (1.0),
-the visibility rule for "close" (`Visibility.can_see`; no 8-tile constant), kept caps `MAX_BOAT_TILES` 4,
+`DIRECT_CONTACT_TILES` 8.0 (owner's 8, not fog based), kept caps `MAX_BOAT_TILES` 4,
 `CRATE_MAX_WALK` 3, `TREASURE_MAX_WALK` 8, the tiebreak order, no ship
 exclusion on a shared stop, `work_cancelled` reason codes, generation
 unchanged and no map version bump.
@@ -321,7 +322,7 @@ unchanged and no map version bump.
 ## Later
 
 Walk cost is always the real `LandPath` length over non-ROCK land, never a
-straight line, and the "beach here" versus "sail close" comparison uses those
+straight line, and the candidate comparison uses those
 real lengths, so future terrain obstacles (rock ridges, lagoons that force a
 longer walk; owner idea 2026-12-20) lengthen walks and change the choice
 without a rule change. The obstacle generation itself is not specified here.
@@ -337,5 +338,6 @@ without a rule change. The obstacle generation itself is not specified here.
    (recommended), or sails on to the stop.
 4. **Total times**: a deep dig can take 23 s. Accept, or lower
    `TREASURE_MAX_WALK` later.
-5. **Visible, not just explored**: a wreck or crate seen earlier but now in
-   fog cannot be worked directly; the tap sails to the sea nearby (recommended).
+5. **Moving ships count**: "close" uses the ship's position even while it
+   sails, so a ship passing within 8 tiles can be given the direct route
+   (recommended; simple and deterministic).
