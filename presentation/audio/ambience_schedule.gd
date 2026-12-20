@@ -6,7 +6,7 @@ extends RefCounted
 
 const GULL_INTERVAL: Vector2 = Vector2(6.0, 20.0)
 const CREAK_INTERVAL: Vector2 = Vector2(8.0, 25.0)
-const GULL_PITCH: Vector2 = Vector2(0.85, 1.2)
+const GULL_PITCH: Vector2 = Vector2(1.0, 1.3)
 const CREAK_PITCH: Vector2 = Vector2(0.8, 1.2)
 const WAVES_DB: float = -14.0
 const WIND_DB_MIN: float = -22.0

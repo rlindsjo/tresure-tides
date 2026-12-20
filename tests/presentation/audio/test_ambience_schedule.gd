@@ -12,7 +12,7 @@ func test_pitches_stay_within_range() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 9
 	for i: int in 200:
-		assert_between(AmbienceSchedule.gull_pitch(rng), 0.85, 1.2)
+		assert_between(AmbienceSchedule.gull_pitch(rng), 1.0, 1.3)
 		assert_between(AmbienceSchedule.creak_pitch(rng), 0.8, 1.2)
 
 

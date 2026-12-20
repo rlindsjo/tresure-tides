@@ -132,7 +132,7 @@ def make_cannon(path: str, seed: int, pitch: float, dur: float) -> None:
         ph += TAU * f / SR
         boom.append(math.sin(ph) * math.exp(-t / 0.28))
     w = noise(rng, n)
-    crack = lowpass(w, 950, 1)
+    crack = lowpass(w, 600, 1)
     crack = [c * math.exp(-i / SR / 0.045) for i, c in enumerate(crack)]
     rum = lowpass(noise(rng, n), 180, 2)
     rum = [r * math.exp(-i / SR / 0.45) * 3.0 for i, r in enumerate(rum)]
@@ -178,10 +178,10 @@ def make_fish(path: str, seed: int, base: float) -> None:
 
 def make_gull(path: str, seed: int) -> None:
     rng = random.Random(seed)
-    dur = rng.uniform(0.5, 0.95)
+    dur = rng.uniform(1.0, 1.7)
     n = int(dur * SR)
-    syl = rng.randint(2, 3)
-    base = rng.uniform(1500.0, 1900.0)
+    syl = rng.randint(3, 5)
+    base = rng.uniform(2000.0, 2500.0)
     x = [0.0] * n
     ph = 0.0
     vph = 0.0
@@ -231,7 +231,7 @@ def main() -> None:
     make_waves(os.path.join(amb, "waves.wav"))
     make_wind(os.path.join(amb, "wind.wav"))
     print("cannon")
-    for i, (pitch, dur) in enumerate([(1.0, 1.4), (0.9, 1.5), (1.1, 1.3), (1.0, 1.6)]):
+    for i, (pitch, dur) in enumerate([(0.68, 1.6), (0.6, 1.7), (0.75, 1.5), (0.68, 1.8)]):
         make_cannon(os.path.join(sfx, "cannon", f"cannon_{i:03d}.wav"), 2000 + i, pitch, dur)
     print("splash")
     for i, dur in enumerate([0.5, 0.6, 0.55]):
