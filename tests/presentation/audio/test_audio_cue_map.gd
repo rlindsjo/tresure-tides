@@ -170,3 +170,36 @@ func test_cue_order_does_not_depend_on_event_order() -> void:
 	assert_eq(AudioCueMap.cues_for(events, _state, ME), expected)
 	events.reverse()
 	assert_eq(AudioCueMap.cues_for(events, _state, ME), expected)
+
+
+func test_the_players_fish_pickup_gives_loot_fish() -> void:
+	assert_eq(_cues(CrateSystem.EVENT_CRATE_COLLECTED, {"captain_id": ME, "kind": "fish"}),
+		[AudioCue.LOOT_FISH] as Array[String])
+
+
+func test_the_players_wood_pickup_gives_loot_treasure() -> void:
+	assert_eq(_cues(CrateSystem.EVENT_CRATE_COLLECTED, {"captain_id": ME, "kind": "wood"}),
+		[AudioCue.LOOT_TREASURE] as Array[String])
+
+
+func test_the_players_dropped_crate_grab_gives_a_loot_cue() -> void:
+	assert_eq(_cues(DroppedCrateSystem.EVENT_CRATE_GRABBED, {"captain_id": ME, "kind": "fish"}),
+		[AudioCue.LOOT_FISH] as Array[String])
+
+
+func test_another_captains_pickup_gives_nothing() -> void:
+	assert_eq(_cues(CrateSystem.EVENT_CRATE_COLLECTED, {"captain_id": RIVAL, "kind": "fish"}),
+		[] as Array[String])
+
+
+func test_treasure_dug_and_wreck_salvaged_give_loot_treasure_for_the_player_only() -> void:
+	for type: String in [SalvageSystem.EVENT_TREASURE_DUG, SalvageSystem.EVENT_WRECK_SALVAGED]:
+		assert_eq(_cues(type, {"captain_id": ME}), [AudioCue.LOOT_TREASURE] as Array[String])
+		assert_eq(_cues(type, {"captain_id": RIVAL}), [] as Array[String])
+
+
+func test_bottle_collected_gives_bottle_for_the_player_only() -> void:
+	assert_eq(_cues(BottleSystem.EVENT_BOTTLE_COLLECTED, {"captain_id": ME}),
+		[AudioCue.BOTTLE] as Array[String])
+	assert_eq(_cues(BottleSystem.EVENT_BOTTLE_COLLECTED, {"captain_id": OTHER}),
+		[] as Array[String])
