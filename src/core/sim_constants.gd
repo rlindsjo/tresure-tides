@@ -11,8 +11,8 @@ const MODE_LONG_HAUL_SECONDS: float = 900.0
 
 const BEACH_CRATE_FETCH_TICKS: int = 40  # 2.0 s
 const DIG_BASE_TICKS: int = 60  # 3.0 s
-const WALK_TICKS_PER_TILE: int = 10  # 0.5 s per land tile, charged each way
-const ROW_TICKS_PER_TILE: int = 8  # 0.4 s per boat tile, charged each way (M2d)
+const WALK_TICKS_PER_TILE: int = 20  # 1.0 s per land tile (1 tile/s), charged each way (M2e)
+const ROW_TICKS_PER_TILE: int = 10  # 0.5 s per boat tile (2 tiles/s), charged each way (M2e)
 const SALVAGE_WORK_TICKS: int = 60  # 3.0 s working a wreck
 
 ## Paint (spec M3 T2). Coverage is in points, 0..PAINT_MAX, in multiples of 5.

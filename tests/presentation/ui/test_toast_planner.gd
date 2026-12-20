@@ -176,6 +176,7 @@ func test_real_sim_a_wreck_emptied_by_salvage_still_gives_a_toast() -> void:
 	m.wrecks = [SimHelpers.wreck_site(1, Vector2i(5, 1), ["wood"] as Array[String], 2)] as Array[WreckSite]
 	var v: Voyage = Voyage.create(m, 1, 60.0, [SLOOP] as Array[int])
 	var ship: Ship = SimHelpers.put(v, 1, Vector2i(5, 1))
+	SimHelpers.order_work(v, ship, "wreck", 1)
 	var toasts: Array[Dictionary] = _run_real(v, 70)
 	assert_eq(v.get_state().wrecks.size(), 0, "the wreck was emptied and removed")
 	assert_eq(toasts.size(), 1)

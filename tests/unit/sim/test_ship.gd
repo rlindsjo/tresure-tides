@@ -183,3 +183,91 @@ func test_can_fire_is_false_only_while_drenched() -> void:
 	assert_true(s.can_fire())
 	s.drenched_ticks = 1
 	assert_false(s.can_fire())
+
+
+func _planned_ship() -> Ship:
+	var ship := Ship.new()
+	ship.id = 5
+	ship.captain_id = 1
+	ship.order_kind = Ship.OrderKind.WORK
+	var plan := WorkPlan.new()
+	plan.site_kind = "treasure"
+	plan.site_id = 3
+	plan.stop = Vector2i(6, 4)
+	plan.beach = Vector2i(8, 5)
+	plan.boat_tiles = 2
+	plan.walk_tiles = 3
+	ship.work = plan
+	return ship
+
+
+func _through_json(d: Dictionary) -> Dictionary:
+	return JSON.parse_string(JSON.stringify(d, "", true, true))
+
+
+func test_ship_work_plan_round_trips_and_old_ship_dicts_load() -> void:
+	var ship: Ship = _planned_ship()
+	var d: Dictionary = _through_json(ship.to_dict())
+	var back: Ship = Ship.from_dict(d)
+	assert_not_null(back)
+	assert_eq(back.order_kind, Ship.OrderKind.WORK)
+	assert_eq([back.work.site_kind, back.work.site_id, back.work.stop, back.work.beach,
+		back.work.boat_tiles, back.work.walk_tiles],
+		["treasure", 3, Vector2i(6, 4), Vector2i(8, 5), 2, 3])
+	assert_eq(StateHash.of(back.to_dict()), StateHash.of(ship.to_dict()))
+	# Without a plan the key is absent, so a snapshot from before M2e loads as it was.
+	var plain := Ship.new()
+	plain.id = 6
+	var plain_dict: Dictionary = plain.to_dict()
+	assert_false(plain_dict["order"].has("work"))
+	var old: Ship = Ship.from_dict(_through_json(plain_dict))
+	assert_not_null(old)
+	assert_null(old.work)
+	assert_ne(StateHash.of(ship.to_dict()), StateHash.of(plain.to_dict()), "the plan is hashed")
+
+
+func test_ship_from_dict_rejects_work_without_plan_plan_without_work_and_bad_cells() -> void:
+	var good: Dictionary = _through_json(_planned_ship().to_dict())
+	assert_not_null(Ship.from_dict(good))
+	var no_plan: Dictionary = good.duplicate(true)
+	no_plan["order"].erase("work")
+	assert_null(Ship.from_dict(no_plan), "WORK without a plan")
+	var no_work: Dictionary = good.duplicate(true)
+	no_work["order"]["kind"] = Ship.OrderKind.SAIL
+	assert_null(Ship.from_dict(no_work), "a plan without WORK")
+	var changes: Array = [["site_kind", "fish"], ["boat_tiles", 0], ["boat_tiles", 5],
+		["walk_tiles", -1], ["stop", [-1, 3]], ["beach", [4, -2]], ["stop", [1]],
+		["site_id", "x"]]
+	for change: Array in changes:
+		var bad: Dictionary = good.duplicate(true)
+		bad["order"]["work"][change[0]] = change[1]
+		assert_null(Ship.from_dict(bad), "rejects %s" % [change])
+	var out_of_order: Dictionary = good.duplicate(true)
+	out_of_order["order"]["kind"] = 4
+	assert_null(Ship.from_dict(out_of_order), "unknown order kind")
+
+
+func test_work_order_kind_value_is_appended_after_claim() -> void:
+	assert_eq(Ship.OrderKind.NONE, 0)
+	assert_eq(Ship.OrderKind.SAIL, 1)
+	assert_eq(Ship.OrderKind.CLAIM, 2)
+	assert_eq(Ship.OrderKind.WORK, 3)
+
+
+func test_clear_order_drops_the_work_plan() -> void:
+	var ship: Ship = _planned_ship()
+	ship.clear_order()
+	assert_null(ship.work)
+	assert_eq(ship.order_kind, Ship.OrderKind.NONE)
+
+
+func test_voyage_state_rejects_a_plan_off_the_map() -> void:
+	var v: Voyage = SimHelpers.voyage(SimHelpers.empty_sea(12, 3), [Vector2i(0, 1)] as Array[Vector2i],
+		[ShipClass.Kind.SLOOP] as Array[int])
+	var ship: Ship = v.get_state().ships[0]
+	ship.order_kind = Ship.OrderKind.WORK
+	ship.work = _planned_ship().work
+	assert_null(VoyageState.from_dict(_through_json(v.get_state().to_dict())), "(6,4) is off a 12x3 map")
+	ship.work.stop = Vector2i(5, 1)
+	ship.work.beach = Vector2i(5, 0)
+	assert_not_null(VoyageState.from_dict(_through_json(v.get_state().to_dict())))

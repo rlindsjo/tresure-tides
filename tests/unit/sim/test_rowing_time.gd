@@ -38,28 +38,29 @@ func _dig_voyage(walk: int, boat: int) -> Voyage:
 
 
 func test_salvage_ticks_adds_rowing_both_ways() -> void:
-	assert_eq(SimConstants.salvage_ticks(1), 76)
-	assert_eq(SimConstants.salvage_ticks(4), 124)
+	assert_eq(SimConstants.salvage_ticks(1), 80)
+	assert_eq(SimConstants.salvage_ticks(4), 140)
 
 
 func test_fetch_ticks_adds_walk_and_rowing() -> void:
-	assert_eq(SimConstants.fetch_ticks(0, 1), 56)
-	assert_eq(SimConstants.fetch_ticks(2, 1), 96)
-	assert_eq(SimConstants.fetch_ticks(3, 4), 164)
+	assert_eq(SimConstants.fetch_ticks(0, 1), 60)
+	assert_eq(SimConstants.fetch_ticks(2, 1), 140)
+	assert_eq(SimConstants.fetch_ticks(3, 4), 240)
 
 
 func test_dig_ticks_is_base_plus_walk_plus_rowing() -> void:
-	assert_eq(SimConstants.dig_ticks(0, 1), 76)
-	assert_eq(SimConstants.dig_ticks(4, 1), 156)
-	assert_eq(SimConstants.dig_ticks(8, 4), 284)
+	assert_eq(SimConstants.dig_ticks(0, 1), 80)
+	assert_eq(SimConstants.dig_ticks(4, 1), 240)
+	assert_eq(SimConstants.dig_ticks(8, 4), 460)
 
 
 func test_wreck_with_boat_tiles_completes_at_salvage_ticks() -> void:
 	var v: Voyage = _wreck_voyage(4)
 	var ship: Ship = SimHelpers.put(v, 1, LANDING)
-	var events: Array[GameEvent] = SimHelpers.run_events(v, 123)
+	SimHelpers.order_work(v, ship, "wreck", 1)
+	var events: Array[GameEvent] = SimHelpers.run_events(v, 139)
 	assert_eq(SimHelpers.of_type(events, SalvageSystem.EVENT_WRECK_SALVAGED).size(), 0)
-	assert_eq(ship.action_total_ticks, 124)
+	assert_eq(ship.action_total_ticks, 140)
 	events = SimHelpers.run_events(v, 1)
 	assert_eq(SimHelpers.of_type(events, SalvageSystem.EVENT_WRECK_SALVAGED).size(), 1)
 
@@ -67,9 +68,10 @@ func test_wreck_with_boat_tiles_completes_at_salvage_ticks() -> void:
 func test_crate_does_not_complete_one_tick_early_with_boat_tiles() -> void:
 	var v: Voyage = _crate_voyage(2, 1)
 	var ship: Ship = SimHelpers.put(v, 1, LANDING)
-	SimHelpers.step_n(v, 95)
+	SimHelpers.order_work(v, ship, "crate", 0)
+	SimHelpers.step_n(v, 139)
 	assert_true(ship.cargo.is_empty())
-	assert_eq(ship.action_total_ticks, 96)
+	assert_eq(ship.action_total_ticks, 140)
 	SimHelpers.step_n(v, 1)
 	assert_eq(ship.cargo, ["wood"] as Array[String])
 
@@ -77,7 +79,8 @@ func test_crate_does_not_complete_one_tick_early_with_boat_tiles() -> void:
 func test_dig_with_boat_tiles_completes_at_dig_ticks() -> void:
 	var v: Voyage = _dig_voyage(4, 1)
 	var ship: Ship = SimHelpers.put(v, 1, LANDING)
-	SimHelpers.step_n(v, 155)
+	SimHelpers.order_work(v, ship, "treasure", 1)
+	SimHelpers.step_n(v, 239)
 	assert_eq(ship.purse, 0)
 	SimHelpers.step_n(v, 1)
 	assert_eq(ship.purse, SalvageSystem.TREASURE_GOLD)
@@ -121,10 +124,10 @@ func test_state_hash_changes_with_boat_tiles() -> void:
 
 
 func test_ai_option_time_includes_rowing() -> void:
-	assert_eq(OptionScorer.salvage_work_s(4), 124.0 / 20.0)
-	assert_eq(OptionScorer.crate_work_s("wood", 3, 4), 164.0 / 20.0)
+	assert_eq(OptionScorer.salvage_work_s(4), 140.0 / 20.0)
+	assert_eq(OptionScorer.crate_work_s("wood", 3, 4), 240.0 / 20.0)
 	assert_eq(OptionScorer.crate_work_s("fish", 3, 4), 0.0)
-	assert_eq(OptionScorer.dig_work_s(8, 4), 284.0 / 20.0)
+	assert_eq(OptionScorer.dig_work_s(8, 4), 460.0 / 20.0)
 	assert_gt(OptionScorer.dig_work_s(2, 3), OptionScorer.dig_work_s(2, 0))
 
 

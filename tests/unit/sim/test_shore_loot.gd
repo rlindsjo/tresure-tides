@@ -47,6 +47,7 @@ func _sail_ship_to(v: Voyage, ship: Ship, target: Vector2i) -> void:
 func test_beach_crate_fetch_completes_after_fetch_ticks() -> void:
 	var v: Voyage = _crate_voyage()
 	var ship: Ship = SimHelpers.put(v, 1, LANDING)
+	SimHelpers.order_work(v, ship, "crate", 0)
 	var events: Array[GameEvent] = SimHelpers.run_events(v, 39)
 	assert_true(ship.cargo.is_empty(), "not at tick 39")
 	assert_eq(ship.action_kind, Ship.ActionKind.FETCH)
@@ -67,6 +68,7 @@ func test_beach_crate_fetch_completes_after_fetch_ticks() -> void:
 func test_beach_crate_goes_to_cargo_and_respawns_after_15_seconds() -> void:
 	var v: Voyage = _crate_voyage()
 	var ship: Ship = SimHelpers.put(v, 1, LANDING)
+	SimHelpers.order_work(v, ship, "crate", 0)
 	SimHelpers.step_n(v, 40)  # fetched on tick 39
 	var crate: Crate = v.get_state().crates[0]
 	assert_false(crate.is_present())
@@ -80,16 +82,21 @@ func test_beach_crate_goes_to_cargo_and_respawns_after_15_seconds() -> void:
 	assert_eq(SimHelpers.of_type(events, CrateSystem.EVENT_CRATE_SPAWNED).size(), 1)
 
 
-func test_beach_crate_needs_a_free_slot_and_makes_no_progress_when_full() -> void:
+func test_wood_with_a_full_hold_cancels_with_no_space() -> void:
 	var v: Voyage = _crate_voyage()
 	var ship: Ship = SimHelpers.put(v, 1, LANDING)
 	ship.cargo = ["wood", "wood", "fish"] as Array[String]
+	SimHelpers.order_work(v, ship, "crate", 0)
 	var events: Array[GameEvent] = SimHelpers.run_events(v, 100)
-	assert_eq(events.size(), 0)
+	var cancelled: Array[GameEvent] = SimHelpers.of_type(events, WorkOrders.EVENT_WORK_CANCELLED)
+	assert_eq(cancelled.size(), 1)
+	assert_eq(cancelled[0].data["reason"], "no_space")
 	assert_eq(ship.action_kind, Ship.ActionKind.NONE)
 	assert_eq(ship.action_progress_ticks, 0)
+	assert_null(ship.work)
 	assert_true(v.get_state().crates[0].is_present())
-	ship.cargo.pop_back()  # a slot frees up: the fetch starts from zero
+	ship.cargo.pop_back()  # a slot frees up: a new order starts the fetch from zero
+	SimHelpers.order_work(v, ship, "crate", 0)
 	SimHelpers.step_n(v, 40)
 	assert_eq(ship.cargo.size(), 3)
 
@@ -98,12 +105,14 @@ func test_a_slot_filled_mid_fetch_stops_the_fetch() -> void:
 	var v: Voyage = _crate_voyage()
 	var ship: Ship = SimHelpers.put(v, 1, LANDING)
 	ship.cargo = ["wood", "wood"] as Array[String]
+	SimHelpers.order_work(v, ship, "crate", 0)
 	SimHelpers.step_n(v, 20)
 	assert_eq(ship.action_progress_ticks, 20)
 	ship.cargo.append("fish")
 	SimHelpers.step_n(v, 1)
 	assert_eq(ship.action_kind, Ship.ActionKind.NONE)
 	assert_eq(ship.action_progress_ticks, 0)
+	assert_null(ship.work)
 
 
 func test_ship_sailing_past_a_landing_cell_does_not_fetch() -> void:
@@ -114,10 +123,30 @@ func test_ship_sailing_past_a_landing_cell_does_not_fetch() -> void:
 	assert_true(v.get_state().crates[0].is_present())
 
 
-func test_ship_one_cell_off_the_landing_does_not_fetch() -> void:
+func test_plain_sail_to_a_stop_cell_works_nothing() -> void:
+	var v: Voyage = _crate_voyage()
+	var ship: Ship = SimHelpers.put(v, 1, Vector2i(3, 1))
+	v.submit(SimHelpers.sail(v, 1, 0, LANDING))
+	SimHelpers.step_n(v, 150)
+	assert_eq(ship.cell(), LANDING)
+	assert_true(ship.is_stopped())
+	assert_eq(ship.action_kind, Ship.ActionKind.NONE)
+	assert_true(ship.cargo.is_empty())
+	assert_true(v.get_state().crates[0].is_present())
+
+
+func test_ship_one_cell_off_the_stop_does_not_fetch() -> void:
 	var v: Voyage = _crate_voyage()
 	for cell: Vector2i in [Vector2i(4, 1), Vector2i(6, 1), Vector2i(5, 2), Vector2i(5, 0)]:
 		var ship: Ship = SimHelpers.put(v, 1, cell)
+		var plan := WorkPlan.new()
+		plan.site_kind = "crate"
+		plan.site_id = 0
+		plan.stop = LANDING
+		plan.beach = Vector2i(5, 0)
+		plan.boat_tiles = 1
+		ship.work = plan
+		ship.order_kind = Ship.OrderKind.WORK
 		SimHelpers.step_n(v, 100)
 		assert_true(ship.cargo.is_empty(), "no fetch from %s" % cell)
 
@@ -125,6 +154,7 @@ func test_ship_one_cell_off_the_landing_does_not_fetch() -> void:
 func test_new_sail_order_resets_fetch_progress() -> void:
 	var v: Voyage = _crate_voyage()
 	var ship: Ship = SimHelpers.put(v, 1, LANDING)
+	SimHelpers.order_work(v, ship, "crate", 0)
 	SimHelpers.step_n(v, 25)
 	assert_eq(ship.action_progress_ticks, 25)
 	v.submit(SimHelpers.sail(v, 1, v.get_state().tick, OTHER))
@@ -134,14 +164,21 @@ func test_new_sail_order_resets_fetch_progress() -> void:
 	assert_eq(ship.action_total_ticks, 0)
 
 
-func test_returning_to_the_landing_restarts_the_fetch_at_zero() -> void:
+func test_returning_to_the_stop_by_a_new_work_order_restarts_the_fetch_at_zero() -> void:
 	var v: Voyage = _crate_voyage()
 	var ship: Ship = SimHelpers.put(v, 1, LANDING)
+	SimHelpers.order_work(v, ship, "crate", 0)
 	SimHelpers.step_n(v, 30)
 	_sail_ship_to(v, ship, OTHER)
 	assert_eq(ship.cell(), OTHER)
-	_sail_ship_to(v, ship, LANDING)
-	assert_eq(ship.cell(), LANDING)
+	SimHelpers.order_work(v, ship, "crate", 0)
+	var guard: int = 0
+	while ship.cell() != LANDING or not ship.is_stopped():
+		v.step()
+		guard += 1
+		assert_lt(guard, 300)
+		if guard >= 300:
+			return
 	assert_eq(ship.action_progress_ticks, 1, "restarted at zero, first stopped tick counts")
 	SimHelpers.step_n(v, 38)
 	assert_true(ship.cargo.is_empty())
@@ -149,58 +186,50 @@ func test_returning_to_the_landing_restarts_the_fetch_at_zero() -> void:
 	assert_eq(ship.cargo.size(), 1)
 
 
-func test_ship_waiting_on_the_landing_fetches_the_respawned_crate_from_zero() -> void:
+func test_ship_waiting_on_the_stop_does_not_fetch_the_respawned_crate_without_an_order() -> void:
 	var v: Voyage = _crate_voyage()
 	var ship: Ship = SimHelpers.put(v, 1, LANDING)
+	SimHelpers.order_work(v, ship, "crate", 0)
 	SimHelpers.step_n(v, 40)  # fetched on tick 39, respawns on tick 339
 	assert_eq(ship.cargo.size(), 1)
+	assert_null(ship.work, "completion ends the order")
 	SimHelpers.step_n(v, 300)  # ticks 40..339: the crate is back at the end of 339
 	assert_true(v.get_state().crates[0].is_present())
-	assert_eq(ship.action_progress_ticks, 0, "no progress before the respawn")
+	SimHelpers.step_n(v, 100)
 	assert_eq(ship.action_kind, Ship.ActionKind.NONE)
-	SimHelpers.step_n(v, 39)
-	assert_eq(ship.action_progress_ticks, 39)
 	assert_eq(ship.cargo.size(), 1)
-	SimHelpers.step_n(v, 1)  # exactly BEACH_CRATE_FETCH_TICKS after the respawn
+	SimHelpers.order_work(v, ship, "crate", 0)
+	SimHelpers.step_n(v, 40)
 	assert_eq(ship.cargo.size(), 2)
 
 
-func test_sail_order_to_the_ships_own_cell_clears_the_action() -> void:
+func test_sail_order_to_the_ships_own_cell_ends_the_work() -> void:
 	var v: Voyage = _crate_voyage()
 	var ship: Ship = SimHelpers.put(v, 1, LANDING)
+	SimHelpers.order_work(v, ship, "crate", 0)
 	SimHelpers.step_n(v, 20)
 	assert_eq(ship.action_progress_ticks, 20)
 	v.submit(SimHelpers.sail(v, 1, v.get_state().tick, LANDING))
 	SimHelpers.step_n(v, 1)
-	assert_lt(ship.action_progress_ticks, 5, "the work restarted from zero")
-	SimHelpers.step_n(v, 25)
-	assert_true(ship.cargo.is_empty(), "20 old ticks did not count")
-	SimHelpers.step_n(v, 20)
-	assert_eq(ship.cargo.size(), 1)
+	assert_eq(ship.action_kind, Ship.ActionKind.NONE)
+	assert_eq(ship.action_progress_ticks, 0)
+	assert_null(ship.work)
+	SimHelpers.step_n(v, 100)
+	assert_true(ship.cargo.is_empty(), "a plain sail order works nothing")
 
 
-func test_cancel_does_not_interrupt_a_working_ship() -> void:
+func test_cancel_ends_the_work_and_the_plan() -> void:
 	var v: Voyage = _crate_voyage()
 	var ship: Ship = SimHelpers.put(v, 1, LANDING)
+	SimHelpers.order_work(v, ship, "crate", 0)
 	SimHelpers.step_n(v, 10)
 	v.submit(_cancel(v, ship))
 	SimHelpers.step_n(v, 1)
-	assert_eq(ship.action_progress_ticks, 11)
-	SimHelpers.step_n(v, 29)
-	assert_eq(ship.cargo.size(), 1)
-
-
-func test_a_ship_stopped_on_a_landing_by_cancel_starts_working() -> void:
-	var v: Voyage = _crate_voyage()
-	var ship: Ship = SimHelpers.put(v, 1, Vector2i(4, 1))
-	v.submit(SimHelpers.sail(v, 1, 0, Vector2i(6, 1)))
-	SimHelpers.step_n(v, 2)  # sailing through the landing cell
-	assert_false(ship.is_stopped())
-	v.submit(_cancel(v, ship))
-	ship.path.clear()  # cancel clears the order; the ship halts where it is
-	ship.position = Vector2(LANDING) + Vector2(0.5, 0.5)
-	SimHelpers.step_n(v, 1)
-	assert_eq(ship.action_kind, Ship.ActionKind.FETCH)
+	assert_null(ship.work)
+	assert_eq(ship.order_kind, Ship.OrderKind.NONE)
+	assert_eq(ship.action_kind, Ship.ActionKind.NONE)
+	SimHelpers.step_n(v, 60)
+	assert_true(ship.cargo.is_empty())
 
 
 func test_two_ships_on_one_beach_crate_lower_id_wins_a_tie() -> void:
@@ -208,6 +237,8 @@ func test_two_ships_on_one_beach_crate_lower_id_wins_a_tie() -> void:
 	var v: Voyage = _crate_voyage(docks, [SLOOP, SLOOP] as Array[int])
 	var s1: Ship = SimHelpers.put(v, 1, LANDING)
 	var s2: Ship = SimHelpers.put(v, 2, LANDING)
+	SimHelpers.order_work(v, s1, "crate", 0)
+	SimHelpers.order_work(v, s2, "crate", 0)
 	var events: Array[GameEvent] = SimHelpers.run_events(v, 40)
 	var got: Array[GameEvent] = SimHelpers.of_type(events, CrateSystem.EVENT_CRATE_COLLECTED)
 	assert_eq(got.size(), 1)
@@ -217,20 +248,22 @@ func test_two_ships_on_one_beach_crate_lower_id_wins_a_tie() -> void:
 	assert_eq(s2.action_kind, Ship.ActionKind.NONE)
 
 
-func test_earlier_ship_wins_beach_crate_and_loser_clears_its_action() -> void:
+func test_two_ships_on_one_stop_cell_second_finds_crate_gone() -> void:
 	var docks: Array[Vector2i] = [Vector2i(0, 0), Vector2i(0, 2)]
 	var v: Voyage = _crate_voyage(docks, [SLOOP, SLOOP] as Array[int])
-	var s1: Ship = SimHelpers.put(v, 1, OTHER)
+	var s1: Ship = SimHelpers.put(v, 1, LANDING)
 	var s2: Ship = SimHelpers.put(v, 2, LANDING)
-	SimHelpers.step_n(v, 10)  # the higher id has worked 10 ticks already
-	SimHelpers.put(v, 1, LANDING)
-	SimHelpers.step_n(v, 30)  # s2 completes on its 40th tick, s1 has 30
-	assert_eq(s2.cargo.size(), 1)
-	assert_true(s1.cargo.is_empty())
-	assert_eq(s1.action_progress_ticks, 30, "s1 still thinks it is working until it looks")
-	SimHelpers.step_n(v, 1)
-	assert_eq(s1.action_kind, Ship.ActionKind.NONE)
-	assert_eq(s1.action_progress_ticks, 0)
+	SimHelpers.order_work(v, s1, "crate", 0)
+	SimHelpers.order_work(v, s2, "crate", 0)
+	var events: Array[GameEvent] = SimHelpers.run_events(v, 41)
+	assert_eq(s1.cargo.size(), 1)
+	assert_true(s2.cargo.is_empty())
+	assert_null(s2.work, "its order was cleared at its next tick")
+	assert_eq(s2.action_kind, Ship.ActionKind.NONE)
+	var cancelled: Array[GameEvent] = SimHelpers.of_type(events, WorkOrders.EVENT_WORK_CANCELLED)
+	assert_eq(cancelled.size(), 1)
+	assert_eq(cancelled[0].data["ship_id"], s2.id)
+	assert_eq(cancelled[0].data["reason"], "gone")
 
 
 func test_dock_work_beats_fetch() -> void:
@@ -240,6 +273,7 @@ func test_dock_work_beats_fetch() -> void:
 	var v: Voyage = SimHelpers.quiet(Voyage.create(m, 1, 60.0, [SLOOP] as Array[int]))
 	var ship: Ship = v.get_state().ships[0]
 	ship.cargo = ["fish"] as Array[String]
+	SimHelpers.order_work(v, ship, "crate", 0)
 	SimHelpers.step_n(v, 5)
 	assert_eq(ship.action_kind, Ship.ActionKind.BANK)
 	assert_true(v.get_state().crates[0].is_present())
@@ -293,15 +327,16 @@ func test_voyage_creates_fish_ids_first_then_beach_crates_in_map_order() -> void
 
 func test_dig_ticks_is_base_plus_round_trip_walk() -> void:
 	assert_eq(SimConstants.dig_ticks(0, 0), 60)
-	assert_eq(SimConstants.dig_ticks(1, 0), 80)
-	assert_eq(SimConstants.dig_ticks(4, 0), 140)
-	assert_eq(SimConstants.dig_ticks(8, 0), 220)
+	assert_eq(SimConstants.dig_ticks(1, 0), 100)
+	assert_eq(SimConstants.dig_ticks(4, 0), 220)
+	assert_eq(SimConstants.dig_ticks(8, 0), 380)
 
 
 func test_inland_dig_completes_after_dig_ticks_for_its_walk() -> void:
 	for walk: int in [0, 1, 4, 8]:
 		var v: Voyage = _dig_voyage(walk)
 		var ship: Ship = SimHelpers.put(v, 1, OTHER)
+		SimHelpers.order_work(v, ship, "treasure", 1)
 		var total: int = SimConstants.dig_ticks(walk, 0)
 		SimHelpers.step_n(v, total - 1)
 		assert_false(v.get_state().treasure[0].dug, "walk %d not done at %d" % [walk, total - 1])
@@ -315,6 +350,7 @@ func test_inland_dig_completes_after_dig_ticks_for_its_walk() -> void:
 func test_leaving_mid_dig_loses_the_progress() -> void:
 	var v: Voyage = _dig_voyage(2)
 	var ship: Ship = SimHelpers.put(v, 1, OTHER)
+	SimHelpers.order_work(v, ship, "treasure", 1)
 	SimHelpers.step_n(v, 50)
 	SimHelpers.put(v, 1, Vector2i(9, 1))
 	SimHelpers.step_n(v, 1)
@@ -326,15 +362,21 @@ func test_leaving_mid_dig_loses_the_progress() -> void:
 	assert_true(v.get_state().treasure[0].dug)
 
 
-func test_unknown_or_dug_treasure_is_not_worked() -> void:
+func test_unknown_treasure_is_rejected_and_a_dug_spot_is_unknown_site() -> void:
 	var v: Voyage = _dig_voyage(0)
 	v.get_state().get_captain(1).known_treasure.clear()
 	var ship: Ship = SimHelpers.put(v, 1, OTHER)
-	SimHelpers.step_n(v, 80)
+	SimHelpers.order_work(v, ship, "treasure", 1)
+	var events: Array[GameEvent] = SimHelpers.run_events(v, 80)
+	var rejected: Array[GameEvent] = SimHelpers.of_type(events, CommandSystem.EVENT_ORDER_REJECTED)
+	assert_eq(rejected[0].data["reason"], "not_known")
 	assert_eq(ship.action_kind, Ship.ActionKind.NONE, "unknown")
 	v.get_state().get_captain(1).known_treasure = [1] as Array[int]
 	v.get_state().treasure[0].dug = true
 	v.get_state().treasure[0].respawn_at = 1000
-	SimHelpers.step_n(v, 80)
+	SimHelpers.order_work(v, ship, "treasure", 1)
+	events = SimHelpers.run_events(v, 80)
+	rejected = SimHelpers.of_type(events, CommandSystem.EVENT_ORDER_REJECTED)
+	assert_eq(rejected[0].data["reason"], "unknown_site")
 	assert_eq(ship.action_kind, Ship.ActionKind.NONE, "dug")
 	assert_eq(ship.purse, 0)

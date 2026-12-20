@@ -106,6 +106,13 @@ func get_wreck(wreck_id: int) -> Wreck:
 	return null
 
 
+func get_crate(crate_id: int) -> Crate:
+	for c: Crate in crates:
+		if c.id == crate_id:
+			return c
+	return null
+
+
 func get_treasure(spot_id: int) -> TreasureSpot:
 	for t: TreasureSpot in treasure:
 		if t.id == spot_id:
@@ -238,7 +245,7 @@ static func from_dict(d: Dictionary) -> VoyageState:
 ## Captain ids and ship ids are positive and strictly increase, no ship id is a
 ## captain id, every ship has a
 ## known captain, every captain has 1..FleetRules.MAX_SHIPS ships and every id
-## is below ids.next_id().
+## is below ids.next_id(). A ship's work plan has its stop and beach on the map.
 static func _fleet_is_valid(s: VoyageState) -> bool:
 	var last: int = 0
 	for c: Captain in s.captains:
@@ -251,6 +258,9 @@ static func _fleet_is_valid(s: VoyageState) -> bool:
 				or s.get_captain(ship.id) != null or s.get_captain(ship.captain_id) == null:
 			return false
 		last = ship.id
+		if ship.work != null and (not s.map.in_bounds(ship.work.stop)
+				or not s.map.in_bounds(ship.work.beach)):
+			return false
 	for c: Captain in s.captains:
 		var n: int = s.ships_of(c.id).size()
 		if n < 1 or n > FleetRules.MAX_SHIPS:

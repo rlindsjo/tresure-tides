@@ -12,6 +12,7 @@ func _voyage() -> Voyage:
 	m.crate_points = [Vector2i(3, 2), Vector2i(4, 2), Vector2i(5, 2)] as Array[Vector2i]
 	m.wrecks = [SimHelpers.wreck_site(1, Vector2i(6, 3), ["wood", "fish"] as Array[String], 2, true),
 		SimHelpers.wreck_site(2, Vector2i(10, 1), ["fish"] as Array[String], 1)] as Array[WreckSite]
+	m.wrecks[0].boat_tiles = 1  # a work plan needs a real boat trip to survive a snapshot
 	m.treasure_spots = [SimHelpers.treasure_site(1, Vector2i(8, 0), Vector2i(8, 1)),
 		SimHelpers.treasure_site(2, Vector2i(2, 4), Vector2i(2, 3))] as Array[TreasureSite]
 	m.islands = [SimHelpers.harbour(1, Vector2i(10, 4), Vector2i(10, 3))] as Array[IslandSite]
@@ -55,16 +56,16 @@ func test_mid_run_snapshot_continues_to_the_same_hash() -> void:
 	_scripted(v)
 	# Ship 1 salvages the wreck at (6,3) (map piece, gold, cargo); ship 2 claims;
 	# ship 1's purse/cargo are banked later after sailing home.
-	SimHelpers.put(v, 1, Vector2i(6, 3))
+	SimHelpers.order_work(v, SimHelpers.put(v, 1, Vector2i(6, 3)), "wreck", 1)
 	SimHelpers.step_n(v, 30)  # salvage and claim both part-way
 	assert_eq(v.get_state().ships[0].action_kind, Ship.ActionKind.SALVAGE)
 	assert_eq(v.get_state().ships[1].action_kind, Ship.ActionKind.CLAIM)
 	var snapshot: Dictionary = _through_json(v.get_state().to_dict())
 	var copy: Voyage = Voyage.from_state(VoyageState.from_dict(snapshot))
 	assert_not_null(copy)
-	SimHelpers.step_n(v, 40)
+	SimHelpers.step_n(v, 60)  # the salvage with its boat trip takes 80 ticks
 	v.get_state().ships[0].path = [Vector2i(0, 0)] as Array[Vector2i]
-	SimHelpers.step_n(copy, 40)
+	SimHelpers.step_n(copy, 60)
 	copy.get_state().ships[0].path = [Vector2i(0, 0)] as Array[Vector2i]
 	# Banking happens at (0,0) once the ship is home.
 	v.run_until_end()

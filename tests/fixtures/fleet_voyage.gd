@@ -5,10 +5,10 @@ extends RefCounted
 ## there, orders both ships to different crates, and the new ship banks at
 ## home. Rivals get no commands. Shared by tests/unit/sim/test_replays.gd and
 ## tools/record_replay.gd (--fleet); the commands are written against the
-## map's site data, with stage ticks derived from sea distances. Wrecks are
-## worked from their landing cells (WORK_TICKS), the treasure from its access
-## cell (dig_ticks of its walk); the two crate orders at the end go to fish
-## points, which are taken by sailing over.
+## map's site data, with stage ticks derived from sea distances. Wrecks and the
+## treasure are worked by WorkSiteCommand orders (M2e); each stage allows the
+## longest work any beaching choice can take; the two crate orders at the end go
+## to fish points, which are taken by sailing over.
 
 const MAP_SEED: int = 85
 const SIM_SEED: int = 5
@@ -22,7 +22,10 @@ const TRAVEL_PADDING: float = 1.35
 ## Crates nearer than this (sea tiles) to the new ship's dock are skipped.
 const MIN_CRATE_DISTANCE: float = 9.0
 const STAGE_MARGIN_TICKS: int = 30
-const WORK_TICKS: int = SalvageSystem.WORK_TICKS
+## Longest a wreck or a dig can take whichever beaching cell the planner picks.
+const WRECK_TICKS: int = 60 + 2 * MapRules.MAX_BOAT_TILES * SimConstants.ROW_TICKS_PER_TILE
+const DIG_TICKS: int = 60 + 2 * MapRules.TREASURE_MAX_WALK * SimConstants.WALK_TICKS_PER_TILE \
+		+ 2 * MapRules.MAX_BOAT_TILES * SimConstants.ROW_TICKS_PER_TILE
 ## The last command, then the new ship's trip to a crate and home.
 const TAIL_SECONDS: float = 60.0
 
@@ -59,12 +62,12 @@ func commands(map: SeaMap) -> Array[Command]:
 		return out
 	var tick: int = 0
 	var at: Vector2i = home
-	for stage: Array in [[wreck_a.landing, WORK_TICKS],
-			[spot.access, SimConstants.dig_ticks(spot.walk_tiles, 0)],
-			[wreck_b.landing, WORK_TICKS]]:
-		out.append(_sail(tick, stage[0]))
-		tick += _travel_ticks(map, at, stage[0]) + int(stage[1]) + STAGE_MARGIN_TICKS
-		at = stage[0]
+	for stage: Array in [[WorkSiteCommand.KIND_WRECK, wreck_a.id, wreck_a.landing, WRECK_TICKS],
+			[WorkSiteCommand.KIND_TREASURE, spot.id, spot.access, DIG_TICKS],
+			[WorkSiteCommand.KIND_WRECK, wreck_b.id, wreck_b.landing, WRECK_TICKS]]:
+		out.append(_work(tick, stage[0], stage[1]))
+		tick += _travel_ticks(map, at, stage[2]) + int(stage[3]) + STAGE_MARGIN_TICKS
+		at = stage[2]
 	out.append(_claim(tick, island.id))
 	tick += _travel_ticks(map, at, island.dock) + ClaimSystem.CLAIM_TICKS + STAGE_MARGIN_TICKS
 	buy_tick = tick
@@ -144,6 +147,16 @@ func _sail(tick: int, target: Vector2i, ship_id: int = first_ship_id()) -> Comma
 	c.ship_id = ship_id
 	c.tick = tick
 	c.target = target
+	return c
+
+
+func _work(tick: int, kind: String, site_id: int) -> Command:
+	var c := WorkSiteCommand.new()
+	c.captain_id = PLAYER
+	c.ship_id = first_ship_id()
+	c.tick = tick
+	c.site_kind = kind
+	c.site_id = site_id
 	return c
 
 

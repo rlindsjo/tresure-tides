@@ -43,6 +43,7 @@ func test_after_banking_with_an_empty_hold_salvage_starts_and_its_loot_is_banked
 	var v: Voyage = _home_beside_wreck()
 	var ship: Ship = v.get_state().ships[0]
 	ship.purse = 1
+	SimHelpers.order_work(v, ship, "wreck", 1)
 	SimHelpers.run_events(v, 10)  # purse banked at tick 9
 	assert_eq(ship.purse, 0)
 	var events: Array[GameEvent] = SimHelpers.run_events(v, 50)  # ticks 10..59: salvage runs
@@ -61,6 +62,7 @@ func test_after_banking_with_an_empty_hold_salvage_starts_and_its_loot_is_banked
 func test_salvage_in_progress_yields_when_the_ship_picks_up_something_at_home() -> void:
 	var v: Voyage = _home_beside_wreck()
 	var ship: Ship = v.get_state().ships[0]
+	SimHelpers.order_work(v, ship, "wreck", 1)
 	SimHelpers.step_n(v, 30)
 	assert_eq(ship.action_kind, Ship.ActionKind.SALVAGE)
 	ship.purse = 3
@@ -75,5 +77,6 @@ func test_ship_away_from_home_salvages_even_when_carrying_things() -> void:
 	var v: Voyage = _home_beside_wreck(Vector2i(2, 1))
 	var ship: Ship = SimHelpers.put(v, 1, Vector2i(2, 1))
 	ship.purse = 3
+	SimHelpers.order_work(v, ship, "wreck", 1)
 	SimHelpers.step_n(v, 60)
 	assert_eq(ship.purse, 5)

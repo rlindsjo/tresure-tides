@@ -2,7 +2,8 @@ class_name Ship
 extends RefCounted
 ## A captain's ship. Position is in tile units (cell centre = cell + 0.5).
 
-enum OrderKind { NONE, SAIL, CLAIM }
+## WORK is appended so stored values keep their numbers (M2e).
+enum OrderKind { NONE, SAIL, CLAIM, WORK }
 ## What the ship is busy doing while stopped. One action at a time.
 enum ActionKind { NONE, SALVAGE, DIG, CLAIM, BANK, FETCH }
 
@@ -20,6 +21,8 @@ var path: Array[Vector2i] = []
 var order_kind: int = OrderKind.NONE
 ## Island id for a CLAIM order, otherwise -1.
 var order_island_id: int = -1
+## The plan of a WORK order (site, stop, beach, boat and walk lengths), else null.
+var work: WorkPlan = null
 ## One entry per slot: "wood" or "fish".
 var cargo: Array[String] = []
 var purse: int = 0
@@ -99,6 +102,7 @@ func clear_order() -> void:
 	path.clear()
 	order_kind = OrderKind.NONE
 	order_island_id = -1
+	work = null
 
 
 func clear_target() -> void:
@@ -116,7 +120,7 @@ func to_dict() -> Dictionary:
 		"id": id, "captain_id": captain_id, "ship_class": ship_class,
 		"position": [position.x, position.y], "heading": heading,
 		"path": SimDict.cells_to_array(path),
-		"order": {"kind": order_kind, "island_id": order_island_id},
+		"order": _order_dict(),
 		"cargo": cargo_out, "purse": purse,
 		"action": {"kind": action_kind, "target_id": action_target_id,
 			"progress_ticks": action_progress_ticks, "total_ticks": action_total_ticks,
@@ -129,6 +133,13 @@ func to_dict() -> Dictionary:
 			"unseen_ticks": target_unseen_ticks,
 			"aim_offset": [target_aim_offset.x, target_aim_offset.y]},
 	}
+
+
+func _order_dict() -> Dictionary:
+	var out: Dictionary = {"kind": order_kind, "island_id": order_island_id}
+	if work != null:
+		out["work"] = work.to_dict()
+	return out
 
 
 ## Returns null on any malformed field.
@@ -192,7 +203,13 @@ static func from_dict(d: Dictionary) -> Ship:
 	s.path = cells
 	s.order_kind = int(order["kind"])
 	s.order_island_id = int(order["island_id"])
-	if s.order_kind < OrderKind.NONE or s.order_kind > OrderKind.CLAIM:
+	if s.order_kind < OrderKind.NONE or s.order_kind > OrderKind.WORK:
+		return null
+	if order.has("work"):
+		s.work = WorkPlan.from_dict(order["work"])
+		if s.work == null:
+			return null
+	if (s.order_kind == OrderKind.WORK) != (s.work != null):
 		return null
 	for item: Variant in cargo_in:
 		if not item is String or not Cargo.KINDS.has(item):

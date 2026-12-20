@@ -43,3 +43,8 @@ const CRATE_MAX_WALK: int = 3
 const DOCK_MAX_SHIFT: int = 3
 ## Water tiles kept between islands, so the shore buffer does not close gaps.
 const ISLAND_GAP: int = 3
+
+## M2e. A work order is a direct route (nearest stop by straight line) when the
+## ship is at most this many tiles from a tile centre of the site's island
+## (exactly this far counts); otherwise the ship sails to the reference stop.
+const DIRECT_CONTACT_TILES: float = 8.0

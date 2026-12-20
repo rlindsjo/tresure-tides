@@ -1,9 +1,9 @@
 class_name ScriptedVoyage
 extends RefCounted
-## (M2d: wrecks and treasure are worked from their stop cells, open sea one boat
-## step from the shore; the "crates" at (16,1) and (28,15) are beach-crate stop
-## cells, fetched while the ship waits there, and the other two are fish points,
-## taken by sailing over. The dig from (28,3) is 2 land tiles inland.)
+## (M2e: wrecks, wood crates and treasure are worked by WorkSiteCommand orders;
+## the stop cells (6,9), (16,1), (28,15) and (28,3) are the sites' reference
+## stops, and a ship that is close picks its own. The other two "crates" are fish
+## points, taken by sailing over. The dig from (28,3) is 2 land tiles inland.)
 ## A scripted 4-captain voyage on ValidMapBuilder's map, shared by the
 ## determinism test and tools/record_replay.gd. Every captain runs the same
 ## plan mirrored into its own quadrant (slot order = ValidMapBuilder's): crates,
@@ -20,6 +20,8 @@ const SHIP_CLASSES: Array[int] = [ShipClass.Kind.SLOOP, ShipClass.Kind.BRIGANTIN
 	ShipClass.Kind.GALLEON, ShipClass.Kind.SLOOP]
 
 
+## Crate ids: the 8 fish points come first, then the beach crates in map order.
+const BEACH_CRATE_BASE: int = 8
 const CONTESTED_CRATE: Vector2i = Vector2i(12, 18)
 ## Island 3 is captain 2's harbour island (its dock is mirrored into quadrant 1).
 const CONTESTED_ISLAND: int = 3
@@ -35,17 +37,17 @@ static func commands() -> Array[Command]:
 		# Re-order before arriving at the first crate? Slot 3 changes its mind.
 		if q == 3:
 			out.append(_sail(id, 10, _mirror(Vector2i(6, 9), q)))
-		out.append(_sail(id, 120, _mirror(Vector2i(6, 9), q)))    # wreck, then salvage
+		out.append(_work(id, 120, WorkSiteCommand.KIND_WRECK, q * 2))  # wreck, salvage
 		out.append(_sail(id, 300, home))                          # bank
-		out.append(_sail(id, 500, _mirror(Vector2i(16, 1), q)))   # crate
+		out.append(_work(id, 500, WorkSiteCommand.KIND_CRATE, BEACH_CRATE_BASE + q * 2))
 		out.append(_claim(id, 650, q * 3))                        # own harbour island
 		out.append(_sail(id, 900, _mirror(Vector2i(12, 18), q)))  # crate far away
 		if q == 2:
 			out.append(_cancel(id, 940))                          # stop mid-sea
-			out.append(_sail(id, 1000, _mirror(Vector2i(28, 15), q)))
+			out.append(_work(id, 1000, WorkSiteCommand.KIND_CRATE, BEACH_CRATE_BASE + q * 2 + 1))
 		out.append(_claim(id, 1100, q * 3 + 1))                   # second island
 		if q == 0:
-			out.append(_sail(id, 1500, _mirror(Vector2i(28, 3), q)))  # treasure, then dig
+			out.append(_work(id, 1500, WorkSiteCommand.KIND_TREASURE, q))  # treasure, dig
 		out.append(_sail(id, 1800, home))                         # bank again
 	# Contention: both sloops park on one crate point (collected, then contested
 	# when it respawns), then both claim captain 2's island together.
@@ -82,6 +84,17 @@ static func _sail(captain_id: int, tick: int, target: Vector2i, captain_count: i
 	c.ship_id = _ship_of(captain_id, captain_count)
 	c.tick = tick
 	c.target = target
+	return c
+
+
+static func _work(captain_id: int, tick: int, kind: String, site_id: int,
+		captain_count: int = 4) -> Command:
+	var c := WorkSiteCommand.new()
+	c.captain_id = captain_id
+	c.ship_id = _ship_of(captain_id, captain_count)
+	c.tick = tick
+	c.site_kind = kind
+	c.site_id = site_id
 	return c
 
 
@@ -124,18 +137,20 @@ static func generated_commands(map: SeaMap) -> Array[Command]:
 		var id: int = slot + 1  # captain ids follow slots (allocated from 1)
 		var home: Vector2i = map.home_docks[slot]
 		var crates: Array[Vector2i] = _by_distance(map.crate_points, home)
-		var wreck: Vector2i = _nearest_wreck(map, home)
-		var spot: Vector2i = _by_distance(_access_tiles(map), wreck)[0]
+		var wreck: WreckSite = _nearest_wreck(map, home)
+		var spot: TreasureSite = _nearest_spot(map, wreck.landing)
 		var islands: Array[int] = _harbour_ids_by_distance(map, home)
 		first_island.append(islands[0])
 		out.append(_sail(id, 0, crates[0], count))
-		out.append(_sail(id, 600, wreck, count))
-		out.append(_sail(id, 1300, spot, count))
+		out.append(_work(id, 600, WorkSiteCommand.KIND_WRECK, wreck.id, count))
+		out.append(_work(id, 1300, WorkSiteCommand.KIND_TREASURE, spot.id, count))
 		out.append(_sail(id, 2000, home, count))
 		out.append(_claim(id, 2500, islands[0], count))
-		var beach: Array[Vector2i] = _by_distance(_beach_landings(map), home)
-		# A beach crate is fetched while the ship waits on its landing cell.
-		out.append(_sail(id, 3200, beach[0] if not beach.is_empty() else crates[1], count))
+		var beach: int = _nearest_beach_crate(map, home)
+		if beach >= 0:
+			out.append(_work(id, 3200, WorkSiteCommand.KIND_CRATE, beach, count))
+		else:
+			out.append(_sail(id, 3200, crates[1], count))
 		out.append(_cancel(id, 3400, count))
 		out.append(_sail(id, 3600, home, count))
 	for slot: int in count:  # raids: captain n takes captain n+1's first island
@@ -153,28 +168,44 @@ static func _by_distance(cells: Array[Vector2i], from: Vector2i) -> Array[Vector
 	return sorted
 
 
-static func _beach_landings(map: SeaMap) -> Array[Vector2i]:
-	var out: Array[Vector2i] = []
-	for site: BeachCrateSite in map.beach_crates:
-		out.append(site.landing)
-	return out
+## The crate id (fish points first, then beach crates in map order) of the beach
+## crate whose landing is nearest `home`; -1 if the map has none.
+static func _nearest_beach_crate(map: SeaMap, home: Vector2i) -> int:
+	var best: int = -1
+	var best_d: float = INF
+	for i: int in map.beach_crates.size():
+		var d: float = Vector2(map.beach_crates[i].landing - home).length_squared()
+		if d < best_d:
+			best_d = d
+			best = map.crate_points.size() + i
+	return best
 
 
-static func _access_tiles(map: SeaMap) -> Array[Vector2i]:
-	var out: Array[Vector2i] = []
+static func _nearest_spot(map: SeaMap, from: Vector2i) -> TreasureSite:
+	var best: TreasureSite = null
+	var best_d: float = INF
 	for site: TreasureSite in map.treasure_spots:
-		out.append(site.access)
-	return out
+		var d: float = Vector2(site.access - from).length_squared()
+		if d < best_d:
+			best_d = d
+			best = site
+	return best
 
 
-static func _nearest_wreck(map: SeaMap, home: Vector2i) -> Vector2i:
-	var pieces: Array[Vector2i] = []
-	var all: Array[Vector2i] = []
-	for w: WreckSite in map.wrecks:
-		all.append(w.landing)
-		if w.map_piece:
-			pieces.append(w.landing)
-	return _by_distance(pieces if not pieces.is_empty() else all, home)[0]
+static func _nearest_wreck(map: SeaMap, home: Vector2i) -> WreckSite:
+	var best: WreckSite = null
+	var best_d: float = INF
+	for pieces_only: bool in [true, false]:
+		for w: WreckSite in map.wrecks:
+			if pieces_only and not w.map_piece:
+				continue
+			var d: float = Vector2(w.landing - home).length_squared()
+			if d < best_d:
+				best_d = d
+				best = w
+		if best != null:
+			break
+	return best
 
 
 static func _harbour_ids_by_distance(map: SeaMap, home: Vector2i) -> Array[int]:

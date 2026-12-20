@@ -29,7 +29,9 @@ func _voyage(spot_count: int = 1, seed_value: int = SEED) -> Voyage:
 ## Captain 1 knows spot 1 and is parked on its access cell.
 func _park_digger(v: Voyage) -> Ship:
 	v.get_state().get_captain(1).known_treasure = [1] as Array[int]
-	return SimHelpers.put(v, 1, ACCESS_1)
+	var ship: Ship = SimHelpers.put(v, 1, ACCESS_1)
+	SimHelpers.order_work(v, ship, "treasure", 1)
+	return ship
 
 
 ## Steps until `tick` is the next tick to run.
@@ -79,8 +81,8 @@ func test_digs_on_the_same_tick_draw_in_ship_id_order() -> void:
 	# The lower ship id digs the higher spot id.
 	state.get_captain(1).known_treasure = [2] as Array[int]
 	state.get_captain(2).known_treasure = [1] as Array[int]
-	SimHelpers.put(v, 1, ACCESS_2)
-	SimHelpers.put(v, 2, ACCESS_1)
+	SimHelpers.order_work(v, SimHelpers.put(v, 1, ACCESS_2), "treasure", 2)
+	SimHelpers.order_work(v, SimHelpers.put(v, 2, ACCESS_1), "treasure", 1)
 	_run_to(v, DIG)
 	var delays: Array[int] = _delays(SEED, 2)
 	assert_ne(delays[0], delays[1], "fixture needs two different draws")
@@ -163,6 +165,7 @@ func test_parked_ship_digs_again_only_after_a_new_reveal_and_is_paid_again() -> 
 	assert_eq(SimHelpers.of_type(events, SalvageSystem.EVENT_TREASURE_DUG).size(), 0)
 	assert_eq(ship.action_kind, Ship.ActionKind.NONE)
 	assert_eq(_reveal(v, 1), 1)
+	SimHelpers.order_work(v, ship, "treasure", 1)  # a finished order is not repeated
 	events = SimHelpers.run_events(v, DIG)
 	assert_eq(SimHelpers.of_type(events, SalvageSystem.EVENT_TREASURE_DUG).size(), 1)
 	assert_eq(ship.purse, 2 * SalvageSystem.TREASURE_GOLD)
@@ -182,6 +185,7 @@ func test_snapshot_mid_countdown_continues_to_the_same_hash() -> void:
 	for each: Voyage in [v, copy] as Array[Voyage]:
 		_run_to(each, due + 1)
 		assert_eq(_reveal(each, 1), 1)
+		SimHelpers.order_work(each, each.get_state().ships[0], "treasure", 1)
 		_run_to(each, due + 1 + DIG)  # second dig: second draw of the stream
 	assert_eq(copy.get_state().treasure[0].respawn_at, due + DIG + _delays(SEED, 2)[1])
 	assert_eq(_hash(copy), _hash(v))
@@ -192,7 +196,7 @@ func test_same_seed_and_commands_give_the_same_hash_across_a_respawn() -> void:
 	for i: int in 2:
 		var v: Voyage = _voyage()
 		v.get_state().get_captain(1).known_treasure = [1] as Array[int]
-		assert_true(v.submit(SimHelpers.sail(v, 1, 0, ACCESS_1)))
+		assert_true(SimHelpers.order_work(v, v.get_state().ships[0], "treasure", 1))
 		var events: Array[GameEvent] = _run_to(v, 3000)
 		assert_eq(SimHelpers.of_type(events, TreasureRespawn.EVENT_TREASURE_RESPAWNED).size(), 1)
 		hashes.append(_hash(v))

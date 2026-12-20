@@ -169,6 +169,9 @@ func test_ordered_claim_beside_a_wreck_claims_first_in_sixty_ticks() -> void:
 	assert_eq(claimed.size(), 1)
 	assert_eq(claimed[0].tick, 59)
 	assert_eq(ship.purse, 0, "the wreck was not worked while the claim was pending")
-	# The claim is done, so salvage may start (and takes its own 60 ticks).
+	# A claim order is a plain order: it does not work the wreck, even afterwards.
+	SimHelpers.step_n(v, 60)
+	assert_eq(ship.purse, 0)
+	SimHelpers.order_work(v, ship, "wreck", 1)
 	SimHelpers.step_n(v, 60)
 	assert_eq(ship.purse, 1)

@@ -857,3 +857,13 @@ func test_harbour_pier_longer_than_the_dock_shift_is_reported() -> void:
 	isl.dock = Vector2i(20, 7)
 	isl.pier = [Vector2i(20, 11), Vector2i(20, 10), Vector2i(20, 9), Vector2i(20, 8)] as Array[Vector2i]
 	assert_true(_has(_problems(m), "harbour island 1 pier is 4 cells long"))
+
+
+func test_validator_reports_site_with_no_candidate() -> void:
+	var m: SeaMap = ValidMapBuilder.build()
+	# A wreck on a sand tile in the corner, wholly inside home dock 0's waters.
+	m.set_kind(Vector2i(0, 0), TileKind.Kind.SAND)
+	m.islands[m.islands.size() - 4].tiles.append(Vector2i(0, 0))
+	m.wrecks[0].tile = Vector2i(0, 0)
+	assert_true(_has(_problems(m), "wreck site 0 has no beaching candidate"))
+	assert_false(_has(_problems(ValidMapBuilder.build()), "no beaching candidate"))

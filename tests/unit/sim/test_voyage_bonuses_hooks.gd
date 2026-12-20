@@ -234,8 +234,8 @@ func test_tavern_salvage_percent_for_the_player_only() -> void:
 	var expected: Dictionary = {100: 60, 85: 51, 70: 42, 55: 33}
 	for percent: int in expected:
 		var v: Voyage = _work_voyage({"salvage_percent": percent})
-		SimHelpers.put(v, PLAYER, Vector2i(5, 1))
-		SimHelpers.put(v, RIVAL, Vector2i(9, 1))
+		SimHelpers.order_work(v, SimHelpers.put(v, PLAYER, Vector2i(5, 1)), "wreck", 1)
+		SimHelpers.order_work(v, SimHelpers.put(v, RIVAL, Vector2i(9, 1)), "wreck", 2)
 		var events: Array[GameEvent] = SimHelpers.run_events(v, 61)
 		assert_eq(_first_tick(events, SalvageSystem.EVENT_WRECK_SALVAGED, PLAYER),
 			int(expected[percent]) - 1, "salvage %d" % percent)
