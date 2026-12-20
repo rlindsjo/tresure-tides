@@ -425,3 +425,5 @@ reason and the per-captain before and after, as in the M2c-T5 entry of
 
 Boat or crew as simulated units (M7), logs instead of crates beyond M2c-T12
 art, harbour props (M2d-T5), balance retuning (M3-T13), new ship classes.
+
+> M2e (`docs/specs/m2e.md`) changes where ships stop for shore loot (dynamic beaching); the shore buffer here still applies.

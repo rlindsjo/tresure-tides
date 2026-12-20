@@ -3,44 +3,38 @@
 		{
 			"captain_id": 1,
 			"ship_id": 5,
-			"target": [
-				15,
-				12
-			],
+			"site_id": 0,
+			"site_kind": "wreck",
 			"tick": 0,
-			"type": "sail_to"
+			"type": "work_site"
 		},
 		{
 			"captain_id": 1,
 			"ship_id": 5,
-			"target": [
-				31,
-				13
-			],
-			"tick": 193,
-			"type": "sail_to"
+			"site_id": 0,
+			"site_kind": "treasure",
+			"tick": 273,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 1,
 			"ship_id": 5,
-			"target": [
-				15,
-				11
-			],
-			"tick": 423,
-			"type": "sail_to"
+			"site_id": 3,
+			"site_kind": "wreck",
+			"tick": 903,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 1,
 			"island_id": 8,
 			"ship_id": 5,
-			"tick": 656,
+			"tick": 1216,
 			"type": "claim"
 		},
 		{
 			"captain_id": 1,
 			"ship_id": 5,
-			"tick": 793,
+			"tick": 1353,
 			"type": "buy_ship"
 		},
 		{
@@ -50,7 +44,7 @@
 				3,
 				14
 			],
-			"tick": 798,
+			"tick": 1358,
 			"type": "sail_to"
 		},
 		{
@@ -60,7 +54,7 @@
 				14,
 				5
 			],
-			"tick": 799,
+			"tick": 1359,
 			"type": "sail_to"
 		},
 		{
@@ -70,22 +64,22 @@
 				7,
 				5
 			],
-			"tick": 913,
+			"tick": 1473,
 			"type": "sail_to"
 		}
 	],
-	"duration_seconds": 110.55,
+	"duration_seconds": 138.55,
 	"expected": {
-		"final_hash": "26643a0e56127d7847f3f0ebea679a17236b5f1fcb9fae629d4a7ea2f4e1e6b8",
+		"final_hash": "2e4cb427b824ed1fa42503e0918c50831fb6f91d5bb0fbf27035a4492a932a80",
 		"results": [
 			{
 				"captain_id": 1,
-				"place": 2,
+				"place": 3,
 				"value": 4
 			},
 			{
 				"captain_id": 2,
-				"place": 3,
+				"place": 4,
 				"value": 0
 			},
 			{
@@ -95,8 +89,8 @@
 			},
 			{
 				"captain_id": 4,
-				"place": 3,
-				"value": 0
+				"place": 2,
+				"value": 12
 			}
 		]
 	},
@@ -106,7 +100,7 @@
 		"generator": "v1",
 		"seed": 85
 	},
-	"recorded_because": "BAL-4 treasure respawn: new serialised fields, dug spots come back hidden",
+	"recorded_because": "M2e dynamic beaching: work orders, slower row and walk",
 	"recorded_with": {
 		"godot": "4.7.2"
 	},

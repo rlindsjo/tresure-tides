@@ -53,22 +53,18 @@
 		{
 			"captain_id": 2,
 			"ship_id": 6,
-			"target": [
-				58,
-				14
-			],
+			"site_id": 5,
+			"site_kind": "wreck",
 			"tick": 41,
-			"type": "sail_to"
+			"type": "work_site"
 		},
 		{
 			"captain_id": 3,
 			"ship_id": 7,
-			"target": [
-				52,
-				20
-			],
+			"site_id": 2,
+			"site_kind": "wreck",
 			"tick": 42,
-			"type": "sail_to"
+			"type": "work_site"
 		},
 		{
 			"captain_id": 4,
@@ -78,23 +74,21 @@
 			"type": "claim"
 		},
 		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 153,
+			"type": "work_site"
+		},
+		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
 				56,
 				7
 			],
-			"tick": 151,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				15,
-				33
-			],
-			"tick": 153,
+			"tick": 191,
 			"type": "sail_to"
 		},
 		{
@@ -104,72 +98,48 @@
 				57,
 				31
 			],
-			"tick": 172,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				23
-			],
-			"tick": 253,
+			"tick": 192,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 261,
-			"type": "sail_to"
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 281,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 3,
 			"ship_id": 7,
-			"target": [
-				50,
-				25
-			],
-			"tick": 302,
-			"type": "sail_to"
+			"site_id": 2,
+			"site_kind": "wreck",
+			"tick": 292,
+			"type": "work_site"
 		},
 		{
-			"captain_id": 2,
-			"island_id": 11,
-			"ship_id": 6,
-			"tick": 311,
-			"type": "claim"
-		},
-		{
-			"captain_id": 4,
-			"island_id": 5,
-			"ship_id": 8,
-			"tick": 343,
-			"type": "claim"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 411,
-			"type": "sail_to"
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 6,
+			"site_kind": "wreck",
+			"tick": 332,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
-			"target": [
-				12,
-				23
-			],
-			"tick": 433,
-			"type": "sail_to"
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 373,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 5,
+			"site_kind": "wreck",
+			"tick": 441,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 3,
@@ -178,17 +148,33 @@
 				57,
 				31
 			],
-			"tick": 462,
+			"tick": 482,
 			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 6,
+			"site_kind": "wreck",
+			"tick": 562,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 582,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				58,
-				14
+				52,
+				12
 			],
-			"tick": 531,
+			"tick": 601,
 			"type": "sail_to"
 		},
 		{
@@ -198,58 +184,31 @@
 				8,
 				33
 			],
-			"tick": 533,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				50,
-				25
-			],
-			"tick": 572,
+			"tick": 623,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
+			"island_id": 11,
 			"ship_id": 6,
-			"target": [
-				52,
-				4
-			],
-			"tick": 641,
-			"type": "sail_to"
+			"tick": 631,
+			"type": "claim"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
-			"target": [
-				4,
-				33
-			],
-			"tick": 653,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 691,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				31,
-				13
-			],
+			"site_id": 0,
+			"site_kind": "treasure",
 			"tick": 703,
-			"type": "sail_to"
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 6,
+			"site_kind": "wreck",
+			"tick": 712,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 2,
@@ -258,71 +217,30 @@
 				52,
 				4
 			],
-			"tick": 711,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				52,
-				20
-			],
-			"tick": 732,
+			"tick": 721,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
+			"site_id": 12,
+			"site_kind": "crate",
 			"tick": 751,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				52,
-				0
-			],
-			"tick": 791,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 821,
-			"type": "sail_to"
+			"type": "work_site"
 		},
 		{
 			"captain_id": 3,
 			"ship_id": 7,
-			"target": [
-				55,
-				12
-			],
-			"tick": 882,
-			"type": "sail_to"
+			"site_id": 2,
+			"site_kind": "wreck",
+			"tick": 852,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 4,
 			"island_id": 4,
 			"ship_id": 8,
-			"tick": 893,
-			"type": "claim"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 912,
+			"tick": 873,
 			"type": "claim"
 		},
 		{
@@ -332,1984 +250,1504 @@
 				56,
 				7
 			],
-			"tick": 941,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				56,
-				12
-			],
-			"tick": 992,
+			"tick": 921,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
+			"site_id": 0,
+			"site_kind": "treasure",
+			"tick": 983,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				31,
-				13
+				52,
+				4
 			],
-			"tick": 993,
+			"tick": 1001,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
-			"island_id": 11,
 			"ship_id": 6,
-			"tick": 1001,
-			"type": "claim"
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1021,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				57,
+				31
+			],
+			"tick": 1022,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1041,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1051,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1061,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1071,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1081,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1091,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1101,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 1102,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1111,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1121,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1131,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1141,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1151,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1161,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1171,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1181,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1191,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1201,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1211,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
 				48,
+				24
+			],
+			"tick": 1212,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1221,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				28,
 				20
 			],
-			"tick": 1032,
+			"tick": 1223,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 1,
+			"site_kind": "treasure",
+			"tick": 1243,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 1252,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 1292,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 1302,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				37,
+				24
+			],
+			"tick": 1303,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 1312,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 1322,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 1332,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 1,
+			"site_kind": "treasure",
+			"tick": 1333,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 1342,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 1352,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 1362,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 1372,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				52,
+				0
+			],
+			"tick": 1381,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 1382,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 1392,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				48,
+				4
+			],
+			"tick": 1401,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 1402,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 1412,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1421,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 1422,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 1432,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 1442,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1451,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 1452,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1461,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 1462,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1471,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 1472,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1481,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 1482,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1491,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 1492,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1501,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 1502,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1511,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 1512,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1521,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1531,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				31,
+				18
+			],
+			"tick": 1533,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1541,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1551,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1561,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1571,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1581,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1591,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1601,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1611,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1621,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1631,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1641,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1651,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				44,
+				24
+			],
+			"tick": 1652,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1661,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1671,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1681,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 1682,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"tick": 1703,
+			"type": "buy_ship"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 1713,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"target": [
+				37,
+				27
+			],
+			"tick": 1713,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				37,
+				27
+			],
+			"tick": 1753,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 1753,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 1793,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"target": [
+				36,
+				32
+			],
+			"tick": 1793,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				55,
-				12
+				57,
+				31
 			],
-			"tick": 1112,
+			"tick": 1812,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 1813,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 1823,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 1823,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 1833,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 1843,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"target": [
+				33,
+				27
+			],
+			"tick": 1843,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				51,
-				14
+				44,
+				4
 			],
-			"tick": 1141,
+			"tick": 1851,
 			"type": "sail_to"
 		},
 		{
-			"aim_offset": [
-				-0.3056846857070923,
-				-0.14215299487113953
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 1853,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 1853,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 1863,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 1873,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"target": [
+				27,
+				26
 			],
+			"tick": 1873,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 1883,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 1893,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 1903,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 1903,
+			"type": "work_site"
+		},
+		{
 			"captain_id": 2,
 			"ship_id": 6,
-			"target_id": 7,
-			"target_kind": "ship",
-			"tick": 1141,
-			"type": "target"
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 1911,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 3,
-			"island_id": 11,
 			"ship_id": 7,
-			"tick": 1142,
-			"type": "claim"
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 1912,
+			"type": "work_site"
 		},
 		{
-			"aim_offset": [
-				-0.5847082138061523,
-				-1.4296021461486816
-			],
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 1913,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 1922,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 1923,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 1932,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 1933,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 1942,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 1943,
+			"type": "work_site"
+		},
+		{
 			"captain_id": 2,
 			"ship_id": 6,
-			"target_id": 7,
-			"target_kind": "ship",
-			"tick": 1151,
-			"type": "target"
+			"target": [
+				40,
+				4
+			],
+			"tick": 1951,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 1952,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 1953,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 1963,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				36,
+				4
+			],
+			"tick": 1971,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 1973,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 1983,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				35,
+				6
+			],
+			"tick": 1991,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 1993,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 2003,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				32,
+				4
+			],
+			"tick": 2011,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 2013,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 2023,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				56,
+				7
+			],
+			"tick": 2031,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 2033,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 2043,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 2053,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 2063,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 2072,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 2073,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 2082,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 2083,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 2092,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 2093,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 2102,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				8,
+				33
+			],
+			"tick": 2103,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 2112,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"target": [
+				8,
+				33
+			],
+			"tick": 2203,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 2211,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 2242,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 2252,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 2262,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 2272,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 2282,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 2292,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 2302,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 2312,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 2313,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 2322,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 2323,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 2332,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 2333,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 2342,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 2343,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 2352,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
 				27,
-				11
+				26
 			],
-			"tick": 1163,
-			"type": "sail_to"
-		},
-		{
-			"aim_offset": [
-				-0.16163165867328644,
-				-0.6186661720275879
-			],
-			"captain_id": 2,
-			"ship_id": 6,
-			"target_id": 7,
-			"target_kind": "ship",
-			"tick": 1171,
-			"type": "target"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				53,
-				13
-			],
-			"tick": 1181,
-			"type": "sail_to"
-		},
-		{
-			"aim_offset": [
-				0.45360904932022095,
-				-0.0004976027994416654
-			],
-			"captain_id": 2,
-			"ship_id": 6,
-			"target_id": 7,
-			"target_kind": "ship",
-			"tick": 1181,
-			"type": "target"
-		},
-		{
-			"captain_id": 2,
-			"island_id": 11,
-			"ship_id": 6,
-			"tick": 1241,
-			"type": "claim"
-		},
-		{
-			"aim_offset": [
-				-0.2500659227371216,
-				0.549712598323822
-			],
-			"captain_id": 3,
-			"ship_id": 7,
-			"target_id": 6,
-			"target_kind": "ship",
-			"tick": 1242,
-			"type": "target"
-		},
-		{
-			"aim_offset": [
-				-0.4273347854614258,
-				0.49686771631240845
-			],
-			"captain_id": 3,
-			"ship_id": 7,
-			"target_id": 6,
-			"target_kind": "ship",
-			"tick": 1262,
-			"type": "target"
-		},
-		{
-			"aim_offset": [
-				-0.3050799071788788,
-				0.2956252992153168
-			],
-			"captain_id": 3,
-			"ship_id": 7,
-			"target_id": 6,
-			"target_kind": "ship",
-			"tick": 1272,
-			"type": "target"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				8,
-				33
-			],
-			"tick": 1273,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				52,
-				0
-			],
-			"tick": 1331,
+			"tick": 2353,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
-			"island_id": 11,
 			"ship_id": 7,
-			"tick": 1342,
-			"type": "claim"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				48,
-				4
-			],
-			"tick": 1371,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 1411,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 1412,
-			"type": "claim"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				44,
-				4
-			],
-			"tick": 1451,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 1491,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 1502,
-			"type": "claim"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				15,
-				33
-			],
-			"tick": 1503,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				44,
-				4
-			],
-			"tick": 1531,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 1571,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 1582,
-			"type": "claim"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				44,
-				4
-			],
-			"tick": 1611,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				23
-			],
-			"tick": 1623,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 1651,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 1662,
-			"type": "claim"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				44,
-				8
-			],
-			"tick": 1691,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 1731,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 1742,
-			"type": "claim"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				44,
-				4
-			],
-			"tick": 1761,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				8,
-				33
-			],
-			"tick": 1763,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				51,
-				13
-			],
-			"tick": 1801,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 1812,
-			"type": "claim"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				44,
-				4
-			],
-			"tick": 1831,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 1861,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				15,
-				33
-			],
-			"tick": 1873,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 1892,
-			"type": "claim"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				44,
-				4
-			],
-			"tick": 1901,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				23
-			],
-			"tick": 1913,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				15,
-				33
-			],
-			"tick": 1933,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 1941,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 1962,
-			"type": "claim"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				44,
-				4
-			],
-			"tick": 1981,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				23
-			],
-			"tick": 2013,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 2021,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 2032,
-			"type": "claim"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				20,
-				12
-			],
-			"tick": 2053,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				44,
-				4
-			],
-			"tick": 2061,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				23
-			],
-			"tick": 2083,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 2101,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 2112,
-			"type": "claim"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				44,
-				4
-			],
-			"tick": 2141,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 2181,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				8,
-				33
-			],
-			"tick": 2183,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 2192,
-			"type": "claim"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				44,
-				4
-			],
-			"tick": 2221,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 2261,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 2282,
-			"type": "claim"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				15,
-				33
-			],
-			"tick": 2293,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				44,
-				4
-			],
-			"tick": 2301,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 2341,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
 			"tick": 2362,
-			"type": "claim"
+			"type": "work_site"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				44,
-				4
+				35,
+				6
 			],
-			"tick": 2381,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				23
-			],
-			"tick": 2413,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 2421,
+			"tick": 2371,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
-			"island_id": 11,
 			"ship_id": 7,
-			"tick": 2442,
-			"type": "claim"
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 2372,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 2393,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
 			"target": [
-				20,
-				12
+				27,
+				26
 			],
-			"tick": 2443,
+			"tick": 2393,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 2401,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				44,
-				4
+				35,
+				6
 			],
 			"tick": 2461,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				23
-			],
-			"tick": 2473,
-			"type": "sail_to"
-		},
-		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				55,
-				12
+				32,
+				8
 			],
 			"tick": 2501,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 2522,
-			"type": "claim"
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 2503,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				44,
-				4
+				28,
+				8
 			],
+			"tick": 2521,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 4,
+			"site_kind": "wreck",
 			"tick": 2541,
-			"type": "sail_to"
+			"type": "work_site"
 		},
 		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 2581,
-			"type": "sail_to"
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 2552,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
-			"target": [
-				8,
-				33
-			],
-			"tick": 2583,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 2602,
-			"type": "claim"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				44,
-				4
-			],
-			"tick": 2621,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 2661,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 2682,
-			"type": "claim"
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 2593,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
-			"target": [
-				15,
-				33
-			],
-			"tick": 2693,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				44,
-				4
-			],
-			"tick": 2701,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 2741,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 2762,
-			"type": "claim"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				44,
-				4
-			],
-			"tick": 2781,
-			"type": "sail_to"
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 2603,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
-			"target": [
-				12,
-				23
-			],
-			"tick": 2813,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 2821,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 2842,
-			"type": "claim"
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 2613,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
-			"target": [
-				20,
-				12
-			],
-			"tick": 2843,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				44,
-				4
-			],
-			"tick": 2861,
-			"type": "sail_to"
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 2623,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
-			"target": [
-				12,
-				23
-			],
-			"tick": 2873,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 2901,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 2922,
-			"type": "claim"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				44,
-				4
-			],
-			"tick": 2941,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 2981,
-			"type": "sail_to"
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 2633,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
-			"target": [
-				8,
-				33
-			],
-			"tick": 2983,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 3002,
-			"type": "claim"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				44,
-				4
-			],
-			"tick": 3021,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 3061,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 3082,
-			"type": "claim"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				15,
-				33
-			],
-			"tick": 3093,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				44,
-				4
-			],
-			"tick": 3101,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 3141,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 3162,
-			"type": "claim"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				44,
-				4
-			],
-			"tick": 3181,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				23
-			],
-			"tick": 3213,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 3241,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 3242,
-			"type": "claim"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				20,
-				12
-			],
-			"tick": 3243,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				23
-			],
-			"tick": 3273,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				52,
-				0
-			],
-			"tick": 3301,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 3331,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 3362,
-			"type": "claim"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				2,
-				22
-			],
-			"tick": 3383,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				8,
-				33
-			],
-			"tick": 3403,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				55,
-				12
-			],
-			"tick": 3422,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"island_id": 11,
-			"ship_id": 6,
-			"tick": 3441,
-			"type": "claim"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				52,
-				13
-			],
-			"tick": 3472,
-			"type": "sail_to"
-		},
-		{
-			"aim_offset": [
-				-0.8803758025169373,
-				0.5487121343612671
-			],
-			"captain_id": 3,
-			"ship_id": 7,
-			"target_id": 6,
-			"target_kind": "ship",
-			"tick": 3472,
-			"type": "target"
-		},
-		{
-			"aim_offset": [
-				-1.4103314876556396,
-				0.35555073618888855
-			],
-			"captain_id": 3,
-			"ship_id": 7,
-			"target_id": 6,
-			"target_kind": "ship",
-			"tick": 3482,
-			"type": "target"
-		},
-		{
-			"aim_offset": [
-				-0.41345906257629395,
-				-0.10105833411216736
-			],
-			"captain_id": 3,
-			"ship_id": 7,
-			"target_id": 6,
-			"target_kind": "ship",
-			"tick": 3492,
-			"type": "target"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				15,
-				33
-			],
-			"tick": 3493,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				51,
-				14
-			],
-			"tick": 3541,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 3542,
-			"type": "claim"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				53,
-				13
-			],
-			"tick": 3551,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 3581,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				23
-			],
-			"tick": 3613,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 3642,
-			"type": "claim"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				20,
-				12
-			],
-			"tick": 3643,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				53,
-				13
-			],
-			"tick": 3651,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				23
-			],
-			"tick": 3673,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 3691,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 3752,
-			"type": "claim"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				53,
-				13
-			],
-			"tick": 3761,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				8,
-				33
-			],
-			"tick": 3783,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 3801,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 3862,
-			"type": "claim"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				53,
-				13
-			],
-			"tick": 3871,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				15,
-				33
-			],
-			"tick": 3893,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 3911,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 3972,
-			"type": "claim"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				53,
-				13
-			],
-			"tick": 3981,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 4011,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				23
-			],
-			"tick": 4013,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				20,
-				12
-			],
-			"tick": 4043,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 4072,
-			"type": "claim"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				23
-			],
-			"tick": 4073,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				53,
-				13
-			],
-			"tick": 4081,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 4111,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 4172,
-			"type": "claim"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				8,
-				33
-			],
-			"tick": 4183,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				51,
-				13
-			],
-			"tick": 4221,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				48,
-				10
-			],
-			"tick": 4232,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"island_id": 11,
-			"ship_id": 6,
-			"tick": 4251,
-			"type": "claim"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				15,
-				33
-			],
-			"tick": 4293,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				51,
-				13
-			],
-			"tick": 4331,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				40,
-				4
-			],
-			"tick": 4351,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				48,
-				10
-			],
-			"tick": 4372,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 4391,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				50,
-				12
-			],
-			"tick": 4411,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				23
-			],
-			"tick": 4413,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 4421,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				52,
-				14
-			],
-			"tick": 4431,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				20,
-				12
-			],
-			"tick": 4443,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				40,
-				4
-			],
-			"tick": 4451,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				23
-			],
-			"tick": 4473,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				48,
-				10
-			],
-			"tick": 4502,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 4512,
-			"type": "claim"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 4521,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				40,
-				4
-			],
-			"tick": 4561,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				8,
-				33
-			],
-			"tick": 4583,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				54,
-				23
-			],
-			"tick": 4611,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 4622,
-			"type": "claim"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				15,
-				33
-			],
-			"tick": 4693,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 4772,
-			"type": "claim"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				23
-			],
-			"tick": 4813,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				48,
-				9
-			],
-			"tick": 4832,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				20,
-				12
-			],
-			"tick": 4843,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"island_id": 11,
-			"ship_id": 6,
-			"tick": 4851,
-			"type": "claim"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				23
-			],
-			"tick": 4873,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				54,
-				23
-			],
-			"tick": 4892,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				51,
-				13
-			],
-			"tick": 4932,
-			"type": "sail_to"
-		},
-		{
-			"aim_offset": [
-				0.15320849418640137,
-				-1.058210849761963
-			],
-			"captain_id": 3,
-			"ship_id": 7,
-			"target_id": 6,
-			"target_kind": "ship",
-			"tick": 4932,
-			"type": "target"
-		},
-		{
-			"aim_offset": [
-				0.49142950773239136,
-				-0.404570996761322
-			],
-			"captain_id": 3,
-			"ship_id": 7,
-			"target_id": 6,
-			"target_kind": "ship",
-			"tick": 4942,
-			"type": "target"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				8,
-				33
-			],
-			"tick": 4983,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				40,
-				4
-			],
-			"tick": 5011,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 5022,
-			"type": "claim"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				54,
-				23
-			],
-			"tick": 5051,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				15,
-				33
-			],
-			"tick": 5093,
-			"type": "sail_to"
-		},
-		{
-			"aim_offset": [
-				-0.05499542877078056,
-				0.5887172222137451
-			],
-			"captain_id": 3,
-			"ship_id": 7,
-			"target_id": 6,
-			"target_kind": "ship",
-			"tick": 5102,
-			"type": "target"
-		},
-		{
-			"captain_id": 2,
-			"island_id": 11,
-			"ship_id": 6,
-			"tick": 5111,
-			"type": "claim"
-		},
-		{
-			"aim_offset": [
-				-0.14757461845874786,
-				-0.07763095200061798
-			],
-			"captain_id": 3,
-			"ship_id": 7,
-			"target_id": 6,
-			"target_kind": "ship",
-			"tick": 5122,
-			"type": "target"
-		},
-		{
-			"aim_offset": [
-				0.15495391190052032,
-				-0.1447705328464508
-			],
-			"captain_id": 3,
-			"ship_id": 7,
-			"target_id": 6,
-			"target_kind": "ship",
-			"tick": 5132,
-			"type": "target"
-		},
-		{
-			"aim_offset": [
-				-0.30513644218444824,
-				0.06466469168663025
-			],
-			"captain_id": 3,
-			"ship_id": 7,
-			"target_id": 6,
-			"target_kind": "ship",
-			"tick": 5142,
-			"type": "target"
-		},
-		{
-			"aim_offset": [
-				0.2025419920682907,
-				0.5046361088752747
-			],
-			"captain_id": 3,
-			"ship_id": 7,
-			"target_id": 6,
-			"target_kind": "ship",
-			"tick": 5162,
-			"type": "target"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				50,
-				19
-			],
-			"tick": 5182,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				54,
-				23
-			],
-			"tick": 5202,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				23
-			],
-			"tick": 5213,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"island_id": 11,
-			"ship_id": 6,
-			"tick": 5241,
-			"type": "claim"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				20,
-				12
-			],
-			"tick": 5243,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				23
-			],
-			"tick": 5273,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"island_id": 11,
-			"ship_id": 6,
-			"tick": 5311,
-			"type": "claim"
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 2643,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 3,
@@ -2318,44 +1756,33 @@
 				57,
 				31
 			],
-			"tick": 5362,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 5371,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 5382,
-			"type": "claim"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				8,
-				33
-			],
-			"tick": 5383,
+			"tick": 2652,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 2653,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 2663,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
 			"target": [
-				15,
-				33
+				16,
+				31
 			],
-			"tick": 5493,
+			"tick": 2673,
 			"type": "sail_to"
 		},
 		{
@@ -2365,44 +1792,499 @@
 				56,
 				7
 			],
-			"tick": 5501,
+			"tick": 2691,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 2693,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 2693,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 2762,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				8,
+				33
+			],
+			"tick": 2783,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 2783,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 2793,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 2803,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 2813,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 2823,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 2833,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 2843,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 2853,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 2863,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				27,
+				26
+			],
+			"tick": 2873,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 2873,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 2882,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 2883,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 2892,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 2893,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 4,
+			"site_kind": "wreck",
+			"tick": 2901,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 2902,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 2912,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				14,
+				33
+			],
+			"tick": 2913,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
 			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 2922,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 2932,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
 			"target": [
-				57,
-				31
+				37,
+				27
 			],
-			"tick": 5562,
+			"tick": 2933,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
-			"island_id": 11,
 			"ship_id": 6,
-			"tick": 5571,
-			"type": "claim"
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 2941,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 3,
 			"ship_id": 7,
-			"target": [
-				50,
-				19
-			],
-			"tick": 5612,
-			"type": "sail_to"
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 2942,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 2952,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				12,
-				23
+				27,
+				26
 			],
-			"tick": 5613,
+			"tick": 2953,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 2963,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"target": [
+				27,
+				26
+			],
+			"tick": 2963,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"target": [
+				8,
+				33
+			],
+			"tick": 3033,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 3082,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 3092,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 3093,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 3102,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 3112,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 4,
+			"site_kind": "wreck",
+			"tick": 3121,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 3122,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 3132,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 3142,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 3151,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 3152,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 3162,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 3172,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 3182,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 3203,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 3213,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"target": [
+				27,
+				26
+			],
+			"tick": 3213,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"target": [
+				37,
+				27
+			],
+			"tick": 3323,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"target": [
+				27,
+				26
+			],
+			"tick": 3343,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"target": [
+				37,
+				27
+			],
+			"tick": 3353,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				56,
+				7
+			],
+			"tick": 3361,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 3392,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"target": [
+				8,
+				33
+			],
+			"tick": 3413,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 3453,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				8,
+				33
+			],
+			"tick": 3463,
 			"type": "sail_to"
 		},
 		{
@@ -2412,25 +2294,1895 @@
 				57,
 				31
 			],
-			"tick": 5622,
+			"tick": 3492,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 3553,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 3563,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				20,
-				12
+				35,
+				6
 			],
-			"tick": 5643,
+			"tick": 3571,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 3573,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 3583,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 3593,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 3602,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 3603,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 3611,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 3613,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 3623,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 3633,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 3633,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 3643,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 3643,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 3663,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 0,
+			"site_kind": "treasure",
+			"tick": 3703,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 3722,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 3732,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
 			"target": [
 				12,
-				23
+				35
+			],
+			"tick": 3733,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 3742,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 3752,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				35,
+				6
+			],
+			"tick": 3761,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 3762,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 3763,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 3772,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 3782,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 3792,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 3901,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 3903,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 3922,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				28,
+				4
+			],
+			"tick": 3931,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 3932,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 3942,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 3952,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 3961,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 3962,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 1,
+			"site_kind": "treasure",
+			"tick": 3963,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 3972,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				24,
+				4
+			],
+			"tick": 3981,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 3982,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 3992,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 4001,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 4002,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 4012,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 4022,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 4163,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				56,
+				7
+			],
+			"tick": 4171,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"target": [
+				8,
+				33
+			],
+			"tick": 4173,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 4232,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 4233,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				31,
+				18
+			],
+			"tick": 4243,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 4243,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 4253,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 4263,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				44,
+				34
+			],
+			"tick": 4272,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 4273,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 4283,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 4293,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 4303,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 4312,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 4313,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 4323,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 4333,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 4343,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 4353,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 4363,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 4373,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 4381,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 4383,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 4393,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 4403,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"tick": 4413,
+			"type": "buy_ship"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 4413,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				37,
+				27
+			],
+			"tick": 4423,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 4423,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"target": [
+				27,
+				26
+			],
+			"tick": 4423,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 4433,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 4443,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 4453,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 4463,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				57,
+				31
+			],
+			"tick": 4472,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 4483,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 4483,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 4503,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 4513,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 4523,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 4533,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				35,
+				6
+			],
+			"tick": 4541,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 4543,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 4553,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 4563,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 4571,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 4573,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 4583,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 4593,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 4602,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 4603,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 4613,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 4623,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				35,
+				6
+			],
+			"tick": 4631,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 4633,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 4643,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 4653,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 4663,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 4671,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 4673,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 4683,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 4693,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 4703,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 4713,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 4722,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 4723,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 4723,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 4732,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 4733,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 4733,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 4742,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 4743,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 4743,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 4752,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 4753,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 4753,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 4762,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 4763,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 4763,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 4772,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 4773,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 4773,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 4783,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"target": [
+				8,
+				33
+			],
+			"tick": 4783,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				56,
+				7
+			],
+			"tick": 4791,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"target": [
+				27,
+				26
+			],
+			"tick": 4793,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				8,
+				33
+			],
+			"tick": 4813,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 4853,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"target": [
+				27,
+				26
+			],
+			"tick": 4893,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 4893,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 4902,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"target": [
+				8,
+				33
+			],
+			"tick": 4903,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 4903,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 4912,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 4913,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 4922,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 4923,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 4932,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 4,
+			"site_kind": "wreck",
+			"tick": 4933,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 4942,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 4952,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 4953,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 4962,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"target": [
+				27,
+				26
+			],
+			"tick": 4963,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 4972,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 4982,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 4992,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 5001,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 5002,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 5012,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 5022,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 5033,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 5033,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 4,
+			"site_kind": "wreck",
+			"tick": 5073,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"target": [
+				37,
+				27
+			],
+			"tick": 5073,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 5093,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 5143,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 5153,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				35,
+				6
+			],
+			"tick": 5161,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 5163,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 5173,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 5183,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 5191,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"target": [
+				27,
+				26
+			],
+			"tick": 5193,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 5193,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 5203,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 5212,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				35,
+				6
+			],
+			"tick": 5251,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 5291,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 5293,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"target": [
+				8,
+				33
+			],
+			"tick": 5293,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 5303,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				57,
+				31
+			],
+			"tick": 5312,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 5313,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 5313,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 5323,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 5323,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 5333,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 5333,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 5343,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 5343,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 5353,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 5353,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				27,
+				26
+			],
+			"tick": 5363,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 5363,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 5373,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 5383,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 5393,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 5403,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				56,
+				7
+			],
+			"tick": 5411,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 5413,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 5422,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 5423,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 5423,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 5433,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 5443,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 5453,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"target": [
+				8,
+				33
+			],
+			"tick": 5453,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 5463,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 5473,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 5473,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 5483,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 5483,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 5493,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 5493,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				57,
+				31
+			],
+			"tick": 5502,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 5503,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 5513,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 5523,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 5532,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 5533,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 5543,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 5553,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 5563,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 5573,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"target": [
+				27,
+				26
+			],
+			"tick": 5583,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 5621,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 5623,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				56,
+				20
+			],
+			"tick": 5652,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 5672,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"target": [
+				27,
+				26
 			],
 			"tick": 5673,
 			"type": "sail_to"
@@ -2439,27 +4191,10 @@
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				40,
-				4
+				35,
+				6
 			],
-			"tick": 5711,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 5712,
-			"type": "claim"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 5761,
+			"tick": 5781,
 			"type": "sail_to"
 		},
 		{
@@ -2469,37 +4204,373 @@
 				8,
 				33
 			],
-			"tick": 5783,
+			"tick": 5803,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 5811,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
 			"target": [
-				40,
-				4
+				44,
+				25
 			],
-			"tick": 5791,
+			"tick": 5812,
 			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"target": [
+				37,
+				27
+			],
+			"tick": 5813,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 5823,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 4,
+			"site_kind": "wreck",
+			"tick": 5833,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 5842,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 5852,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 5862,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				55,
-				12
+				35,
+				6
 			],
-			"tick": 5831,
+			"tick": 5871,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 5872,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"target": [
+				8,
+				33
+			],
+			"tick": 5873,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 5882,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 5892,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 5893,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 5902,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 5911,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 5912,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 5913,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 5922,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 5923,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 5932,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 5933,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 5942,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 5943,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 5952,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 5953,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 5963,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 5973,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				35,
+				6
+			],
+			"tick": 5981,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 5983,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 5993,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
 			"target": [
-				15,
-				33
+				27,
+				26
 			],
-			"tick": 5893,
+			"tick": 6003,
+			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				0.8770908713340759,
+				-0.5229296684265137
+			],
+			"captain_id": 4,
+			"ship_id": 9,
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 6003,
+			"type": "target"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 6011,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"target": [
+				28,
+				10
+			],
+			"tick": 6013,
+			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				1.4244211912155151,
+				-1.352344036102295
+			],
+			"captain_id": 4,
+			"ship_id": 9,
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 6013,
+			"type": "target"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 6023,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 6023,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 6041,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				30,
+				14
+			],
+			"tick": 6073,
+			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				-0.49549803137779236,
+				-0.3767710030078888
+			],
+			"captain_id": 4,
+			"ship_id": 9,
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 6083,
+			"type": "target"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				35,
+				6
+			],
+			"tick": 6091,
 			"type": "sail_to"
 		},
 		{
@@ -2509,349 +4580,464 @@
 				57,
 				31
 			],
-			"tick": 5902,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"island_id": 11,
-			"ship_id": 6,
-			"tick": 5971,
-			"type": "claim"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				23
-			],
-			"tick": 6013,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				20,
-				12
-			],
-			"tick": 6043,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				60,
-				29
-			],
-			"tick": 6052,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				40,
-				4
-			],
-			"tick": 6071,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				23
-			],
-			"tick": 6073,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
 			"tick": 6092,
-			"type": "claim"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 6121,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				40,
-				4
-			],
-			"tick": 6151,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 6181,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 6093,
+			"type": "work_site"
+		},
+		{
+			"aim_offset": [
+				-0.06581367552280426,
+				0.5265538096427917
+			],
+			"captain_id": 4,
+			"ship_id": 9,
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 6093,
+			"type": "target"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 6093,
+			"type": "work_site"
+		},
+		{
+			"aim_offset": [
+				0.24176675081253052,
+				-0.30451086163520813
+			],
+			"captain_id": 4,
+			"ship_id": 9,
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 6103,
+			"type": "target"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 6103,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				31,
+				9
+			],
+			"tick": 6111,
+			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				0.2491942197084427,
+				-0.05766738951206207
+			],
+			"captain_id": 2,
+			"ship_id": 6,
+			"target_id": 9,
+			"target_kind": "ship",
+			"tick": 6111,
+			"type": "target"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
 			"target": [
 				8,
 				33
 			],
-			"tick": 6183,
+			"tick": 6113,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				40,
-				4
-			],
-			"tick": 6211,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 6261,
-			"type": "sail_to"
-		},
-		{
-			"aim_offset": [
-				0.6807838678359985,
-				0.9410075545310974
-			],
-			"captain_id": 3,
-			"ship_id": 7,
-			"target_id": 6,
-			"target_kind": "ship",
-			"tick": 6292,
-			"type": "target"
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 6113,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				15,
-				33
-			],
-			"tick": 6293,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"island_id": 11,
-			"ship_id": 6,
-			"tick": 6301,
-			"type": "claim"
-		},
-		{
-			"aim_offset": [
-				0.22439801692962646,
-				0.158359557390213
-			],
-			"captain_id": 3,
-			"ship_id": 7,
-			"target_id": 6,
-			"target_kind": "ship",
-			"tick": 6302,
-			"type": "target"
-		},
-		{
-			"aim_offset": [
-				0.023507237434387207,
-				0.4927254617214203
-			],
-			"captain_id": 3,
-			"ship_id": 7,
-			"target_id": 6,
-			"target_kind": "ship",
-			"tick": 6312,
-			"type": "target"
-		},
-		{
-			"aim_offset": [
-				0.22043690085411072,
-				-0.08704873919487
-			],
-			"captain_id": 3,
-			"ship_id": 7,
-			"target_id": 6,
-			"target_kind": "ship",
-			"tick": 6322,
-			"type": "target"
-		},
-		{
-			"aim_offset": [
-				0.21109536290168762,
-				0.470084547996521
-			],
-			"captain_id": 3,
-			"ship_id": 7,
-			"target_id": 6,
-			"target_kind": "ship",
-			"tick": 6332,
-			"type": "target"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				51,
+				30,
 				14
 			],
-			"tick": 6342,
+			"tick": 6123,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 3,
-			"ship_id": 7,
+			"captain_id": 4,
+			"ship_id": 9,
 			"target": [
-				55,
-				12
+				28,
+				10
 			],
-			"tick": 6352,
+			"tick": 6123,
 			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 6123,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 6401,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 6412,
-			"type": "claim"
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 6131,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				12,
-				23
-			],
-			"tick": 6413,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				20,
-				12
-			],
-			"tick": 6443,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				53,
+				31,
 				13
 			],
-			"tick": 6451,
+			"tick": 6143,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"target": [
+				29,
+				10
+			],
+			"tick": 6143,
 			"type": "sail_to"
 		},
 		{
 			"aim_offset": [
-				-0.7291491627693176,
-				0.3783448338508606
+				0.6078091859817505,
+				0.44785112142562866
 			],
-			"captain_id": 2,
-			"ship_id": 6,
-			"target_id": 7,
+			"captain_id": 4,
+			"ship_id": 9,
+			"target_id": 6,
 			"target_kind": "ship",
-			"tick": 6451,
-			"type": "target"
-		},
-		{
-			"aim_offset": [
-				-0.29965388774871826,
-				-0.3685512840747833
-			],
-			"captain_id": 2,
-			"ship_id": 6,
-			"target_id": 7,
-			"target_kind": "ship",
-			"tick": 6461,
-			"type": "target"
-		},
-		{
-			"aim_offset": [
-				-0.13586612045764923,
-				-0.19946609437465668
-			],
-			"captain_id": 2,
-			"ship_id": 6,
-			"target_id": 7,
-			"target_kind": "ship",
-			"tick": 6471,
+			"tick": 6143,
 			"type": "target"
 		},
 		{
 			"captain_id": 4,
-			"ship_id": 8,
+			"ship_id": 9,
 			"target": [
-				12,
-				23
+				30,
+				10
 			],
-			"tick": 6473,
+			"tick": 6153,
 			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				1.8147094249725342,
+				0.46287673711776733
+			],
+			"captain_id": 4,
+			"ship_id": 9,
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 6153,
+			"type": "target"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				58,
+				29
+			],
+			"tick": 6162,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 13,
+			"site_kind": "crate",
+			"tick": 6163,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 4,
+			"site_kind": "wreck",
+			"tick": 6163,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 6171,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 0,
+			"site_kind": "treasure",
+			"tick": 6182,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				55,
-				12
+				35,
+				6
 			],
-			"tick": 6481,
+			"tick": 6191,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 1,
+			"site_kind": "treasure",
+			"tick": 6202,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				56,
+				7
+			],
+			"tick": 6241,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"target": [
+				8,
+				33
+			],
+			"tick": 6323,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				55,
-				12
+				57,
+				31
 			],
-			"tick": 6522,
+			"tick": 6362,
 			"type": "sail_to"
 		},
 		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 6383,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 6383,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 6393,
+			"type": "work_site"
+		},
+		{
 			"captain_id": 2,
-			"island_id": 11,
 			"ship_id": 6,
-			"tick": 6531,
-			"type": "claim"
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 6401,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 6403,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 6413,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 6413,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 6422,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 6423,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 6433,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 0,
+			"site_kind": "treasure",
+			"tick": 6442,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 6553,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 6561,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 6563,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"target": [
+				8,
+				33
+			],
+			"tick": 6563,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 6573,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				35,
+				6
+			],
+			"tick": 6581,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 6583,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 6593,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 6603,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 6613,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 6613,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 6621,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 4,
@@ -2860,242 +5046,559 @@
 				8,
 				33
 			],
-			"tick": 6583,
+			"tick": 6623,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				54,
-				7
-			],
-			"tick": 6632,
-			"type": "sail_to"
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 6623,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 6633,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 6633,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 6643,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 6643,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				55,
-				12
+				35,
+				6
 			],
-			"tick": 6641,
+			"tick": 6651,
 			"type": "sail_to"
 		},
 		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 6653,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 6653,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 6663,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 6663,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 6673,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 6673,
+			"type": "work_site"
+		},
+		{
 			"captain_id": 3,
-			"island_id": 11,
+			"island_id": 4,
 			"ship_id": 7,
-			"tick": 6652,
+			"tick": 6682,
 			"type": "claim"
 		},
 		{
 			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				15,
-				33
-			],
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 6683,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 6683,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 6691,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 8,
+			"site_kind": "crate",
 			"tick": 6693,
-			"type": "sail_to"
+			"type": "work_site"
 		},
 		{
-			"captain_id": 3,
-			"ship_id": 7,
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 6701,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 6703,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 6711,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 6713,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 6721,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
 			"target": [
-				55,
-				12
+				27,
+				26
 			],
-			"tick": 6762,
+			"tick": 6723,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
-			"island_id": 11,
 			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 6731,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 6741,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 6751,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 6761,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
 			"tick": 6771,
-			"type": "claim"
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 6781,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 6791,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 6801,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 6811,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 3,
 			"ship_id": 7,
-			"target": [
-				51,
-				15
-			],
-			"tick": 6772,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				48,
-				4
-			],
-			"tick": 6782,
-			"type": "sail_to"
+			"site_id": 0,
+			"site_kind": "treasure",
+			"tick": 6812,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				12,
-				23
+				27,
+				26
 			],
 			"tick": 6813,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				51,
-				11
-			],
-			"tick": 6822,
-			"type": "sail_to"
+			"captain_id": 4,
+			"island_id": 4,
+			"ship_id": 10,
+			"tick": 6813,
+			"type": "claim"
 		},
 		{
-			"aim_offset": [
-				-0.6122245192527771,
-				-0.026547765359282494
-			],
-			"captain_id": 3,
-			"ship_id": 7,
-			"target_id": 6,
-			"target_kind": "ship",
-			"tick": 6822,
-			"type": "target"
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 6821,
+			"type": "work_site"
 		},
 		{
-			"aim_offset": [
-				0.07053609192371368,
-				0.3152032494544983
-			],
-			"captain_id": 3,
-			"ship_id": 7,
-			"target_id": 6,
-			"target_kind": "ship",
-			"tick": 6832,
-			"type": "target"
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 6831,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 6841,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 6851,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
-			"target": [
-				20,
-				12
-			],
-			"tick": 6843,
-			"type": "sail_to"
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 6853,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 4,
-			"ship_id": 8,
+			"ship_id": 9,
 			"target": [
-				12,
-				23
+				27,
+				26
 			],
-			"tick": 6873,
+			"tick": 6853,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
-			"target": [
-				40,
-				4
-			],
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 6861,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 6871,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 6873,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
 			"tick": 6881,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 6891,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 6901,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 6911,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 6921,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"target": [
+				27,
+				26
+			],
+			"tick": 6973,
 			"type": "sail_to"
 		},
 		{
-			"aim_offset": [
-				0.20017939805984497,
-				0.04813043773174286
-			],
 			"captain_id": 3,
+			"island_id": 4,
 			"ship_id": 7,
-			"target_id": 6,
-			"target_kind": "ship",
-			"tick": 6902,
-			"type": "target"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 6912,
+			"tick": 6982,
 			"type": "claim"
 		},
 		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 0,
+			"site_kind": "treasure",
+			"tick": 7041,
+			"type": "work_site"
+		},
+		{
 			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				8,
-				33
-			],
-			"tick": 6983,
-			"type": "sail_to"
+			"ship_id": 10,
+			"site_id": 0,
+			"site_kind": "treasure",
+			"tick": 7043,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
+			"site_id": 13,
+			"site_kind": "crate",
+			"tick": 7053,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 7073,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 13,
+			"site_kind": "crate",
+			"tick": 7073,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 0,
+			"site_kind": "treasure",
+			"tick": 7082,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 0,
+			"site_kind": "treasure",
+			"tick": 7093,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
 			"target": [
-				15,
-				33
+				27,
+				26
 			],
 			"tick": 7093,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
-			"ship_id": 8,
+			"island_id": 4,
+			"ship_id": 10,
+			"tick": 7113,
+			"type": "claim"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
 			"target": [
-				12,
-				23
+				29,
+				16
 			],
 			"tick": 7213,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				40,
-				4
+			"aim_offset": [
+				-0.034211404621601105,
+				-0.2772667706012726
 			],
-			"tick": 7221,
-			"type": "sail_to"
+			"captain_id": 4,
+			"ship_id": 10,
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 7213,
+			"type": "target"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 4,
+			"ship_id": 7,
+			"tick": 7222,
+			"type": "claim"
 		},
 		{
 			"captain_id": 4,
-			"ship_id": 8,
+			"ship_id": 10,
 			"target": [
-				20,
-				12
-			],
-			"tick": 7243,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				23
+				34,
+				19
 			],
 			"tick": 7273,
 			"type": "sail_to"
 		},
 		{
+			"aim_offset": [
+				0.40551531314849854,
+				-0.08239598572254181
+			],
+			"captain_id": 4,
+			"ship_id": 10,
+			"target_id": 7,
+			"target_kind": "ship",
+			"tick": 7273,
+			"type": "target"
+		},
+		{
+			"aim_offset": [
+				0.2581312954425812,
+				-0.25093957781791687
+			],
 			"captain_id": 3,
-			"island_id": 11,
 			"ship_id": 7,
-			"tick": 7282,
-			"type": "claim"
+			"target_id": 10,
+			"target_kind": "ship",
+			"tick": 7322,
+			"type": "target"
 		},
 		{
 			"captain_id": 4,
@@ -3104,466 +5607,2352 @@
 				8,
 				33
 			],
-			"tick": 7383,
+			"tick": 7323,
+			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				-0.1714523881673813,
+				0.5436487793922424
+			],
+			"captain_id": 4,
+			"ship_id": 9,
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 7323,
+			"type": "target"
+		},
+		{
+			"captain_id": 4,
+			"island_id": 4,
+			"ship_id": 10,
+			"tick": 7323,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				35,
+				6
+			],
+			"tick": 7331,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				29,
+				13
+			],
+			"tick": 7332,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 7343,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				32,
+				20
+			],
+			"tick": 7352,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 7361,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				31,
+				19
+			],
+			"tick": 7372,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				35,
+				6
+			],
+			"tick": 7382,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				35,
+				6
+			],
+			"tick": 7401,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 7413,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
 			"target": [
-				15,
-				33
+				27,
+				26
+			],
+			"tick": 7413,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 4,
+			"ship_id": 7,
+			"tick": 7422,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 7441,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 7481,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"target": [
+				30,
+				14
+			],
+			"tick": 7483,
+			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				0.12417498230934143,
+				0.2074284553527832
+			],
+			"captain_id": 4,
+			"ship_id": 9,
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 7483,
+			"type": "target"
+		},
+		{
+			"aim_offset": [
+				0.4800405502319336,
+				0.4924716651439667
+			],
+			"captain_id": 4,
+			"ship_id": 9,
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 7493,
+			"type": "target"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"target": [
+				30,
+				13
 			],
 			"tick": 7493,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				23
-			],
-			"tick": 7613,
-			"type": "sail_to"
+			"ship_id": 9,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 7503,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 4,
-			"ship_id": 8,
+			"ship_id": 10,
 			"target": [
-				2,
-				22
+				37,
+				27
+			],
+			"tick": 7503,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 4,
+			"ship_id": 7,
+			"tick": 7512,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 7521,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"target": [
+				34,
+				19
+			],
+			"tick": 7553,
+			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				-0.8784298896789551,
+				0.5083041787147522
+			],
+			"captain_id": 4,
+			"ship_id": 9,
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 7573,
+			"type": "target"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				35,
+				6
+			],
+			"tick": 7581,
+			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				-0.08970195055007935,
+				-0.9477808475494385
+			],
+			"captain_id": 4,
+			"ship_id": 9,
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 7593,
+			"type": "target"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 7601,
+			"type": "work_site"
+		},
+		{
+			"aim_offset": [
+				0.2620822489261627,
+				-1.2846856117248535
+			],
+			"captain_id": 3,
+			"ship_id": 7,
+			"target_id": 10,
+			"target_kind": "ship",
+			"tick": 7602,
+			"type": "target"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"target": [
+				30,
+				12
+			],
+			"tick": 7603,
+			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				1.3385900259017944,
+				-0.7611382603645325
+			],
+			"captain_id": 4,
+			"ship_id": 9,
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 7603,
+			"type": "target"
+		},
+		{
+			"captain_id": 4,
+			"island_id": 4,
+			"ship_id": 10,
+			"tick": 7603,
+			"type": "claim"
+		},
+		{
+			"aim_offset": [
+				-1.0015835762023926,
+				0.18946965038776398
+			],
+			"captain_id": 3,
+			"ship_id": 7,
+			"target_id": 10,
+			"target_kind": "ship",
+			"tick": 7612,
+			"type": "target"
+		},
+		{
+			"aim_offset": [
+				0.889076292514801,
+				0.04537022113800049
+			],
+			"captain_id": 4,
+			"ship_id": 9,
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 7613,
+			"type": "target"
+		},
+		{
+			"aim_offset": [
+				-0.6710794568061829,
+				-0.3204977512359619
+			],
+			"captain_id": 3,
+			"ship_id": 7,
+			"target_id": 10,
+			"target_kind": "ship",
+			"tick": 7622,
+			"type": "target"
+		},
+		{
+			"aim_offset": [
+				1.3209482431411743,
+				0.3767983913421631
+			],
+			"captain_id": 4,
+			"ship_id": 9,
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 7633,
+			"type": "target"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 13,
+			"site_kind": "crate",
+			"tick": 7641,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"target": [
+				31,
+				11
 			],
 			"tick": 7643,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				15,
-				33
+			"aim_offset": [
+				-0.3153068423271179,
+				0.4730823040008545
 			],
+			"captain_id": 4,
+			"ship_id": 9,
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 7653,
+			"type": "target"
+		},
+		{
+			"aim_offset": [
+				-0.24927355349063873,
+				-0.15109452605247498
+			],
+			"captain_id": 4,
+			"ship_id": 9,
+			"target_id": 6,
+			"target_kind": "ship",
 			"tick": 7663,
-			"type": "sail_to"
+			"type": "target"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
-			"target": [
-				12,
-				23
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 7673,
+			"type": "work_site"
+		},
+		{
+			"aim_offset": [
+				0.28423988819122314,
+				-0.3569045066833496
 			],
+			"captain_id": 4,
+			"ship_id": 9,
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 7673,
+			"type": "target"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 7681,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 7683,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
 			"tick": 7693,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 7703,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"target": [
+				31,
+				13
+			],
+			"tick": 7703,
+			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				0.36552146077156067,
+				0.1288500875234604
+			],
+			"captain_id": 4,
+			"ship_id": 9,
+			"target_id": 6,
+			"target_kind": "ship",
+			"tick": 7703,
+			"type": "target"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"target": [
+				30,
+				13
+			],
+			"tick": 7703,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 7713,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"target": [
+				37,
+				27
+			],
+			"tick": 7713,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"target": [
+				27,
+				26
+			],
+			"tick": 7713,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 7723,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 7733,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 7743,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"target": [
+				35,
+				6
+			],
+			"tick": 7743,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"target": [
+				37,
+				27
+			],
+			"tick": 7743,
+			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				0.19286270439624786,
+				-0.06469674408435822
+			],
+			"captain_id": 3,
+			"ship_id": 7,
+			"target_id": 10,
+			"target_kind": "ship",
+			"tick": 7752,
+			"type": "target"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 7753,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 7763,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 7771,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 7773,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 7783,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 7793,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"target": [
+				27,
+				26
+			],
+			"tick": 7793,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 7803,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 7813,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 7813,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 4,
+			"ship_id": 7,
+			"tick": 7822,
+			"type": "claim"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 7823,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 7823,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 7833,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 7841,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 7843,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 7853,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 7863,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
 			"target": [
 				8,
 				33
 			],
-			"tick": 7813,
+			"tick": 7863,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 7873,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				32,
+				19
+			],
+			"tick": 7882,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 7883,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 7893,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"island_id": 4,
+			"ship_id": 9,
+			"tick": 7893,
+			"type": "claim"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				35,
+				6
+			],
+			"tick": 7902,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 7903,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 7911,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 7913,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 7923,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				29,
+				18
+			],
+			"tick": 7932,
+			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				-0.5686513781547546,
+				0.4477505683898926
+			],
+			"captain_id": 3,
+			"ship_id": 7,
+			"target_id": 9,
+			"target_kind": "ship",
+			"tick": 7932,
+			"type": "target"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 7933,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				29,
+				16
+			],
+			"tick": 7942,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 7943,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 7953,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				32,
+				11
+			],
+			"tick": 7962,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 7963,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 7973,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 7981,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				35,
+				6
+			],
+			"tick": 7982,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				40,
-				4
+				35,
+				6
 			],
-			"tick": 7831,
+			"tick": 7991,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
-			"island_id": 11,
 			"ship_id": 7,
-			"tick": 7892,
+			"target": [
+				32,
+				11
+			],
+			"tick": 8002,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				24,
+				20
+			],
+			"tick": 8012,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				57,
+				31
+			],
+			"tick": 8032,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"target": [
+				27,
+				26
+			],
+			"tick": 8033,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				33,
+				10
+			],
+			"tick": 8041,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				34,
+				8
+			],
+			"tick": 8051,
+			"type": "sail_to"
+		},
+		{
+			"aim_offset": [
+				0.43328630924224854,
+				-0.034031763672828674
+			],
+			"captain_id": 2,
+			"ship_id": 6,
+			"target_id": 7,
+			"target_kind": "ship",
+			"tick": 8051,
+			"type": "target"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 4,
+			"ship_id": 7,
+			"tick": 8052,
 			"type": "claim"
 		},
 		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				15,
-				33
-			],
-			"tick": 7923,
-			"type": "sail_to"
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 13,
+			"site_kind": "crate",
+			"tick": 8071,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 4,
-			"ship_id": 8,
+			"ship_id": 9,
 			"target": [
-				12,
-				23
-			],
-			"tick": 8043,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				20,
-				12
-			],
-			"tick": 8073,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				23
+				37,
+				27
 			],
 			"tick": 8103,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				8,
-				33
-			],
-			"tick": 8213,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				15,
-				33
-			],
-			"tick": 8323,
-			"type": "sail_to"
+			"ship_id": 10,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 8103,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				40,
-				4
+				35,
+				6
 			],
-			"tick": 8441,
+			"tick": 8111,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 8131,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"target": [
+				8,
+				33
+			],
+			"tick": 8163,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
-			"target": [
-				12,
-				23
-			],
-			"tick": 8443,
-			"type": "sail_to"
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 8193,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				20,
-				12
+				8,
+				33
 			],
-			"tick": 8473,
+			"tick": 8203,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
-			"island_id": 11,
 			"ship_id": 7,
-			"tick": 8502,
+			"target": [
+				28,
+				24
+			],
+			"tick": 8222,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 8223,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"island_id": 4,
+			"ship_id": 9,
+			"tick": 8233,
+			"type": "claim"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 8233,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				57,
+				31
+			],
+			"tick": 8242,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 8243,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 8253,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				29,
+				22
+			],
+			"tick": 8263,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 8263,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 13,
+			"site_kind": "crate",
+			"tick": 8271,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				30,
+				23
+			],
+			"tick": 8273,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 8273,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 8283,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"target": [
+				31,
+				24
+			],
+			"tick": 8283,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 13,
+			"site_kind": "crate",
+			"tick": 8293,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"target": [
+				27,
+				26
+			],
+			"tick": 8293,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 8353,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 8353,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"target": [
+				8,
+				33
+			],
+			"tick": 8373,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 4,
+			"ship_id": 7,
+			"tick": 8382,
 			"type": "claim"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 8383,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 8383,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 8393,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 8403,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 8413,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 8423,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
 			"target": [
-				12,
-				23
+				8,
+				33
+			],
+			"tick": 8433,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 13,
+			"site_kind": "crate",
+			"tick": 8501,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				17,
+				13
 			],
 			"tick": 8503,
 			"type": "sail_to"
 		},
 		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 13,
+			"site_kind": "crate",
+			"tick": 8511,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 13,
+			"site_kind": "crate",
+			"tick": 8521,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 13,
+			"site_kind": "crate",
+			"tick": 8531,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 0,
+			"site_kind": "wreck",
+			"tick": 8533,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 13,
+			"site_kind": "crate",
+			"tick": 8541,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 13,
+			"site_kind": "crate",
+			"tick": 8551,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 13,
+			"site_kind": "crate",
+			"tick": 8561,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 13,
+			"site_kind": "crate",
+			"tick": 8571,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 8581,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"island_id": 8,
+			"ship_id": 9,
+			"tick": 8583,
+			"type": "claim"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				57,
+				31
+			],
+			"tick": 8592,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"island_id": 4,
+			"ship_id": 10,
+			"tick": 8603,
+			"type": "claim"
+		},
+		{
+			"captain_id": 4,
+			"island_id": 5,
+			"ship_id": 9,
+			"tick": 8653,
+			"type": "claim"
+		},
+		{
+			"captain_id": 4,
+			"island_id": 8,
+			"ship_id": 8,
+			"tick": 8673,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				56,
+				7
+			],
+			"tick": 8701,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 3,
+			"site_kind": "wreck",
+			"tick": 8743,
+			"type": "work_site"
+		},
+		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
 				8,
 				33
 			],
-			"tick": 8553,
+			"tick": 8773,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				15,
-				33
-			],
-			"tick": 8663,
-			"type": "sail_to"
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 8832,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				23
-			],
-			"tick": 8703,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				2,
-				22
-			],
+			"ship_id": 10,
+			"site_id": 1,
+			"site_kind": "treasure",
 			"tick": 8853,
-			"type": "sail_to"
+			"type": "work_site"
 		},
 		{
-			"captain_id": 4,
-			"island_id": 9,
-			"ship_id": 8,
-			"tick": 8903,
+			"captain_id": 3,
+			"island_id": 4,
+			"ship_id": 7,
+			"tick": 8862,
 			"type": "claim"
 		},
 		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 8921,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"target": [
+				8,
+				33
+			],
+			"tick": 8953,
+			"type": "sail_to"
+		},
+		{
 			"captain_id": 4,
 			"ship_id": 8,
-			"target": [
-				2,
-				22
-			],
-			"tick": 9013,
-			"type": "sail_to"
+			"site_id": 1,
+			"site_kind": "wreck",
+			"tick": 8963,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				40,
-				4
+				56,
+				7
 			],
-			"tick": 9051,
+			"tick": 9031,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 9081,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"target": [
+				8,
+				33
+			],
+			"tick": 9103,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
-			"island_id": 11,
 			"ship_id": 7,
+			"target": [
+				37,
+				27
+			],
 			"tick": 9112,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 9133,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"island_id": 4,
+			"ship_id": 10,
+			"tick": 9163,
+			"type": "claim"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 9172,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				8,
+				33
+			],
+			"tick": 9183,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 9241,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 9281,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				35,
+				6
+			],
+			"tick": 9321,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"target": [
+				8,
+				33
+			],
+			"tick": 9333,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 4,
+			"ship_id": 7,
+			"tick": 9342,
 			"type": "claim"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
+			"site_id": 16,
+			"site_kind": "crate",
+			"tick": 9353,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 9371,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 9393,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 0,
+			"site_kind": "wreck",
+			"tick": 9403,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 9423,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
 			"target": [
-				8,
-				33
+				37,
+				27
 			],
-			"tick": 9123,
+			"tick": 9472,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
-			"ship_id": 8,
+			"island_id": 4,
+			"ship_id": 9,
+			"tick": 9483,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				15,
-				33
+				56,
+				7
 			],
-			"tick": 9243,
+			"tick": 9491,
 			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 9532,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 0,
+			"site_kind": "wreck",
+			"tick": 9533,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 11,
+			"site_kind": "crate",
+			"tick": 9603,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
-			"target": [
-				12,
-				23
-			],
-			"tick": 9363,
-			"type": "sail_to"
+			"site_id": 16,
+			"site_kind": "crate",
+			"tick": 9643,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
-			"target": [
-				8,
-				33
-			],
-			"tick": 9503,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				15,
-				33
-			],
-			"tick": 9613,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				23
-			],
+			"site_id": 16,
+			"site_kind": "crate",
 			"tick": 9653,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 16,
+			"site_kind": "crate",
+			"tick": 9663,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 16,
+			"site_kind": "crate",
+			"tick": 9673,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 16,
+			"site_kind": "crate",
+			"tick": 9683,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 16,
+			"site_kind": "crate",
+			"tick": 9693,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 0,
+			"site_kind": "wreck",
+			"tick": 9693,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 9701,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 4,
+			"ship_id": 7,
+			"tick": 9702,
+			"type": "claim"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 9703,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 16,
+			"site_kind": "crate",
+			"tick": 9733,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 9743,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 16,
+			"site_kind": "crate",
+			"tick": 9743,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 16,
+			"site_kind": "crate",
+			"tick": 9753,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 16,
+			"site_kind": "crate",
+			"tick": 9763,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 16,
+			"site_kind": "crate",
+			"tick": 9773,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 16,
+			"site_kind": "crate",
+			"tick": 9783,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 16,
+			"site_kind": "crate",
+			"tick": 9793,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 16,
+			"site_kind": "crate",
+			"tick": 9803,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"target": [
+				8,
+				33
+			],
+			"tick": 9813,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 16,
+			"site_kind": "crate",
+			"tick": 9813,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 16,
+			"site_kind": "crate",
+			"tick": 9823,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				37,
+				27
+			],
+			"tick": 9832,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 16,
+			"site_kind": "crate",
+			"tick": 9833,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"island_id": 4,
+			"ship_id": 10,
+			"tick": 9843,
+			"type": "claim"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				35,
+				6
+			],
+			"tick": 9861,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 9891,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 9892,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"target": [
+				8,
+				33
+			],
+			"tick": 9903,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				40,
-				4
+				35,
+				6
 			],
-			"tick": 9661,
+			"tick": 9951,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 9973,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 9983,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 9991,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 9993,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 16,
+			"site_kind": "crate",
+			"tick": 9993,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 10001,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 16,
+			"site_kind": "crate",
+			"tick": 10003,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 10003,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 10011,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 10013,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 10023,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 0,
+			"site_kind": "wreck",
+			"tick": 10043,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 16,
+			"site_kind": "crate",
+			"tick": 10053,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 0,
+			"site_kind": "wreck",
+			"tick": 10053,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
 			"target": [
-				15,
-				33
+				27,
+				26
 			],
-			"tick": 9673,
+			"tick": 10053,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
-			"island_id": 11,
+			"island_id": 4,
 			"ship_id": 7,
-			"tick": 9722,
+			"tick": 10062,
 			"type": "claim"
 		},
 		{
 			"captain_id": 4,
-			"ship_id": 8,
+			"ship_id": 9,
+			"site_id": 11,
+			"site_kind": "crate",
+			"tick": 10063,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 0,
+			"site_kind": "wreck",
+			"tick": 10073,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 10103,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				12,
-				23
+				28,
+				16
 			],
-			"tick": 9753,
+			"tick": 10131,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
-			"ship_id": 8,
+			"ship_id": 10,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 10133,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 10143,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
-				20,
+				28,
 				12
 			],
-			"tick": 9793,
+			"tick": 10151,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				23
+			"aim_offset": [
+				0.3141394555568695,
+				0.15078739821910858
 			],
-			"tick": 9823,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				8,
-				33
-			],
-			"tick": 9923,
-			"type": "sail_to"
-		},
-		{
 			"captain_id": 2,
 			"ship_id": 6,
-			"target": [
-				40,
-				4
-			],
-			"tick": 9971,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 10032,
-			"type": "claim"
+			"target_id": 10,
+			"target_kind": "ship",
+			"tick": 10151,
+			"type": "target"
 		},
 		{
 			"captain_id": 4,
-			"ship_id": 8,
+			"ship_id": 10,
 			"target": [
-				15,
-				33
-			],
-			"tick": 10033,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				23
+				34,
+				19
 			],
 			"tick": 10153,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				20,
-				12
+			"aim_offset": [
+				-0.5173798203468323,
+				-0.26534968614578247
 			],
-			"tick": 10183,
+			"captain_id": 4,
+			"ship_id": 10,
+			"target_id": 7,
+			"target_kind": "ship",
+			"tick": 10153,
+			"type": "target"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				56,
+				7
+			],
+			"tick": 10161,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
-			"ship_id": 8,
+			"ship_id": 10,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 10173,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
 			"target": [
-				12,
-				23
+				37,
+				27
 			],
+			"tick": 10192,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"island_id": 4,
+			"ship_id": 10,
+			"tick": 10203,
+			"type": "claim"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
 			"tick": 10213,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 16,
+			"site_kind": "crate",
+			"tick": 10213,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 10252,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 0,
+			"site_kind": "wreck",
+			"tick": 10293,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 4,
+			"ship_id": 7,
+			"tick": 10302,
+			"type": "claim"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 10343,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 10371,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 16,
+			"site_kind": "crate",
+			"tick": 10393,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"target": [
+				3,
+				14
+			],
+			"tick": 10393,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				37,
+				27
+			],
+			"tick": 10432,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"target": [
+				8,
+				33
+			],
+			"tick": 10453,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 10492,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"target": [
+				8,
+				33
+			],
+			"tick": 10503,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				40,
-				4
+				35,
+				6
 			],
-			"tick": 10221,
+			"tick": 10531,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 10282,
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 10561,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"island_id": 4,
+			"ship_id": 9,
+			"tick": 10603,
 			"type": "claim"
 		},
 		{
@@ -3572,80 +7961,6 @@
 			"target": [
 				8,
 				33
-			],
-			"tick": 10323,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				40,
-				4
-			],
-			"tick": 10411,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 10412,
-			"type": "claim"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				15,
-				33
-			],
-			"tick": 10433,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				40,
-				4
-			],
-			"tick": 10541,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 10542,
-			"type": "claim"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				23
-			],
-			"tick": 10553,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				20,
-				12
-			],
-			"tick": 10583,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				12,
-				23
 			],
 			"tick": 10613,
 			"type": "sail_to"
@@ -3654,166 +7969,431 @@
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				40,
-				4
+				35,
+				6
 			],
-			"tick": 10671,
+			"tick": 10621,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 10672,
-			"type": "claim"
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 10643,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 10661,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 10673,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
-			"target": [
-				8,
-				33
-			],
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 10683,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 10693,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"island_id": 4,
+			"ship_id": 10,
+			"tick": 10693,
+			"type": "claim"
+		},
+		{
+			"captain_id": 4,
+			"island_id": 4,
+			"ship_id": 8,
 			"tick": 10723,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				40,
-				4
-			],
-			"tick": 10801,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 10802,
-			"type": "claim"
-		},
-		{
-			"captain_id": 2,
-			"ship_id": 6,
-			"target": [
-				55,
-				12
-			],
-			"tick": 10811,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				15,
-				33
-			],
-			"tick": 10833,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 10872,
-			"type": "claim"
-		},
-		{
-			"captain_id": 3,
-			"ship_id": 7,
-			"target": [
-				55,
-				12
-			],
-			"tick": 10942,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 2,
-			"island_id": 11,
-			"ship_id": 6,
-			"tick": 10951,
 			"type": "claim"
 		},
 		{
 			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 10723,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
 			"ship_id": 8,
-			"target": [
-				12,
-				23
-			],
-			"tick": 10953,
-			"type": "sail_to"
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 10743,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 10743,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"island_id": 4,
+			"ship_id": 10,
+			"tick": 10743,
+			"type": "claim"
 		},
 		{
 			"captain_id": 3,
 			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 10752,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 10762,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 10772,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
 			"target": [
 				56,
-				9
+				7
 			],
-			"tick": 10982,
-			"type": "sail_to"
-		},
-		{
-			"captain_id": 4,
-			"ship_id": 8,
-			"target": [
-				20,
-				12
-			],
-			"tick": 10983,
+			"tick": 10781,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
 			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 10782,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 10792,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 10802,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 10812,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 10822,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 10832,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 10842,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 10852,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 10862,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 10872,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 10882,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 10892,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 10902,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 10912,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 10922,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 10932,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 10942,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 10952,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 10962,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
 			"target": [
-				54,
-				7
+				27,
+				26
 			],
-			"tick": 11012,
+			"tick": 10963,
 			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"island_id": 4,
+			"ship_id": 7,
+			"tick": 10972,
+			"type": "claim"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 10983,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 10991,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 10993,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 13,
+			"site_kind": "crate",
+			"tick": 10993,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 16,
+			"site_kind": "crate",
+			"tick": 11003,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
 			"target": [
-				12,
-				23
+				17,
+				13
 			],
 			"tick": 11013,
 			"type": "sail_to"
 		},
 		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"target": [
+				37,
+				27
+			],
+			"tick": 11033,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 11,
+			"site_kind": "crate",
+			"tick": 11063,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"target": [
+				8,
+				33
+			],
+			"tick": 11093,
+			"type": "sail_to"
+		},
+		{
 			"captain_id": 3,
 			"ship_id": 7,
 			"target": [
-				55,
-				12
+				37,
+				27
 			],
-			"tick": 11042,
+			"tick": 11102,
 			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 11142,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				55,
-				12
+				35,
+				6
 			],
-			"tick": 11071,
+			"tick": 11151,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 3,
-			"island_id": 11,
 			"ship_id": 7,
-			"tick": 11082,
-			"type": "claim"
+			"target": [
+				37,
+				27
+			],
+			"tick": 11162,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 11181,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 11192,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 4,
@@ -3822,106 +8402,415 @@
 				8,
 				33
 			],
-			"tick": 11123,
+			"tick": 11193,
 			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				35,
+				6
+			],
+			"tick": 11241,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 10,
+			"site_kind": "crate",
+			"tick": 11281,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 11,
+			"site_kind": "crate",
+			"tick": 11313,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 11313,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
+			"site_id": 16,
+			"site_kind": "crate",
+			"tick": 11323,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
 			"target": [
-				15,
+				8,
 				33
 			],
-			"tick": 11233,
+			"tick": 11323,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
-			"target": [
-				12,
-				23
-			],
+			"site_id": 16,
+			"site_kind": "crate",
+			"tick": 11333,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 16,
+			"site_kind": "crate",
+			"tick": 11343,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 16,
+			"site_kind": "crate",
 			"tick": 11353,
-			"type": "sail_to"
+			"type": "work_site"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
-			"target": [
-				20,
-				12
-			],
+			"site_id": 16,
+			"site_kind": "crate",
+			"tick": 11363,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 16,
+			"site_kind": "crate",
+			"tick": 11373,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 16,
+			"site_kind": "crate",
 			"tick": 11383,
-			"type": "sail_to"
+			"type": "work_site"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
-			"target": [
-				12,
-				23
-			],
-			"tick": 11413,
-			"type": "sail_to"
+			"site_id": 16,
+			"site_kind": "crate",
+			"tick": 11393,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 2,
 			"ship_id": 6,
 			"target": [
-				55,
-				12
+				56,
+				7
 			],
-			"tick": 11471,
+			"tick": 11401,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 8,
+			"site_kind": "crate",
+			"tick": 11403,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"site_id": 16,
+			"site_kind": "crate",
+			"tick": 11423,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 11442,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 16,
+			"site_kind": "crate",
+			"tick": 11473,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 14,
+			"site_kind": "crate",
+			"tick": 11482,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 16,
+			"site_kind": "crate",
+			"tick": 11483,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"target": [
+				3,
+				14
+			],
+			"tick": 11493,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
 			"target": [
-				8,
-				33
+				27,
+				26
 			],
 			"tick": 11523,
 			"type": "sail_to"
 		},
 		{
-			"captain_id": 3,
-			"island_id": 11,
-			"ship_id": 7,
-			"tick": 11532,
-			"type": "claim"
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 9,
+			"site_kind": "crate",
+			"tick": 11553,
+			"type": "work_site"
 		},
 		{
 			"captain_id": 4,
-			"ship_id": 8,
+			"ship_id": 10,
 			"target": [
-				15,
-				33
+				17,
+				13
 			],
-			"tick": 11633,
+			"tick": 11553,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
-			"ship_id": 8,
+			"ship_id": 10,
+			"target": [
+				3,
+				14
+			],
+			"tick": 11573,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"site_id": 11,
+			"site_kind": "crate",
+			"tick": 11593,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				37,
+				27
+			],
+			"tick": 11602,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"site_id": 12,
+			"site_kind": "crate",
+			"tick": 11611,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 11612,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"target": [
+				3,
+				14
+			],
+			"tick": 11613,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
 			"target": [
 				16,
 				36
 			],
-			"tick": 11703,
+			"tick": 11613,
 			"type": "sail_to"
 		},
 		{
 			"captain_id": 4,
 			"ship_id": 8,
-			"tick": 11713,
+			"target": [
+				8,
+				33
+			],
+			"tick": 11623,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				37,
+				27
+			],
+			"tick": 11632,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"site_id": 15,
+			"site_kind": "crate",
+			"tick": 11642,
+			"type": "work_site"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				48,
+				20
+			],
+			"tick": 11652,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				60,
+				16
+			],
+			"tick": 11661,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 3,
+			"ship_id": 7,
+			"target": [
+				57,
+				31
+			],
+			"tick": 11682,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 9,
+			"target": [
+				8,
+				33
+			],
+			"tick": 11683,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"target": [
+				4,
+				32
+			],
+			"tick": 11683,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"target": [
+				56,
+				4
+			],
+			"tick": 11701,
+			"type": "sail_to"
+		},
+		{
+			"captain_id": 2,
+			"ship_id": 6,
+			"tick": 11711,
+			"type": "cancel"
+		},
+		{
+			"captain_id": 4,
+			"island_id": 4,
+			"ship_id": 10,
+			"tick": 11753,
+			"type": "claim"
+		},
+		{
+			"captain_id": 4,
+			"island_id": 4,
+			"ship_id": 8,
+			"tick": 11783,
+			"type": "claim"
+		},
+		{
+			"captain_id": 4,
+			"island_id": 9,
+			"ship_id": 10,
+			"tick": 11783,
+			"type": "claim"
+		},
+		{
+			"captain_id": 4,
+			"island_id": 9,
+			"ship_id": 8,
+			"tick": 11803,
+			"type": "claim"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 10,
+			"tick": 11803,
+			"type": "cancel"
+		},
+		{
+			"captain_id": 4,
+			"ship_id": 8,
+			"tick": 11943,
 			"type": "cancel"
 		}
 	],
 	"duration_seconds": 600.0,
 	"expected": {
-		"final_hash": "3b42a2a7d0460f8327180a86a662c8fb1139ff8c43efdd74551af20f7123ea97",
+		"final_hash": "8f0a122429d986cb0938a6c8c16d9db434bdd68992927cf91b96fd579d6f1ee4",
 		"results": [
 			{
 				"captain_id": 1,
@@ -3931,17 +8820,17 @@
 			{
 				"captain_id": 2,
 				"place": 2,
-				"value": 103
+				"value": 153
 			},
 			{
 				"captain_id": 3,
 				"place": 3,
-				"value": 77
+				"value": 106
 			},
 			{
 				"captain_id": 4,
 				"place": 1,
-				"value": 211
+				"value": 212
 			}
 		]
 	},
@@ -3951,7 +8840,7 @@
 		"generator": "v1",
 		"seed": 85
 	},
-	"recorded_because": "BAL-4 treasure respawn: new serialised fields, dug spots come back hidden",
+	"recorded_because": "M2e dynamic beaching: work orders, slower row and walk",
 	"recorded_with": {
 		"godot": "4.7.2"
 	},
