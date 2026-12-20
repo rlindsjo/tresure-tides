@@ -13,7 +13,10 @@ const SHIP_ORDER: String = "ship_order"
 const LOOT_FISH: String = "loot_fish"
 const LOOT_TREASURE: String = "loot_treasure"
 const BOTTLE: String = "bottle"
+const ARRR: String = "arrr"
+const VICTORY_JINGLE: String = "victory_jingle"
 
 ## Every cue; also the order in which cues of one tick are played.
 const ALL: Array[String] = [CANNON, HIT, DRENCH, BANK, CLAIM, MERCHANT_TRADE,
-	SHIP_SELECT, SHIP_ORDER, LOOT_FISH, LOOT_TREASURE, BOTTLE]
+	SHIP_SELECT, SHIP_ORDER, LOOT_FISH, LOOT_TREASURE, BOTTLE, ARRR,
+	VICTORY_JINGLE]

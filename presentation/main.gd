@@ -32,6 +32,8 @@ func _ready() -> void:
 		audio_host.name = "AudioHost"
 		add_child(audio_host)
 		audio.player = SfxCuePlayer.new(audio_host)
+		audio.scheduler = func(delay: float, cue: String) -> void:
+			get_tree().create_timer(delay).timeout.connect(audio.play.bind(cue))
 	harbour = HarbourSession.open(save_dir, HarbourScreen.system_now())
 	show_start()
 
@@ -105,6 +107,7 @@ func start_voyage(captain_count: int, minutes: int, seed_value: int) -> void:
 
 
 func _on_ended(result: VoyageResult) -> void:
+	audio.voyage_ended(result, voyage_scene.runner.player_captain_id)
 	var slots: Dictionary = {}
 	for captain: Captain in voyage_scene.runner.voyage.get_state().captains:
 		slots[captain.id] = captain.slot
