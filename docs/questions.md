@@ -14,6 +14,7 @@ Open questions first. When answered, move the question to "Answered" with the an
 - Sound and music (needed by M4): which source? (AMB-2 built the cue layer with a silent player; the cues to source are cannon, hit, drench, bank, claim, merchant trade, ship select, ship order.) **Answered 2026-12-20: generated ambience and SFX plus Kenney Impact Sounds (AMB-4), owner listened and approved.**
   - Owner idea (2026-12-06): a voice "Ahoy!" when a ship is selected and "Aye aye!" when it is given a target (fits the M2b ship selection). Even without sound, a short caption by the ship could show the line; explore later.
 - Shore loot landing (owner decision 2026-12-20, `decisions.md`): proposed in LOOT-1, to confirm: "close to the island" = ship within 8 tiles of the target island's coast; rowing at about 60% of the Sloop's sailing speed and walking at about 30% (as tiles per second); two ships may use the same beach. Open: should a far ship sail to the sea cell nearest the target, then switch to the close rule?
+- Idea (owner 2026-12-20, after LOOT-3): terrain on islands (rock ridges, lagoons) that forces a longer walk, so the player decides between sailing round or walking. `LandPath` already treats rock as an obstacle; needs map generation work. Decide after trying the new landing rules.
 - Landscape only, or portrait on phones as well?
 - Final captain names and personalities.
 

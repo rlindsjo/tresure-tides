@@ -5,7 +5,7 @@ The orchestrator's starting point and the handoff between sessions. Keep it shor
 owner decides something. Start a fresh session per milestone—or mid-milestone right before presentation/capture tasks—using docs/status.md as the handoff.
 Before a split, make sure the task table and the notes say exactly what is in flight.
 
-**Updated:** 2026-12-20
+**Updated:** 2026-12-20 (evening)
 
 ## Milestones
 - Done: M0 Setup, M1 Simulation core, M2 Playable voyage (Playtest 1 and its fixes done).
@@ -92,9 +92,12 @@ States: todo, doing, retry, done, failed, paused, retired (dropped by the owner;
 | M6-T2 | done | sonnet | light-sonnet | Splash screens (owner, 2026-12-19), placeholder art built in code and from Kenney pieces (title, ship on waves, ocean blue), easy to swap for an owner-supplied transparent PNG logo: Godot boot splash in `project.godot` (`application/boot_splash`, no default Godot logo), a branded web loading page (custom HTML shell in the web preset, title and progress bar), iOS launch screen options in the ios preset (also fix the `boot_splash/fullsize` warning). Presentation and export settings only. Document the logo file name and size in `docs/export.md`. Verify with `tools/export_all.sh` and the web build in a browser. |
 | AMB-4 | done | sonnet | light-sonnet | Real sound (owner 2026-12-20): generated ambience and SFX (`tools/make_audio.py` -> `assets/audio/`), Kenney Impact Sounds (CC0, from `~/Downloads/kenney_impact-sounds`), a pooled `AudioCuePlayer` with pitch jitter, loot pickup cues, looping waves/wind and random gull and creak one-shots. Presentation and assets only. |
 | AMB-5 | done | sonnet | light-sonnet | Voice and jingle (owner 2026-12-20): CC0 `arrr` from opengameart.org plays on about 1 in 5 orders (20 s cooldown) and at victory after Kenney jingle SAX09; victory = player sole place 1. Other jingle uses skipped by the owner. Review nits left: a pending 0.5 s arrr is not cancelled if a new voyage starts. |
-| LOOT-1 | doing | sonnet | full-opus | Spec `docs/specs/m2e.md` for the owner's 2026-12-20 landing decision (`decisions.md`): dynamic beaching point (far: sail close then beach; close: nearest straight-path beach on the same island, walk from there), slower rowing and walking speeds, what happens to landings, fairness validator, replays and AI targets that assume one landing cell. List every file that must change and the tests. Propose the open numbers (see questions.md); owner confirms. Docs only. |
+| LOOT-1 | done | sonnet | full-opus | Spec `docs/specs/m2e.md` for the owner's 2026-12-20 landing decision (`decisions.md`): dynamic beaching point (far: sail close then beach; close: nearest straight-path beach on the same island, walk from there), slower rowing and walking speeds, what happens to landings, fairness validator, replays and AI targets that assume one landing cell. List every file that must change and the tests. Propose the open numbers (see questions.md); owner confirms. Docs only. |
 | LOOT-2 | todo | sonnet | full-opus | [needs: LOOT-1] Implement the spec in `src/` (sim, map validator, OrderPicker, AI) with tests; re-record replays with logged reasons. |
 | LOOT-3 | todo | sonnet | light-sonnet | [needs: LOOT-2] Presentation: boat and crew follow the new paths and speeds (`boat_trip.gd`, `shore_trip.gd`). |
+
+## Next: LOOT-2 (start fresh)
+LOOT-1 spec `docs/specs/m2e.md` is merged (Opus-reviewed once, fixes not re-reviewed). Owner decisions: close = ship within 8.0 tiles of the island; far tap sails to the reference stop and works on arrival; close tap on loot = direct beaching (nearest straight-path stop, row then walk); water tap = plain sail; target taken en route: ship stops where it is; digs up to 23 s accepted; walk caps 3 wood / 8 treasure. LOOT-2 is big (about 40 test files, replays re-recorded with reasons); consider splitting it into sim core, then AI and OrderPicker, then balance run. Ask the owner only for a missed balance target. AMB-4 and AMB-5 (sound) are merged; owner idea for later: terrain obstacles that make walks longer (`questions.md`, not yet added).
 
 The auto-loop (`tools/run_milestone.sh`, rules in CLAUDE.md) exists and is being piloted on M2c Session 1; compare its token use (`docs/loop-log.md`) with interactive sessions.
 
