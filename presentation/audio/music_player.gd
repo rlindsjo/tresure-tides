@@ -42,9 +42,15 @@ func duck() -> void:
 	mix.duck()
 
 
+func track_count() -> int:
+	return _tracks.size()
+
+
 func _process(delta: float) -> void:
 	mix.advance(delta)
-	_player.volume_db = mix.volume_db()
+	var db: float = mix.volume_db()
+	if not is_equal_approx(db, _player.volume_db):
+		_player.volume_db = db
 
 
 func _play_current() -> void:
