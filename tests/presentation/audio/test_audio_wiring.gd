@@ -25,6 +25,8 @@ func _build(source: CommandSource = null) -> void:
 	SimHelpers.put(v, v.get_state().captain_for_slot(0).id, Vector2i(20, 15))
 	_player = RecordingPlayer.new()
 	_director = AudioDirector.new(_player)
+	# The rare "arrr" is random; keep these tests deterministic by switching it off.
+	_director.rare_order = RareCue.new(RandomNumberGenerator.new(), 0.0, 20.0)
 	_scene = VoyageScene.new()
 	add_child_autofree(_scene)
 	_scene.setup(v, source, null, {}, _director)
