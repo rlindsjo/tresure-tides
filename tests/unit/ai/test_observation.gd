@@ -68,7 +68,7 @@ func test_respawned_treasure_is_no_target_until_revealed_again() -> void:
 	var ai := AICaptain.new(captain.id, captain.slot, 3, AiPath.new(s.map))
 	captain.known_treasure.append(1)
 	assert_eq(_treasure_options(ai, _obs(v)), 1, "a target while known and undug")
-	SimHelpers.put(v, captain.id, Vector2i(3, 1))
+	SimHelpers.order_work(v, SimHelpers.put(v, captain.id, Vector2i(3, 1)), "treasure", 1)
 	SimHelpers.step_n(v, SimConstants.DIG_BASE_TICKS)
 	assert_true(s.treasure[0].dug)
 	SimHelpers.step_n(v, s.treasure[0].respawn_at + 1 - s.tick)

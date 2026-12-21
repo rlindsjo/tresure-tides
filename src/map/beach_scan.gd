@@ -45,6 +45,32 @@ static func legal_stops(map: SeaMap, reach: DistanceField) -> Dictionary:
 	return out
 
 
+## The per-cell form of the stop rules for loot work (M2e): an open cell
+## (Passability.is_open) inside the map edge ring, not a dock or pier cell,
+## outside home waters and at least MapRules.LOOT_DOCK_MIN_CHEBYSHEV from every
+## dock. Reachability is not part of it.
+static func is_legal_stop(map: SeaMap, cell: Vector2i) -> bool:
+	return is_legal_stop_clear_of(map, cell, Passability.all_docks(map))
+
+
+## `is_legal_stop` with the Chebyshev rule applied to `clear_of` only: wrecks and
+## treasure keep clear of every dock, wood crates only of the home docks (as the
+## map generator places them), so a reference stop is always legal.
+static func is_legal_stop_clear_of(map: SeaMap, cell: Vector2i, clear_of: Array[Vector2i]) -> bool:
+	if cell.x < 1 or cell.y < 1 or cell.x > map.width - 2 or cell.y > map.height - 2:
+		return false
+	if not Passability.is_open(map, cell) or Passability.is_dock(map, cell):
+		return false
+	var limit: int = HomePlacer.HOME_RADIUS * HomePlacer.HOME_RADIUS
+	for dock: Vector2i in map.home_docks:
+		if (cell - dock).length_squared() <= limit:
+			return false
+	for dock: Vector2i in clear_of:
+		if maxi(absi(cell.x - dock.x), absi(cell.y - dock.y)) < MapRules.LOOT_DOCK_MIN_CHEBYSHEV:
+			return false
+	return true
+
+
 ## `open` is a Dictionary whose keys are the open cells a ship may stop on
 ## (see `legal_stops`).
 static func scan(map: SeaMap, open: Dictionary) -> BeachScan:

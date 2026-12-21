@@ -134,7 +134,7 @@ func test_snapshot_mid_dig_through_json_resumes_to_the_same_final_hash() -> void
 const CUTS: Dictionary = {
 	1: [0, Ship.ActionKind.NONE],
 	150: [0, Ship.ActionKind.SALVAGE],
-	366: [0, Ship.ActionKind.BANK],
+	357: [0, Ship.ActionKind.BANK],
 	750: [0, Ship.ActionKind.CLAIM],
 	1600: [0, Ship.ActionKind.DIG],
 	3380: [0, Ship.ActionKind.CLAIM],
@@ -193,7 +193,7 @@ func _two_ships_fetching() -> Voyage:
 	var v: Voyage = Voyage.create(m, 3, 60.0,
 		[ShipClass.Kind.SLOOP, ShipClass.Kind.SLOOP] as Array[int])
 	for captain_id: int in [1, 2]:
-		v.submit(SimHelpers.sail(v, captain_id, 0, Vector2i(5, 1)))
+		v.submit(SimHelpers.work(v, captain_id, 0, WorkSiteCommand.KIND_CRATE, 1))
 	return v
 
 

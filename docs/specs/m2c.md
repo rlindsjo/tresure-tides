@@ -315,3 +315,5 @@ Session 2 should need no `src/` changes.
 - Dig walk time is deliberately left out of fairness.
 - Landings are pairwise distinct; the treasure landing beach is the nearest
   free one by `LandPath` steps.
+
+> M2e (`docs/specs/m2e.md`) replaces the fixed landing cells with work orders and a planned stop; read it for how ships beach now.

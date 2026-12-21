@@ -58,6 +58,7 @@ static func _check_structure(map: SeaMap, sites: Array[SiteCell], problems: Arra
 	for c: Vector2i in map.crate_points:
 		_require_sailable(map, "fish point", c, problems)
 	_check_beach_sites(map, problems)
+	_check_beaching_candidates(map, problems)
 	for isl: IslandSite in map.islands:
 		if isl.harbour:
 			_require_sailable(map, "harbour island %d dock" % isl.id, isl.dock, problems)
@@ -101,6 +102,23 @@ static func _check_beach_sites(map: SeaMap, problems: Array[String]) -> void:
 		_check_beach_walk(map, "treasure spot %d" % t.id, t.tile, t.beach, t.walk_tiles,
 				MapRules.TREASURE_MAX_WALK, land, problems)
 		_check_boat(map, "treasure spot %d" % t.id, t.access, t.beach, t.boat_tiles, problems)
+
+
+## Every wreck, wood crate and treasure spot needs at least one beaching
+## candidate (BeachPlanner), a safety net on top of the reference stop.
+static func _check_beaching_candidates(map: SeaMap, problems: Array[String]) -> void:
+	var land: Dictionary = LandPath.land_tiles(map)
+	for w: WreckSite in map.wrecks:
+		if land.has(w.tile) and not BeachPlanner.has_candidate(map, w.tile, 0, land):
+			problems.append("wreck site %d has no beaching candidate" % w.id)
+	for b: BeachCrateSite in map.beach_crates:
+		if land.has(b.tile) and not BeachPlanner.has_candidate(map, b.tile,
+				MapRules.CRATE_MAX_WALK, land, false):
+			problems.append("beach crate site %d has no beaching candidate" % b.id)
+	for t: TreasureSite in map.treasure_spots:
+		if land.has(t.tile) and not BeachPlanner.has_candidate(map, t.tile,
+				MapRules.TREASURE_MAX_WALK, land):
+			problems.append("treasure site %d has no beaching candidate" % t.id)
 
 
 ## The beach must be SAND and the land walk from it to `tile` as stored and

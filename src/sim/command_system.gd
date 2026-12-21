@@ -48,6 +48,12 @@ func _apply(state: VoyageState, cmd: Command, events: Array[GameEvent]) -> void:
 		_sail_to(state, ship, (cmd as SailToCommand).target, events, cmd)
 	elif cmd is ClaimCommand:
 		_claim(state, ship, cmd as ClaimCommand, events)
+	elif cmd is WorkSiteCommand:
+		var work_reason: String = WorkOrders.order(state, _nav, ship, cmd as WorkSiteCommand)
+		if work_reason != "":
+			_reject(state, cmd, work_reason, events)
+		else:
+			WorkOrders.check_at_order(state, ship, events)
 	elif cmd is CancelCommand:
 		ship.clear_order()
 		ship.clear_target()
@@ -104,10 +110,11 @@ func _sail_to(state: VoyageState, ship: Ship, target: Vector2i, events: Array[Ga
 	if route.is_empty():
 		_reject(state, cmd, "unreachable", events)
 		return
-	ship.path = _without_own_cell(route)
+	ship.path = without_own_cell(route)
 	ship.clear_action()  # a new order always ends work, even to the ship's own cell
 	ship.order_kind = Ship.OrderKind.SAIL
 	ship.order_island_id = -1
+	ship.work = null
 
 
 func _claim(state: VoyageState, ship: Ship, cmd: ClaimCommand, events: Array[GameEvent]) -> void:
@@ -119,17 +126,18 @@ func _claim(state: VoyageState, ship: Ship, cmd: ClaimCommand, events: Array[Gam
 	if route.is_empty():
 		_reject(state, cmd, "unreachable", events)
 		return
-	ship.path = _without_own_cell(route)
+	ship.path = without_own_cell(route)
 	ship.clear_action()
 	ship.order_kind = Ship.OrderKind.CLAIM
 	ship.order_island_id = island.id
+	ship.work = null
 
 
 ## The route starts at the ship's own cell. Drop that first cell when there is
 ## somewhere further to go: route[1] is a neighbour (diagonals need both
 ## orthogonal cells to be sea), so the straight line from anywhere in the
 ## current cell to route[1]'s centre stays on sea. A one-cell route is kept.
-static func _without_own_cell(route: Array[Vector2i]) -> Array[Vector2i]:
+static func without_own_cell(route: Array[Vector2i]) -> Array[Vector2i]:
 	if route.size() >= 2:
 		return route.slice(1)
 	return route

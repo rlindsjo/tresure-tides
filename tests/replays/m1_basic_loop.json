@@ -13,12 +13,10 @@
 		{
 			"captain_id": 1,
 			"ship_id": 5,
-			"target": [
-				6,
-				9
-			],
+			"site_id": 0,
+			"site_kind": "wreck",
 			"tick": 120,
-			"type": "sail_to"
+			"type": "work_site"
 		},
 		{
 			"captain_id": 1,
@@ -33,12 +31,10 @@
 		{
 			"captain_id": 1,
 			"ship_id": 5,
-			"target": [
-				16,
-				1
-			],
+			"site_id": 8,
+			"site_kind": "crate",
 			"tick": 500,
-			"type": "sail_to"
+			"type": "work_site"
 		},
 		{
 			"captain_id": 1,
@@ -67,12 +63,10 @@
 		{
 			"captain_id": 1,
 			"ship_id": 5,
-			"target": [
-				28,
-				3
-			],
+			"site_id": 0,
+			"site_kind": "treasure",
 			"tick": 1500,
-			"type": "sail_to"
+			"type": "work_site"
 		},
 		{
 			"captain_id": 1,
@@ -97,12 +91,10 @@
 		{
 			"captain_id": 2,
 			"ship_id": 6,
-			"target": [
-				57,
-				9
-			],
+			"site_id": 2,
+			"site_kind": "wreck",
 			"tick": 120,
-			"type": "sail_to"
+			"type": "work_site"
 		},
 		{
 			"captain_id": 2,
@@ -117,12 +109,10 @@
 		{
 			"captain_id": 2,
 			"ship_id": 6,
-			"target": [
-				47,
-				1
-			],
+			"site_id": 10,
+			"site_kind": "crate",
 			"tick": 500,
-			"type": "sail_to"
+			"type": "work_site"
 		},
 		{
 			"captain_id": 2,
@@ -171,12 +161,10 @@
 		{
 			"captain_id": 3,
 			"ship_id": 7,
-			"target": [
-				57,
-				30
-			],
+			"site_id": 4,
+			"site_kind": "wreck",
 			"tick": 120,
-			"type": "sail_to"
+			"type": "work_site"
 		},
 		{
 			"captain_id": 3,
@@ -191,12 +179,10 @@
 		{
 			"captain_id": 3,
 			"ship_id": 7,
-			"target": [
-				47,
-				38
-			],
+			"site_id": 12,
+			"site_kind": "crate",
 			"tick": 500,
-			"type": "sail_to"
+			"type": "work_site"
 		},
 		{
 			"captain_id": 3,
@@ -224,12 +210,10 @@
 		{
 			"captain_id": 3,
 			"ship_id": 7,
-			"target": [
-				35,
-				24
-			],
+			"site_id": 13,
+			"site_kind": "crate",
 			"tick": 1000,
-			"type": "sail_to"
+			"type": "work_site"
 		},
 		{
 			"captain_id": 3,
@@ -271,12 +255,10 @@
 		{
 			"captain_id": 4,
 			"ship_id": 8,
-			"target": [
-				6,
-				30
-			],
+			"site_id": 6,
+			"site_kind": "wreck",
 			"tick": 120,
-			"type": "sail_to"
+			"type": "work_site"
 		},
 		{
 			"captain_id": 4,
@@ -291,12 +273,10 @@
 		{
 			"captain_id": 4,
 			"ship_id": 8,
-			"target": [
-				16,
-				38
-			],
+			"site_id": 14,
+			"site_kind": "crate",
 			"tick": 500,
-			"type": "sail_to"
+			"type": "work_site"
 		},
 		{
 			"captain_id": 4,
@@ -423,7 +403,7 @@
 	],
 	"duration_seconds": 200.0,
 	"expected": {
-		"final_hash": "904fe328ef78bba0d5d78a6d9daf5e25ee8001a8bc0509a18f426199bef89375",
+		"final_hash": "bb286b310cd603a0c9585db3902dbbdfcf5a0da3a275a591087649489ba5d1fe",
 		"results": [
 			{
 				"captain_id": 1,
@@ -1249,7 +1229,7 @@
 			}
 		]
 	},
-	"recorded_because": "BAL-4 treasure respawn: new serialised fields, dug spots come back hidden",
+	"recorded_because": "M2e dynamic beaching: work orders, slower row and walk",
 	"recorded_with": {
 		"godot": "4.7.2"
 	},

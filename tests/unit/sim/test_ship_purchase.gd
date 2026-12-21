@@ -370,6 +370,7 @@ func test_buyers_salvage_continues_through_a_purchase() -> void:
 	v.get_state().get_claim(1).owner = 1
 	buyer.position = Vector2(DOCK_1) + Vector2(0.5, 0.5)
 	buyer.purse = 10
+	SimHelpers.order_work(v, buyer, "wreck", 1)
 	SimHelpers.run_events(v, 5)
 	assert_eq(buyer.action_kind, Ship.ActionKind.SALVAGE)
 	assert_eq(buyer.action_progress_ticks, 5)
@@ -461,7 +462,13 @@ func test_replay_with_a_buy_command_reproduces_its_hash() -> void:
 	claim.captain_id = 1
 	claim.ship_id = BUYER
 	claim.island_id = 1
-	var commands: Array[Command] = [claim, _buy(1, BUYER, 700)]
+	var work := WorkSiteCommand.new()
+	work.captain_id = 1
+	work.ship_id = BUYER
+	work.tick = 400  # once the claim is done
+	work.site_kind = WorkSiteCommand.KIND_WRECK
+	work.site_id = 1
+	var commands: Array[Command] = [claim, work, _buy(1, BUYER, 700)]
 	var replay: Replay = Replay.record(m.to_dict(), 5, 40.0, [SLOOP, SLOOP] as Array[int], commands)
 	assert_not_null(replay)
 	assert_eq(replay.verify(), "")

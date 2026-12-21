@@ -2,6 +2,10 @@ class_name OrderPicker
 extends RefCounted
 ## Turns a tap on a map cell into the command it most plausibly means.
 ## Reachability is not checked here: the sim rejects unreachable targets.
+## M2e: a tap on loot (the tile of a wreck, wood crate or known treasure, or a
+## treasure's beach) is always a WorkSiteCommand: the sim plans the stop, the
+## direct route when the ship is close and the reference stop when it is far. A
+## tap on water is a plain SailTo, which works nothing.
 
 ## How far (Chebyshev) to look for open sea beside a tapped piece of land (the
 ## shore buffer keeps open cells at least two tiles from land).
@@ -112,14 +116,14 @@ static func pick(state: VoyageState, captain_id: int, ship_id: int, cell: Vector
 			or not map.in_bounds(cell):
 		return null
 	# A known spot counts even under fog: the captain already knows it is there.
-	var access: Variant = _known_treasure_access(state, captain, cell)
-	if access != null:
-		return _sail(state, ship_id, access)
+	var spot: TreasureSpot = _known_treasure(state, captain, cell)
+	if spot != null:
+		return _work(state, ship_id, WorkSiteCommand.KIND_TREASURE, spot.id)
 	# Wrecks and beach crates are only targets on cells the captain has seen.
 	if Visibility.is_revealed(state, captain_id, cell):
-		var landing: Variant = _loot_landing(state, cell)
-		if landing != null:
-			return _sail(state, ship_id, landing)
+		var site: Dictionary = _loot_site(state, cell)
+		if not site.is_empty():
+			return _work(state, ship_id, site["kind"], site["id"])
 	if _is_at_own_port(captain, cell):
 		return _sail(state, ship_id, captain.home_dock)
 	if Passability.is_open(map, cell):
@@ -144,6 +148,14 @@ static func _tag(cmd: ShipCommand, state: VoyageState, ship_id: int) -> void:
 	cmd.tick = state.tick
 
 
+static func _work(state: VoyageState, ship_id: int, kind: String, site_id: int) -> WorkSiteCommand:
+	var c := WorkSiteCommand.new()
+	_tag(c, state, ship_id)
+	c.site_kind = kind
+	c.site_id = site_id
+	return c
+
+
 static func _sail(state: VoyageState, ship_id: int, target: Vector2i) -> SailToCommand:
 	var c := SailToCommand.new()
 	_tag(c, state, ship_id)
@@ -166,24 +178,24 @@ static func _island_at(map: SeaMap, cell: Vector2i) -> IslandSite:
 	return null
 
 
-## The landing cell of a wreck with loot left, else of a present beach crate,
-## on `cell`; null if neither. Does not check fog: the caller does.
-static func _loot_landing(state: VoyageState, cell: Vector2i) -> Variant:
+## The wreck with loot left, else the present beach crate, on `cell`:
+## {"kind", "id"}, or empty. Does not check fog: the caller does.
+static func _loot_site(state: VoyageState, cell: Vector2i) -> Dictionary:
 	for wreck: Wreck in state.wrecks:
 		if wreck.tile == cell and not wreck.is_empty():
-			return wreck.landing
+			return {"kind": WorkSiteCommand.KIND_WRECK, "id": wreck.id}
 	for crate: Crate in state.crates:
 		if crate.is_beach() and crate.is_present() and crate.tile == cell:
-			return crate.landing
-	return null
+			return {"kind": WorkSiteCommand.KIND_CRATE, "id": crate.id}
+	return {}
 
 
-## The access cell of a known, undug treasure spot whose tile or beach is
-## `cell`, else null.
-static func _known_treasure_access(state: VoyageState, captain: Captain, cell: Vector2i) -> Variant:
+## The known, undug treasure spot whose tile or beach is `cell`, else null.
+static func _known_treasure(state: VoyageState, captain: Captain, cell: Vector2i) -> TreasureSpot:
 	for spot: TreasureSpot in state.treasure:
-		if (spot.tile == cell or spot.beach == cell) and not spot.dug and captain.known_treasure.has(spot.id):
-			return spot.access
+		if (spot.tile == cell or spot.beach == cell) and not spot.dug \
+				and captain.known_treasure.has(spot.id):
+			return spot
 	return null
 
 

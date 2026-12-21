@@ -133,21 +133,21 @@ Wood at walk 2, boat 1: 40 + 80 + 20 = 140 (7 s). Helpers keep their names.
 
 - **Two ships, one beach**: no exclusion. Both may share a stop cell and a
   site; each keeps its own timer and boat. First to finish wins: a crate or
-  spot is gone for the other (its order is cleared at its next tick, no
-  event); a wreck goes by lower ship id each tick as today and the other sees
+  spot is gone for the other (its order is cleared at its next tick with
+  `work_cancelled` reason `gone`, see Gone site); a wreck goes by lower ship id each tick as today and the other sees
   what is left, and its order clears if nothing fits.
 - **Gone site** (crate taken or respawning, spot dug or forgotten, wreck empty
   or erased): `WorkOrders.run` goes in `Voyage.step` right after `CommandSystem`
   and before `MovementSystem`, so it sees this tick's commands and removals. For
   every ship with a plan whose site is gone it clears the plan and the action,
   clears the path (the ship stops where it is) and emits `work_cancelled`
-  `{ship_id, reason: "gone"}` (for captions). It also runs on arrival: no work
-  event then.
+  `{ship_id, reason: "gone"}` (for captions). It runs every tick, also on arrival.
 - **Full hold (`no_space`)**: accepted at order time. `WorkOrders.run` applies
   today's fit rules: a wreck needs `has_loot_for(free)` (gold-only wrecks work
   with a full hold), a wood crate needs a free slot, treasure never blocks. A
   site that does not fit clears the plan with `work_cancelled` reason
-  `"no_space"`, at order time or on arrival.
+  `"no_space"`, checked at order time (inside `CommandSystem`, on the tick the command is applied) and on arrival
+  at the stop only: a hold that fills while sailing does not end the sail.
 - **Drenched ship, banking**: a drenched ship drops its plan (clear_order);
   `DockWork` precedence is unchanged.
 - **Unreachable or no candidate**: rejected as above; the AI skips the site.

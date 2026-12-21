@@ -2,7 +2,8 @@ class_name Voyage
 extends RefCounted
 ## Owns a VoyageState and runs the fixed-order tick loop.
 ##
-## step() runs tick number state.tick: apply commands due, movement, fog,
+## step() runs tick number state.tick: apply commands due, work orders (gone or
+## full sites end), movement, fog,
 ## crates, bottles, salvage/dig, claim, island income, banking, paint (drench countdown,
 ## cannons and balls in flight, then scrubbing and cleaning), merchants, dropped crates, the event,
 ## catch-up ranking and bottle spawn, crate respawn, treasure respawn, then the
@@ -169,6 +170,7 @@ func step() -> void:
 	if _state.ended:
 		return
 	_command_system.run(_state, _events)
+	WorkOrders.run(_state, _events)
 	MovementSystem.run(_state, _events)
 	FogSystem.run(_state, _events)
 	CrateSystem.collect(_state, _events)

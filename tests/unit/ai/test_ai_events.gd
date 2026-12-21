@@ -167,7 +167,9 @@ func test_spot_revealed_by_the_event_is_scored_on_the_next_decision() -> void:
 	SimHelpers.step_n(v, AICaptain.DECISION_TICKS - 2)
 	var cmds: Array[Command] = ai.think(s.tick, _obs(v))
 	assert_eq(cmds.size(), 1)
-	assert_eq((cmds[0] as SailToCommand).target, Vector2i(15, 1), "sails to the spot's access")
+	assert_true(cmds[0] is WorkSiteCommand, "orders the dig")
+	assert_eq([(cmds[0] as WorkSiteCommand).site_kind, (cmds[0] as WorkSiteCommand).site_id],
+		["treasure", 1])
 
 
 # --- determinism ---

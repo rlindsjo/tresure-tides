@@ -28,7 +28,8 @@ var slot: int = 0
 var home_dock: Vector2i = Vector2i.ZERO
 var banked: Dictionary = {}
 ## {id, ship_class, position, cell, cargo, slots, purse, stopped, has_order,
-## action_kind, action_target_id, drenched, speed, has_claim_order, target_kind,
+## action_kind, action_target_id, drenched, speed, has_claim_order, work_kind,
+## work_id (the ship's work plan: "" and -1 without one), target_kind,
 ## target_id}; speed is the effective one, slowed by paint and raised by a tailwind lane; target_* is the
 ## cannon target ("" and -1 for none)
 var own_ships: Array[Dictionary] = []
@@ -103,7 +104,8 @@ static func build(state: VoyageState, captain_id_in: int,
 			var in_sight: bool = Visibility.can_see(state, captain.id, _centre(crate.tile))
 			o.crates.append({"id": crate.id, "tile": crate.tile, "landing": crate.landing,
 				"kind": crate.kind, "walk_tiles": crate.walk_tiles,
-				"boat_tiles": crate.boat_tiles, "present": crate.is_present() or not in_sight})
+				"boat_tiles": crate.boat_tiles, "present": crate.is_present() or not in_sight,
+				"in_sight": in_sight})
 	for wreck: Wreck in state.wrecks:
 		if Visibility.is_revealed(state, captain.id, wreck.tile):
 			if Visibility.can_see(state, captain.id, _centre(wreck.tile)) \
@@ -191,6 +193,8 @@ static func _own_ship(ship: Ship, lane_factor: float) -> Dictionary:
 		"stopped": ship.is_stopped(), "has_order": ship.order_kind != Ship.OrderKind.NONE,
 		"action_kind": ship.action_kind, "action_target_id": ship.action_target_id,
 		"has_claim_order": ship.order_kind == Ship.OrderKind.CLAIM,
+		"work_kind": "" if ship.work == null else ship.work.site_kind,
+		"work_id": -1 if ship.work == null else ship.work.site_id,
 		"drenched": ship.drenched_ticks > 0,
 		"target_kind": ship.target_kind, "target_id": ship.target_id,
 		"speed": ShipClass.speed(ship.ship_class) * PaintRules.speed_factor(ship.paint_coverage) \

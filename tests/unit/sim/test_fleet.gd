@@ -414,7 +414,6 @@ func test_salvage_dig_and_claim_events_carry_ship_id() -> void:
 	spot.access = Vector2i(9, 1)
 	spot.boat_tiles = 0
 	m.treasure_spots = [spot] as Array[TreasureSite]
-	m.set_kind(Vector2i(9, 0), TileKind.Kind.GRASS)
 	var v: Voyage = Voyage.create(m, 1, 100.0, [SLOOP, SLOOP] as Array[int])
 	var diver: Ship = SimHelpers.add_ship(v, 1, Vector2i(3, 1))
 	var digger: Ship = SimHelpers.add_ship(v, 1, Vector2i(9, 1))
@@ -422,6 +421,8 @@ func test_salvage_dig_and_claim_events_carry_ship_id() -> void:
 	var claimer: Ship = SimHelpers.add_ship(v, 1, Vector2i(6, 1))
 	claimer.order_kind = Ship.OrderKind.CLAIM
 	claimer.order_island_id = 1
+	SimHelpers.order_work(v, diver, "wreck", 1)
+	SimHelpers.order_work(v, digger, "treasure", 2)
 	var events: Array[GameEvent] = SimHelpers.run_events(v, 70)
 	var salvaged: Array[GameEvent] = SimHelpers.of_type(events, SalvageSystem.EVENT_WRECK_SALVAGED)
 	var dug: Array[GameEvent] = SimHelpers.of_type(events, SalvageSystem.EVENT_TREASURE_DUG)

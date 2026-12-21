@@ -21,6 +21,40 @@ static func sail(v: Voyage, captain_id: int, tick: int, target: Vector2i) -> Sai
 	return c
 
 
+## A work order for the captain's first ship (ship_id -1 if the captain is unknown).
+static func work(v: Voyage, captain_id: int, tick: int, kind: String, site_id: int) -> WorkSiteCommand:
+	var c := WorkSiteCommand.new()
+	c.captain_id = captain_id
+	c.ship_id = ship_id_of(v, captain_id)
+	c.tick = tick
+	c.site_kind = kind
+	c.site_id = site_id
+	return c
+
+
+## Orders `ship` to work a site (a WorkSiteCommand at the current tick).
+static func order_work(v: Voyage, ship: Ship, kind: String, site_id: int) -> bool:
+	var c := WorkSiteCommand.new()
+	c.captain_id = ship.captain_id
+	c.ship_id = ship.id
+	c.tick = v.get_state().tick
+	c.site_kind = kind
+	c.site_id = site_id
+	return v.submit(c)
+
+
+## Runs steps until `ship` has no work plan and no action (at most `limit`),
+## returning every event; asserts nothing.
+static func run_until_work_done(v: Voyage, ship: Ship, limit: int = 2000) -> Array[GameEvent]:
+	var out: Array[GameEvent] = []
+	var n: int = 0
+	while n < limit and (ship.work != null or ship.action_kind != Ship.ActionKind.NONE or n == 0):
+		v.step()
+		out.append_array(v.drain_events())
+		n += 1
+	return out
+
+
 static func ship_id_of(v: Voyage, captain_id: int) -> int:
 	var ship: Ship = v.get_state().first_ship_of(captain_id)
 	return ship.id if ship != null else -1

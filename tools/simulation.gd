@@ -52,9 +52,12 @@ static func run_voyage(map_seed: int, sim_seed: int, duration_seconds: float,
 	for c: Captain in state.captains:
 		slot_of[c.id] = c.slot
 	var fleet: Dictionary = {}
+	var rejected: int = 0  # accepted into the queue, then refused by the sim (order_rejected)
 	while not state.ended:
 		av.step()
 		for e: GameEvent in av.voyage.drain_events():
+			if e.type == CommandSystem.EVENT_ORDER_REJECTED:
+				rejected += 1
 			_count_event(e, rows, slot_of, fleet)
 	var result: VoyageResult = VoyageResult.from_state(state)
 	for c: Captain in state.captains:
@@ -64,7 +67,7 @@ static func run_voyage(map_seed: int, sim_seed: int, duration_seconds: float,
 		row["place"] = res["place"]
 		row["other"] = maxi(0, int(res["value"]) - int(row["trade"]) - int(row["raid"]))
 	return {"mode": duration_seconds, "map_seed": map_seed, "sim_seed": sim_seed,
-		"refused": av.refused_ai_commands, "captains": rows}
+		"refused": av.refused_ai_commands + rejected, "captains": rows}
 
 
 static func _count_event(e: GameEvent, rows: Array[Dictionary], slot_of: Dictionary,
