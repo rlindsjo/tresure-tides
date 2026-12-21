@@ -60,3 +60,6 @@ All three targets are met (max win <= 40%, last/first >= 40%, Turtle 3 to 8). Ex
 | 3 | Decisions text, spec wording, shared never-pruned `_gone` | Fixed (decisions entry, spec line, code comment). |
 
 Known flake, not from this work: `tests/presentation/audio/test_audio_wiring.gd::test_an_accepted_tap_order_plays_order_once` failed in one full run because the rare ARRR cue (clock-based chance in `AudioDirector`) played; it passes alone and in other full runs.
+
+## LOOT-3 presentation (light-sonnet, round 1)
+Verdict: approve, 4 nits left as is (listed in the LOOT-4 row in status.md). `tools/test.sh` 2315 passing. The boat now follows `BoatPath` from the ship's stop and the crew `LandPath` to the target, timed from the real route lengths; the owner's two symptoms (boat rowing a long way to the old beach; boat not rowing back after a wreck) came from planning the trip from stale per-site data. Seen in two capture frames only (close salvage order on seed 14); fetch, dig and the crew walk were not captured.
