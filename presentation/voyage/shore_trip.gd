@@ -9,9 +9,6 @@ extends RefCounted
 ## shorten it). Presentation only; nothing is simulated. Positions are in tile
 ## units (cell centres at +0.5), world space, not relative to the ship.
 
-## Fewest ticks the party is shown walking when the site needs no walking
-## (a wreck on the beach), so they still step ashore instead of jumping.
-const MIN_STEP_TICKS: int = 6
 ## Boat route: ship centre, shore-cell centres, the point at the sand edge.
 var water: Array[Vector2] = []
 ## Pirate route: the sand-edge point, the beach tile centre, then the land path
@@ -78,14 +75,11 @@ func _build(map: SeaMap, ship: Ship, beach: Vector2i, target: Vector2i) -> bool:
 	return true
 
 
-## Phase boundaries as fractions of the action: [boat out ends, walk out ends,
+## Phase boundaries as fractions of the action (no walk, no walk phase): [boat out ends, walk out ends,
 ## walk back starts, boat back starts].
 func _marks() -> Array[float]:
-	var walk: float = walk_frac
-	if walk <= 0.0:
-		walk = 0.04
 	var a: float = row_frac
-	var b: float = minf(a + walk, 0.5)
+	var b: float = minf(a + walk_frac, 0.5)
 	return [a, b, 1.0 - b, 1.0 - a] as Array[float]
 
 

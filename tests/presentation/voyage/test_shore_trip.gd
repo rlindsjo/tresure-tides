@@ -234,3 +234,74 @@ func test_close_stop_rows_only_the_short_way_to_the_planned_beach() -> void:
 	for p: Vector2 in trip.water:
 		assert_between(p.x, 4.4, 5.0, "never leaves the stop's side of the island")
 	assert_eq(trip.boat_position(ship.action_total_ticks, ship.action_total_ticks), ship.position)
+
+
+func test_salvage_has_no_walk_phase() -> void:
+	var state: VoyageState = _state()
+	var wreck := Wreck.new()
+	wreck.id = 2
+	wreck.tile = Vector2i(5, 1)
+	state.wrecks.append(wreck)
+	var ship: Ship = _ship(state, Ship.ActionKind.SALVAGE, SimConstants.salvage_ticks(3))
+	ship.action_target_id = 2
+	ship.action_tile = wreck.tile
+	_plan(ship, WorkSiteCommand.KIND_WRECK, 2, wreck.tile, 3, 0)
+	var trip: ShoreTrip = ShoreTrip.plan(state, ship)
+	var total: int = ship.action_total_ticks
+	var row: int = SimConstants.ROW_TICKS_PER_TILE * 3
+	assert_eq(trip.walk_frac, 0.0)
+	assert_false(trip.crew_working(row - 1, total), "still rowing")
+	assert_true(trip.crew_working(row, total), "works the tick the boat lands")
+	assert_true(trip.crew_working(total - row - 1, total))
+	assert_false(trip.crew_working(total - row, total), "back in the boat")
+	assert_eq(trip.crew_position(row, total), trip.land[trip.land.size() - 1])
+
+
+func test_plan_key_changes_with_stop_target_or_kind_only() -> void:
+	var s: Array = _dig_state()
+	var ship: Ship = s[1]
+	var base: Vector3i = ShoreTrip.plan_key(ship)
+	assert_eq(ShoreTrip.plan_key(ship), base, "equal when nothing changed")
+	ship.work.stop = Vector2i(2, 1)
+	var moved: Vector3i = ShoreTrip.plan_key(ship)
+	assert_ne(moved, base, "stop changed")
+	ship.work.stop = Vector2i(1, 1)
+	assert_eq(ShoreTrip.plan_key(ship), base)
+	ship.action_target_id += 1
+	assert_ne(ShoreTrip.plan_key(ship), base, "target changed")
+	ship.action_target_id -= 1
+	ship.action_kind = Ship.ActionKind.FETCH
+	assert_ne(ShoreTrip.plan_key(ship), base, "kind changed")
+
+
+func test_boat_stops_off_the_drawn_sand_on_generated_maps() -> void:
+	var checked: int = 0
+	for seed_value: int in range(1, 6):
+		var sloops: Array[int] = [ShipClass.Kind.SLOOP, ShipClass.Kind.SLOOP,
+				ShipClass.Kind.SLOOP, ShipClass.Kind.SLOOP]
+		var state: VoyageState = Voyage.create_from_seed(seed_value, seed_value, 4, 300.0, sloops).get_state()
+		var nav := NavGrid.new(state.map)
+		var player: Captain = state.captain_for_slot(0)
+		for spot: TreasureSpot in state.treasure:
+			player.known_treasure.append(spot.id)
+			var ship: Ship = state.ships[0]
+			ship.position = Vector2(spot.access) + Vector2(0.5, 0.5)
+			var cmd := WorkSiteCommand.new()
+			cmd.site_kind = WorkSiteCommand.KIND_TREASURE
+			cmd.site_id = spot.id
+			if WorkOrders.order(state, nav, ship, cmd) != "":
+				continue
+			ship.position = Vector2(ship.work.stop) + Vector2(0.5, 0.5)
+			ship.action_kind = Ship.ActionKind.DIG
+			ship.action_total_ticks = SimConstants.dig_ticks(ship.work.walk_tiles, ship.work.boat_tiles)
+			ship.action_target_id = spot.id
+			ship.action_tile = spot.tile
+			var trip: ShoreTrip = ShoreTrip.plan(state, ship)
+			if trip == null:
+				continue
+			checked += 1
+			var stop: Vector2 = trip.boat_position(ship.action_total_ticks / 2, ship.action_total_ticks) \
+					* float(ViewConstants.TILE_PX)
+			for outline: PackedVector2Array in CoastShape.shapes_for(state.map):
+				assert_false(CoastShape.contains(outline, stop), "seed %d spot %d" % [seed_value, spot.id])
+	assert_gt(checked, 0)

@@ -71,3 +71,20 @@ func test_removing_a_ship_drops_only_its_caption() -> void:
 	_planner.say(2, CaptionPlanner.AHOY)
 	_planner.remove(1)
 	assert_eq(_planner.ship_ids(), [2] as Array[int])
+
+
+func _cancelled(captain_id: int, ship_id: int, reason: String) -> GameEvent:
+	return GameEvent.make(WorkOrders.EVENT_WORK_CANCELLED, 5,
+		{"captain_id": captain_id, "ship_id": ship_id, "site_kind": "wreck", "site_id": 1, "reason": reason})
+
+
+func test_cancelled_work_gets_a_short_line_per_reason() -> void:
+	assert_eq(CaptionPlanner.for_work_cancelled(_cancelled(1, 7, "gone"), 1), [7, CaptionPlanner.SITE_GONE])
+	assert_eq(CaptionPlanner.for_work_cancelled(_cancelled(1, 7, "no_space"), 1), [7, CaptionPlanner.HOLD_FULL])
+	assert_eq(CaptionPlanner.for_work_cancelled(_cancelled(1, 7, "unreachable"), 1), [7, CaptionPlanner.NO_ROUTE])
+
+
+func test_other_captains_unknown_reasons_and_other_events_say_nothing() -> void:
+	assert_eq(CaptionPlanner.for_work_cancelled(_cancelled(2, 7, "gone"), 1), [])
+	assert_eq(CaptionPlanner.for_work_cancelled(_cancelled(1, 7, "mystery"), 1), [])
+	assert_eq(CaptionPlanner.for_work_cancelled(GameEvent.make("ship_sunk", 5, {"captain_id": 1}), 1), [])

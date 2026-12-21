@@ -8,7 +8,7 @@ extends Node2D
 ## merges do not touch the same lines:
 ##   T1 terrain -> _add_terrain_layer
 ##   T4 loot, fog -> _add_loot_layer, _add_fog_layer
-##   T5 ships, route, camera -> _add_ships_layer, _add_route_layer, _add_camera
+##   T5 ships, destination markers, camera -> _add_ships_layer, _add_marker_layer, _add_camera
 ## Layers are added with _add_layer(), which keeps the order stable.
 
 var runner: VoyageRunner
@@ -31,7 +31,7 @@ func setup(new_runner: VoyageRunner, new_art: VoyageArt) -> void:
 	_add_harbour_prop_layer()
 	_add_loot_layer()
 	_add_ships_layer()
-	_add_route_layer()
+	_add_marker_layer()
 	_add_merchant_layer()
 	_add_battle_layer()
 	_add_event_layer()
@@ -105,12 +105,12 @@ func _on_ticked(events: Array[GameEvent]) -> void:
 				_add_ship_view(ship)
 
 
-func _add_route_layer() -> void:
-	var route := RouteLine.new()
-	route.name = "Route"
-	route.z_index = ViewConstants.Z_ROUTE
-	route.setup(runner)
-	_add_layer(route)
+func _add_marker_layer() -> void:
+	var marker := DestinationMarker.new()
+	marker.name = "Route"
+	marker.z_index = ViewConstants.Z_ROUTE
+	marker.setup(runner)
+	_add_layer(marker)
 
 
 func _add_merchant_layer() -> void:
