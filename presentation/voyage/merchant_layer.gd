@@ -1,18 +1,19 @@
 class_name MerchantLayer
 extends Node2D
-## Merchant ships (neutral grey-brown hull, no flag), their dotted routes, cargo
-## crates on deck, paint dots for hits and a wobble while fleeing; and the port
-## safety bar by each port the player holds. Reads state only; merchants the
-## player cannot see are not drawn.
+## Merchant ships (neutral grey-brown hull, no flag), a compact cargo stack on
+## deck with a count badge, paint dots for hits and a wobble while fleeing; and
+## the port safety bar by each port the player holds. No route is drawn: where a
+## merchant is heading stays a mystery. Reads state only; merchants the player
+## cannot see are not drawn.
 
 const HULL_COLOR: Color = Color("8a7560")
 const HULL_OUTLINE: Color = Color(0.2, 0.15, 0.1, 0.9)
 const SAIL_COLOR: Color = Color("cfc6b4")
-const DOT_COLOR: Color = Color(0.9, 0.85, 0.7, 0.7)
-const DOT_SPACING_PX: float = 22.0
 const HIT_COLOR: Color = Color("d9d9d9")
 const BAR_SIZE: Vector2 = Vector2(56.0, 9.0)
 const BAR_BACK: Color = Color(0.0, 0.0, 0.0, 0.6)
+const ICON_PX: float = 14.0
+const BADGE_FONT_SIZE: int = 16
 
 var runner: VoyageRunner
 var art: VoyageArt
@@ -50,33 +51,10 @@ func port_rows() -> Array[Dictionary]:
 func _draw() -> void:
 	if runner == null or runner.voyage == null:
 		return
-	var seen: Array[Merchant] = visible_merchants()
-	for m: Merchant in seen:
-		_draw_route(m)
-	for m: Merchant in seen:
+	for m: Merchant in visible_merchants():
 		_draw_merchant(m)
 	for row: Dictionary in port_rows():
 		_draw_safety(row["port"], row["safety"])
-
-
-func _draw_route(m: Merchant) -> void:
-	if m.path.is_empty():
-		return
-	var tile: float = float(ViewConstants.TILE_PX)
-	var prev: Vector2 = m.position * tile
-	var carry: float = 0.0
-	for cell: Vector2i in m.path:
-		var next: Vector2 = (Vector2(cell) + Vector2(0.5, 0.5)) * tile
-		var seg: Vector2 = next - prev
-		var length: float = seg.length()
-		if length > 0.001:
-			var dir: Vector2 = seg / length
-			var d: float = DOT_SPACING_PX - carry
-			while d <= length:
-				draw_circle(prev + dir * d, 3.0, DOT_COLOR)
-				d += DOT_SPACING_PX
-			carry = length - (d - DOT_SPACING_PX)
-		prev = next
 
 
 func _draw_merchant(m: Merchant) -> void:
@@ -93,11 +71,28 @@ func _draw_merchant(m: Merchant) -> void:
 	for i: int in m.hits:
 		draw_circle(Vector2(18.0 - float(i) * 14.0, 0.0), 5.0, HIT_COLOR)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	for i: int in m.cargo.size():
-		var kind: String = m.cargo[i]
+	_draw_cargo(m, at)
+
+
+## Cargo stack on the deck (unrotated) with a count pill just above the hull.
+func _draw_cargo(m: Merchant, at: Vector2) -> void:
+	var lay: Dictionary = MerchantCargoLayout.layout(m.cargo)
+	var icons: Array = lay["icons"]
+	if icons.is_empty():
+		return
+	for i: int in icons.size():
+		var kind: String = icons[i]
 		var tex: Texture2D = art.log_texture() if kind == "wood" else art.crate_texture(kind)
-		var spot: Vector2 = at + Vector2(-28.0 + float(i) * 8.0, -26.0)
-		draw_texture_rect(tex, Rect2(spot, Vector2(12, 12)), false)
+		var spot: Vector2 = at + Vector2(-4.0 + float(i) * 9.0 - float(icons.size()) * 4.5, -ICON_PX * 0.5)
+		draw_texture_rect(tex, Rect2(spot, Vector2(ICON_PX, ICON_PX)), false)
+	var font: Font = ThemeDB.fallback_font
+	var text: String = lay["text"]
+	var size: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, BADGE_FONT_SIZE)
+	var pill := Rect2(at + Vector2(-size.x * 0.5 - 4.0, -34.0 - size.y), size + Vector2(8.0, 2.0))
+	draw_rect(pill, BAR_BACK)
+	var base: Vector2 = pill.position + Vector2(4.0, size.y - 3.0)
+	draw_string_outline(font, base, text, HORIZONTAL_ALIGNMENT_LEFT, -1, BADGE_FONT_SIZE, 3, Color.BLACK)
+	draw_string(font, base, text, HORIZONTAL_ALIGNMENT_LEFT, -1, BADGE_FONT_SIZE, Color.WHITE)
 
 
 ## Heading toward the next waypoint (0 when there is none).
