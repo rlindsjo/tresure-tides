@@ -17,6 +17,11 @@ func test_icons_are_most_numerous_kinds_first() -> void:
 	assert_eq(MerchantCargoLayout.layout(cargo)["icons"], ["rum", "gold", "wood"])
 
 
+func test_tied_kinds_keep_their_first_appearance_order() -> void:
+	var cargo: Array = ["x", "y", "y", "x", "z"]
+	assert_eq(MerchantCargoLayout.layout(cargo)["icons"], ["x", "y", "z"])
+
+
 func test_icons_capped_at_max() -> void:
 	var cargo: Array = ["a", "b", "c", "d", "e", "e"]
 	var icons: Array = MerchantCargoLayout.layout(cargo)["icons"]

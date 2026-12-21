@@ -83,7 +83,7 @@ func _draw_cargo(m: Merchant, at: Vector2) -> void:
 	for i: int in icons.size():
 		var kind: String = icons[i]
 		var tex: Texture2D = art.log_texture() if kind == "wood" else art.crate_texture(kind)
-		var spot: Vector2 = at + Vector2(-4.0 + float(i) * 9.0 - float(icons.size()) * 4.5, -ICON_PX * 0.5)
+		var spot: Vector2 = at + Vector2(-ICON_PX * 0.5 - float(icons.size() - 1) * 4.5 + float(i) * 9.0, -ICON_PX * 0.5)
 		draw_texture_rect(tex, Rect2(spot, Vector2(ICON_PX, ICON_PX)), false)
 	var font: Font = ThemeDB.fallback_font
 	var text: String = lay["text"]
