@@ -50,3 +50,10 @@ func test_a_caption_of_a_ship_that_no_longer_exists_is_dropped() -> void:
 	_layer.planner.say(999_999, CaptionPlanner.AHOY)
 	_layer._process(0.0)
 	assert_eq(_layer.planner.ship_ids(), [] as Array[int])
+
+
+func test_a_cancelled_work_order_of_the_players_ship_shows_a_caption() -> void:
+	var cancelled := GameEvent.make(WorkOrders.EVENT_WORK_CANCELLED, 1, {"captain_id": _scene.runner.player_captain_id,
+		"ship_id": _second.id, "site_kind": "wreck", "site_id": 1, "reason": "no_space"})
+	_scene.runner.ticked.emit([cancelled] as Array[GameEvent])
+	assert_eq(_layer.planner.text_for(_second.id), CaptionPlanner.HOLD_FULL)

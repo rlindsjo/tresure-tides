@@ -1,7 +1,8 @@
 class_name CaptionLayer
 extends Node2D
 ## Draws the short captions above the player's ships: "Ahoy!" when a ship is
-## picked, "Aye aye!" when it takes an order. Constant size on screen at any zoom.
+## picked, "Aye aye!" when it takes an order, a
+## short complaint when its work order is cancelled. Constant size on screen at any zoom.
 
 const FONT_SIZE: int = 22
 const OUTLINE_SIZE: int = 7
@@ -21,10 +22,18 @@ func bind(new_runner: VoyageRunner, new_camera: VoyageCamera, input: VoyageInput
 	z_index = ViewConstants.Z_CAPTIONS
 	runner.selection.picked.connect(_on_ship_picked)
 	input.order_given.connect(_on_order_given)
+	runner.ticked.connect(_on_ticked)
 
 
 func _on_ship_picked(ship_id: int) -> void:
 	planner.say(ship_id, CaptionPlanner.AHOY)
+
+
+func _on_ticked(events: Array[GameEvent]) -> void:
+	for e: GameEvent in events:
+		var said: Array = CaptionPlanner.for_work_cancelled(e, runner.player_captain_id)
+		if not said.is_empty():
+			planner.say(said[0], said[1])
 
 
 func _on_order_given() -> void:
