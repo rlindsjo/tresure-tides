@@ -13,3 +13,6 @@ Regenerate the generated files with `python3 tools/make_audio.py` (stdlib only, 
 
 ## victory (Kenney Music Jingles, CC0)
 `sfx/victory/jingles_SAX09.ogg` from Kenney's Music Jingles (licence in `kenney_music-jingles_LICENSE.txt`), picked by the owner. Plays when the player wins a voyage.
+
+## music (background)
+`music/treasure_hunter.mp3`: "Treasure Hunter", CC0, from https://opengameart.org/content/treasure-hunter (downloaded by the owner; author not recorded). 65 s, played on a loop on the Music bus.

@@ -5,16 +5,17 @@ extends RefCounted
 ## Missing folders and files give empty results, never errors.
 
 const EXTENSIONS: Array[String] = ["wav", "ogg"]
+const MUSIC_EXTENSIONS: Array[String] = ["mp3", "ogg", "wav"]
 
 
 ## Sorted, unique resource paths of the sounds directly inside `dir`.
-static func list_sounds(dir: String) -> Array[String]:
+static func list_sounds(dir: String, extensions: Array[String] = EXTENSIONS) -> Array[String]:
 	var found: Dictionary = {}
 	if not DirAccess.dir_exists_absolute(dir):
 		return []
 	for file: String in DirAccess.get_files_at(dir):
 		var name: String = source_name(file)
-		if name.get_extension().to_lower() in EXTENSIONS:
+		if name.get_extension().to_lower() in extensions:
 			found[dir.path_join(name)] = true
 	var out: Array[String] = []
 	for path: String in found:
@@ -59,4 +60,8 @@ static func looped(stream: AudioStream) -> AudioStream:
 		var ogg: AudioStreamOggVorbis = (stream as AudioStreamOggVorbis).duplicate()
 		ogg.loop = true
 		return ogg
+	if stream is AudioStreamMP3:
+		var mp3: AudioStreamMP3 = (stream as AudioStreamMP3).duplicate()
+		mp3.loop = true
+		return mp3
 	return stream

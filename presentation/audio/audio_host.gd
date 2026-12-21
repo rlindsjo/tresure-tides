@@ -24,6 +24,7 @@ var _creaks: Array[AudioStream] = []
 var _gull_in: float = 0.0
 var _creak_in: float = 0.0
 var _clock: float = 0.0
+var music: MusicPlayer
 
 
 func _init(new_director: AudioDirector = null) -> void:
@@ -45,6 +46,9 @@ func _ready() -> void:
 	_gull_in = AmbienceSchedule.next_gull_delay(_rng)
 	_creak_in = AmbienceSchedule.next_creak_delay(_rng)
 	set_process(_has_ambience())
+	music = MusicPlayer.new()
+	music.name = "Music"
+	add_child(music)
 	if director != null:
 		director.mute_changed.connect(_apply_mute)
 		_apply_mute(director.muted)
@@ -59,6 +63,7 @@ static func ensure_bus(bus_name: String) -> void:
 func _apply_mute(is_muted: bool) -> void:
 	for bus: String in [SFX_BUS, AMBIENCE_BUS]:
 		AudioServer.set_bus_mute(AudioServer.get_bus_index(bus), is_muted)
+	music.set_muted(is_muted)
 
 
 func _new_player(bus: String) -> AudioStreamPlayer:
@@ -115,6 +120,8 @@ func _one_shot(player: AudioStreamPlayer, streams: Array[AudioStream], pitch: fl
 
 ## Plays one variant of `cue` on a free voice, or the oldest one if all are busy.
 func play_cue(cue: String) -> void:
+	if cue == AudioCue.VICTORY_JINGLE:
+		music.duck()
 	if _voices.is_empty():
 		return
 	var streams: Array[AudioStream] = _streams_for(cue)
