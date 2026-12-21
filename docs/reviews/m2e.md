@@ -63,3 +63,6 @@ Known flake, not from this work: `tests/presentation/audio/test_audio_wiring.gd:
 
 ## LOOT-3 presentation (light-sonnet, round 1)
 Verdict: approve, 4 nits left as is (listed in the LOOT-4 row in status.md). `tools/test.sh` 2315 passing. The boat now follows `BoatPath` from the ship's stop and the crew `LandPath` to the target, timed from the real route lengths; the owner's two symptoms (boat rowing a long way to the old beach; boat not rowing back after a wreck) came from planning the trip from stale per-site data. Seen in two capture frames only (close salvage order on seed 14); fetch, dig and the crew walk were not captured.
+
+## LOOT-4 destination marker and captions (light-sonnet, round 1)
+Verdict: approve, 3 nits left as is: the "unreachable" cancel caption is dead code (the sim cancels only with `gone` or `no_space`; unreachable is a command rejection), the marker node is still named "Route" in `voyage_view.gd`, and the marker's pulse and faint alpha are not unit tested. `tools/test.sh` 2323 passing. Seen in one capture frame (close loot order); a plain sail order was not captured, only unit tested.
