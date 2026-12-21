@@ -1,6 +1,5 @@
 extends Node2D
-## Capture scene: a ship stopped at the stop cell of the loot site with the
-## longest boat row (M2d), doing the trip. User args: kind=dig (default),
+## Capture scene: a ship given a close work order to a loot site, doing the trip. User args: kind=dig (default),
 ## fetch or salvage; seed=N picks the map. Check with:
 ##   tools/capture.sh res://presentation/capture/shore_trip_preview.tscn 300 "" kind=dig
 
@@ -23,32 +22,47 @@ func _ready() -> void:
 	var player: Captain = state.captain_for_slot(0)
 	for i: int in player.fog.size():
 		player.fog[i] = 1
-	var stop: Vector2i = Vector2i.ZERO
+	var kind_name: String = WorkSiteCommand.KIND_TREASURE
 	var site: Vector2i = Vector2i.ZERO
-	var best: int = -1
+	var site_id: int = -1
 	match kind:
 		"fetch":
+			kind_name = WorkSiteCommand.KIND_CRATE
 			for c: Crate in state.crates:
-				if c.kind == "wood" and c.boat_tiles * 4 + c.walk_tiles > best:
-					best = c.boat_tiles * 4 + c.walk_tiles
-					stop = c.landing
+				if c.is_beach() and c.is_present():
 					site = c.tile
+					site_id = c.id
+					break
 		"salvage":
-			for w: Wreck in state.wrecks:
-				if w.boat_tiles > best:
-					best = w.boat_tiles
-					stop = w.landing
-					site = w.tile
+			kind_name = WorkSiteCommand.KIND_WRECK
+			if not state.wrecks.is_empty():
+				site = state.wrecks[0].tile
+				site_id = state.wrecks[0].id
 		_:
 			for t: TreasureSpot in state.treasure:
-				if t.boat_tiles * 4 + t.walk_tiles > best:
-					best = t.boat_tiles * 4 + t.walk_tiles
-					stop = t.access
-					site = t.tile
-			for t2: TreasureSpot in state.treasure:
-				player.known_treasure.append(t2.id)
-	print("kind=", kind, " stop=", stop, " site=", site)
-	state.ships[0].position = Vector2(stop) + Vector2(0.5, 0.5)
+				player.known_treasure.append(t.id)
+			if not state.treasure.is_empty():
+				site = state.treasure[0].tile
+				site_id = state.treasure[0].id
+	# Start the ship 4 to 6 tiles from the site, on open sea: a close order.
+	var start: Vector2i = Vector2i(-1, -1)
+	for r: int in range(4, 7):
+		for dy: int in range(-r, r + 1):
+			for dx: int in range(-r, r + 1):
+				var c2: Vector2i = site + Vector2i(dx, dy)
+				if start.x < 0 and maxi(absi(dx), absi(dy)) == r and state.map.is_sailable(c2):
+					start = c2
+	print("kind=", kind, " site=", site, " start=", start)
+	var ship: Ship = state.ships[0]
+	ship.position = Vector2(start) + Vector2(0.5, 0.5)
+	var cmd := WorkSiteCommand.new()
+	cmd.captain_id = player.id
+	cmd.ship_id = ship.id
+	cmd.tick = state.tick
+	cmd.site_kind = kind_name
+	cmd.site_id = site_id
+	print("ordered: ", voyage.submit(cmd))
+	var stop: Vector2i = start
 	_runner = VoyageRunner.new()
 	add_child(_runner)
 	_runner.setup(voyage)

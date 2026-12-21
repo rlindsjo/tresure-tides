@@ -28,59 +28,40 @@ static func applies(kind: int) -> bool:
 			or kind == Ship.ActionKind.DIG
 
 
-## The trip for the ship's current action, or null when it has none (or the
-## site is gone or unreachable).
+## The trip for the ship's current action, planned from its work plan
+## (`ship.work`: beach, real boat and walk lengths), or null when it has none
+## (or the route cannot be found). The boat rows from the ship's own cell to the
+## plan's beach and the crew walk from the beach to `ship.action_tile`.
 static func plan(state: VoyageState, ship: Ship) -> ShoreTrip:
-	var beach: Vector2i
+	var work: WorkPlan = ship.work
 	var target: Vector2i = ship.action_tile
-	var boat: int
-	var walk: int
+	if work == null or target == Ship.NO_CELL or not applies(ship.action_kind):
+		return null
 	var nominal: int
 	match ship.action_kind:
 		Ship.ActionKind.SALVAGE:
-			var w: Wreck = state.get_wreck(ship.action_target_id)
-			if w == null:
-				return null
-			beach = w.tile
-			boat = w.boat_tiles
-			walk = 0
-			nominal = SimConstants.salvage_ticks(boat)
+			nominal = SimConstants.salvage_ticks(work.boat_tiles)
 		Ship.ActionKind.FETCH:
-			var c: Crate = _crate(state, ship.action_target_id)
-			if c == null:
-				return null
-			beach = c.beach
-			boat = c.boat_tiles
-			walk = c.walk_tiles
-			nominal = SimConstants.fetch_ticks(walk, boat)
-		Ship.ActionKind.DIG:
-			var s: TreasureSpot = state.get_treasure(ship.action_target_id)
-			if s == null:
-				return null
-			beach = s.beach
-			boat = s.boat_tiles
-			walk = s.walk_tiles
-			nominal = SimConstants.dig_ticks(walk, boat)
+			nominal = SimConstants.fetch_ticks(work.walk_tiles, work.boat_tiles)
 		_:
-			return null
+			nominal = SimConstants.dig_ticks(work.walk_tiles, work.boat_tiles)
 	var trip := ShoreTrip.new()
 	trip.is_dig = ship.action_kind == Ship.ActionKind.DIG
-	trip.row_frac = float(SimConstants.ROW_TICKS_PER_TILE * boat) / float(nominal)
-	trip.walk_frac = float(SimConstants.WALK_TICKS_PER_TILE * walk) / float(nominal)
-	if not trip._build(state.map, ship, beach, target):
+	trip.row_frac = float(SimConstants.ROW_TICKS_PER_TILE * work.boat_tiles) / float(nominal)
+	trip.walk_frac = float(SimConstants.WALK_TICKS_PER_TILE * work.walk_tiles) / float(nominal)
+	if not trip._build(state.map, ship, work.beach, target):
 		return null
 	return trip
 
 
-static func _crate(state: VoyageState, id: int) -> Crate:
-	for c: Crate in state.crates:
-		if c.id == id:
-			return c
-	return null
+## Identity of the plan a trip was built for; views re-plan when it changes.
+static func plan_key(ship: Ship) -> Vector3i:
+	var stop: Vector2i = ship.work.stop if ship.work != null else Ship.NO_CELL
+	return Vector3i(ship.action_kind, ship.action_target_id, stop.x * 4096 + stop.y)
 
 
 func _build(map: SeaMap, ship: Ship, beach: Vector2i, target: Vector2i) -> bool:
-	var cells: Array[Vector2i] = BoatPath.find(map, ship.cell(), beach)
+	var cells: Array[Vector2i] = BoatPath.find(map, ship.cell(), beach)  # ship.cell() is the plan's stop
 	if cells.is_empty():
 		return false
 	water.append(ship.position)
@@ -104,7 +85,7 @@ func _marks() -> Array[float]:
 	if walk <= 0.0:
 		walk = 0.04
 	var a: float = row_frac
-	var b: float = minf(a + walk, 0.45)
+	var b: float = minf(a + walk, 0.5)
 	return [a, b, 1.0 - b, 1.0 - a] as Array[float]
 
 

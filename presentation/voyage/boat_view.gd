@@ -42,7 +42,7 @@ func _process(_delta: float) -> void:
 
 ## Fetch, salvage and dig: row along the water path to the sand edge and back.
 func _process_shore(state: VoyageState, ship: Ship) -> void:
-	var key := Vector3i(ship.action_kind, ship.action_target_id, ship.action_landing.x * 4096 + ship.action_landing.y)
+	var key: Vector3i = ShoreTrip.plan_key(ship)
 	if key != _trip_key:
 		_trip_key = key
 		_trip = ShoreTrip.plan(state, ship)
