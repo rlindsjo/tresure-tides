@@ -108,7 +108,7 @@ The sea is for sailing, fighting and fishing; loot on land is fetched by the shi
 
 Neutral merchant ships give every captain a choice: run a safe harbour that merchants trade at for growing income, or raid them for a big haul and drive them away.
 
-- A merchant enters from a random map edge about every 20 s (at most 6 at once), carrying 8 to 16 cargo. About 60% are traders; about 40% are passers that sail to the far edge of the map and leave without trading (their route is still dotted).
+- A merchant enters from a random map edge about every 20 s (at most 6 at once), carrying 8 to 16 cargo. About 60% are traders; about 40% are passers that sail to the far edge of the map and leave without trading (their route is not shown: where a merchant heads stays a mystery).
 - A trader picks a port among the home docks and claimed islands, scoring each by distance, the port's offer (dock level) and its safety. Its route shows as a dotted line.
 - Trading at your port pays you 1 gold per cargo unit, banked at once. Claimed islands pay half.
 - Each paint hit on a merchant drops 2 cargo; three hits drench it, it drops everything and flees off the map. The captain who lands the third hit also gets a bounty of 50% of the merchant's starting cargo in gold (rounded down), banked at once.
