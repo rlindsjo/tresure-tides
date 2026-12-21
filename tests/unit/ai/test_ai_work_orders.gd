@@ -187,3 +187,58 @@ func test_ai_voyage_has_no_runs_of_rejected_orders_per_ship() -> void:
 				per_ship[e.data["ship_id"]] = int(per_ship.get(e.data["ship_id"], 0)) + 1
 	for ship_id: Variant in per_ship:
 		assert_lte(per_ship[ship_id], 3, "ship %s rejected orders" % ship_id)
+
+
+## A work order replaced by another order does not make the old site "gone" when
+## the ship later goes idle (a wreck left with a full hold is still worth returning to).
+func test_replaced_work_order_does_not_mark_the_site_gone() -> void:
+	var v: Voyage = _voyage()
+	var ship: Ship = SimHelpers.put(v, 1, CLOSE_CELL)
+	_ready_to_decide(v)
+	var ai: AICaptain = _ai(v)
+	ai._now = v.get_state().tick
+	ai._last_work[ship.id] = "wreck:1"  # as after the AI's own work order
+	var sail := SailToCommand.new()
+	sail.captain_id = ship.captain_id
+	sail.ship_id = ship.id
+	sail.tick = v.get_state().tick
+	sail.target = Vector2i(3, 12)
+	assert_true(v.submit(sail))
+	v.step()
+	v.step()
+	assert_eq(ship.order_kind, Ship.OrderKind.SAIL)
+	ai._note_gone_sites(_obs(v))
+	assert_false(ai._last_work.has(ship.id), "the replaced order is forgotten")
+	ship.clear_order()
+	ai._note_gone_sites(_obs(v))
+	assert_false(ai._is_gone("wreck:1"), "an idle ship with another order's end does not kill the site")
+
+
+## An idle ship whose work plan vanished marks its site gone.
+func test_idle_ship_whose_plan_vanished_marks_the_site_gone() -> void:
+	var v: Voyage = _voyage()
+	var ship: Ship = SimHelpers.put(v, 1, CLOSE_CELL)
+	_ready_to_decide(v)
+	var ai: AICaptain = _ai(v)
+	ai._now = v.get_state().tick
+	ai._last_work[ship.id] = "wreck:1"
+	ai._note_gone_sites(_obs(v))
+	assert_true(ai._is_gone("wreck:1"))
+
+
+## A site found gone is chosen again once GONE_TICKS have passed.
+func test_gone_site_is_chosen_again_after_the_expiry() -> void:
+	var v: Voyage = _voyage()
+	var ship: Ship = SimHelpers.put(v, 1, CLOSE_CELL)
+	_ready_to_decide(v)
+	var ai: AICaptain = _ai(v)
+	for cmd: Command in ai.think(v.get_state().tick, _obs(v)):
+		v.submit(cmd)
+	v.step()
+	ai._gone["wreck:1"] = v.get_state().tick  # as if just found gone
+	ship.clear_order()
+	assert_null(_wreck_option(ai, v), "gone: not offered")
+	ai._now = v.get_state().tick + AICaptain.GONE_TICKS - 1
+	assert_true(ai._is_gone("wreck:1"), "still gone just before the expiry")
+	ai._now = v.get_state().tick + AICaptain.GONE_TICKS
+	assert_false(ai._is_gone("wreck:1"), "expired")

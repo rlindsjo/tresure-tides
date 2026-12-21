@@ -146,7 +146,7 @@ Wood at walk 2, boat 1: 40 + 80 + 20 = 140 (7 s). Helpers keep their names.
   today's fit rules: a wreck needs `has_loot_for(free)` (gold-only wrecks work
   with a full hold), a wood crate needs a free slot, treasure never blocks. A
   site that does not fit clears the plan with `work_cancelled` reason
-  `"no_space"`, checked at order time (the tick after the command) and on arrival
+  `"no_space"`, checked at order time (inside `CommandSystem`, on the tick the command is applied) and on arrival
   at the stop only: a hold that fills while sailing does not end the sail.
 - **Drenched ship, banking**: a drenched ship drops its plan (clear_order);
   `DockWork` precedence is unchanged.

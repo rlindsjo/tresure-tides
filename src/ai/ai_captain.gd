@@ -79,6 +79,8 @@ var _candidates: Dictionary = {}
 ## site is not chosen again for GONE_TICKS, or until a crate is seen present again;
 ## otherwise a crate fetched out of sight keeps looking present and the ship stalls.
 var _gone: Dictionary = {}
+## Shared by all of this captain's ships (one ship leaving a partly looted wreck blocks
+## an empty sibling for GONE_TICKS) and never pruned: expired keys are just ignored.
 ## ship id -> "kind:id" of the work site last ordered or observed planned.
 var _last_work: Dictionary = {}
 var _now: int = 0
@@ -182,6 +184,10 @@ func think(tick: int, observation: Observation) -> Array[Command]:
 				out.append(_claim(tick, view["id"], option.target_id))
 			else:
 				out.append(_sail(tick, view["id"], option.cell))
+	# Any other order sent here replaces the ship's work order: forget its old site.
+	for cmd: Command in out:
+		if cmd is ShipCommand and not cmd is WorkSiteCommand:
+			_last_work.erase((cmd as ShipCommand).ship_id)
 	return out
 
 
@@ -541,7 +547,11 @@ func _note_gone_sites(observation: Observation) -> void:
 		var last: String = _last_work.get(view["id"], "")
 		if key != "":
 			_last_work[view["id"]] = key
-		elif last != "" and not view["has_order"] and view["action_kind"] == Ship.ActionKind.NONE:
+		elif last != "" and view["has_order"]:
+			# Replaced by a sail, claim or other order (or still waiting for its plan
+			# to be set): the old site is not gone, forget it.
+			_last_work.erase(view["id"])
+		elif last != "" and view["action_kind"] == Ship.ActionKind.NONE:
 			_gone[last] = _now
 			_last_work.erase(view["id"])
 	for crate: Dictionary in observation.crates:
