@@ -3,7 +3,7 @@
 Implementer: Sonnet 5.5. Phases A (sim core), B (picker and AI), C (replays and balance), one commit each.
 No independent review round is recorded here; the coordinator reviews the branch before it merges.
 
-## Balance after M2e, before review round 1 (no tuning done)
+## Balance after M2e, PRE-FIX (stall present; superseded by the post-fix table below)
 
 `tools/simulate.sh`, default 100 voyages (20 per mode setting, 5/10/15 min shown below, difficulty normal, 4 captains).
 
@@ -37,3 +37,26 @@ All eight re-recorded; before and after results are in `docs/decisions.md` (2026
 | 4 | Metric | "Refused AI commands: 0" ignored `order_rejected` | `simulation.gd` now counts them. |
 
 All eight replays were re-recorded after the fix (the earlier captain-4 drops were the stall).
+
+## Balance, post-fix (commit a2681f3, no tuning)
+
+One `tools/simulate.sh` run, 100 voyages (20 per mode, 5/10/15 min), difficulty normal, about 33 minutes of CPU on an unthrottled machine. The "refused" figure now includes `order_rejected`: 23 (5 min), 50 (10 min), 66 (15 min), about 1.4 per voyage, no long runs.
+
+| Mode | max win% (personality) | last/first | Turtle banks per 5 min |
+|------|------------------------|------------|------------------------|
+| 5 min | 34.4% (opportunist) | 50.0% | 7.94 |
+| 10 min | 37.5% (opportunist) | 45.3% | 5.44 |
+| 15 min | 37.5% (explorer) | 47.6% | 6.19 |
+
+All modes: bully 17.7%, explorer 29.2%, opportunist 30.2%, trader 20.8%, turtle 27.1%.
+All three targets are met (max win <= 40%, last/first >= 40%, Turtle 3 to 8). Explorer banks only 2.02 per 5 min in the 15 min mode (it sails to far islands); not a target. `--economy` unchanged: base 5.20 h, ECONOMY OK.
+
+## Review round 2 (Opus): fix-needed, 3 small items
+
+| # | Finding | Outcome |
+|---|---------|---------|
+| 1 | `_last_work` was never cleared when the AI replaced a work order, so a later idle ship marked the old site gone | Fixed: forgotten when any other order is sent, and when the ship is seen holding another order. Tests `test_replaced_work_order_does_not_mark_the_site_gone`, `test_idle_ship_whose_plan_vanished_marks_the_site_gone`. |
+| 2 | Expiry mutation gap | `test_gone_site_is_chosen_again_after_the_expiry` (bounds of GONE_TICKS). With `_is_gone` disabled, `test_ai_does_not_idle_resending_a_crate_it_just_fetched` and `test_ai_voyage_has_no_runs_of_rejected_orders_per_ship` fail (210 rejections for one ship), so they do guard the fix. |
+| 3 | Decisions text, spec wording, shared never-pruned `_gone` | Fixed (decisions entry, spec line, code comment). |
+
+Known flake, not from this work: `tests/presentation/audio/test_audio_wiring.gd::test_an_accepted_tap_order_plays_order_once` failed in one full run because the rare ARRR cue (clock-based chance in `AudioDirector`) played; it passes alone and in other full runs.
