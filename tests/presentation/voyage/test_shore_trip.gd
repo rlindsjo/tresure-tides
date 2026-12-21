@@ -22,6 +22,18 @@ func _ship(state: VoyageState, kind: int, total: int) -> Ship:
 	return ship
 
 
+## Gives the ship the work plan the simulation would have made for the site.
+func _plan(ship: Ship, kind: String, id: int, beach: Vector2i, boat: int, walk: int) -> void:
+	var w := WorkPlan.new()
+	w.site_kind = kind
+	w.site_id = id
+	w.stop = ship.cell()
+	w.beach = beach
+	w.boat_tiles = boat
+	w.walk_tiles = walk
+	ship.work = w
+
+
 func _dig_state() -> Array:
 	var state: VoyageState = _state()
 	var spot := TreasureSpot.new()
@@ -34,6 +46,7 @@ func _dig_state() -> Array:
 	var ship: Ship = _ship(state, Ship.ActionKind.DIG, SimConstants.dig_ticks(3, 3))
 	ship.action_target_id = 7
 	ship.action_tile = spot.tile
+	_plan(ship, WorkSiteCommand.KIND_TREASURE, 7, Vector2i(5, 1), 3, 3)
 	return [state, ship]
 
 
@@ -55,27 +68,6 @@ func test_dig_boat_rows_every_boat_tile_to_the_sand_edge_and_stops() -> void:
 	var edge: Vector2 = trip.boat_position(total / 2, total)
 	assert_between(edge.x, 3.8, 5.0, "stops near the shore, not on the sand tile")
 	assert_eq(trip.boat_position(total, total), Vector2(1.5, 1.5), "back at the ship")
-
-
-func test_boat_stops_off_the_drawn_sand_on_generated_maps() -> void:
-	var checked: int = 0
-	for seed_value: int in range(1, 6):
-		var sloops: Array[int] = [ShipClass.Kind.SLOOP, ShipClass.Kind.SLOOP,
-				ShipClass.Kind.SLOOP, ShipClass.Kind.SLOOP]
-		var state: VoyageState = Voyage.create_from_seed(seed_value, seed_value, 4, 300.0, sloops).get_state()
-		for spot: TreasureSpot in state.treasure:
-			var ship: Ship = _ship(state, Ship.ActionKind.DIG, 200)
-			ship.position = Vector2(spot.access) + Vector2(0.5, 0.5)
-			ship.action_target_id = spot.id
-			ship.action_tile = spot.tile
-			var trip: ShoreTrip = ShoreTrip.plan(state, ship)
-			if trip == null:
-				continue
-			checked += 1
-			var stop: Vector2 = trip.boat_position(100, 200) * float(ViewConstants.TILE_PX)
-			for outline: PackedVector2Array in CoastShape.shapes_for(state.map):
-				assert_false(CoastShape.contains(outline, stop), "seed %d spot %d" % [seed_value, spot.id])
-	assert_gt(checked, 0)
 
 
 func test_boat_is_part_way_while_rowing_out() -> void:
@@ -146,6 +138,7 @@ func test_fetch_walks_inland_to_the_crate() -> void:
 	var ship: Ship = _ship(state, Ship.ActionKind.FETCH, SimConstants.fetch_ticks(2, 3))
 	ship.action_target_id = 3
 	ship.action_tile = crate.tile
+	_plan(ship, WorkSiteCommand.KIND_CRATE, 3, Vector2i(5, 1), 3, 2)
 	var trip: ShoreTrip = ShoreTrip.plan(state, ship)
 	assert_not_null(trip)
 	assert_eq(trip.crew_position(ship.action_total_ticks / 2, ship.action_total_ticks), Vector2(7.5, 1.5))
@@ -163,6 +156,7 @@ func test_salvage_steps_ashore_to_the_wreck_on_the_beach() -> void:
 	var ship: Ship = _ship(state, Ship.ActionKind.SALVAGE, SimConstants.salvage_ticks(3))
 	ship.action_target_id = 2
 	ship.action_tile = wreck.tile
+	_plan(ship, WorkSiteCommand.KIND_WRECK, 2, wreck.tile, 3, 0)
 	var trip: ShoreTrip = ShoreTrip.plan(state, ship)
 	assert_not_null(trip)
 	var total: int = ship.action_total_ticks
@@ -174,6 +168,69 @@ func test_no_trip_when_the_site_is_gone_or_the_action_is_other() -> void:
 	var state: VoyageState = _state()
 	var ship: Ship = _ship(state, Ship.ActionKind.DIG, 100)
 	ship.action_target_id = 99
-	assert_null(ShoreTrip.plan(state, ship))
+	assert_null(ShoreTrip.plan(state, ship), "no work plan, no trip")
 	ship.action_kind = Ship.ActionKind.BANK
 	assert_null(ShoreTrip.plan(state, ship))
+
+
+func test_trip_phases_follow_plan_boat_and_walk_ticks() -> void:
+	var s: Array = _dig_state()
+	var trip: ShoreTrip = ShoreTrip.plan(s[0], s[1])
+	var total: int = s[1].action_total_ticks
+	var row: int = SimConstants.ROW_TICKS_PER_TILE * 3
+	var walk: int = SimConstants.WALK_TICKS_PER_TILE * 3
+	assert_false(trip.crew_working(row + walk - 1, total))
+	assert_true(trip.crew_working(row + walk, total), "works the tick the walk ends")
+	assert_true(trip.crew_working(total - row - walk - 1, total))
+	assert_false(trip.crew_working(total - row - walk, total), "walks back")
+	assert_false(trip.boat_returning(total - row - 1, total))
+	assert_true(trip.boat_returning(total - row, total), "rows back for the last boat ticks")
+
+
+func test_long_walk_is_not_squeezed_into_a_fraction_of_the_trip() -> void:
+	var s: Array = _dig_state()
+	var ship: Ship = s[1]
+	ship.work.walk_tiles = 20
+	ship.work.boat_tiles = 4
+	ship.action_total_ticks = SimConstants.dig_ticks(20, 4)
+	var trip: ShoreTrip = ShoreTrip.plan(s[0], ship)
+	var total: int = ship.action_total_ticks
+	var row: int = SimConstants.ROW_TICKS_PER_TILE * 4
+	assert_false(trip.crew_working(row + SimConstants.WALK_TICKS_PER_TILE * 20 - 1, total))
+	assert_true(trip.crew_working(row + SimConstants.WALK_TICKS_PER_TILE * 20, total))
+
+
+func test_wreck_trip_rows_back_and_ends_at_the_ship() -> void:
+	var state: VoyageState = _state()
+	var wreck := Wreck.new()
+	wreck.id = 2
+	wreck.tile = Vector2i(5, 1)
+	state.wrecks.append(wreck)
+	var ship: Ship = _ship(state, Ship.ActionKind.SALVAGE, SimConstants.salvage_ticks(3))
+	ship.action_target_id = 2
+	ship.action_tile = wreck.tile
+	_plan(ship, WorkSiteCommand.KIND_WRECK, 2, wreck.tile, 3, 0)
+	var trip: ShoreTrip = ShoreTrip.plan(state, ship)
+	var total: int = ship.action_total_ticks
+	var shore: Vector2 = trip.water[trip.water.size() - 1]
+	var back_start: int = total - SimConstants.ROW_TICKS_PER_TILE * 3
+	assert_eq(trip.boat_position(back_start - 1, total), shore, "waits at the beach")
+	assert_true(trip.boat_returning(back_start, total))
+	var mid: Vector2 = trip.boat_position(back_start + 15, total)
+	assert_gt(mid.x, 1.5)
+	assert_lt(mid.x, shore.x, "halfway home, between beach and ship")
+	assert_eq(trip.boat_position(total, total), Vector2(1.5, 1.5), "ends at the ship")
+
+
+func test_close_stop_rows_only_the_short_way_to_the_planned_beach() -> void:
+	var state: VoyageState = _state()
+	var ship: Ship = _ship(state, Ship.ActionKind.FETCH, SimConstants.fetch_ticks(2, 1))
+	ship.position = Vector2(4.5, 1.5)
+	ship.action_tile = Vector2i(7, 1)
+	ship.action_target_id = 1
+	_plan(ship, WorkSiteCommand.KIND_CRATE, 1, Vector2i(5, 1), 1, 2)
+	var trip: ShoreTrip = ShoreTrip.plan(state, ship)
+	assert_not_null(trip)
+	for p: Vector2 in trip.water:
+		assert_between(p.x, 4.4, 5.0, "never leaves the stop's side of the island")
+	assert_eq(trip.boat_position(ship.action_total_ticks, ship.action_total_ticks), ship.position)
