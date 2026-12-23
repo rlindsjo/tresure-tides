@@ -11,7 +11,7 @@ Before a split, make sure the task table and the notes say exactly what is in fl
 - Done: M0 Setup, M1 Simulation core, M2 Playable voyage (Playtest 1 and its fixes done).
 - Done: M2b Fleet (2026-12-06; spec `docs/specs/m2b.md`, reviews `docs/reviews/m2b.md`).
 - Built by the loop: M2c, M2d, M3, M4, M5 (balance history and paused rows in the table and notes).
-- **In progress: M6 Platforms**, Android skipped for now (owner, 2026-12-16). Done: presets and `tools/export_all.sh` for macos, windows, linux, web, ios (`docs/export.md`, reviews `docs/reviews/m6.md`). Web build checked in Chrome and hosted by the owner (2026-12-19). Left: splash screens (M6-T2), run the iOS build on the owner's phone, safe areas and touch (landscape only assumed), then Playtest 3. Owner is doing Playtest 2 in parallel.
+- **In progress: M6 Platforms**, Android skipped for now (owner, 2026-12-16). Done: presets and `tools/export_all.sh` for macos, windows, linux, web, ios (`docs/export.md`, reviews `docs/reviews/m6.md`). Web build checked in Chrome and hosted by the owner (2026-12-19). Splash screens done (M6-T2; native boot splash and iOS launch screen not yet seen by eye, app icon a bit soft). Left: run the iOS build on the owner's phone, safe areas and touch (landscape only assumed), then Playtest 3. Owner is doing Playtest 2 in parallel.
 
 
 ## Tasks (loop)
